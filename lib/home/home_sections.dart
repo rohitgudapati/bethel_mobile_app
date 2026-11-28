@@ -647,7 +647,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: FilledButton.icon(onPressed: _join, icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Join on Zoom')),
+            child: FilledButton.icon(onPressed: _join, icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Join')),
           ),
         ]),
       ]),
