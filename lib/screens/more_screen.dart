@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
-import '../bible/bible_text.dart';
-import 'bible_reader_screen.dart';
 import 'notes_screen.dart';
+import 'prayer_screen.dart' show openPrayerRequest;
 import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
@@ -27,21 +28,6 @@ class _MoreScreenState extends State<MoreScreen> {
       AppScope.read(context).repo.elders().catchError((Object _) => const <Elder>[]);
 
   void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
-
-  Future<void> _directions(BuildContext context) async {
-    final open = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Open in Maps?'),
-        content: const Text('${AppConfig.churchName}, ${AppConfig.churchAddress}'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Open')),
-        ],
-      ),
-    );
-    if (open == true && context.mounted) openLink(context, AppConfig.mapsUrl);
-  }
 
   Future<void> _contact(BuildContext context, List<Elder> elders) {
     final t = Theme.of(context);
@@ -132,8 +118,19 @@ class _MoreScreenState extends State<MoreScreen> {
         future: _elders,
         builder: (context, snap) {
           final elders = snap.data ?? const <Elder>[];
+          final guest = user == null;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 32), children: [
           const ScreenTitle('More'),
+          // Guests are usually visitors: where we are and when we meet comes first.
+          if (guest) ...[
+            const SizedBox(height: 12),
+            Text('NEW HERE? YOU’RE WELCOME', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1, fontWeight: FontWeight.w700)),
+            Text('Come as you are. Services are in Telugu and English.', style: t.textTheme.bodySmall),
+            const SizedBox(height: 16),
+            const BethelSectionTitle('Visit us'),
+            const SizedBox(height: 10),
+            const FindUsCard(mapHeight: 170),
+          ],
           const SizedBox(height: 20),
           _Profile(user: user, onSignIn: state.signOut),
           if (elders.isNotEmpty) ...[
@@ -143,23 +140,17 @@ class _MoreScreenState extends State<MoreScreen> {
             EldersRow(elders: elders.take(2).toList()),
           ],
           const SizedBox(height: 32),
-          const BethelSectionTitle('Your Bible'),
+          const BethelSectionTitle('Yours'),
           const SizedBox(height: 4),
-          HairlineRow(
-              leading: const RowIcon(Icons.menu_book_outlined),
-              title: 'Bible',
-              trailing: Text('${state.bibleVersion.short} · ${bibleRef(state.bibleBook, state.bibleChapter)}',
-                  style: t.textTheme.bodySmall),
-              onTap: () => _push(context, const BibleReaderScreen())),
           HairlineRow(
               leading: const RowIcon(Icons.event_note_outlined),
               title: 'Reading plan',
               trailing: state.plan == null
                   ? null
                   : Text(
-                      state.plan!.dayFor(DateTime.now()) > state.plan!.days
+                      state.plan!.dayFor(appNow()) > state.plan!.days
                           ? 'Finished'
-                          : 'Day ${state.plan!.dayFor(DateTime.now()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
+                          : 'Day ${state.plan!.dayFor(appNow()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
                       style: t.textTheme.bodySmall),
               onTap: () => _push(context, const ReadingPlanScreen())),
           HairlineRow(
@@ -170,13 +161,27 @@ class _MoreScreenState extends State<MoreScreen> {
           const SizedBox(height: 28),
           const BethelSectionTitle('Church'),
           const SizedBox(height: 4),
-          HairlineRow(leading: const RowIcon(Icons.groups_outlined), title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
+          HairlineRow(
+              leading: const RowIcon(Icons.favorite_border_rounded),
+              title: 'Prayer',
+              subtitle: 'Request prayer · see the prayer wall',
+              onTap: () => openPrayerRequest(context)),
           HairlineRow(leading: const RowIcon(Icons.church_outlined), title: 'Services', onTap: () => _push(context, const ServicesScreen())),
           HairlineRow(leading: const RowIcon(Icons.event_outlined), title: 'Events', onTap: () => _push(context, const EventsScreen())),
+          HairlineRow(leading: const RowIcon(Icons.groups_outlined), title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
           HairlineRow(leading: const RowIcon(Icons.photo_library_outlined), title: 'Gallery', onTap: () => _push(context, const GalleryScreen())),
           HairlineRow(leading: const RowIcon(Icons.auto_stories_outlined), title: 'Books', onTap: () => _push(context, const BooksScreen())),
-          HairlineRow(leading: const RowIcon(Icons.map_outlined), title: 'Directions', subtitle: AppConfig.churchAddress, onTap: () => _directions(context)),
+          if (!guest) ...[
+            const SizedBox(height: 28),
+            const BethelSectionTitle('Find us'),
+            const SizedBox(height: 10),
+            const FindUsCard(mapHeight: 120),
+            const SizedBox(height: 8),
+          ],
           HairlineRow(leading: const RowIcon(Icons.mail_outline_rounded), title: 'Contact us', onTap: () => _contact(context, elders)),
+          const SizedBox(height: 28),
+          const BethelSectionTitle('Settings'),
+          const SizedBox(height: 4),
           HairlineRow(
               leading: const RowIcon(Icons.notifications_none_rounded),
               title: 'Notifications',
@@ -381,6 +386,111 @@ class BooksScreen extends StatelessWidget {
                 },
               ),
       ),
+    );
+  }
+}
+
+/// "Find us": a Google map of the church (a photo until a Maps key is set), the next
+/// service times, the address, and Directions · Call · Share. Tapping the map opens Maps.
+class FindUsCard extends StatefulWidget {
+  const FindUsCard({super.key, this.mapHeight = 120});
+  final double mapHeight;
+
+  @override
+  State<FindUsCard> createState() => _FindUsCardState();
+}
+
+class _FindUsCardState extends State<FindUsCard> {
+  late final Future<(ChurchInfo?, List<ChurchService>)> _data = () async {
+    final repo = AppScope.read(context).repo;
+    ChurchInfo? info;
+    var services = const <ChurchService>[];
+    try {
+      info = await repo.churchInfo();
+    } catch (_) {}
+    try {
+      services = await repo.services();
+    } catch (_) {}
+    return (info, services);
+  }();
+
+  String _mapImage(String address, bool dark) {
+    final where = Uri.encodeComponent('${AppConfig.churchName}, $address');
+    final style = dark
+        ? '&style=element:geometry%7Ccolor:0x1d2c2a&style=element:labels.text.fill%7Ccolor:0xc9c2b4&style=element:labels.text.stroke%7Ccolor:0x1d2c2a'
+            '&style=feature:road%7Celement:geometry%7Ccolor:0x2f403d&style=feature:water%7Ccolor:0x0f1a19&style=feature:poi%7Cvisibility:off'
+        : '&style=feature:poi%7Cvisibility:off';
+    return 'https://maps.googleapis.com/maps/api/staticmap?center=$where&zoom=14&size=640x320&scale=2'
+        '&markers=color:0x1F4D3F%7C$where$style&key=${AppConfig.mapsApiKey}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final dark = t.brightness == Brightness.dark;
+    return FutureBuilder<(ChurchInfo?, List<ChurchService>)>(
+      future: _data,
+      builder: (context, snap) {
+        final info = snap.data?.$1;
+        final services = snap.data?.$2 ?? const <ChurchService>[];
+        final address = (info?.address ?? '').isEmpty ? AppConfig.churchAddress : info!.address;
+        final phone = (info?.phone ?? '').split(RegExp(r'[·,/]')).first.trim();
+        final times = services.take(2).map((s) => '${s.name}: ${s.schedule}').toList();
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(18)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Semantics(
+              button: true,
+              label: 'Open ${AppConfig.churchName} in Google Maps',
+              child: GestureDetector(
+                onTap: () => openLink(context, AppConfig.mapsUrl),
+                child: SizedBox(
+                  height: widget.mapHeight,
+                  child: AppConfig.mapsApiKey.isEmpty
+                      ? const BethelImage('assets/church/building.jpg')
+                      : Image.network(
+                          _mapImage(address, dark),
+                          fit: BoxFit.cover,
+                          webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+                          errorBuilder: (_, __, ___) => const BethelImage('assets/church/building.jpg'),
+                        ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(AppConfig.churchName, style: t.textTheme.titleMedium),
+                for (final line in times) Text(line, style: t.textTheme.bodySmall),
+                Text(address, style: t.textTheme.bodySmall),
+              ]),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+              child: Wrap(children: [
+                TextButton.icon(
+                  onPressed: () => openLink(context, AppConfig.mapsUrl),
+                  icon: const Icon(Icons.directions_rounded, size: 18),
+                  label: const Text('Directions'),
+                ),
+                if (phone.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: () => openLink(context, 'tel:${phone.replaceAll(RegExp(r'[^0-9+]'), '')}'),
+                    icon: const Icon(Icons.call_outlined, size: 18),
+                    label: const Text('Call'),
+                  ),
+                TextButton.icon(
+                  onPressed: () => SharePlus.instance.share(ShareParams(text: '${AppConfig.churchName}\n$address\n${AppConfig.mapsUrl}')),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18),
+                  label: const Text('Share'),
+                ),
+              ]),
+            ),
+          ]),
+        );
+      },
     );
   }
 }

@@ -482,3 +482,46 @@ class DoneTodayRow extends StatelessWidget {
     );
   }
 }
+
+/// "Need prayer?": a small entry to the prayer form, with the wall one tap away.
+class NeedPrayerCard extends StatelessWidget {
+  const NeedPrayerCard({super.key, required this.onRequest, required this.onWall});
+  final VoidCallback onRequest;
+  final VoidCallback onWall;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
+      child: Row(children: [
+        Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: tk.raised, shape: BoxShape.circle),
+          child: Icon(Icons.favorite_border_rounded, color: t.colorScheme.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Need prayer?', style: t.textTheme.titleMedium),
+            InkWell(
+              onTap: onWall,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text('See the prayer wall', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.primary, decoration: TextDecoration.underline)),
+              ),
+            ),
+          ]),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 16)),
+          onPressed: onRequest,
+          child: const Text('Request'),
+        ),
+      ]),
+    );
+  }
+}

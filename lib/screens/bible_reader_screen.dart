@@ -3,16 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import '../app/clock.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
+import 'reading_plan_screen.dart';
 
 /// The Bible: one chapter at a time, KJV or Telugu, optionally both verse by verse.
 /// Tap verses to highlight, copy, share or compare them.
 class BibleReaderScreen extends StatefulWidget {
-  const BibleReaderScreen({super.key});
+  const BibleReaderScreen({super.key, this.asTab = false});
+
+  /// Shown as the Bible tab: no back button, and today's reading on top when a plan is due.
+  final bool asTab;
 
   @override
   State<BibleReaderScreen> createState() => _BibleReaderScreenState();
@@ -113,9 +118,14 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final book = bibleBooks[s.bibleBook];
     final prev = _prev(s), next = _next(s);
     final telugu = s.bibleVersion.telugu;
+    final plan = s.plan;
+    final now = appNow();
+    final day = plan?.dayFor(now) ?? 0;
+    final dueToday = widget.asTab && plan != null && day >= 1 && day <= plan.days && !s.planProgress.dayComplete(plan, day);
     return Scaffold(
       appBar: AppBar(
-        titleSpacing: 0,
+        automaticallyImplyLeading: !widget.asTab,
+        titleSpacing: widget.asTab ? 16 : 0,
         title: InkWell(
           onTap: () => _pick(s),
           borderRadius: BorderRadius.circular(8),
@@ -152,6 +162,30 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
         ],
       ),
       body: Column(children: [
+        if (dueToday)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Material(
+              color: BethelColors.brassSoft,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingPlanScreen())),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  child: Row(children: [
+                    const Icon(Icons.menu_book_outlined, size: 18, color: Color(0xFF3B2E18)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text('Today’s reading: ${plan.readingsFor(day).map((r) => r.label).join(', ')}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, color: Color(0xFF3B2E18))),
+                    ),
+                    const Text('Open', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF3B2E18))),
+                  ]),
+                ),
+              ),
+            ),
+          ),
         Expanded(
           child: Builder(builder: (context) {
             final second = telugu ? BibleVersion.kjv : BibleVersion.te;

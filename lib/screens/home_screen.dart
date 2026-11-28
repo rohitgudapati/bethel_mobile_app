@@ -15,6 +15,7 @@ import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
 import 'notifications_screen.dart';
+import 'prayer_screen.dart' show openPrayerRequest, openPrayerWall;
 import 'shell.dart';
 import 'video_screen.dart';
 import 'watch_screen.dart' show PlaylistScreen;
@@ -117,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'sermon':
         AppShell.goToTab(context, AppShell.watch);
       case 'prayer':
-        AppShell.goToTab(context, AppShell.prayer);
+        openPrayerWall(context);
       case 'reading':
         _push(const ReadingPlanScreen());
       default:
@@ -233,6 +234,7 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
           HomeSection.planToday || HomeSection.planStart => _StreakCard(onOpenPlan: () => _push(const ReadingPlanScreen())),
           HomeSection.thisWeek => ThisWeekList(items: weekItems(context, data.services, data.events, now)),
+          HomeSection.needPrayer => NeedPrayerCard(onRequest: () => openPrayerRequest(context), onWall: () => openPrayerWall(context)),
           HomeSection.playlists => data.playlists.isEmpty
               ? null
               : PlaylistTiles(

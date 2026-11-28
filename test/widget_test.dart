@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/main.dart';
@@ -33,10 +34,16 @@ void main() {
     expect(find.text('Give'), findsNothing);
     expect(find.text('Meet our elders'), findsNothing, reason: 'elders moved to More');
 
-    for (final tab in ['Songs', 'Watch', 'Prayer', 'More']) {
+    // The Bible tab loads the bundled text: do that outside the fake clock first.
+    await tester.runAsync(() async {
+      await BibleText.load(BibleVersion.kjv);
+      await BibleText.load(BibleVersion.te);
+    });
+    for (final tab in ['Songs', 'Watch', 'Bible', 'More']) {
       await tester.tap(find.text(tab).last);
       await tester.pumpAndSettle();
     }
+    expect(find.text('Prayer'), findsWidgets, reason: 'prayer lives in More now');
     // More: Our elders
     await tester.scrollUntilVisible(find.text('Bro. Moses Polugari'), 300, scrollable: find.byType(Scrollable).last);
     expect(find.text('Our elders'), findsOneWidget);
@@ -54,20 +61,26 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Prayer').last);
+    // Prayer is a row in More (and a card on Home), not a tab.
+    expect(find.text('Bible'), findsWidgets);
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Prayer'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Prayer'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Request prayer'));
-    await tester.pumpAndSettle();
+    expect(find.text('How can we pray for you?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Please pray for our exams this week.');
     // Guests add a name; members send under their account.
     await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam Lee');
-    await tester.tap(find.text('Send request'));
+    await tester.ensureVisible(find.text('Send prayer request'));
+    await tester.tap(find.text('Send prayer request'));
     await tester.pumpAndSettle();
-    expect(find.text('Request sent'), findsOneWidget);
+    expect(find.text('We’re praying with you'), findsOneWidget);
     expect(find.textContaining('on the wall as Sam.'), findsOneWidget);
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('See the prayer wall'));
     await tester.pumpAndSettle();
+    expect(find.text('Prayer wall'), findsOneWidget);
 
     expect(find.text('Please pray for our exams this week.'), findsOneWidget);
     expect(find.textContaining('Your request'), findsOneWidget);

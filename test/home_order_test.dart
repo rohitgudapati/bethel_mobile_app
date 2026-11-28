@@ -47,6 +47,7 @@ void main() {
       HomeSection.trivia,
       HomeSection.planToday,
       HomeSection.thisWeek,
+      HomeSection.needPrayer,
       HomeSection.playlists,
       HomeSection.leaderboard,
     ]);
@@ -54,7 +55,7 @@ void main() {
 
   test('weekday evening, everything done: done row at the bottom', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 9, 21), triviaTotal: 5, triviaDone: 5, plan: PlanStatus.done));
-    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.playlists, HomeSection.leaderboard, HomeSection.doneToday]);
+    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.needPrayer, HomeSection.playlists, HomeSection.leaderboard, HomeSection.doneToday]);
   });
 
   test('event today and behind on reading', () {

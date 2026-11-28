@@ -6,7 +6,7 @@
 ///   Today        event today, today's service replay, last week's winners (Mon),
 ///                final day of the leaderboard (Sun), today's trivia, reading behind,
 ///                today's reading portion
-///   Browse       this week, YouTube playlists, leaderboard (Tue–Sat), done for today,
+///   Browse       this week, "Need prayer?", YouTube playlists, leaderboard (Tue–Sat), done for today,
 ///                start a reading plan
 library;
 
@@ -22,6 +22,7 @@ enum HomeSection {
   planBehind,
   planToday,
   thisWeek,
+  needPrayer,
   playlists,
   leaderboard,
   doneToday,
@@ -92,6 +93,7 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (s.plan == PlanStatus.today) HomeSection.planToday,
     // Browse
     HomeSection.thisWeek,
+    HomeSection.needPrayer,
     HomeSection.playlists,
     if (s.plan == PlanStatus.waiting) HomeSection.planToday,
     if (!monday && !(sunday && !s.guest)) HomeSection.leaderboard,
