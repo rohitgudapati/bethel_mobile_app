@@ -425,7 +425,7 @@ class FinalDayCard extends StatelessWidget {
         : rank == 1
             ? 'You’re #1 — hold on to it today'
             : above != null
-                ? 'You’re #$rank — ${above.points - b.me!.points} points behind ${above.name.split(' ').first} for #${rank - 1}'
+                ? 'You’re #$rank — ${above.points - b.me!.points} points behind ${above.name.split(' ').first} for #${rank! - 1}'
                 : 'You’re #$rank this week';
     return Container(
       padding: const EdgeInsets.all(16),
