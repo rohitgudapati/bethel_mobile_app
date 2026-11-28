@@ -390,7 +390,7 @@ class BooksScreen extends StatelessWidget {
   }
 }
 
-/// "Find us": a Google map of the church (a photo until a Maps key is set), the next
+/// "Find us": a Google map of the church (a drawn map until a Maps key is set), the next
 /// service times, the address, and Directions · Call · Share. Tapping the map opens Maps.
 class FindUsCard extends StatefulWidget {
   const FindUsCard({super.key, this.mapHeight = 120});
@@ -449,12 +449,12 @@ class _FindUsCardState extends State<FindUsCard> {
                 child: SizedBox(
                   height: widget.mapHeight,
                   child: AppConfig.mapsApiKey.isEmpty
-                      ? const BethelImage('assets/church/building.jpg')
+                      ? const MapSketch()
                       : Image.network(
                           _mapImage(address, dark),
                           fit: BoxFit.cover,
                           webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-                          errorBuilder: (_, __, ___) => const BethelImage('assets/church/building.jpg'),
+                          errorBuilder: (_, __, ___) => const MapSketch(),
                         ),
                 ),
               ),
@@ -493,4 +493,63 @@ class _FindUsCardState extends State<FindUsCard> {
       },
     );
   }
+}
+
+/// A drawn street map with the church's pin, used until the Google map image is available.
+/// Tapping it opens the real map in Google Maps.
+class MapSketch extends StatelessWidget {
+  const MapSketch({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final dark = t.brightness == Brightness.dark;
+    return Stack(fit: StackFit.expand, children: [
+      CustomPaint(painter: _MapPainter(dark: dark)),
+      Center(
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 18),
+          child: Icon(Icons.location_on_rounded, size: 40, color: dark ? BethelColors.sage : BethelColors.forest),
+        ),
+      ),
+      Positioned(
+        right: 10,
+        bottom: 8,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          decoration: BoxDecoration(color: (dark ? Colors.black : Colors.white).withValues(alpha: 0.75), borderRadius: BorderRadius.circular(6)),
+          child: Text('Open in Google Maps', style: t.textTheme.labelSmall),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _MapPainter extends CustomPainter {
+  _MapPainter({required this.dark});
+  final bool dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    canvas.drawRect(Offset.zero & size, Paint()..color = dark ? const Color(0xFF1D2C2A) : const Color(0xFFE9E5DB));
+    // A park and a pond.
+    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.64, h * 0.08, w * 0.30, h * 0.34), const Radius.circular(8)),
+        Paint()..color = dark ? const Color(0xFF263B33) : const Color(0xFFD3E0CF));
+    canvas.drawOval(Rect.fromLTWH(w * 0.04, h * 0.62, w * 0.26, h * 0.30), Paint()..color = dark ? const Color(0xFF0F1A19) : const Color(0xFFCADBE3));
+    final road = Paint()
+      ..color = dark ? const Color(0xFF2F403D) : Colors.white
+      ..strokeCap = StrokeCap.round;
+    // Main road, then side streets.
+    canvas.drawLine(Offset(-10, h * 0.62), Offset(w + 10, h * 0.40), road..strokeWidth = 12);
+    canvas.drawLine(Offset(w * 0.42, -10), Offset(w * 0.52, h + 10), road..strokeWidth = 9);
+    road.strokeWidth = 5;
+    canvas.drawLine(Offset(w * 0.12, -10), Offset(w * 0.20, h + 10), road);
+    canvas.drawLine(Offset(w * 0.78, -10), Offset(w * 0.84, h + 10), road);
+    canvas.drawLine(Offset(-10, h * 0.22), Offset(w + 10, h * 0.12), road);
+    canvas.drawLine(Offset(-10, h * 0.92), Offset(w + 10, h * 0.78), road);
+  }
+
+  @override
+  bool shouldRepaint(_MapPainter old) => old.dark != dark;
 }

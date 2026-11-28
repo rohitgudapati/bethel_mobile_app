@@ -273,7 +273,8 @@ class PlanBehindCard extends StatelessWidget {
 
 /// One thing on this week's calendar: a service's next time, or an event.
 class WeekItem {
-  const WeekItem({required this.start, required this.hasTime, required this.title, required this.icon, this.isEvent = false, this.onTap});
+  const WeekItem({required this.start, required this.hasTime, required this.title, required this.icon, this.isEvent = false, this.isOnline = false, this.onTap});
+  final bool isOnline;
   final DateTime start;
   final bool hasTime;
   final String title;
@@ -294,7 +295,8 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           start: o.start,
           hasTime: o.hasTime,
           title: s.name,
-          icon: serviceIcon(s.icon),
+          icon: s.isOnline ? Icons.videocam_outlined : serviceIcon(s.icon),
+          isOnline: s.isOnline,
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
@@ -371,6 +373,12 @@ class ThisWeekList extends StatelessWidget {
                 Expanded(
                   child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
                     Text(it.title, style: t.textTheme.titleSmall),
+                    if (it.isOnline)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(20)),
+                        child: Text('Zoom', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.colorScheme.primary)),
+                      ),
                     if (it.isEvent)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -521,6 +529,127 @@ class NeedPrayerCard extends StatelessWidget {
           onPressed: onRequest,
           child: const Text('Request'),
         ),
+      ]),
+    );
+  }
+}
+
+/// Online meeting (Bible study on Zoom). In its join window (30 minutes before until 90
+/// after) it is a bold "Join on Zoom" card at the top of Home; earlier that day, a
+/// "tonight" card with Join and Remind me.
+class JoinOnlineCard extends StatefulWidget {
+  const JoinOnlineCard({super.key, required this.service, required this.start});
+  final ChurchService service;
+  final DateTime start;
+
+  @override
+  State<JoinOnlineCard> createState() => _JoinOnlineCardState();
+}
+
+class _JoinOnlineCardState extends State<JoinOnlineCard> {
+  Timer? _tick;
+  bool _reminded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  void _join() => openLink(context, widget.service.joinUrl);
+
+  Future<void> _remind() async {
+    final state = AppScope.read(context);
+    final when = widget.start.subtract(const Duration(minutes: 10));
+    await state.notifications.requestPermission();
+    await state.notifications.replaceGroup('online', [
+      if (when.isAfter(appNow()))
+        PlannedNotification(id: 4200, when: when, title: '${widget.service.name} starts in 10 minutes', body: 'Tap to join on Zoom', route: 'home'),
+    ]);
+    if (!mounted) return;
+    setState(() => _reminded = true);
+    showBethelToast(context, 'We’ll remind you 10 minutes before', icon: Icons.notifications_active_outlined);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final now = appNow();
+    final s = widget.start;
+    final open = !now.isBefore(s.subtract(const Duration(minutes: 30)));
+    final started = !now.isBefore(s);
+    final name = widget.service.name;
+    if (open) {
+      return Container(
+        padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
+        decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(18)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: const Color(0x26F4EFE6), borderRadius: BorderRadius.circular(12)),
+              child: const Icon(Icons.videocam_rounded, color: BethelColors.ivory),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(started ? '${name.toUpperCase()} · ON NOW' : '${name.toUpperCase()} TODAY · ${countdown(s, now).toUpperCase()}',
+                    style: const TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600, color: BethelColors.brassSoft)),
+                const SizedBox(height: 2),
+                Text(started ? '$name is on now' : '$name today', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
+                Text('${clockTime(s)} · on Zoom', style: const TextStyle(fontSize: 13, color: Color(0xCCF4EFE6))),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(backgroundColor: BethelColors.ivory, foregroundColor: BethelColors.forest, minimumSize: const Size(0, 48)),
+            onPressed: _join,
+            icon: const Icon(Icons.videocam_outlined, size: 20),
+            label: const Text('Tap here to join on Zoom'),
+          ),
+        ]),
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Icon(Icons.videocam_outlined, size: 16, color: tk.brassText),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('${name.toUpperCase()} TODAY · ON ZOOM',
+                style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Text('$name ${s.hour >= 17 ? 'tonight' : 'today'} at ${clockTime(s)}', style: t.textTheme.titleLarge),
+        Text('The join button goes live 30 minutes before.', style: t.textTheme.bodySmall),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: _reminded ? null : _remind,
+              icon: Icon(_reminded ? Icons.notifications_active_rounded : Icons.notifications_none_rounded, size: 18),
+              label: Text(_reminded ? 'Reminder on' : 'Remind me'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: FilledButton.icon(onPressed: _join, icon: const Icon(Icons.videocam_outlined, size: 18), label: const Text('Join on Zoom')),
+          ),
+        ]),
       ]),
     );
   }

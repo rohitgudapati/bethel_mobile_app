@@ -2,8 +2,9 @@
 /// the signals, get the sections. Anything that doesn't apply is left out.
 ///
 ///   Always       greeting, then the daily verse on the first screen
-///   Right now    live stream, or a service starting within the hour (above the verse)
-///   Today        event today, today's service replay, last week's winners (Mon),
+///   Right now    live stream; online meeting in its join window (Zoom); or a service
+///                starting within the hour (above the verse)
+///   Today        event today, online meeting later today, today's service replay, last week's winners (Mon),
 ///                final day of the leaderboard (Sun), today's trivia, reading behind,
 ///                today's reading portion
 ///   Browse       this week, "Need prayer?", YouTube playlists, leaderboard (Tue–Sat), done for today,
@@ -12,9 +13,11 @@ library;
 
 enum HomeSection {
   live,
+  joinOnline,
   startingSoon,
   verse,
   eventToday,
+  onlineToday,
   replay,
   lastWeekWinners,
   finalDay,
@@ -44,6 +47,7 @@ class HomeSignals {
     this.triviaDone = 0,
     this.plan = PlanStatus.none,
     this.guest = false,
+    this.onlineStart,
   });
 
   final DateTime now;
@@ -59,6 +63,23 @@ class HomeSignals {
   final int triviaDone;
   final PlanStatus plan;
   final bool guest;
+
+  /// Today's online meeting (Bible study on Zoom), if there is one.
+  final DateTime? onlineStart;
+
+  /// Join window: from 30 minutes before until 90 minutes after the start.
+  bool get onlineNow {
+    final s = onlineStart;
+    if (s == null) return false;
+    return !now.isBefore(s.subtract(const Duration(minutes: 30))) && now.isBefore(s.add(const Duration(minutes: 90)));
+  }
+
+  /// Later today, before the join window opens.
+  bool get onlineLaterToday {
+    final s = onlineStart;
+    if (s == null || onlineNow) return false;
+    return s.year == now.year && s.month == now.month && s.day == now.day && now.isBefore(s);
+  }
 
   bool get startingSoon {
     final s = nextStart;
@@ -81,10 +102,13 @@ List<HomeSection> orderHome(HomeSignals s) {
   final sunday = s.now.weekday == DateTime.sunday;
   return [
     // Right now
-    if (s.live) HomeSection.live else if (s.startingSoon) HomeSection.startingSoon,
+    if (s.live) HomeSection.live,
+    if (s.onlineNow) HomeSection.joinOnline,
+    if (!s.live && !s.onlineNow && s.startingSoon) HomeSection.startingSoon,
     HomeSection.verse,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
+    if (s.onlineLaterToday) HomeSection.onlineToday,
     if (s.replay) HomeSection.replay,
     if (monday) HomeSection.lastWeekWinners,
     if (sunday && !s.guest) HomeSection.finalDay,

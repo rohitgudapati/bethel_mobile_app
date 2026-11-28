@@ -81,4 +81,16 @@ void main() {
     expect(o, contains('leaderboard'));
     expect(o.last, 'planStart', reason: 'no reading plan yet');
   });
+
+  testWidgets('Wednesday 7:15 PM: “Join on Zoom” for Bible study comes first', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 19, 15));
+    expect(o.first, 'joinOnline');
+    expect(find.text('Tap here to join on Zoom'), findsOneWidget);
+  });
+
+  testWidgets('Wednesday morning: “Bible study tonight” right under the verse', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 9));
+    expect(o.take(2), ['verse', 'onlineToday']);
+    expect(find.text('Bible Study tonight at 7:30 PM'), findsOneWidget);
+  });
 }

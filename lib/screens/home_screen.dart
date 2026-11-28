@@ -11,6 +11,7 @@ import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/trivia.dart';
 import '../home/home_sections.dart';
+import '../home/schedule.dart';
 import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
@@ -172,7 +173,15 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _sections(AppState state, _HomeData data) {
     final now = appNow();
     final live = data.streams.where((s) => s.isLive).firstOrNull;
-    final next = nextService(data.services, now);
+    final next = nextService(data.services.where((s) => !s.isOnline).toList(), now);
+    // Today's online meeting (Bible study on Zoom), counted until 90 minutes after it starts.
+    ({ChurchService service, DateTime start})? online;
+    for (final s in data.services.where((s) => s.isOnline)) {
+      final o = nextOccurrence(s.schedule, now, grace: const Duration(minutes: 90));
+      if (o != null && o.hasTime && o.start.year == now.year && o.start.month == now.month && o.start.day == now.day) {
+        if (online == null || o.start.isBefore(online.start)) online = (service: s, start: o.start);
+      }
+    }
     final scheduled = data.streams.where((s) => !s.isLive && s.scheduledStart != null).map((s) => s.scheduledStart!.toLocal()).firstOrNull;
     final nextStart = [next?.when.hasTime == true ? next!.when.start : null, scheduled].whereType<DateTime>().fold<DateTime?>(
         null, (a, b) => a == null || b.isBefore(a) ? b : a);
@@ -205,6 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
       guest: state.guest,
+      onlineStart: online?.start,
     ));
 
     void openTrivia() async {
@@ -215,6 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     Widget? section(HomeSection s) => switch (s) {
           HomeSection.live => _LiveCard(stream: live!),
+          HomeSection.joinOnline || HomeSection.onlineToday => JoinOnlineCard(service: online!.service, start: online.start),
           HomeSection.startingSoon => next != null ? NextUpCard(service: next.service, when: next.when) : null,
           HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
           HomeSection.eventToday => EventTodayCard(event: today.first),
