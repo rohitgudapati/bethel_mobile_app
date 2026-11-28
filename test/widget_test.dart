@@ -19,6 +19,11 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    // The Bible tab reads the bundled text: load it outside the fake clock, before the app starts.
+    await tester.runAsync(() async {
+      await BibleText.load(BibleVersion.kjv);
+      await BibleText.load(BibleVersion.te);
+    });
 
     await tester.pumpWidget(BethelApp(state: AppState(repository: MockRepository())));
     expect(find.text('Continue as guest'), findsOneWidget);
@@ -37,11 +42,6 @@ void main() {
     expect(find.text('Give'), findsNothing);
     expect(find.text('Meet our elders'), findsNothing, reason: 'elders moved to More');
 
-    // The Bible tab loads the bundled text: do that outside the fake clock first.
-    await tester.runAsync(() async {
-      await BibleText.load(BibleVersion.kjv);
-      await BibleText.load(BibleVersion.te);
-    });
     for (final tab in ['Songs', 'Watch', 'Bible', 'More']) {
       await tester.tap(find.text(tab).last);
       if (tab == 'Bible') {
