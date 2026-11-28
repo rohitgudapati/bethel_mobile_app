@@ -16,9 +16,14 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532 * 4); // tall, so every section is built
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    final errors = <String>[];
+    final previous = FlutterError.onError;
+    FlutterError.onError = (d) => errors.add(d.toString());
     final state = AppState(repository: MockRepository())..continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
+    FlutterError.onError = previous;
+    expect(errors, isEmpty, reason: errors.join('\n---\n'));
     final keys = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('home-'));
     final found = keys.evaluate().map((e) => (e.widget.key as ValueKey<String>).value.substring(5)).toList();
     final y = {for (final k in found) k: tester.getTopLeft(find.byKey(ValueKey('home-$k'))).dy};

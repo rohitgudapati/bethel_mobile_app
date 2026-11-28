@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
-import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../bible/bible_text.dart';
