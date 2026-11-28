@@ -402,3 +402,69 @@ class ChannelVideo {
   /// A recording of a live stream (a service), not an upload.
   final bool liveRecording;
 }
+
+/// One of today's trivia questions (no answer: that stays on the server).
+class QuizItem {
+  const QuizItem({required this.id, required this.question, required this.choices});
+  final String id;
+  final String question;
+  final List<String> choices;
+}
+
+/// A member's answer to one question, once the server has checked it.
+class QuizAnswer {
+  const QuizAnswer({required this.choice, this.correct, this.answer, this.ref = '', this.points = 0, this.rightPercent});
+  final int choice;
+  final bool? correct;
+  final int? answer;
+  final String ref;
+  final int points;
+
+  /// How much of the church got this one right (0–100), when known.
+  final int? rightPercent;
+}
+
+/// Today's five trivia questions and this member's answers so far.
+class DailyQuiz {
+  const DailyQuiz({required this.date, required this.week, required this.items, this.answers = const {}, this.players = 0});
+  final String date;
+  final String week;
+  final List<QuizItem> items;
+  final Map<int, QuizAnswer> answers;
+
+  /// People who have played today.
+  final int players;
+
+  int get total => items.length;
+  int get done => answers.length;
+  int get right => answers.values.where((a) => a.correct == true).length;
+  int get points => answers.values.fold(0, (s, a) => s + a.points);
+  bool get finished => total > 0 && done >= total;
+  int? get nextIndex {
+    for (var i = 0; i < items.length; i++) {
+      if (!answers.containsKey(i)) return i;
+    }
+    return null;
+  }
+
+  DailyQuiz withAnswer(int index, QuizAnswer a) =>
+      DailyQuiz(date: date, week: week, items: items, answers: {...answers, index: a}, players: players);
+}
+
+class LeaderboardEntry {
+  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0});
+  final String uid;
+  final String name;
+  final int points;
+  final int correct;
+  final int streak;
+}
+
+/// This week's leaderboard: the top players and where the signed-in member stands.
+class Leaderboard {
+  const Leaderboard({required this.week, required this.top, this.me, this.myRank});
+  final String week;
+  final List<LeaderboardEntry> top;
+  final LeaderboardEntry? me;
+  final int? myRank;
+}

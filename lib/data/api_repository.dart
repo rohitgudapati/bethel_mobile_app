@@ -393,6 +393,15 @@ class ApiRepository implements BethelRepository {
   // ---------------------------------------------------------------- prayer
 
   @override
+  Future<DailyQuiz?> dailyQuiz() => _fallback.dailyQuiz();
+
+  @override
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) => _fallback.answerQuiz(quiz, index, choice);
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) => _fallback.leaderboard(limit: limit, lastWeek: lastWeek);
+
+  @override
   Future<List<PrayerRequest>> prayerWall() async => List.of(_mySubmitted);
 
   @override

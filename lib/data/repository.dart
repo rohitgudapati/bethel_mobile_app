@@ -82,6 +82,16 @@ abstract class BethelRepository {
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.
   Future<List<PrayerRequest>> prayerWall();
+
+  /// Today's five trivia questions (null until the church's server has published them),
+  /// with this member's answers so far.
+  Future<DailyQuiz?> dailyQuiz();
+
+  /// Answers question [index] of [quiz]; completes once the server has checked it.
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice);
+
+  /// This week's leaderboard, or last week's final standings.
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false});
   Future<PrayerRequest> submitPrayer({
     required String name,
     required String email,
