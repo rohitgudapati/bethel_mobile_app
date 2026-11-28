@@ -26,6 +26,9 @@ void main() {
     await tester.ensureVisible(find.text('Continue as guest'));
     await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
+    // Home's data arrives after a short (fake) delay.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     expect(find.text('Verse of the day'), findsOneWidget);
     expect(find.textContaining(builtInVerse(DateTime.now()).reference!), findsWidgets, reason: "today's verse is shown");
     expect(find.textContaining('Good '), findsOneWidget, reason: 'greeting');

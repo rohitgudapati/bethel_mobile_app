@@ -22,6 +22,9 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
+    // Home's data arrives after a short (fake) delay.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     FlutterError.onError = previous;
     expect(errors, isEmpty, reason: errors.join('\n---\n'));
     final keys = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('home-'));
