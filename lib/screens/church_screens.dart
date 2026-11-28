@@ -104,6 +104,16 @@ class ServiceDetailScreen extends StatelessWidget {
           if (service.schedule.isNotEmpty) Text(service.schedule, style: t.textTheme.bodySmall),
           const SizedBox(height: 12),
           Text(service.description, style: t.textTheme.bodyLarge?.copyWith(height: 1.6)),
+          if (service.isOnline) ...[
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: () => openLink(context, service.joinUrl),
+              icon: const Icon(Icons.videocam_outlined),
+              label: const Text('Join on Zoom'),
+            ),
+            const SizedBox(height: 6),
+            Text('Opens the Zoom app, or Zoom in your browser if the app isn’t installed.', style: t.textTheme.bodySmall),
+          ],
           const SizedBox(height: 32),
           const BethelSectionTitle('Request this service'),
           const SizedBox(height: 8),

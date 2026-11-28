@@ -233,6 +233,9 @@ class ChurchService {
   final String schedule;
   final String image;
   final IconDataRef icon;
+
+  /// Link to join online (a Zoom meeting): set for meetings held online.
+  final String joinUrl;
   const ChurchService({
     required this.id,
     required this.name,
@@ -240,7 +243,10 @@ class ChurchService {
     required this.image,
     this.schedule = '',
     this.icon = IconDataRef.prayer,
+    this.joinUrl = '',
   });
+
+  bool get isOnline => joinUrl.isNotEmpty;
 }
 
 enum IconDataRef { prayer, worship, bible, family, fasting }

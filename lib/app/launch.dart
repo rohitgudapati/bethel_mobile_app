@@ -13,7 +13,7 @@ class LaunchOptions {
     }
   }
 
-  static const tabs = ['songs', 'watch', 'home', 'prayer', 'more'];
+  static const tabs = ['songs', 'watch', 'home', 'bible', 'more'];
 
   static String? get startTab {
     final t = _params['start']?.toLowerCase();
