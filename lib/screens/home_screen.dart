@@ -273,6 +273,10 @@ Duration _parseDuration(String d) {
   return Duration(seconds: secs);
 }
 
+const _weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/// The date above "Good afternoon, Samuel", with the notifications bell.
 class _Greeting extends StatelessWidget {
   const _Greeting({required this.name, required this.unread, required this.onBell});
 
