@@ -364,10 +364,8 @@ class LeaderboardCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          Expanded(child: Text(lastWeek ? 'Last week’s winners' : 'Leaderboard', style: t.textTheme.titleLarge)),
-          Text(lastWeek ? 'Final standings' : 'This week · resets Monday', style: t.textTheme.bodySmall),
-        ]),
+        Text(lastWeek ? 'Last week’s winners' : 'Leaderboard', style: t.textTheme.titleLarge),
+        Text(lastWeek ? 'Final standings' : 'This week · starts over every Monday', style: t.textTheme.bodySmall),
         const SizedBox(height: 14),
         if (b.top.isEmpty)
           Padding(

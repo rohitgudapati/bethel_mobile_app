@@ -49,8 +49,13 @@ void main() {
     expect(o.take(2), ['verse', 'replay']);
   });
 
-  testWidgets('Monday: last week’s winners under the verse; no weekly board below', (tester) async {
+  testWidgets('Monday morning: Sunday’s replay is still up, then last week’s winners', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 7, 8));
+    expect(o.take(3), ['verse', 'replay', 'lastWeekWinners']);
+  });
+
+  testWidgets('Monday evening: last week’s winners right under the verse; no weekly board below', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 7, 18));
     expect(o.take(2), ['verse', 'lastWeekWinners']);
     expect(o, isNot(contains('leaderboard')));
   });
