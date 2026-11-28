@@ -495,6 +495,7 @@ class FirebaseRepository implements BethelRepository {
         schedule: _s(m, 'schedule'),
         image: _s(m, 'image', 'assets/church.jpg'),
         icon: IconDataRef.values.firstWhere((i) => i.name == m['icon'], orElse: () => IconDataRef.prayer),
+        joinUrl: _s(m, 'joinUrl', _s(m, 'zoomUrl')),
       );
     }).toList();
   }

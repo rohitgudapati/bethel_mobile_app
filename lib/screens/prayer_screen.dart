@@ -8,33 +8,35 @@ import '../widgets/common.dart';
 
 const prayerCategories = ['Healing', 'Family', 'Work', 'Church', 'Thanksgiving', 'Other'];
 
-/// Prayer tab: a verse, the prayer wall, and "Request prayer".
-class PrayerScreen extends StatefulWidget {
-  const PrayerScreen({super.key});
-
-  @override
-  State<PrayerScreen> createState() => _PrayerScreenState();
+/// Opens the prayer request form (from Home, More or the prayer wall).
+Future<void> openPrayerRequest(BuildContext context, {bool replace = false}) {
+  final route = MaterialPageRoute<void>(builder: (_) => const PrayerRequestScreen());
+  return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
 }
 
-class _PrayerScreenState extends State<PrayerScreen> {
+/// Opens the prayer wall as its own screen.
+Future<void> openPrayerWall(BuildContext context, {bool replace = false}) {
+  final route = MaterialPageRoute<void>(builder: (_) => const PrayerWallScreen());
+  return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
+}
+
+/// The prayer wall: everyone's shared requests (or just yours), with "I prayed".
+class PrayerWallScreen extends StatefulWidget {
+  const PrayerWallScreen({super.key});
+
+  @override
+  State<PrayerWallScreen> createState() => _PrayerWallScreenState();
+}
+
+class _PrayerWallScreenState extends State<PrayerWallScreen> {
   late Future<List<PrayerRequest>> _wall = AppScope.read(context).repo.prayerWall();
+  bool _mine = false;
 
   void _reload() {
     final wall = AppScope.read(context).repo.prayerWall();
     setState(() {
       _wall = wall;
     });
-  }
-
-  Future<void> _newRequest() async {
-    final sent = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => const PrayerRequestSheet(),
-    );
-    if (sent == true && mounted) _reload();
   }
 
   @override
@@ -44,77 +46,60 @@ class _PrayerScreenState extends State<PrayerScreen> {
     // Request prayer button up instead of covering it.
     return ScaffoldMessenger(
       child: Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _newRequest,
-        elevation: 2,
-        highlightElevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        backgroundColor: t.filledButtonTheme.style?.backgroundColor?.resolve({}),
-        foregroundColor: t.filledButtonTheme.style?.foregroundColor?.resolve({}),
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Request prayer', style: TextStyle(fontSize: BethelType.body, fontWeight: FontWeight.w500)),
-      ),
-      body: SafeArea(
-        bottom: false,
-        child: RefreshIndicator(
+        appBar: AppBar(title: const Text('Prayer wall')),
+        floatingActionButton: FloatingActionButton.extended(
+          onPressed: () async {
+            await openPrayerRequest(context);
+            if (mounted) _reload();
+          },
+          elevation: 2,
+          highlightElevation: 2,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          backgroundColor: t.filledButtonTheme.style?.backgroundColor?.resolve({}),
+          foregroundColor: t.filledButtonTheme.style?.foregroundColor?.resolve({}),
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Request prayer', style: TextStyle(fontSize: BethelType.body, fontWeight: FontWeight.w500)),
+        ),
+        body: RefreshIndicator(
           onRefresh: () async {
             _reload();
             await _wall.catchError((Object _) => <PrayerRequest>[]);
           },
-          child: CustomScrollView(slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              sliver: SliverList.list(children: [
-                const ScreenTitle('Prayer'),
-                const SizedBox(height: 20),
-                Text('“In every thing by prayer and supplication with thanksgiving let your requests be made known unto God.”',
-                    style: t.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w400, height: 1.45)),
+          child: FutureBuilder<List<PrayerRequest>>(
+            future: _wall,
+            builder: (context, snap) {
+              final all = snap.data ?? const <PrayerRequest>[];
+              final list = _mine ? all.where((p) => p.isMine).toList() : all;
+              return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 104), children: [
+                Wrap(spacing: 8, children: [
+                  ChoiceChip(label: const Text('All'), selected: !_mine, showCheckmark: false, onSelected: (_) => setState(() => _mine = false)),
+                  ChoiceChip(label: const Text('Mine'), selected: _mine, showCheckmark: false, onSelected: (_) => setState(() => _mine = true)),
+                ]),
                 const SizedBox(height: 12),
-                Text('Philippians 4:6 · KJV', style: t.textTheme.bodySmall),
-                const SizedBox(height: 32),
-                const BethelSectionTitle('Prayer wall'),
-              ]),
-            ),
-            FutureBuilder<List<PrayerRequest>>(
-              future: _wall,
-              builder: (context, snap) {
-                if (snap.connectionState != ConnectionState.done) {
-                  return const SliverToBoxAdapter(
-                      child: Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())));
-                }
-                if (snap.hasError) {
-                  return SliverToBoxAdapter(
-                    child: BethelEmptyState(
-                      icon: Icons.error_outline_rounded,
-                      title: 'Couldn’t load the prayer wall',
-                      message: 'Check your connection and try again. You can still send a request.',
-                      action: OutlinedButton(onPressed: _reload, child: const Text('Try again')),
-                    ),
-                  );
-                }
-                final wall = snap.data ?? const <PrayerRequest>[];
-                if (wall.isEmpty) {
-                  return SliverToBoxAdapter(
-                    child: BethelEmptyState(
-                      icon: Icons.favorite_border_rounded,
-                      title: 'The wall is quiet right now',
-                      message: !AppConfig.isDemo && !AppConfig.isFirebase
-                          ? 'Requests the church shares will appear here once the church server supports listing them.'
-                          : 'Requests the church shares will appear here. Yours can be the first.',
-                    ),
-                  );
-                }
-                return SliverPadding(
-                  // Room for the Request prayer button.
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 104),
-                  sliver: SliverList.builder(itemCount: wall.length, itemBuilder: (_, i) => PrayerCard(prayer: wall[i])),
-                );
-              },
-            ),
-          ]),
+                if (snap.connectionState != ConnectionState.done)
+                  const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator()))
+                else if (snap.hasError)
+                  BethelEmptyState(
+                    icon: Icons.error_outline_rounded,
+                    title: 'Couldn’t load the prayer wall',
+                    message: 'Check your connection and try again. You can still send a request.',
+                    action: OutlinedButton(onPressed: _reload, child: const Text('Try again')),
+                  )
+                else if (list.isEmpty)
+                  BethelEmptyState(
+                    icon: Icons.favorite_border_rounded,
+                    title: _mine ? 'You haven’t shared a request yet' : 'The wall is quiet right now',
+                    message: !AppConfig.isDemo && !AppConfig.isFirebase
+                        ? 'Requests the church shares will appear here once the church server supports listing them.'
+                        : 'Requests the church shares will appear here. Yours can be the first.',
+                  )
+                else
+                  for (final p in list) PrayerCard(prayer: p),
+              ]);
+            },
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -195,19 +180,21 @@ class PrayerCard extends StatelessWidget {
 
 /// "How can we pray for you?" sheet: category, request, share on the wall, then a sent state.
 /// Members send under their account; guests add a name and a way to reach them.
-class PrayerRequestSheet extends StatefulWidget {
-  const PrayerRequestSheet({super.key});
+/// "How can we pray for you?": the request form first, with a small link to the wall.
+class PrayerRequestScreen extends StatefulWidget {
+  const PrayerRequestScreen({super.key});
 
   @override
-  State<PrayerRequestSheet> createState() => _PrayerRequestSheetState();
+  State<PrayerRequestScreen> createState() => _PrayerRequestScreenState();
 }
 
-class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
+class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
   final _request = TextEditingController();
   final _name = TextEditingController();
   final _contact = TextEditingController();
   String _category = prayerCategories.first;
   bool _share = true;
+  bool _showName = true;
   bool _busy = false;
   bool _sent = false;
   String? _requestError;
@@ -236,7 +223,7 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
     try {
       final contact = _contact.text.trim();
       await AppScope.read(context).repo.submitPrayer(
-            name: user?.name ?? _name.text.trim(),
+            name: _showName ? (user?.name ?? _name.text.trim()) : 'Anonymous',
             email: user?.email ?? (contact.contains('@') ? contact : ''),
             phone: user?.phone ?? (contact.contains('@') ? '' : contact),
             request: _request.text.trim(),
@@ -255,12 +242,10 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final user = AppScope.of(context).user;
-    return AnimatedSize(
-      duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 240),
-      curve: Curves.easeOutCubic,
-      alignment: Alignment.topCenter,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+    return Scaffold(
+      appBar: AppBar(title: Text(_sent ? '' : 'Request prayer')),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.fromLTRB(24, 4, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
         child: _sent ? _sentView(t, user) : _form(t, user),
       ),
     );
@@ -269,7 +254,7 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
   Widget _sentView(ThemeData t, UserProfile? user) {
     final who = _firstName(user?.name ?? _name.text);
     final where = _share
-        ? (who.isEmpty ? 'It’s on the prayer wall.' : 'It’s on the wall as $who.')
+        ? (!_showName || who.isEmpty ? 'It’s on the prayer wall, without your name.' : 'It’s on the wall as $who.')
         : 'It stays private with the prayer team.';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 8),
@@ -282,12 +267,17 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
         ),
       ),
       const SizedBox(height: 20),
-      Text('Request sent', textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
+      Text('We’re praying with you', textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
       const SizedBox(height: 8),
       Text('Our prayer team will be praying with you this week. $where',
           textAlign: TextAlign.center, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
       const SizedBox(height: 24),
-      FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Done')),
+      if (_share) ...[
+        FilledButton(onPressed: () => openPrayerWall(context, replace: true), child: const Text('See the prayer wall')),
+        const SizedBox(height: 10),
+        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+      ] else
+        FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
     ]);
   }
 
@@ -353,6 +343,18 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(user == null ? 'Show my name' : 'Post as ${_firstName(user.name)}', style: t.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text('Turn off to post anonymously. The prayer team still knows it’s you.', style: t.textTheme.bodySmall),
+          ]),
+        ),
+        const SizedBox(width: 16),
+        Switch(value: _showName, onChanged: _busy ? null : (v) => setState(() => _showName = v)),
+      ]),
+      const SizedBox(height: 16),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('Share on the prayer wall', style: t.textTheme.titleSmall),
             const SizedBox(height: 4),
             Text('Only your first name is shown. Turn off to keep it private with the prayer team.', style: t.textTheme.bodySmall),
@@ -379,7 +381,30 @@ class _PrayerRequestSheetState extends State<PrayerRequestSheet> {
                 const SizedBox(width: 12),
                 const Text('Sending'),
               ])
-            : const Text('Send request'),
+            : const Text('Send prayer request'),
+      ),
+      const SizedBox(height: 24),
+      Material(
+        color: tk.raised,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => openPrayerWall(context),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(children: [
+              Icon(Icons.favorite_border_rounded, color: t.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('See the prayer wall', style: t.textTheme.titleSmall),
+                  Text('Pray for others in the church', style: t.textTheme.bodySmall),
+                ]),
+              ),
+              Icon(Icons.chevron_right_rounded, color: t.colorScheme.onSurfaceVariant),
+            ]),
+          ),
+        ),
       ),
     ]);
   }

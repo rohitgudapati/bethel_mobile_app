@@ -47,6 +47,7 @@ void main() {
       HomeSection.trivia,
       HomeSection.planToday,
       HomeSection.thisWeek,
+      HomeSection.needPrayer,
       HomeSection.playlists,
       HomeSection.leaderboard,
     ]);
@@ -54,7 +55,7 @@ void main() {
 
   test('weekday evening, everything done: done row at the bottom', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 9, 21), triviaTotal: 5, triviaDone: 5, plan: PlanStatus.done));
-    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.playlists, HomeSection.leaderboard, HomeSection.doneToday]);
+    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.needPrayer, HomeSection.playlists, HomeSection.leaderboard, HomeSection.doneToday]);
   });
 
   test('event today and behind on reading', () {
@@ -73,6 +74,25 @@ void main() {
   test('a plan that starts later sits with the browse sections', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), plan: PlanStatus.waiting));
     expect(o.indexOf(HomeSection.planToday), greaterThan(o.indexOf(HomeSection.playlists)));
+  });
+
+  group('Bible study on Zoom (Wednesday 7:30 PM)', () {
+    final start = DateTime(2026, 12, 9, 19, 30);
+    test('Wednesday morning: “Bible study tonight” under the verse', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), onlineStart: start, triviaTotal: 5));
+      expect(o.take(3), [HomeSection.verse, HomeSection.onlineToday, HomeSection.trivia]);
+    });
+    test('from 7:00 PM: “Join on Zoom” goes first', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 19, 0), onlineStart: start));
+      expect(o.first, HomeSection.joinOnline);
+      expect(o, isNot(contains(HomeSection.onlineToday)));
+    });
+    test('during the study it stays first, until 9:00 PM', () {
+      expect(order(HomeSignals(now: DateTime(2026, 12, 9, 20, 45), onlineStart: start)).first, HomeSection.joinOnline);
+      final after = order(HomeSignals(now: DateTime(2026, 12, 9, 21, 5), onlineStart: start));
+      expect(after, isNot(contains(HomeSection.joinOnline)));
+      expect(after, isNot(contains(HomeSection.onlineToday)));
+    });
   });
 
   test('no trivia published: no trivia card', () {

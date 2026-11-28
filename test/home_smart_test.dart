@@ -22,6 +22,9 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
+    // Home's data arrives after a short (fake) delay.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
     FlutterError.onError = previous;
     expect(errors, isEmpty, reason: errors.join('\n---\n'));
     final keys = find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('home-'));
@@ -77,5 +80,17 @@ void main() {
     expect(o.indexOf('thisWeek'), lessThan(o.indexOf('playlists')));
     expect(o, contains('leaderboard'));
     expect(o.last, 'planStart', reason: 'no reading plan yet');
+  });
+
+  testWidgets('Wednesday 7:15 PM: “Join on Zoom” for Bible study comes first', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 19, 15));
+    expect(o.first, 'joinOnline');
+    expect(find.text('Tap here to join on Zoom'), findsOneWidget);
+  });
+
+  testWidgets('Wednesday morning: “Bible study tonight” right under the verse', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 9));
+    expect(o.take(2), ['verse', 'onlineToday']);
+    expect(find.text('Bible Study tonight at 7:30 PM'), findsOneWidget);
   });
 }

@@ -32,6 +32,15 @@ const churchServices = <ChurchService>[
     icon: IconDataRef.bible,
   ),
   ChurchService(
+    id: 6,
+    name: 'Bible Study',
+    schedule: 'Every Wednesday · 7:30 PM',
+    description: 'An hour in the Word together, online. Join on Zoom from anywhere: bring your Bible and your questions.',
+    image: 'assets/church/sanctuary.jpg',
+    icon: IconDataRef.bible,
+    joinUrl: 'https://zoom.us/join',
+  ),
+  ChurchService(
     id: 4,
     name: 'Sister\'s Meeting',
     schedule: 'Every other Sunday',
