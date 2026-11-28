@@ -53,7 +53,10 @@ void main() {
         await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
       }
     }
-    expect(find.text('Prayer'), findsWidgets, reason: 'prayer lives in More now');
+    // Guests see where the church is first; prayer lives in More now.
+    expect(find.text('Visit us'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Prayer'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Visit us'), -300, scrollable: find.byType(Scrollable).last);
     // More: Our elders
     await tester.scrollUntilVisible(find.text('Bro. Moses Polugari'), 300, scrollable: find.byType(Scrollable).last);
     expect(find.text('Our elders'), findsOneWidget);
