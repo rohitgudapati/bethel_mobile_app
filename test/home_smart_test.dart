@@ -45,8 +45,13 @@ void main() {
   });
 
   testWidgets('Sunday 7 PM: replay right under the verse', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 6, 19));
+    final o = await homeOrder(tester, DateTime(2026, 12, 13, 19));
     expect(o.take(2), ['verse', 'replay']);
+  });
+
+  testWidgets('Sunday 7 PM during Special Meetings: the event comes before the replay', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 6, 19));
+    expect(o.take(3), ['verse', 'eventToday', 'replay']);
   });
 
   testWidgets('Monday morning: Sunday’s replay is still up, then last week’s winners', (tester) async {
