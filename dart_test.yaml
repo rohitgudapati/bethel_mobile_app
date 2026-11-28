@@ -1,0 +1,2 @@
+# A stuck test fails after two minutes instead of holding up the build.
+timeout: 2m
