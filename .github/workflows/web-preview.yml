@@ -40,11 +40,12 @@ jobs:
           cat analyze.txt
 
       - name: Test
+        timeout-minutes: 15
         run: |
           set +e
-          flutter test > test.txt 2>&1
-          echo "exit code: $?" >> test.txt
-          cat test.txt
+          # Each test's name goes to the log as it runs, so a stuck test is easy to spot.
+          flutter test --reporter expanded 2>&1 | tee test.txt
+          echo "exit code: ${PIPESTATUS[0]}" >> test.txt
 
       - name: Build web
         run: |
