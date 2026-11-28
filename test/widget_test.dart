@@ -44,7 +44,14 @@ void main() {
     });
     for (final tab in ['Songs', 'Watch', 'Bible', 'More']) {
       await tester.tap(find.text(tab).last);
-      await tester.pumpAndSettle();
+      if (tab == 'Bible') {
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('John 3'), findsWidgets, reason: 'the Bible tab opens at John 3');
+      } else {
+        await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
+      }
     }
     expect(find.text('Prayer'), findsWidgets, reason: 'prayer lives in More now');
     // More: Our elders
