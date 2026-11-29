@@ -1,0 +1,82 @@
+00:00 +0: loading /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart
+00:00 +0: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:00 +1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +3: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +4: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +5: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +6: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +7: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:01 +8: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:02 +9: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:02 +10: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:02 +11: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:02 +12: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +13: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +14: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +15: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +16: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +17: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:03 +18: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book: search by number, open lyrics, save
+00:03 +19: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: Songs of Zion: find song 500 by number and read it in Telugu and English
+00:03 +19 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: sign up with a phone number and a texted code
+00:04 +20 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: the built-in verse changes every day and repeats the same verse for everyone
+00:04 +21 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: next Sunday service is the coming Sunday at 3:00 PM
+00:04 +22 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: banner says LIVE only while streaming
+00:04 +23 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +24 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +25 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +26 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +27 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +28 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +29 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +30 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +31 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +32 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +33 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +34 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +35 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +36 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:04 +37 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/plan_test.dart: set up a 3-month plan starting today, then finish the day
+00:06 +38 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: bundled texts line up: 66 books, same chapters and verses
+00:06 +39 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +40 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +41 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +42 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +43 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +44 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +45 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +46 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +47 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +48 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +49 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +50 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +51 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +52 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +53 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +54 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +55 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +56 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +57 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +58 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:06 +59 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:07 +60 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+00:08 +61 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: verse of the day: English first, swipe or tap for Telugu
+00:08 +62 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: filter by speaker, date range, book and words
+00:08 +63 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: sermon notes become notes with the speaker and date; clearing removes them
+00:08 +64 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: write a note with a speaker and passage, then filter by speaker
+00:10 +65 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion has all 24 topics, back to back from song 1
+00:10 +66 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: the demo schedule is the real one
+00:10 +67 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Add to calendar: a Google Calendar link pinned to Central time
+00:10 +68 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are one book: one wide card
+00:10 +69 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are two books: two large covers side by side
+00:10 +70 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are three or more: smaller covers in a row you swipe
+00:10 +71 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: leaderboard podium: 2 · 1 · 3 in the warm colours, then your row
+00:10 +72 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: This week tiles: TODAY and ZOOM pills, weekday, and the event date block
+00:10 +73 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:11 +74 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: service page: next time, Remind me, Add to calendar; no request form
+00:11 +75 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: online service page: Join on Zoom, no directions
+00:11 +76 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: More: profile card, then Edit profile saves the name and leaderboard choice
+00:12 +77 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Edit profile: Delete my account asks first, then signs out
+00:12 +78 ~1: All tests passed!
+exit code: 0
