@@ -411,7 +411,7 @@ class MockRepository implements BethelRepository {
       ),
       ChurchEvent(
         id: 2,
-        title: 'Prayer Meeting',
+        title: 'Church Prayer Meeting',
         date: nextFriday,
         time: '7:30 PM',
         venue: AppConfig.churchName,
@@ -420,20 +420,10 @@ class MockRepository implements BethelRepository {
         category: 'Prayer',
       ),
       ChurchEvent(
-        id: 3,
-        title: 'Youth Meeting',
-        date: _nextSunday,
-        time: '6:30 PM',
-        venue: AppConfig.churchName,
-        description: 'Practical teaching, small group discussions and mentorship for young people.',
-        image: 'assets/picture2.png',
-        category: 'Youth',
-      ),
-      ChurchEvent(
         id: 4,
         title: 'All Night Prayer',
         date: firstFriday,
-        time: 'All night',
+        time: '10:00 PM',
         venue: AppConfig.churchName,
         description: 'Extended time in God\'s presence: corporate intercession and worship, fellowship and renewal.',
         image: 'assets/church/building.jpg',
@@ -451,6 +441,17 @@ class MockRepository implements BethelRepository {
           speakers: const ['Bro. Samuel Raju'],
           category: 'Special',
         ),
+      // Sample only (not real data): something for "Coming up" after this week.
+      ChurchEvent(
+        id: 30,
+        title: 'Christmas Service',
+        date: DateTime(_now.year, 12, 25).isBefore(_day(0)) ? DateTime(_now.year + 1, 12, 25) : DateTime(_now.year, 12, 25),
+        time: '6:00 PM',
+        venue: AppConfig.churchName,
+        description: 'Carols, the Christmas story and a meal together. Bring your family and friends.',
+        image: 'assets/church/building.jpg',
+        category: 'Special',
+      ),
     ]..sort((a, b) => a.date.compareTo(b.date)));
   }
 
@@ -1074,7 +1075,7 @@ class MockRepository implements BethelRepository {
   Future<List<NotificationItem>> notifications() {
     final now = DateTime.now();
     return _delay([
-      NotificationItem(id: 1, title: 'Prayer Meeting is tomorrow', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
+      NotificationItem(id: 1, title: 'Church Prayer Meeting is tomorrow', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
       NotificationItem(id: 2, title: 'New message: Peace That Guards Your Heart', detail: 'Associate Pastor', at: now.subtract(const Duration(hours: 3)), kind: 'sermon'),
       NotificationItem(id: 3, title: '12 people prayed for your request', detail: 'Prayer wall', at: now.subtract(const Duration(days: 2)), kind: 'prayer'),
       NotificationItem(id: 4, title: 'Day 3 of your reading plan is ready', detail: 'Peace and Strength', at: now.subtract(const Duration(days: 2)), kind: 'reading'),

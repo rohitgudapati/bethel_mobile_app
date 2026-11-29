@@ -27,6 +27,12 @@ class BethelColors {
   static const muted = Color(0xFF5F6058); // secondary text on Ivory (5.6:1)
   static const rose = Color(0xFFA4553F); // errors and the live dot
 
+  // Version 6 · Premium ("Bethel warm"): flat blocks of forest, brown and brass.
+  static const brown = Color(0xFF5A4628); // trivia card, in-person service tiles
+  static const verseInk = Color(0xFF2E2414); // text on the gold verse card
+  static const verseLabel = Color(0xFF6B5532); // labels on the gold verse card
+  static const liveRed = Color(0xFFB3261E); // the LIVE badge
+
   static const sage = Color(0xFF9FC1B6); // Forest's partner in dark mode: links, selected tabs
   static const nightBg = Color(0xFF111413);
   static const nightSurface = Color(0xFF1A1E1C);
@@ -280,7 +286,7 @@ class BethelTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          minimumSize: WidgetStateProperty.all(const Size(0, 52)),
+          minimumSize: WidgetStateProperty.all(const Size(0, 48)),
           shape: pressScale,
           elevation: WidgetStateProperty.all(0),
           backgroundColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.disabled)
@@ -295,7 +301,7 @@ class BethelTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: ButtonStyle(
-          minimumSize: WidgetStateProperty.all(const Size(0, 52)),
+          minimumSize: WidgetStateProperty.all(const Size(0, 48)),
           shape: pressScale,
           side: WidgetStateProperty.all(BorderSide(color: tokens.hairline)),
           foregroundColor: WidgetStateProperty.all(scheme.primary),
