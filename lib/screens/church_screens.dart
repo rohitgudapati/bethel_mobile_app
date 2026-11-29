@@ -5,6 +5,7 @@ import '../app/calendar.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
+import '../bible/bible_text.dart';
 import '../data/models.dart';
 import '../home/schedule.dart';
 import '../notifications/notification_service.dart';
@@ -451,15 +452,31 @@ class _VerseRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(ref.isEmpty ? day : '$day · $ref', style: t.textTheme.bodySmall),
-            if ((verse.text ?? '').trim().isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(verse.text!.trim(), maxLines: 4, overflow: TextOverflow.ellipsis, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, height: 1.4)),
-            ],
+            // The list stores references only: the words come from the bundled KJV.
+            FutureBuilder<String?>(
+              future: (verse.text ?? '').trim().isNotEmpty
+                  ? Future.value(verse.text!.trim())
+                  : (parseBibleRef(ref) == null ? Future.value(null) : biblePassage(BibleVersion.kjv, parseBibleRef(ref)!).catchError((_) => null)),
+              builder: (context, snap) => (snap.data ?? '').isEmpty
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(snap.data!,
+                          maxLines: 4,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w400, height: 1.4)),
+                    ),
+            ),
           ]),
         ),
         IconButton(
           tooltip: 'Share verse',
-          onPressed: () => shareVerse(context, verse),
+          onPressed: () async {
+            var text = verse.text;
+            final r = parseBibleRef(ref);
+            if ((text ?? '').trim().isEmpty && r != null) text = await biblePassage(BibleVersion.kjv, r);
+            if (context.mounted) await shareVerse(context, verse, text: text);
+          },
           icon: Icon(Icons.ios_share_rounded, size: 20, color: t.colorScheme.onSurfaceVariant),
         ),
       ]),

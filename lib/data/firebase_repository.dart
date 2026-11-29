@@ -319,9 +319,24 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  /// The last 30 days, newest first: the verse a pastor set for that day, otherwise the list's verse.
   Future<List<DailyVerse>> verseArchive() async {
-    final q = await _db.collection('verses').orderBy('date', descending: true).limit(30).get();
-    return q.docs.map(_verse).where((v) => v.image != null && v.image!.isNotEmpty).toList();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final from = today.subtract(const Duration(days: 29));
+    final q = await _db
+        .collection('verses')
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('date', isLessThan: Timestamp.fromDate(today.add(const Duration(days: 1))))
+        .get();
+    final set = {for (final v in q.docs.map(_verse)) DateTime(v.date.year, v.date.month, v.date.day): v};
+    return [
+      for (var i = 0; i < 30; i++)
+        () {
+          final day = today.subtract(Duration(days: i));
+          return set[day] ?? builtInVerse(day);
+        }(),
+    ];
   }
 
   @override
