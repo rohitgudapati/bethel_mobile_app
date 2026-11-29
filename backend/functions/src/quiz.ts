@@ -163,6 +163,14 @@ export const QUESTIONS_PER_DAY = 5;
 /** Warn the admins when fewer unused questions than this remain (60 days of five). */
 export const LOW_STOCK = 60 * QUESTIONS_PER_DAY;
 
+/** Three different members reporting a question takes it out of use. */
+export const REPORTS_TO_FLAG = 3;
+
+/** After 50 answers, fewer than 5% right usually means the marked answer is wrong. */
+export function shouldFlagLowScore(answered: number, right: number): boolean {
+  return answered >= 50 && right / answered < 0.05;
+}
+
 /** Lower case, letters and digits only: two questions with the same text are the same question. */
 export function normalize(text: string): string {
   return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim();

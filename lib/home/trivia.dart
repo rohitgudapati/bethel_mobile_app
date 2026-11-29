@@ -139,6 +139,37 @@ class _TriviaScreenState extends State<TriviaScreen> {
   late int _index = widget.quiz.nextIndex ?? 0;
   int? _checking;
 
+  /// Questions this member reported today (by index).
+  final Set<int> _reported = {};
+
+  Future<void> _report(int index) async {
+    const reasons = ['The answer looks wrong', 'The question is unclear', 'Something else'];
+    final reason = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Report this question', style: Theme.of(ctx).textTheme.titleLarge),
+            const SizedBox(height: 4),
+            Text('If 3 people report it, we stop using it and check it.', style: Theme.of(ctx).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            for (final r in reasons) HairlineRow(title: r, showChevron: false, onTap: () => Navigator.pop(ctx, r)),
+          ]),
+        ),
+      ),
+    );
+    if (reason == null || !mounted) return;
+    try {
+      await AppScope.read(context).repo.reportQuestion(_quiz, index, reason);
+      if (!mounted) return;
+      setState(() => _reported.add(index));
+      showBethelToast(context, 'Thanks. We’ll check this question.');
+    } catch (_) {
+      if (mounted) showBethelToast(context, 'Couldn’t send the report. Try again.', icon: Icons.error_outline_rounded);
+    }
+  }
+
   Future<void> _answer(int choice) async {
     if (_quiz.answers.containsKey(_index) || _checking != null) return;
     HapticFeedback.lightImpact();
@@ -246,6 +277,14 @@ class _TriviaScreenState extends State<TriviaScreen> {
           onPressed: _next,
           child: Text(_quiz.nextIndex == null ? 'See your score' : 'Next question'),
         ),
+        if (a.correct != null)
+          Align(
+            child: TextButton.icon(
+              onPressed: _reported.contains(_index) ? null : () => _report(_index),
+              icon: Icon(_reported.contains(_index) ? Icons.check_rounded : Icons.flag_outlined, size: 18),
+              label: Text(_reported.contains(_index) ? 'Reported' : 'Report this question'),
+            ),
+          ),
       ],
     ];
   }

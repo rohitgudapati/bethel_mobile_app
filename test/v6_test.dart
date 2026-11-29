@@ -6,6 +6,7 @@ import 'package:bethelprayerhouse/data/church_content.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/home/home_sections.dart';
+import 'package:bethelprayerhouse/home/trivia.dart';
 import 'package:bethelprayerhouse/home/v6_home.dart';
 import 'package:bethelprayerhouse/main.dart';
 import 'package:bethelprayerhouse/screens/church_screens.dart';
@@ -128,6 +129,29 @@ void main() {
     expect(find.text('04'), findsOneWidget);
     expect(find.text('DEC'), findsOneWidget);
     expect(find.text('10:00 PM'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trivia: after answering, Report this question sends a report once', (tester) async {
+    phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
+    late DailyQuiz quiz;
+    await tester.runAsync(() async => quiz = (await repo.dailyQuiz())!);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: TriviaScreen(quiz: quiz))));
+    await tester.pumpAndSettle();
+    expect(find.text('Report this question'), findsNothing, reason: 'only after answering');
+    await tester.tap(find.text(quiz.items.first.choices.first));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Report this question'));
+    await tester.tap(find.text('Report this question'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The answer looks wrong'));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(repo.reports, ['${quiz.date}#0: The answer looks wrong']);
+    expect(find.text('Reported'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

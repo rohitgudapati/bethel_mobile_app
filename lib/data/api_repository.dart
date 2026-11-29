@@ -414,6 +414,9 @@ class ApiRepository implements BethelRepository {
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) => _fallback.answerQuiz(quiz, index, choice);
 
   @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) => _fallback.reportQuestion(quiz, index, reason);
+
+  @override
   Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) => _fallback.leaderboard(limit: limit, lastWeek: lastWeek);
 
   @override
