@@ -9,7 +9,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
-import { LOW_STOCK, QUESTIONS_PER_DAY, addDays, centralDateKey, centralDayBounds, nextStreak, pickDaily, points, seedQuestions, weekKey } from './quiz';
+import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, nextStreak, pickDaily, points, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
 import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
@@ -202,6 +202,7 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
   }
 
   const week = weekKey(a.date);
+  const questionDocId = (key as { ids?: string[] }).ids?.[a.index];
   await db.runTransaction(async (tx) => {
     const progressRef = db.collection('quizProgress').doc(`${a.date}_${a.uid}`);
     const streakRef = db.collection('quizStreaks').doc(a.uid);
@@ -237,6 +238,47 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       { merge: true },
     );
   });
+
+  // Almost nobody right after many answers often means the marked answer is wrong: flag it.
+  if (questionDocId) {
+    const stats = (await db.doc(`quizStats/${a.date}`).get()).data() as { answered?: Record<string, number>; right?: Record<string, number> } | undefined;
+    const answered = stats?.answered?.[a.index] ?? 0;
+    const right = stats?.right?.[a.index] ?? 0;
+    if (shouldFlagLowScore(answered, right)) await flagQuestion(questionDocId, `Only ${right} of ${answered} got it right`);
+  }
+});
+
+/** Takes a question out of use (it will never be picked again) and tells the admins why. */
+async function flagQuestion(id: string, reason: string) {
+  const db = getFirestore();
+  const ref = db.collection('questionBank').doc(id);
+  const snap = await ref.get();
+  if (!snap.exists || snap.get('status') === 'reported') return;
+  await ref.update({ status: 'reported', reportedReason: reason, reportedAt: FieldValue.serverTimestamp() });
+  await db.doc(`adminAlerts/question_${id}`).set({
+    kind: 'question',
+    questionId: id,
+    q: snap.get('q'),
+    ref: snap.get('ref'),
+    reason,
+    message: `Trivia question taken out of use: ${reason}. Please check it against ${snap.get('ref')}.`,
+    at: FieldValue.serverTimestamp(),
+  });
+  logger.warn('Trivia question flagged', { id, reason });
+}
+
+/** "Report this question": counts reports; at 3 different members the question is flagged. */
+export const onQuizReport = onDocumentCreated('quizReports/{id}', async (event) => {
+  const r = event.data?.data() as { uid: string; date: string; index: number; reason?: string } | undefined;
+  if (!r) return;
+  const db = getFirestore();
+  const key = (await db.doc(`quizKeys/${r.date}`).get()).data() as { ids?: string[] } | undefined;
+  const id = key?.ids?.[r.index];
+  if (!id) return;
+  const ref = db.collection('questionBank').doc(id);
+  await ref.set({ reports: FieldValue.increment(1) }, { merge: true });
+  const reports = Number((await ref.get()).get('reports') ?? 0);
+  if (reports >= REPORTS_TO_FLAG) await flagQuestion(id, `${reports} members reported it`);
 });
 
 // users/{uid} changed (Edit profile): keep this week's leaderboard row in step. A new name

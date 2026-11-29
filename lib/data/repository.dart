@@ -99,6 +99,10 @@ abstract class BethelRepository {
   /// Answers question [index] of [quiz]; completes once the server has checked it.
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice);
 
+  /// "Report this question" after answering it. Three members reporting the same question
+  /// take it out of use on the server.
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason);
+
   /// This week's leaderboard, or last week's final standings.
   Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false});
   Future<PrayerRequest> submitPrayer({

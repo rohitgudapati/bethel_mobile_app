@@ -967,6 +967,15 @@ class MockRepository implements BethelRepository {
     ));
   }
 
+  /// Reports sent in the demo, as "date#index: reason".
+  final List<String> reports = [];
+
+  @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) {
+    reports.add('${quiz.date}#$index: $reason');
+    return _delay(null);
+  }
+
   @override
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) {
     final q = _demoQuiz[_todaysPicks(appNow())[index]];

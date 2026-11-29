@@ -832,6 +832,18 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) async {
+    final uid = await _uid();
+    // One report per member per question (the document id makes a second one a no-op).
+    await _db.doc('quizReports/${quiz.date}_${uid}_$index').set({
+      'uid': uid,
+      'date': quiz.date,
+      'index': index,
+      'reason': reason.length > 300 ? reason.substring(0, 300) : reason,
+    });
+  }
+
+  @override
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) async {
     final uid = await _uid();
     final ref = _db.doc('quizAnswers/${quiz.date}_${uid}_$index');
