@@ -9,6 +9,7 @@ import '../data/models.dart';
 import '../songs/catalog.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
+import '../home/v6_home.dart' show RingsPainter;
 
 /// Songs tab: the newest album, the song books, albums, and search by title, lyrics or number.
 class SongsScreen extends StatefulWidget {
@@ -385,107 +386,111 @@ TextStyle? _titleStyle(BuildContext context, String title, {double? size}) {
   return base?.copyWith(fontFamily: BethelFonts.telugu, fontWeight: FontWeight.w400, fontSize: size ?? BethelType.lead, height: 1.4);
 }
 
-/// Song books, sized to how many there are: one wide card; two large covers side by side;
-/// three or more as smaller covers in a row you swipe (in the order the church sets).
+/// Song books, sized to how many there are: one wide tile; two large tiles side by side;
+/// three or more as smaller tiles in a row you swipe (in the order the church sets).
+/// Each tile matches Home's This week tiles: the language in spaced capitals, a big song
+/// count, the title (Telugu for Songs of Zion), a divider, and a round arrow.
 class SongBookCovers extends StatelessWidget {
   const SongBookCovers({super.key, required this.books, required this.onOpen});
   final List<SongBook> books;
   final ValueChanged<SongBook> onOpen;
 
-  static const _colors = [BethelColors.ink, BethelColors.forest, BethelColors.brown, Color(0xFF2F3B37)];
+  /// Forest (with rings), brown, ink, deep green (with rings), then round again.
+  static const _colors = [BethelColors.forest, BethelColors.brown, BethelColors.ink, Color(0xFF2F3B37)];
+  static const _rings = [true, false, false, true];
 
   static bool _zion(SongBook b) => b.album.title == 'Songs of Zion';
 
-  Widget _coverTitle(SongBook b, double size) => Text(
-        _zion(b) ? 'సీయోను గీతములు' : b.album.title,
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: _zion(b)
-            ? TextStyle(fontFamily: BethelFonts.telugu, fontSize: size, height: 1.35, color: BethelColors.ivory)
-            : TextStyle(fontFamily: BethelFonts.display, fontSize: size + 2, height: 1.2, color: BethelColors.ivory),
-      );
-
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    String count(SongBook b) => '${b.songs.length} songs';
-    if (books.length == 1) {
-      final b = books.first;
-      return Pressable(
-        semanticLabel: '${b.album.title}, ${count(b)}',
-        onTap: () => onOpen(b),
-        child: Container(
-          height: 170,
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: _colors[0], borderRadius: BorderRadius.circular(22)),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-              child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _coverTitle(b, 24),
-                Text('${b.album.title} · ${count(b)}', style: const TextStyle(fontSize: 13, color: Color(0xB3F5F2EB))),
-              ]),
-            ),
-            const Icon(Icons.arrow_forward_rounded, color: BethelColors.ivory),
-          ]),
-        ),
-      );
-    }
+    if (books.length == 1) return _BookTile(book: books.first, index: 0, height: 200, onOpen: onOpen);
     if (books.length == 2) {
       return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        for (var i = 0; i < 2; i++) ...[
-          if (i > 0) const SizedBox(width: 14),
-          Expanded(
-            child: Pressable(
-              semanticLabel: '${books[i].album.title}, ${count(books[i])}',
-              onTap: () => onOpen(books[i]),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  height: 200,
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  alignment: Alignment.bottomLeft,
-                  decoration: BoxDecoration(color: _colors[i % _colors.length], borderRadius: BorderRadius.circular(22)),
-                  child: ExcludeSemantics(child: _coverTitle(books[i], 22)),
-                ),
-                const SizedBox(height: 10),
-                Text(books[i].album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                Text('${count(books[i])}${books[i].album.language.isEmpty ? '' : ' · ${books[i].album.language}'}', style: t.textTheme.bodySmall),
-              ]),
-            ),
-          ),
-        ],
+        Expanded(child: _BookTile(book: books[0], index: 0, height: 230, onOpen: onOpen)),
+        const SizedBox(width: 14),
+        Expanded(child: _BookTile(book: books[1], index: 1, height: 230, onOpen: onOpen)),
       ]);
     }
     return SizedBox(
-      height: 170 + 8 + 44,
+      height: 200,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         clipBehavior: Clip.none,
         itemCount: books.length,
         separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (_, i) {
-          final b = books[i];
-          return Pressable(
-            semanticLabel: '${b.album.title}, ${count(b)}',
-            onTap: () => onOpen(b),
-            child: SizedBox(
-              width: 140,
+        itemBuilder: (_, i) => SizedBox(width: 140, child: _BookTile(book: books[i], index: i, height: 200, small: true, onOpen: onOpen)),
+      ),
+    );
+  }
+}
+
+class _BookTile extends StatelessWidget {
+  const _BookTile({required this.book, required this.index, required this.height, required this.onOpen, this.small = false});
+  final SongBook book;
+  final int index;
+  final double height;
+  final bool small;
+  final ValueChanged<SongBook> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final zion = SongBookCovers._zion(book);
+    final i = index % SongBookCovers._colors.length;
+    final caps = TextStyle(
+        fontSize: small ? 10 : 11, fontWeight: FontWeight.w600, letterSpacing: small ? 1.8 : 2.4, color: BethelColors.brassLight);
+    final lang = book.album.language.isEmpty ? 'SONG BOOK' : book.album.language.toUpperCase();
+    final title = zion ? 'సీయోను గీతములు' : book.album.title;
+    return Pressable(
+      semanticLabel: '${book.album.title}, ${book.songs.length} songs${book.album.language.isEmpty ? '' : ', ${book.album.language}'}',
+      onTap: () => onOpen(book),
+      child: Container(
+        height: height,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: SongBookCovers._colors[i], borderRadius: BorderRadius.circular(small ? 20 : 24)),
+        child: Stack(children: [
+          if (SongBookCovers._rings[i]) const Positioned(right: -40, top: -30, child: CustomPaint(size: Size(150, 150), painter: RingsPainter())),
+          Padding(
+            padding: EdgeInsets.all(small ? 16 : 18),
+            child: ExcludeSemantics(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Container(
-                  height: 170,
-                  width: 140,
-                  padding: const EdgeInsets.all(16),
-                  alignment: Alignment.bottomLeft,
-                  decoration: BoxDecoration(color: _colors[i % _colors.length], borderRadius: BorderRadius.circular(20)),
-                  child: ExcludeSemantics(child: _coverTitle(b, 18)),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(child: Padding(padding: const EdgeInsets.only(top: 4), child: Text(lang, maxLines: 1, overflow: TextOverflow.clip, style: caps))),
+                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Text('${book.songs.length}',
+                        style: TextStyle(fontFamily: BethelFonts.display, fontSize: small ? 28 : 34, height: 1, color: BethelColors.brassLight)),
+                    const SizedBox(height: 2),
+                    Text('SONGS', style: caps.copyWith(fontSize: 10, letterSpacing: 1.8)),
+                  ]),
+                ]),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text(title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: zion
+                            ? TextStyle(fontFamily: BethelFonts.telugu, fontSize: small ? 18 : 22, height: 1.35, color: BethelColors.ivory)
+                            : TextStyle(fontFamily: BethelFonts.display, fontSize: small ? 19 : 24, height: 1.15, color: BethelColors.ivory)),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(b.album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                Text(count(b), style: t.textTheme.bodySmall),
+                Container(height: 1, margin: EdgeInsets.only(top: small ? 10 : 12, bottom: small ? 8 : 10), color: const Color(0x2EF5F2EB)),
+                Row(children: [
+                  Expanded(
+                    child: Text(zion ? 'Songs of Zion' : 'Open the book',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xD9F5F2EB))),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(color: Color(0x1FF5F2EB), shape: BoxShape.circle),
+                    child: const Icon(Icons.arrow_forward_rounded, size: 16, color: BethelColors.ivory),
+                  ),
+                ]),
               ]),
             ),
-          );
-        },
+          ),
+        ]),
       ),
     );
   }

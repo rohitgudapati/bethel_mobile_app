@@ -404,7 +404,7 @@ class WeekTiles extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(color: event ? BethelColors.brown : BethelColors.forest, borderRadius: BorderRadius.circular(24)),
         child: Stack(children: [
-          if (!event) const Positioned(right: -40, top: -30, child: CustomPaint(size: Size(150, 150), painter: _RingsPainter())),
+          if (!event) const Positioned(right: -40, top: -30, child: CustomPaint(size: Size(150, 150), painter: RingsPainter())),
           if (event)
             Positioned(
               right: 18,
@@ -462,9 +462,9 @@ class WeekTiles extends StatelessWidget {
   }
 }
 
-/// Faint concentric rings in the corner of a forest tile.
-class _RingsPainter extends CustomPainter {
-  const _RingsPainter();
+/// Faint concentric rings in the corner of a forest tile (Home's This week tiles, song books).
+class RingsPainter extends CustomPainter {
+  const RingsPainter();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -479,7 +479,7 @@ class _RingsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingsPainter old) => false;
+  bool shouldRepaint(RingsPainter old) => false;
 }
 
 /// The first event after this week's 7 days, for "Coming up". Regular services are left out.
