@@ -145,7 +145,7 @@ class _MoreScreenState extends State<MoreScreen> {
             FutureBuilder<Leaderboard?>(
               future: _board,
               builder: (context, board) => ProfileCard(
-                user: user!,
+                user: user,
                 streak: board.data?.me?.streak ?? 0,
                 rank: board.data?.myRank,
                 saved: state.savedSongs.length,

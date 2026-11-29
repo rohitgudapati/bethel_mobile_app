@@ -283,6 +283,9 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Version 6: the new album row sits at the end of the Songs tab.
+    await tester.scrollUntilVisible(find.text('Special Meetings 2026'), 300,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
     await tester.tap(find.text('Special Meetings 2026').first);
     await tester.pumpAndSettle();
     expect(find.text('Album · Dec 4–6, 2026'), findsOneWidget);

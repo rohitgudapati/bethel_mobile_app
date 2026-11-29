@@ -107,12 +107,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('సీయోను గీతములు'), findsOneWidget);
     expect(find.textContaining('24 topics'), findsOneWidget);
-    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
-    await tester.scrollUntilVisible(find.text('Additional Songs'), 400, scrollable: page);
-    expect(find.text('839–867'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, '9999');
     await tester.pumpAndSettle();
     expect(find.text('No song number 9999 in this book'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, '');
+    await tester.pumpAndSettle();
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(find.text('Additional Songs'), 400, scrollable: page);
+    expect(find.text('839–867'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -165,12 +167,14 @@ void main() {
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
     expect(find.text('Verified'), findsOneWidget);
-    expect(find.text('Delete my account'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Samuel Raju'), 'Samuel K. Raju');
+    final page = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+    await tester.scrollUntilVisible(find.text('Show me on the leaderboard'), 200, scrollable: page);
     await tester.tap(find.text('Show me on the leaderboard'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Save changes'));
+    await tester.scrollUntilVisible(find.text('Delete my account'), 200, scrollable: page);
+    expect(find.text('Save changes'), findsOneWidget);
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(state.user?.name, 'Samuel K. Raju');
@@ -188,7 +192,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Delete my account'));
+    await tester.scrollUntilVisible(find.text('Delete my account'), 200,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
     await tester.tap(find.text('Delete my account'));
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
