@@ -288,7 +288,7 @@ class WeekItem {
 /// schedules; events not already covered by a service). [exclude] leaves out the service
 /// already shown in Home's top card, so it isn't repeated.
 List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now,
-    {ChurchService? exclude}) {
+    {ChurchService? exclude, Set<int> excludeEvents = const {}}) {
   final end = DateTime(now.year, now.month, now.day + 7);
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   final items = <WeekItem>[
@@ -304,7 +304,8 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
-      if (!names.contains(e.title.toLowerCase()) &&
+      if (!excludeEvents.contains(e.id) &&
+          !names.contains(e.title.toLowerCase()) &&
           !DateTime(e.date.year, e.date.month, e.date.day).isBefore(DateTime(now.year, now.month, now.day)) &&
           e.date.isBefore(end))
         WeekItem(

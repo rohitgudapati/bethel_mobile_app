@@ -134,7 +134,7 @@ class _MoreScreenState extends State<MoreScreen> {
             Text('NEW HERE? YOU’RE WELCOME', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1, fontWeight: FontWeight.w700)),
             Text('Come as you are. Services are in Telugu and English.', style: t.textTheme.bodySmall),
             const SizedBox(height: 16),
-            const BethelSectionTitle('Visit us'),
+            const V6SectionTitle('Visit us'),
             const SizedBox(height: 10),
             const FindUsCard(mapHeight: 170),
           ],
@@ -157,7 +157,7 @@ class _MoreScreenState extends State<MoreScreen> {
             ),
           if (guest && elders.isNotEmpty) ...[
             const SizedBox(height: 32),
-            BethelSectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
             const SizedBox(height: 16),
             EldersRow(elders: elders.take(2).toList()),
           ],

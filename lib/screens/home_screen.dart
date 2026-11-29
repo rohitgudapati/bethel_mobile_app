@@ -267,7 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.trivia => TriviaCard(quiz: quiz!, onChanged: (_) => _refresh()),
           HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
           HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _push(const ReadingPlanScreen())),
-          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, data.events, now, exclude: topService)),
+          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, data.events, now,
+              exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
           HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
           HomeSection.needPrayer => NeedPrayerRow(onTap: () => openPrayerRequest(context)),
           HomeSection.playlists => data.playlists.isEmpty

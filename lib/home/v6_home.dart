@@ -39,13 +39,13 @@ class _IvoryButton extends StatelessWidget {
       disabledBackgroundColor: BethelColors.ivory.withValues(alpha: 0.7),
       disabledForegroundColor: BethelColors.forest,
       minimumSize: const Size(0, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
     );
     return icon == null
-        ? FilledButton(style: style, onPressed: onPressed, child: Text(label, maxLines: 1))
-        : FilledButton.icon(style: style, onPressed: onPressed, icon: Icon(icon, size: 18), label: Text(label, maxLines: 1));
+        ? FilledButton(style: style, onPressed: onPressed, child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)))
+        : FilledButton.icon(style: style, onPressed: onPressed, icon: Icon(icon, size: 18), label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)));
   }
 }
 
@@ -62,13 +62,13 @@ class _IvoryOutlineButton extends StatelessWidget {
       foregroundColor: BethelColors.ivory,
       side: const BorderSide(color: Color(0x73F5F2EB), width: 1.5),
       minimumSize: const Size(0, 48),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
     );
     return icon == null
-        ? OutlinedButton(style: style, onPressed: onPressed, child: Text(label, maxLines: 1))
-        : OutlinedButton.icon(style: style, onPressed: onPressed, icon: Icon(icon, size: 18), label: Text(label, maxLines: 1));
+        ? OutlinedButton(style: style, onPressed: onPressed, child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)))
+        : OutlinedButton.icon(style: style, onPressed: onPressed, icon: Icon(icon, size: 18), label: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1)));
   }
 }
 

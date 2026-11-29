@@ -213,7 +213,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       child: FilledButton.icon(
                         onPressed: _reminded ? null : () => _remind(next),
                         icon: Icon(_reminded ? Icons.notifications_active_outlined : Icons.notifications_none_rounded, size: 18),
-                        label: Text(_reminded ? 'Reminder on' : 'Remind me', maxLines: 1),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(_reminded ? 'Reminder on' : 'Remind me', maxLines: 1)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -229,7 +229,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           location: online ? 'Zoom' : AppConfig.churchAddress,
                         ),
                         icon: const Icon(Icons.calendar_today_outlined, size: 18),
-                        label: const Text('Add to calendar', maxLines: 1),
+                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Add to calendar', maxLines: 1)),
                       ),
                     ),
                   ]),
