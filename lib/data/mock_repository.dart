@@ -118,6 +118,24 @@ class MockRepository implements BethelRepository {
     return _delay(_current = UserProfile(name: name.trim(), email: u?.email ?? '', phone: u?.phone ?? _pendingPhone ?? ''));
   }
 
+  ProfileDetails _details = const ProfileDetails();
+
+  @override
+  Future<ProfileDetails> profileDetails() => _delay(_details);
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
+    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    return updateName(name);
+  }
+
+  @override
+  Future<void> deleteAccount() {
+    _current = null;
+    _details = const ProfileDetails();
+    return _delay(null);
+  }
+
   @override
   Future<DailyVerse> todayVerse() {
     // A different verse every day (see daily_verses.dart), with sample counts.

@@ -3,7 +3,8 @@ import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
-import { onDocumentCreated, onDocumentDeleted } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentDeleted, onDocumentWritten } from 'firebase-functions/v2/firestore';
+import * as functionsV1 from 'firebase-functions/v1';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
@@ -187,12 +188,15 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
 
   let name = 'Member';
   let member = true;
+  let listed = true;
   try {
     const user = await getAuth().getUser(a.uid);
     // Guests (anonymous sign-in) get their answers checked but don't go on the leaderboard.
     member = user.providerData.length > 0;
     const profile = (await db.collection('users').doc(a.uid).get()).data();
     name = String(profile?.name || user.displayName || name).trim() || 'Member';
+    // Edit profile › "Show me on the leaderboard" off: points and streak still count, name stays off the board.
+    listed = profile?.showOnLeaderboard !== false;
   } catch (e) {
     logger.warn('No name for quiz player', { uid: a.uid, e: String(e) });
   }
@@ -219,6 +223,7 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
     tx.set(progressRef, { uid: a.uid, date: a.date, done, right: (progress?.right ?? 0) + (correct ? 1 : 0), points: (progress?.points ?? 0) + (member ? earned : 0), streak }, { merge: true });
     if (!member) return;
     if (finished) tx.set(streakRef, { last: a.date, streak }, { merge: true });
+    if (!listed) return;
     tx.set(
       scoreRef,
       {
@@ -232,4 +237,43 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       { merge: true },
     );
   });
+});
+
+// users/{uid} changed (Edit profile): keep this week's leaderboard row in step. A new name
+// shows straight away; turning "Show me on the leaderboard" off takes the row down.
+export const onUserProfileWritten = onDocumentWritten('users/{uid}', async (event) => {
+  const after = event.data?.after.data() as { name?: string; showOnLeaderboard?: boolean } | undefined;
+  const before = event.data?.before.data() as { name?: string; showOnLeaderboard?: boolean } | undefined;
+  if (!after) return;
+  const uid = event.params.uid;
+  const week = weekKey(centralDateKey(new Date()));
+  const scoreRef = getFirestore().collection('leaderboards').doc(week).collection('scores').doc(uid);
+  if (after.showOnLeaderboard === false) {
+    if (before?.showOnLeaderboard !== false) await scoreRef.delete();
+    return;
+  }
+  const name = String(after.name ?? '').trim();
+  if (name && name !== String(before?.name ?? '').trim()) {
+    const row = await scoreRef.get();
+    if (row.exists) await scoreRef.update({ name });
+  }
+});
+
+// Delete my account (Edit profile): the app deletes the sign-in; this removes everything
+// kept about the member. Uses the v1 auth trigger (v2 has no "user deleted" event).
+export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
+  const db = getFirestore();
+  const uid = user.uid;
+  const writer = db.bulkWriter();
+  const byUid = async (collection: string) => {
+    const docs = await db.collection(collection).where('uid', '==', uid).get();
+    docs.forEach((d) => writer.delete(d.ref));
+  };
+  writer.delete(db.collection('users').doc(uid));
+  writer.delete(db.collection('quizStreaks').doc(uid));
+  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts'].map(byUid));
+  // One leaderboard per week: remove this member's row from each.
+  for (const week of await db.collection('leaderboards').listDocuments()) writer.delete(week.collection('scores').doc(uid));
+  await writer.close();
+  logger.info('Deleted member data', { uid });
 });

@@ -24,31 +24,6 @@ const _ivoryMuted = Color(0xC7F5F2EB); // ivory at 78%, secondary text on dark b
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _shortDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
-/// Section title: 22 px serif, with an optional action link on the right ("See all").
-class V6SectionTitle extends StatelessWidget {
-  const V6SectionTitle(this.title, {super.key, this.action, this.onAction});
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      Expanded(
-        child: Text(title,
-            style: TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.25, color: cs.onSurface)),
-      ),
-      if (action != null)
-        TextButton(
-          onPressed: onAction,
-          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(44, 44)),
-          child: Text(action!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-        ),
-    ]);
-  }
-}
-
 /// Primary button on a dark block: ivory fill, forest text.
 class _IvoryButton extends StatelessWidget {
   const _IvoryButton({required this.label, required this.onPressed, this.icon});

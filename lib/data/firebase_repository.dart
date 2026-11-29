@@ -191,6 +191,54 @@ class FirebaseRepository implements BethelRepository {
     return UserProfile(name: name.trim(), email: u.email ?? '', phone: u.phoneNumber ?? '');
   }
 
+  @override
+  Future<ProfileDetails> profileDetails() async {
+    final u = _auth.currentUser;
+    if (u == null) return const ProfileDetails();
+    final d = (await _db.doc('users/${u.uid}').get()).data() ?? const <String, dynamic>{};
+    final b = d['birthday'];
+    return ProfileDetails(
+      email: (d['email'] as String?) ?? u.email ?? '',
+      birthday: b is Timestamp ? b.toDate() : (b is String ? DateTime.tryParse(b) : null),
+      showOnLeaderboard: d['showOnLeaderboard'] != false,
+    );
+  }
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Please sign in again.';
+    final clean = name.trim();
+    if (clean != (u.displayName ?? '')) await u.updateDisplayName(clean);
+    // onQuizAnswer reads the name from here; onUserProfileWritten keeps this week's board in step.
+    await _db.doc('users/${u.uid}').set({
+      'name': clean,
+      'email': email.trim(),
+      'birthday': birthday == null
+          ? FieldValue.delete()
+          : '${birthday.year.toString().padLeft(4, '0')}-${birthday.month.toString().padLeft(2, '0')}-${birthday.day.toString().padLeft(2, '0')}',
+      'showOnLeaderboard': showOnLeaderboard,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    return UserProfile(name: clean, email: u.email ?? '', phone: u.phoneNumber ?? '');
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Please sign in again.';
+    try {
+      // Deleting the sign-in also runs onUserDeleted on the server, which removes the
+      // member's profile, trivia scores, answers and prayer requests.
+      await u.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        throw 'For your security, please sign out, sign in again, and then delete your account.';
+      }
+      throw _authMessage(e);
+    }
+  }
+
   Future<UserProfile> _phoneProfile(User u, String name) async {
     final phone = u.phoneNumber ?? _pendingPhone;
     if (name.trim().isNotEmpty && (u.displayName ?? '').isEmpty) {

@@ -46,6 +46,31 @@ class BethelSectionTitle extends StatelessWidget {
   }
 }
 
+/// Version 6 section title: 22 px serif, with an optional action link on the right ("See all").
+class V6SectionTitle extends StatelessWidget {
+  const V6SectionTitle(this.title, {super.key, this.action, this.onAction});
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Expanded(
+        child: Text(title,
+            style: TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.25, color: cs.onSurface)),
+      ),
+      if (action != null)
+        TextButton(
+          onPressed: onAction,
+          style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 4), minimumSize: const Size(44, 44)),
+          child: Text(action!, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        ),
+    ]);
+  }
+}
+
 /// Song numbers set like a church hymn board: serif number on a stone plaque.
 class HymnPlaque extends StatelessWidget {
   const HymnPlaque(this.number, {super.key, this.large = false});
