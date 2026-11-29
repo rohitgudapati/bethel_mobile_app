@@ -427,11 +427,16 @@ class WeekTiles extends StatelessWidget {
                   if (pill.isNotEmpty) const SizedBox(height: 14),
                   Text(weekday, style: _caps),
                 ],
-                const Spacer(),
-                Text(it.title,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.2, color: BethelColors.ivory)),
+                // The title takes the space that's left and sits on the divider; long names end in "…".
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Text(it.title,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.2, color: BethelColors.ivory)),
+                  ),
+                ),
                 Container(height: 1, margin: const EdgeInsets.only(top: 14, bottom: 10), color: const Color(0x2EF5F2EB)),
                 Row(children: [
                   if (it.hasTime) ...[

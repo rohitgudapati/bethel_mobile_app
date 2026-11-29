@@ -13,7 +13,7 @@ void main() {
 
   Future<List<String>> homeOrder(WidgetTester tester, DateTime now) async {
     setTestNow(now);
-    tester.view.physicalSize = const Size(1170, 2532 * 4); // tall, so every section is built
+    tester.view.physicalSize = const Size(1170, 2532 * 6); // tall, so every section is built
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final errors = <String>[];
