@@ -144,7 +144,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Songs').last);
       await tester.pumpAndSettle();
-      expect(find.textContaining('866 songs'), findsOneWidget);
+      expect(find.text('866'), findsOneWidget, reason: 'song count on the Songs of Zion tile');
 
       await tester.enterText(find.byType(TextField).first, '500');
       await tester.pumpAndSettle();

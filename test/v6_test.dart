@@ -65,18 +65,24 @@ void main() {
     testWidgets('one book: one wide card', (tester) async {
       phone(tester);
       await tester.pumpWidget(host(AppState(repository: MockRepository()), SongBookCovers(books: [book(1, 'Songs of Zion')], onOpen: (_) {})));
-      expect(find.text('Songs of Zion · 0 songs'), findsOneWidget);
+      expect(find.text('TELUGU'), findsOneWidget);
+      expect(find.text('SONGS'), findsOneWidget);
+      expect(find.text('సీయోను గీతములు'), findsOneWidget, reason: 'Telugu title on the tile');
       expect(find.byType(ListView), findsOneWidget, reason: 'no sideways row inside the page');
+      expect(tester.getSize(find.byType(Pressable)).width, greaterThan(300), reason: 'one wide tile');
     });
 
     testWidgets('two books: two large covers side by side', (tester) async {
       phone(tester);
       await tester.pumpWidget(host(
           AppState(repository: MockRepository()), SongBookCovers(books: [book(1, 'Songs of Zion'), book(2, 'Bethel English Songs')], onOpen: (_) {})));
-      final a = tester.getTopLeft(find.text('Songs of Zion'));
-      final b = tester.getTopLeft(find.text('Bethel English Songs').last);
+      final tiles = find.byType(Pressable);
+      expect(tiles, findsNWidgets(2));
+      final a = tester.getTopLeft(tiles.at(0)), b = tester.getTopLeft(tiles.at(1));
       expect(a.dy, b.dy, reason: 'same row');
       expect(b.dx, greaterThan(a.dx + 100));
+      expect(find.text('Open the book'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('three or more: smaller covers in a row you swipe', (tester) async {
