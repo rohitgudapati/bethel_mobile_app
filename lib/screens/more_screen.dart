@@ -151,7 +151,11 @@ class _MoreScreenState extends State<MoreScreen> {
                 saved: state.savedSongs.length,
                 onEdit: () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
-                  if (mounted) setState(() => _board = _loadBoard());
+                  if (!mounted) return;
+                  final board = _loadBoard();
+                  setState(() {
+                    _board = board;
+                  });
                 },
               ),
             ),
