@@ -1,20 +1,21 @@
 /// Decides the order of the Home screen from what is happening right now. Pure: give it
 /// the signals, get the sections. Anything that doesn't apply is left out.
 ///
-///   Always       greeting, then the daily verse on the first screen
-///   Right now    live stream; online meeting in its join window (Zoom); or a service
-///                starting within the hour (above the verse)
-///   Today        event today, online meeting later today, today's service replay, last week's winners (Mon),
-///                final day of the leaderboard (Sun), today's trivia, reading behind,
-///                today's reading portion
-///   Browse       this week, "Need prayer?", YouTube playlists, leaderboard (Tue–Sat), done for today,
-///                start a reading plan
+/// Version 6 · Premium:
+///   Top card     exactly one: live stream; online meeting in its join window (Zoom); a service
+///                starting within the hour; the online meeting later today; or the next service
+///   Always       the daily verse (gold card)
+///   Today        event today, today's service replay, last week's winners (Mon),
+///                final day of the leaderboard (Sun), today's trivia, reading behind
+///   Browse       this week, reading plan, coming up (next event after this week), YouTube playlists,
+///                "Need prayer?", leaderboard (Tue–Sat), done for today, start a reading plan
 library;
 
 enum HomeSection {
   live,
   joinOnline,
   startingSoon,
+  nextUp,
   verse,
   eventToday,
   onlineToday,
@@ -25,6 +26,7 @@ enum HomeSection {
   planBehind,
   planToday,
   thisWeek,
+  comingUp,
   needPrayer,
   playlists,
   leaderboard,
@@ -48,6 +50,8 @@ class HomeSignals {
     this.plan = PlanStatus.none,
     this.guest = false,
     this.onlineStart,
+    this.hasNext = false,
+    this.comingUp = false,
   });
 
   final DateTime now;
@@ -66,6 +70,12 @@ class HomeSignals {
 
   /// Today's online meeting (Bible study on Zoom), if there is one.
   final DateTime? onlineStart;
+
+  /// A next service is known (for the top card when nothing more urgent is happening).
+  final bool hasNext;
+
+  /// An event after this week's 7 days is on the calendar ("Coming up").
+  final bool comingUp;
 
   /// Join window: from 30 minutes before until 90 minutes after the start.
   bool get onlineNow {
@@ -100,26 +110,34 @@ class HomeSignals {
 List<HomeSection> orderHome(HomeSignals s) {
   final monday = s.now.weekday == DateTime.monday;
   final sunday = s.now.weekday == DateTime.sunday;
+  // One top card, most urgent first.
+  final top = s.live
+      ? HomeSection.live
+      : s.onlineNow
+          ? HomeSection.joinOnline
+          : s.startingSoon
+              ? HomeSection.startingSoon
+              : s.onlineLaterToday
+                  ? HomeSection.onlineToday
+                  : s.hasNext
+                      ? HomeSection.nextUp
+                      : null;
   return [
-    // Right now
-    if (s.live) HomeSection.live,
-    if (s.onlineNow) HomeSection.joinOnline,
-    if (!s.live && !s.onlineNow && s.startingSoon) HomeSection.startingSoon,
+    if (top != null) top,
     HomeSection.verse,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
-    if (s.onlineLaterToday) HomeSection.onlineToday,
     if (s.replay) HomeSection.replay,
     if (monday) HomeSection.lastWeekWinners,
     if (sunday && !s.guest) HomeSection.finalDay,
     if (s.triviaTotal > 0 && (s.guest || !s.triviaFinished)) HomeSection.trivia,
     if (s.plan == PlanStatus.behind) HomeSection.planBehind,
-    if (s.plan == PlanStatus.today) HomeSection.planToday,
     // Browse
     HomeSection.thisWeek,
-    HomeSection.needPrayer,
+    if (s.plan == PlanStatus.today || s.plan == PlanStatus.waiting) HomeSection.planToday,
+    if (s.comingUp) HomeSection.comingUp,
     HomeSection.playlists,
-    if (s.plan == PlanStatus.waiting) HomeSection.planToday,
+    HomeSection.needPrayer,
     if (!monday && !(sunday && !s.guest)) HomeSection.leaderboard,
     if (!s.guest && (s.triviaFinished || s.plan == PlanStatus.done)) HomeSection.doneToday,
     if (s.plan == PlanStatus.none) HomeSection.planStart,

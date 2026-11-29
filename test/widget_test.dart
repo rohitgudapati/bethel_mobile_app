@@ -283,6 +283,11 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    // Version 6: the new album row sits at the end of the Songs tab.
+    await tester.scrollUntilVisible(find.text('Special Meetings 2026'), 300,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await tester.ensureVisible(find.text('Special Meetings 2026').first); // clear of the tab bar
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Special Meetings 2026').first);
     await tester.pumpAndSettle();
     expect(find.text('Album · Dec 4–6, 2026'), findsOneWidget);
@@ -291,6 +296,9 @@ void main() {
 
     // A number that isn't in any book says so.
     await tester.pageBack();
+    await tester.pumpAndSettle();
+    // Back to the top of Songs, where the search field is.
+    await tester.fling(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, 3000), 4000);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '9999');
     await tester.pumpAndSettle();

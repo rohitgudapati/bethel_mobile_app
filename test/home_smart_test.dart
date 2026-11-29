@@ -13,7 +13,7 @@ void main() {
 
   Future<List<String>> homeOrder(WidgetTester tester, DateTime now) async {
     setTestNow(now);
-    tester.view.physicalSize = const Size(1170, 2532 * 4); // tall, so every section is built
+    tester.view.physicalSize = const Size(1170, 2532 * 6); // tall, so every section is built
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final errors = <String>[];
@@ -49,34 +49,35 @@ void main() {
 
   testWidgets('Sunday 7 PM: replay right under the verse', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 13, 19));
-    expect(o.take(2), ['verse', 'replay']);
+    expect(o.take(3), ['nextUp', 'verse', 'replay'], reason: 'the next service (Wednesday’s Bible study) is the top card');
   });
 
   testWidgets('Sunday 7 PM during Special Meetings: the event comes before the replay', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 6, 19));
-    expect(o.take(3), ['verse', 'eventToday', 'replay']);
+    expect(o.take(4), ['nextUp', 'verse', 'eventToday', 'replay']);
   });
 
   testWidgets('Monday morning: Sunday’s replay is still up, then last week’s winners', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 7, 8));
-    expect(o.take(3), ['verse', 'replay', 'lastWeekWinners']);
+    expect(o.take(4), ['nextUp', 'verse', 'replay', 'lastWeekWinners']);
   });
 
   testWidgets('Monday evening: last week’s winners right under the verse; no weekly board below', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 7, 18));
-    expect(o.take(2), ['verse', 'lastWeekWinners']);
+    expect(o.take(3), ['nextUp', 'verse', 'lastWeekWinners']);
     expect(o, isNot(contains('leaderboard')));
   });
 
   testWidgets('Special Meetings day: the event banner under the verse', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 5, 11));
-    expect(o.take(2), ['verse', 'eventToday']);
+    expect(o.take(3), ['nextUp', 'verse', 'eventToday']);
   });
 
   testWidgets('ordinary weekday: verse, trivia, then browsing', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 9, 8));
-    expect(o.first, 'verse');
+    expect(o.take(2), ['onlineToday', 'verse'], reason: 'Wednesday: tonight’s Bible study is the top card');
     expect(o.indexOf('trivia'), lessThan(o.indexOf('thisWeek')));
+    expect(o.indexOf('comingUp'), lessThan(o.indexOf('playlists')), reason: 'Christmas (sample) is after this week');
     expect(o.indexOf('thisWeek'), lessThan(o.indexOf('playlists')));
     expect(o, contains('leaderboard'));
     expect(o.last, 'planStart', reason: 'no reading plan yet');
@@ -88,9 +89,22 @@ void main() {
     expect(find.text('Tap here to join on Zoom'), findsOneWidget);
   });
 
-  testWidgets('Wednesday morning: “Bible study tonight” right under the verse', (tester) async {
+  testWidgets('Wednesday morning: “Bible study tonight” is the top card', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 16, 9));
-    expect(o.take(2), ['verse', 'onlineToday']);
-    expect(find.text('Bible Study tonight at 7:30 PM'), findsOneWidget);
+    expect(o.take(2), ['onlineToday', 'verse']);
+    expect(find.text('TONIGHT · 7:30 PM'), findsOneWidget);
+    expect(find.text('Bible Study on Zoom'), findsOneWidget);
+    expect(find.text('Bible Study'), findsNothing, reason: 'the top card’s service is not repeated in This week');
+  });
+
+  testWidgets('Tuesday: the next service on top, then This week without it, Coming up and the leaderboard list', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 8, 10));
+    expect(o.take(2), ['nextUp', 'verse']);
+    expect(find.text('TOMORROW · 7:30 PM'), findsOneWidget);
+    expect(find.text('Today’s 5 questions'), findsOneWidget);
+    expect(find.text('Church Prayer Meeting'), findsOneWidget);
+    expect(find.text('Christmas Service'), findsOneWidget);
+    expect(find.text('Need prayer?'), findsOneWidget);
+    expect(o.indexOf('playlists'), lessThan(o.indexOf('needPrayer')));
   });
 }

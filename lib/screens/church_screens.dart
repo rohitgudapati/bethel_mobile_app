@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../app/calendar.dart';
+import '../app/clock.dart';
+import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../home/schedule.dart';
+import '../notifications/notification_service.dart';
 import '../widgets/common.dart';
 import 'home_screen.dart' show shareVerse;
+import 'video_screen.dart' show playVideo;
 
 IconData serviceIcon(IconDataRef ref) => switch (ref) {
       IconDataRef.prayer => Icons.volunteer_activism_rounded,
@@ -88,131 +94,287 @@ class ServicesScreen extends StatelessWidget {
   }
 }
 
-class ServiceDetailScreen extends StatelessWidget {
+/// A service's page (Version 6), opened from "This week" or More › Services: photo header,
+/// the next time with Remind me and Add to calendar, where it happens, about, and recent
+/// recordings. It replaced the old "Request this service" form, which nobody received.
+class ServiceDetailScreen extends StatefulWidget {
   const ServiceDetailScreen({super.key, required this.service});
   final ChurchService service;
 
   @override
+  State<ServiceDetailScreen> createState() => _ServiceDetailScreenState();
+}
+
+class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
+  static const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  bool _reminded = false;
+
+  ChurchService get _s => widget.service;
+
+  /// Only the Sunday service is streamed and recorded on YouTube.
+  bool get _streamed => !_s.isOnline && _s.name.toLowerCase().contains('sunday');
+
+  late final Future<List<ChannelVideo>> _recordings =
+      _streamed ? AppScope.read(context).repo.liveRecordings(limit: 3).catchError((_) => <ChannelVideo>[]) : Future.value(const <ChannelVideo>[]);
+
+  Duration get _length => _s.isOnline ? const Duration(hours: 1, minutes: 30) : const Duration(hours: 2);
+
+  Future<void> _remind(Occurrence o) async {
+    final state = AppScope.read(context);
+    final lead = _s.isOnline ? const Duration(minutes: 10) : const Duration(minutes: 30);
+    final when = o.hasTime ? o.start.subtract(lead) : DateTime(o.start.year, o.start.month, o.start.day, 9);
+    await state.notifications.requestPermission();
+    await state.notifications.replaceGroup('service-${_s.id}', [
+      if (when.isAfter(appNow()))
+        PlannedNotification(
+          id: 4400 + _s.id % 100,
+          when: when,
+          title: o.hasTime ? '${_s.name} at ${clockTime(o.start)}' : '${_s.name} today',
+          body: _s.isOnline ? 'Tap to join on Zoom' : AppConfig.churchName,
+          route: 'home',
+        ),
+    ]);
+    if (!mounted) return;
+    setState(() => _reminded = true);
+    showBethelToast(
+      context,
+      !o.hasTime ? 'We’ll remind you that morning' : (_s.isOnline ? 'We’ll remind you 10 minutes before' : 'We’ll remind you 30 minutes before'),
+      icon: Icons.notifications_active_outlined,
+    );
+  }
+
+  String _hoursLabel() {
+    final m = _length.inMinutes;
+    return m % 60 == 0 ? 'about ${m ~/ 60} hours' : 'about ${m / 60} hours';
+  }
+
+  @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(service.name)),
-      body: ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        children: [
-          if (service.schedule.isNotEmpty) Text(service.schedule, style: t.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          Text(service.description, style: t.textTheme.bodyLarge?.copyWith(height: 1.6)),
-          if (service.isOnline) ...[
-            const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: () => openLink(context, service.joinUrl),
-              icon: const Icon(Icons.videocam_outlined),
-              label: const Text('Join on Zoom'),
+    final tk = BethelTokens.of(context);
+    final now = appNow();
+    final next = nextOccurrence(_s.schedule, now, grace: Duration.zero);
+    final online = _s.isOnline;
+    Widget row({required IconData icon, required String title, required String sub, String? action, VoidCallback? onTap}) => Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: onTap,
+            highlightColor: tk.raised,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+              child: Row(children: [
+                Icon(icon, size: 22, color: t.colorScheme.primary),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
+                    Text(sub, style: t.textTheme.bodySmall),
+                  ]),
+                ),
+                if (action != null) Text(action, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.colorScheme.primary)),
+              ]),
             ),
-            const SizedBox(height: 6),
-            Text('Opens the Zoom app, or Zoom in your browser if the app isn’t installed.', style: t.textTheme.bodySmall),
-          ],
-          const SizedBox(height: 32),
-          const BethelSectionTitle('Request this service'),
-          const SizedBox(height: 8),
-          Text('For a home visit, special prayer or a family occasion. The church office will call you.',
-              style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 20),
-          _BookServiceForm(service: service),
-        ],
+          ),
+        );
+    return Scaffold(
+      body: FutureBuilder<List<ChannelVideo>>(
+        future: _recordings,
+        builder: (context, snap) {
+          final videos = snap.data ?? const <ChannelVideo>[];
+          final photo = videos.isNotEmpty ? videos.first.thumbnail : '';
+          return ListView(padding: EdgeInsets.zero, children: [
+            _ServiceHeader(service: _s, photo: photo),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 28, 20, 40),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (next != null) ...[
+                  Text('Next', style: t.textTheme.bodySmall),
+                  Text(
+                    '${_weekdays[next.start.weekday - 1]}, ${_months[next.start.month - 1]} ${next.start.day}${next.hasTime ? ' · ${clockTime(next.start)}' : ''}',
+                    style: TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.25, color: t.colorScheme.onSurface),
+                  ),
+                  Text(
+                    [
+                      () {
+                        final c = countdown(next.start, now);
+                        return c.isEmpty ? c : c[0].toUpperCase() + c.substring(1);
+                      }(),
+                      if (next.hasTime) _hoursLabel(),
+                    ].join(' · '),
+                    style: t.textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: _reminded ? null : () => _remind(next),
+                        icon: Icon(_reminded ? Icons.notifications_active_outlined : Icons.notifications_none_rounded, size: 18),
+                        label: FittedBox(fit: BoxFit.scaleDown, child: Text(_reminded ? 'Reminder on' : 'Remind me', maxLines: 1)),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => addToCalendar(
+                          context,
+                          title: _s.name,
+                          start: next.start,
+                          hasTime: next.hasTime,
+                          length: _length,
+                          details: online ? 'Join on Zoom: ${_s.joinUrl}' : _s.description,
+                          location: online ? 'Zoom' : AppConfig.churchAddress,
+                        ),
+                        icon: const Icon(Icons.calendar_today_outlined, size: 18),
+                        label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Add to calendar', maxLines: 1)),
+                      ),
+                    ),
+                  ]),
+                  const SizedBox(height: 28),
+                ],
+                DecoratedBox(
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: tk.hairline))),
+                  child: Column(children: [
+                    if (online)
+                      row(
+                        icon: Icons.videocam_outlined,
+                        title: 'On Zoom',
+                        sub: 'Opens the Zoom app, or Zoom in your browser',
+                        action: 'Join',
+                        onTap: () => openLink(context, _s.joinUrl),
+                      )
+                    else
+                      row(
+                        icon: Icons.place_outlined,
+                        title: 'At church',
+                        sub: AppConfig.churchAddress.replaceAll(', IL 60540', ''),
+                        action: 'Directions',
+                        onTap: () => openLink(context, AppConfig.mapsUrl),
+                      ),
+                    if (_streamed) ...[
+                      row(
+                        icon: Icons.live_tv_outlined,
+                        title: 'Live on YouTube',
+                        sub: 'Watch from home when we go live',
+                        action: 'Watch',
+                        onTap: () => openLink(context, AppConfig.youtubeLiveUrl),
+                      ),
+                      row(icon: Icons.child_care_outlined, title: 'Sunday School', sub: 'Children’s classes at the same time'),
+                    ],
+                  ]),
+                ),
+                if (_s.description.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  const V6SectionTitle('About'),
+                  const SizedBox(height: 8),
+                  Text(_s.description, style: t.textTheme.bodyMedium?.copyWith(height: 1.65)),
+                ],
+                if (online) ...[
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
+                    onPressed: () => openLink(context, _s.joinUrl),
+                    icon: const Icon(Icons.videocam_outlined, size: 20),
+                    label: const Text('Join on Zoom'),
+                  ),
+                  const SizedBox(height: 6),
+                  Text('The meeting opens 30 minutes before it starts.', textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                ],
+                if (videos.isNotEmpty) ...[
+                  const SizedBox(height: 28),
+                  const V6SectionTitle('Recent services'),
+                  const SizedBox(height: 10),
+                  for (final v in videos)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Pressable(
+                        semanticLabel: v.title,
+                        onTap: () => playVideo(context,
+                            youtubeId: v.embeddable ? v.id : null,
+                            url: 'https://www.youtube.com/watch?v=${v.id}',
+                            title: v.title,
+                            subtitle: v.preacher),
+                        child: Row(children: [
+                          BethelImage(v.thumbnail, width: 132, height: 74, radius: 12),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(v.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                              Text(
+                                ['${_months[v.published.month - 1]} ${v.published.day}', if (v.preacher.isNotEmpty) v.preacher].join(' · '),
+                                style: t.textTheme.bodySmall,
+                              ),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                ],
+              ]),
+            ),
+          ]);
+        },
       ),
     );
   }
 }
 
-class _BookServiceForm extends StatefulWidget {
-  const _BookServiceForm({required this.service});
+/// Photo header with the schedule and title. Uses the latest YouTube thumbnail until the
+/// church has its own photos; with no photo it is a flat forest block.
+class _ServiceHeader extends StatelessWidget {
+  const _ServiceHeader({required this.service, required this.photo});
   final ChurchService service;
-
-  @override
-  State<_BookServiceForm> createState() => _BookServiceFormState();
-}
-
-class _BookServiceFormState extends State<_BookServiceForm> {
-  late final _name = TextEditingController(text: AppScope.read(context).user?.name ?? '');
-  late final _phone = TextEditingController(text: AppScope.read(context).user?.phone ?? '');
-  final _note = TextEditingController();
-  bool _busy = false;
-  String? _nameError;
-  String? _phoneError;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _phone.dispose();
-    _note.dispose();
-    super.dispose();
-  }
-
-  Future<void> _send() async {
-    setState(() {
-      _nameError = _name.text.trim().isEmpty ? 'Add your name' : null;
-      _phoneError = _phone.text.replaceAll(RegExp(r'\D'), '').length < 10 ? 'Add a phone number so the office can call you' : null;
-    });
-    if (_nameError != null || _phoneError != null) return;
-    setState(() => _busy = true);
-    try {
-      await AppScope.read(context)
-          .repo
-          .bookService(widget.service.id, name: _name.text.trim(), phone: _phone.text.trim(), note: _note.text.trim());
-      if (!mounted) return;
-      _note.clear();
-      FocusScope.of(context).unfocus();
-      showBethelToast(context, 'Request sent. The church office will call you.', icon: Icons.check_rounded);
-    } catch (e) {
-      if (mounted) showBethelToast(context, 'Couldn’t send your request. Try again.', icon: Icons.error_outline_rounded);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  final String photo;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TileField(
-        controller: _name,
-        label: 'Your name',
-        hint: 'Full name',
-        errorText: _nameError,
-        textInputAction: TextInputAction.next,
-        onChanged: (_) {
-          if (_nameError != null) setState(() => _nameError = null);
-        },
-      ),
-      const SizedBox(height: 12),
-      TileField(
-        controller: _phone,
-        label: 'Phone',
-        hint: 'Phone number',
-        keyboardType: TextInputType.phone,
-        autofillHints: const [AutofillHints.telephoneNumber],
-        errorText: _phoneError,
-        textInputAction: TextInputAction.next,
-        onChanged: (_) {
-          if (_phoneError != null) setState(() => _phoneError = null);
-        },
-      ),
-      const SizedBox(height: 12),
-      TileField(controller: _note, label: 'Details', hint: 'Preferred date or details (optional)', minLines: 2, maxLines: 4),
-      const SizedBox(height: 20),
-      FilledButton(
-        onPressed: _busy ? null : _send,
-        child: _busy
-            ? SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: t.filledButtonTheme.style?.foregroundColor?.resolve({})))
-            : const Text('Send request'),
-      ),
-    ]);
+    final top = MediaQuery.paddingOf(context).top;
+    final hasPhoto = photo.isNotEmpty;
+    return SizedBox(
+      height: hasPhoto ? 360 : 240 + top,
+      child: Stack(fit: StackFit.expand, children: [
+        Container(color: hasPhoto ? const Color(0xFF2A2F2D) : BethelColors.forest),
+        if (hasPhoto) ...[
+          BethelImage(photo, alignment: const Alignment(0, -0.4)),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.3, 1],
+                colors: [Color(0x40000000), Color(0x00000000), Color(0xBF000000)],
+              ),
+            ),
+          ),
+        ],
+        Positioned(
+          left: 12,
+          top: top + 6,
+          child: Material(
+            color: const Color(0x59000000),
+            shape: const CircleBorder(),
+            child: IconButton(
+              tooltip: 'Back',
+              onPressed: () => Navigator.maybePop(context),
+              icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: 22,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (service.schedule.isNotEmpty)
+              Text(service.schedule, style: const TextStyle(fontSize: 13, color: BethelColors.brassLight)),
+            Text(service.name,
+                style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 34, height: 1.12, color: Colors.white)),
+          ]),
+        ),
+      ]),
+    );
   }
 }
 

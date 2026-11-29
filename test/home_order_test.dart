@@ -9,7 +9,8 @@ void main() {
 
   test('Sunday 2:40 PM: starting soon goes above the verse, then the final day', () {
     final o = order(HomeSignals(now: sun(14, 40), nextStart: service, triviaTotal: 5, plan: PlanStatus.today));
-    expect(o.take(5), [HomeSection.startingSoon, HomeSection.verse, HomeSection.finalDay, HomeSection.trivia, HomeSection.planToday]);
+    expect(o.take(4), [HomeSection.startingSoon, HomeSection.verse, HomeSection.finalDay, HomeSection.trivia]);
+    expect(o.indexOf(HomeSection.planToday), o.indexOf(HomeSection.thisWeek) + 1, reason: 'the reading plan sits under This week');
     expect(o, isNot(contains(HomeSection.leaderboard)), reason: 'on Sunday the leaderboard is the final-day card');
   });
 
@@ -36,7 +37,7 @@ void main() {
 
   test('Monday: last week’s winners under the verse, no weekly leaderboard further down', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 7, 7, 30), triviaTotal: 5, plan: PlanStatus.today));
-    expect(o.take(4), [HomeSection.verse, HomeSection.lastWeekWinners, HomeSection.trivia, HomeSection.planToday]);
+    expect(o.take(3), [HomeSection.verse, HomeSection.lastWeekWinners, HomeSection.trivia]);
     expect(o, isNot(contains(HomeSection.leaderboard)));
   });
 
@@ -45,17 +46,17 @@ void main() {
     expect(o, [
       HomeSection.verse,
       HomeSection.trivia,
-      HomeSection.planToday,
       HomeSection.thisWeek,
-      HomeSection.needPrayer,
+      HomeSection.planToday,
       HomeSection.playlists,
+      HomeSection.needPrayer,
       HomeSection.leaderboard,
     ]);
   });
 
   test('weekday evening, everything done: done row at the bottom', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 9, 21), triviaTotal: 5, triviaDone: 5, plan: PlanStatus.done));
-    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.needPrayer, HomeSection.playlists, HomeSection.leaderboard, HomeSection.doneToday]);
+    expect(o, [HomeSection.verse, HomeSection.thisWeek, HomeSection.playlists, HomeSection.needPrayer, HomeSection.leaderboard, HomeSection.doneToday]);
   });
 
   test('event today and behind on reading', () {
@@ -73,14 +74,40 @@ void main() {
 
   test('a plan that starts later sits with the browse sections', () {
     final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), plan: PlanStatus.waiting));
-    expect(o.indexOf(HomeSection.planToday), greaterThan(o.indexOf(HomeSection.playlists)));
+    expect(o.indexOf(HomeSection.planToday), greaterThan(o.indexOf(HomeSection.thisWeek)));
+  });
+
+  group('Version 6 top card', () {
+    test('a quiet weekday: the next service is the top card, above the verse', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 8, 8), hasNext: true, triviaTotal: 5));
+      expect(o.take(3), [HomeSection.nextUp, HomeSection.verse, HomeSection.trivia]);
+    });
+    test('only one top card: starting soon wins over the next service', () {
+      final o = order(HomeSignals(now: sun(14, 40), nextStart: service, hasNext: true));
+      expect(o.first, HomeSection.startingSoon);
+      expect(o, isNot(contains(HomeSection.nextUp)));
+    });
+    test('live wins over everything', () {
+      final o = order(HomeSignals(now: sun(15, 10), live: true, hasNext: true, onlineStart: sun(15, 30)));
+      expect(o.where((s) => [HomeSection.live, HomeSection.joinOnline, HomeSection.startingSoon, HomeSection.nextUp, HomeSection.onlineToday].contains(s)),
+          [HomeSection.live]);
+    });
+    test('coming up sits after the reading plan, before YouTube', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 8, 8), hasNext: true, comingUp: true, plan: PlanStatus.today));
+      expect(o.indexOf(HomeSection.comingUp), o.indexOf(HomeSection.planToday) + 1);
+      expect(o.indexOf(HomeSection.playlists), o.indexOf(HomeSection.comingUp) + 1);
+    });
+    test('no next service known: the verse leads', () {
+      expect(order(HomeSignals(now: DateTime(2026, 12, 8, 8))).first, HomeSection.verse);
+    });
   });
 
   group('Bible study on Zoom (Wednesday 7:30 PM)', () {
     final start = DateTime(2026, 12, 9, 19, 30);
-    test('Wednesday morning: “Bible study tonight” under the verse', () {
-      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), onlineStart: start, triviaTotal: 5));
-      expect(o.take(3), [HomeSection.verse, HomeSection.onlineToday, HomeSection.trivia]);
+    test('Wednesday morning: “Bible study tonight” is the top card', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), onlineStart: start, triviaTotal: 5, hasNext: true));
+      expect(o.take(3), [HomeSection.onlineToday, HomeSection.verse, HomeSection.trivia]);
+      expect(o, isNot(contains(HomeSection.nextUp)));
     });
     test('from 7:00 PM: “Join on Zoom” goes first', () {
       final o = order(HomeSignals(now: DateTime(2026, 12, 9, 19, 0), onlineStart: start));

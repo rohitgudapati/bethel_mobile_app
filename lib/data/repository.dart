@@ -24,6 +24,15 @@ abstract class BethelRepository {
   /// Saves the name a new member types after verifying (phone, Apple or Google).
   Future<UserProfile> updateName(String name);
 
+  /// Edit profile: email, birthday and leaderboard choice (stored in `users/{uid}`).
+  Future<ProfileDetails> profileDetails();
+
+  /// Saves the Edit profile form and returns the updated profile.
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true});
+
+  /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
+  Future<void> deleteAccount();
+
   Future<ChurchInfo> churchInfo();
 
   // Verse of the day

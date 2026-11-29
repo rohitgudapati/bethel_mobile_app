@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app/app_state.dart';
 import '../app/theme.dart';
@@ -7,7 +8,8 @@ import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 
-/// Home's trivia card: today's five hard questions, progress and Start/Continue.
+/// Home's trivia card (Version 6): a flat brown block with "Today’s 5 questions", five
+/// progress bars and Start/Continue. The questions stay hard; the card just doesn't say so.
 class TriviaCard extends StatelessWidget {
   const TriviaCard({super.key, required this.quiz, required this.onChanged});
   final DailyQuiz quiz;
@@ -16,48 +18,70 @@ class TriviaCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final t = Theme.of(context);
-    final tk = BethelTokens.of(context);
     final q = quiz;
-    final title = state.guest
-        ? '${q.total} hard questions every day'
-        : q.done == 0
-            ? 'Today’s questions are ready'
-            : '${q.done} of ${q.total} done · keep going';
-    final sub = state.guest
+    final status = state.guest
         ? 'Sign in to play and join the leaderboard'
-        : q.done == 0
-            ? 'Up to ${q.total * 10 + 10} points${q.players > 0 ? ' · ${q.players} played today' : ''}'
-            : '+${q.points} points so far';
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.emoji_events_outlined, size: 16, color: tk.brassText),
-          const SizedBox(width: 8),
-          Expanded(child: Text('Bible trivia · ${q.total} hard questions', style: t.textTheme.bodySmall?.copyWith(color: tk.brassText))),
-        ]),
-        const SizedBox(height: 8),
-        Text(title, style: t.textTheme.titleLarge),
-        Text(sub, style: t.textTheme.bodySmall),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: QuizDots(quiz: q)),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 18)),
-            onPressed: () async {
-              if (state.guest) {
-                showSignInPrompt(context, title: 'Sign in to play and join the leaderboard', icon: Icons.emoji_events_outlined);
-                return;
-              }
-              final result = await Navigator.push<DailyQuiz>(context, MaterialPageRoute(builder: (_) => TriviaScreen(quiz: q)));
-              if (result != null) onChanged(result);
-            },
-            child: Text(state.guest ? 'Sign in to play' : (q.done == 0 ? 'Start' : 'Continue')),
+        : [
+            '${q.done} of ${q.total} answered',
+            if (q.players > 0) '${q.players} played today',
+          ].join(' · ');
+    final button = state.guest ? 'Sign in to play' : (q.done == 0 ? 'Start' : 'Continue');
+    Future<void> open() async {
+      if (state.guest) {
+        showSignInPrompt(context, title: 'Sign in to play and join the leaderboard', icon: Icons.emoji_events_outlined);
+        return;
+      }
+      final result = await Navigator.push<DailyQuiz>(context, MaterialPageRoute(builder: (_) => TriviaScreen(quiz: q)));
+      if (result != null) onChanged(result);
+    }
+
+    return Pressable(
+      semanticLabel: 'Daily Bible trivia. Today’s ${q.total} questions. $status',
+      onTap: open,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+        decoration: BoxDecoration(color: BethelColors.brown, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const Text('Daily Bible trivia', style: TextStyle(fontSize: 13, color: BethelColors.brassLight)),
+          const SizedBox(height: 16),
+          Text('Today’s ${q.total} questions',
+              style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28, height: 1.18, color: BethelColors.ivory)),
+          const SizedBox(height: 16),
+          ExcludeSemantics(
+            child: Row(children: [
+              for (var i = 0; i < q.total; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: q.answers.containsKey(i) ? BethelColors.ivory : const Color(0x33F5F2EB),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ],
+            ]),
           ),
+          const SizedBox(height: 16),
+          Row(children: [
+            Expanded(child: Text(status, style: const TextStyle(fontSize: 13, color: Color(0xBFF5F2EB)))),
+            const SizedBox(width: 12),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: BethelColors.ivory,
+                foregroundColor: BethelColors.forest,
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+              onPressed: open,
+              child: Text(button),
+            ),
+          ]),
         ]),
-      ]),
+      ),
     );
   }
 }
@@ -117,6 +141,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   Future<void> _answer(int choice) async {
     if (_quiz.answers.containsKey(_index) || _checking != null) return;
+    HapticFeedback.lightImpact();
     setState(() => _checking = choice);
     try {
       final a = await AppScope.read(context).repo.answerQuiz(_quiz, _index, choice);
@@ -490,7 +515,7 @@ class LeaderboardScreen extends StatelessWidget {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
             child: Text(
-              'How points work: 5 hard questions a day, the same for everyone. 10 points for each right answer, plus 2 for every day in a row you’ve finished them (up to 10 extra).',
+              'How points work: 5 questions a day, the same for everyone. 10 points for each right answer, plus 2 for every day in a row you’ve finished them (up to 10 extra).',
               style: t.textTheme.bodySmall?.copyWith(height: 1.45),
             ),
           ),

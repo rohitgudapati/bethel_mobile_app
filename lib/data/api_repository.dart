@@ -115,6 +115,21 @@ class ApiRepository implements BethelRepository {
   @override
   Future<UserProfile> updateName(String name) async => UserProfile(name: name.trim(), email: '', token: _token);
 
+  // The old ASP.NET API has no profile store: these keep the form working for the session only.
+  ProfileDetails _details = const ProfileDetails();
+
+  @override
+  Future<ProfileDetails> profileDetails() async => _details;
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) async {
+    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    return updateName(name);
+  }
+
+  @override
+  Future<void> deleteAccount() async => throw 'To delete your account, please contact the church office.';
+
   // ---------------------------------------------------------------- content
 
   @override

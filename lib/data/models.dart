@@ -365,6 +365,18 @@ class UserProfile {
   }
 }
 
+/// The parts of a member's profile that live in `users/{uid}` beside the name.
+class ProfileDetails {
+  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true});
+
+  /// Optional contact email (phone members sign in without one).
+  final String email;
+  final DateTime? birthday;
+
+  /// Off: answers still count for the member, but their name stays off the weekly board.
+  final bool showOnLeaderboard;
+}
+
 /// A playlist on the church's YouTube channel (Watch shows one shelf per playlist).
 class VideoPlaylist {
   const VideoPlaylist({required this.id, required this.title, required this.thumbnail, required this.count, this.kind = 'series'});

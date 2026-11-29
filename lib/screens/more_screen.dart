@@ -10,6 +10,7 @@ import '../data/models.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
+import 'profile_screen.dart';
 import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
@@ -26,6 +27,12 @@ class _MoreScreenState extends State<MoreScreen> {
   // If the elders don't load, the rest of More still works; the elders row just hides.
   late final Future<List<Elder>> _elders =
       AppScope.read(context).repo.elders().catchError((Object _) => const <Elder>[]);
+
+  /// For the profile card's trivia rank and streak.
+  late Future<Leaderboard?> _board = _loadBoard();
+
+  Future<Leaderboard?> _loadBoard() =>
+      AppScope.read(context).repo.leaderboard(limit: 3).then<Leaderboard?>((b) => b).catchError((Object _) => null);
 
   void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
@@ -127,69 +134,90 @@ class _MoreScreenState extends State<MoreScreen> {
             Text('NEW HERE? YOU’RE WELCOME', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1, fontWeight: FontWeight.w700)),
             Text('Come as you are. Services are in Telugu and English.', style: t.textTheme.bodySmall),
             const SizedBox(height: 16),
-            const BethelSectionTitle('Visit us'),
+            const V6SectionTitle('Visit us'),
             const SizedBox(height: 10),
             const FindUsCard(mapHeight: 170),
           ],
           const SizedBox(height: 20),
-          _Profile(user: user, onSignIn: state.signOut),
-          if (elders.isNotEmpty) ...[
+          if (guest)
+            _Profile(user: user, onSignIn: state.signOut)
+          else
+            FutureBuilder<Leaderboard?>(
+              future: _board,
+              builder: (context, board) => ProfileCard(
+                user: user,
+                streak: board.data?.me?.streak ?? 0,
+                rank: board.data?.myRank,
+                saved: state.savedSongs.length,
+                onEdit: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+                  if (!mounted) return;
+                  final board = _loadBoard();
+                  setState(() {
+                    _board = board;
+                  });
+                },
+              ),
+            ),
+          if (guest && elders.isNotEmpty) ...[
             const SizedBox(height: 32),
-            BethelSectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
             const SizedBox(height: 16),
             EldersRow(elders: elders.take(2).toList()),
           ],
+          if (!guest) ...[
+            const SizedBox(height: 32),
+            const V6SectionTitle('Yours'),
+            const SizedBox(height: 4),
+            _V6Row(
+                icon: Icons.event_note_outlined,
+                title: 'Reading plan',
+                subtitle: state.plan == null
+                    ? 'Read the whole Bible'
+                    : state.plan!.dayFor(appNow()) > state.plan!.days
+                        ? 'Finished'
+                        : 'Day ${state.plan!.dayFor(appNow()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
+                onTap: () => _push(context, const ReadingPlanScreen())),
+            _V6Row(
+                icon: Icons.edit_note_rounded,
+                title: 'Notes',
+                subtitle: state.notes.isEmpty ? null : '${state.notes.length} ${state.notes.length == 1 ? 'note' : 'notes'}',
+                onTap: () => _push(context, const NotesScreen())),
+          ],
           const SizedBox(height: 32),
-          const BethelSectionTitle('Yours'),
+          const V6SectionTitle('Church'),
           const SizedBox(height: 4),
-          HairlineRow(
-              leading: const RowIcon(Icons.event_note_outlined),
-              title: 'Reading plan',
-              trailing: state.plan == null
-                  ? null
-                  : Text(
-                      state.plan!.dayFor(appNow()) > state.plan!.days
-                          ? 'Finished'
-                          : 'Day ${state.plan!.dayFor(appNow()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
-                      style: t.textTheme.bodySmall),
-              onTap: () => _push(context, const ReadingPlanScreen())),
-          HairlineRow(
-              leading: const RowIcon(Icons.edit_note_rounded),
-              title: 'Notes',
-              trailing: state.notes.isEmpty ? null : Text('${state.notes.length}', style: t.textTheme.bodySmall),
-              onTap: () => _push(context, const NotesScreen())),
-          const SizedBox(height: 28),
-          const BethelSectionTitle('Church'),
-          const SizedBox(height: 4),
-          HairlineRow(
-              leading: const RowIcon(Icons.favorite_border_rounded),
+          _V6Row(
+              icon: Icons.volunteer_activism_outlined,
               title: 'Prayer',
               subtitle: 'Request prayer · see the prayer wall',
               onTap: () => openPrayerRequest(context)),
-          HairlineRow(leading: const RowIcon(Icons.church_outlined), title: 'Services', onTap: () => _push(context, const ServicesScreen())),
-          HairlineRow(leading: const RowIcon(Icons.event_outlined), title: 'Events', onTap: () => _push(context, const EventsScreen())),
-          HairlineRow(leading: const RowIcon(Icons.groups_outlined), title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
-          HairlineRow(leading: const RowIcon(Icons.photo_library_outlined), title: 'Gallery', onTap: () => _push(context, const GalleryScreen())),
-          HairlineRow(leading: const RowIcon(Icons.auto_stories_outlined), title: 'Books', onTap: () => _push(context, const BooksScreen())),
+          _V6Row(icon: Icons.church_outlined, title: 'Services', onTap: () => _push(context, const ServicesScreen())),
+          _V6Row(icon: Icons.event_outlined, title: 'Events', onTap: () => _push(context, const EventsScreen())),
+          _V6Row(icon: Icons.groups_outlined, title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
+          if (!guest && elders.isNotEmpty)
+            _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, const EldersScreen(intro: eldersIntro))),
+          _V6Row(icon: Icons.photo_library_outlined, title: 'Photo gallery', onTap: () => _push(context, const GalleryScreen())),
+          _V6Row(icon: Icons.auto_stories_outlined, title: 'Books', onTap: () => _push(context, const BooksScreen())),
           if (!guest) ...[
-            const SizedBox(height: 28),
-            const BethelSectionTitle('Find us'),
+            const SizedBox(height: 32),
+            const V6SectionTitle('Find us'),
             const SizedBox(height: 10),
             const FindUsCard(mapHeight: 120),
             const SizedBox(height: 8),
           ],
-          HairlineRow(leading: const RowIcon(Icons.mail_outline_rounded), title: 'Contact us', onTap: () => _contact(context, elders)),
-          const SizedBox(height: 28),
-          const BethelSectionTitle('Settings'),
+          _V6Row(icon: Icons.mail_outline_rounded, title: 'Contact us', onTap: () => _contact(context, elders)),
+          const SizedBox(height: 32),
+          const V6SectionTitle('Settings'),
           const SizedBox(height: 4),
-          HairlineRow(
-              leading: const RowIcon(Icons.notifications_none_rounded),
+          _V6Row(
+              icon: Icons.notifications_none_rounded,
               title: 'Notifications',
               onTap: () => _push(context, const NotificationSettingsScreen())),
-          HairlineRow(
-            leading: const RowIcon(Icons.dark_mode_outlined),
+          _V6Row(
+            icon: Icons.dark_mode_outlined,
             title: 'Appearance',
-            trailing: Text(mode, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            subtitle: 'Light, dark or system · $mode',
             onTap: () => _appearance(context),
           ),
           if (user != null)
@@ -204,6 +232,44 @@ class _MoreScreenState extends State<MoreScreen> {
           Center(child: Text(AppConfig.isDemo ? 'Version 2.0 · Demo data' : 'Version 2.0', style: t.textTheme.bodySmall)),
         ]);
         },
+      ),
+    );
+  }
+}
+
+/// A More row (Version 6): small line icon in forest, 17 px title, optional subtitle, chevron, hairline below.
+class _V6Row extends StatelessWidget {
+  const _V6Row({required this.icon, required this.title, this.subtitle, this.onTap});
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: onTap,
+        highlightColor: tk.raised,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 60),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+          child: Row(children: [
+            Icon(icon, size: 22, color: t.colorScheme.primary),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500)),
+                if (subtitle != null) Text(subtitle!, style: t.textTheme.bodySmall),
+              ]),
+            ),
+            Icon(Icons.chevron_right_rounded, size: 18, color: t.colorScheme.onSurfaceVariant),
+          ]),
+        ),
       ),
     );
   }

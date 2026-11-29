@@ -15,10 +15,11 @@ import '../widgets/common.dart';
 import 'schedule.dart';
 
 /// The next service with a known day, from the services' written schedules.
-({ChurchService service, Occurrence when})? nextService(List<ChurchService> services, DateTime now) {
+({ChurchService service, Occurrence when})? nextService(List<ChurchService> services, DateTime now,
+    {Duration grace = const Duration(hours: 2)}) {
   ({ChurchService service, Occurrence when})? best;
   for (final s in services) {
-    final o = nextOccurrence(s.schedule, now);
+    final o = nextOccurrence(s.schedule, now, grace: grace);
     if (o == null) continue;
     if (best == null || o.start.isBefore(best.when.start)) best = (service: s, when: o);
   }
@@ -284,12 +285,15 @@ class WeekItem {
 }
 
 /// Services and events in the next 7 days, in time order (services from their written
-/// schedules; events not already covered by a service).
-List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now) {
+/// schedules; events not already covered by a service). [exclude] leaves out the service
+/// already shown in Home's top card, so it isn't repeated.
+List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now,
+    {ChurchService? exclude, Set<int> excludeEvents = const {}}) {
   final end = DateTime(now.year, now.month, now.day + 7);
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   final items = <WeekItem>[
     for (final s in services)
+      if (s.id != exclude?.id && s.name != exclude?.name)
       if (nextOccurrence(s.schedule, now) case final o? when o.start.isBefore(end))
         WeekItem(
           start: o.start,
@@ -300,12 +304,13 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
-      if (!names.contains(e.title.toLowerCase()) &&
+      if (!excludeEvents.contains(e.id) &&
+          !names.contains(e.title.toLowerCase()) &&
           !DateTime(e.date.year, e.date.month, e.date.day).isBefore(DateTime(now.year, now.month, now.day)) &&
           e.date.isBefore(end))
         WeekItem(
-          start: _eventStart(e),
-          hasTime: _eventStart(e) != DateTime(e.date.year, e.date.month, e.date.day),
+          start: eventStart(e),
+          hasTime: eventStart(e) != DateTime(e.date.year, e.date.month, e.date.day),
           title: e.title,
           icon: Icons.event_outlined,
           isEvent: true,
@@ -315,7 +320,8 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
   return items;
 }
 
-DateTime _eventStart(ChurchEvent e) {
+/// When an event starts: its date plus the time written in [ChurchEvent.time] ("7:00 PM"), or midnight.
+DateTime eventStart(ChurchEvent e) {
   final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m', caseSensitive: false).firstMatch(e.time);
   if (m == null) return DateTime(e.date.year, e.date.month, e.date.day);
   final h = int.parse(m.group(1)!) % 12 + (m.group(3)!.toLowerCase() == 'p' ? 12 : 0);
@@ -590,8 +596,8 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
     final name = widget.service.name;
     if (open) {
       return Container(
-        padding: const EdgeInsets.fromLTRB(18, 16, 16, 16),
-        decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(18)),
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 22),
+        decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(24)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Container(

@@ -334,6 +334,11 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  void clearRecentSongs() {
+    recentSongs.clear();
+    notifyListeners();
+  }
+
   void toggleDownload(int id) {
     downloadedSongs.contains(id) ? downloadedSongs.remove(id) : downloadedSongs.add(id);
     notifyListeners();

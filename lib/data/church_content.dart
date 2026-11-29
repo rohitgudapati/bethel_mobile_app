@@ -3,6 +3,8 @@ import 'models.dart';
 /// Content from bethelprayerhouse.org, used by the demo build.
 /// The Firebase backend seeds the same content (backend/seed/content.json).
 
+/// The real weekly schedule (from the church, Nov 2026). All Night Prayer (first Friday of
+/// every month, 10:00 PM) is an event, not a weekly service: see the demo events.
 const churchServices = <ChurchService>[
   ChurchService(
     id: 1,
@@ -15,23 +17,6 @@ const churchServices = <ChurchService>[
     icon: IconDataRef.worship,
   ),
   ChurchService(
-    id: 2,
-    name: 'Prayer Meeting',
-    schedule: 'Every Friday · 7:30 PM',
-    description: 'Dedicated time for corporate prayer and intercession for church and community needs, '
-        'building spiritual strength together.',
-    image: 'assets/pray.png',
-  ),
-  ChurchService(
-    id: 3,
-    name: 'Youth Meeting',
-    schedule: 'Every Sunday · 6:30 PM',
-    description:
-        'Practical teaching, small group discussions and mentorship, and annual youth retreats and conferences.',
-    image: 'assets/picture2.png',
-    icon: IconDataRef.bible,
-  ),
-  ChurchService(
     id: 6,
     name: 'Bible Study',
     schedule: 'Every Wednesday · 7:30 PM',
@@ -41,21 +26,12 @@ const churchServices = <ChurchService>[
     joinUrl: 'https://zoom.us/join',
   ),
   ChurchService(
-    id: 4,
-    name: 'Sister\'s Meeting',
-    schedule: 'Every other Sunday',
-    description: 'Prayer gatherings and worship, mentoring and discipleship programs, and monthly fellowship events.',
-    image: 'assets/picture1.png',
-    icon: IconDataRef.family,
-  ),
-  ChurchService(
-    id: 5,
-    name: 'All Night Prayer',
-    schedule: 'First Friday of the month',
-    description:
-        'Extended time in God\'s presence: corporate intercession and worship, fellowship and spiritual renewal.',
-    image: 'assets/church/building.jpg',
-    icon: IconDataRef.fasting,
+    id: 2,
+    name: 'Church Prayer Meeting',
+    schedule: 'Every Friday · 7:30 PM',
+    description: 'Dedicated time for corporate prayer and intercession for church and community needs, '
+        'building spiritual strength together.',
+    image: 'assets/pray.png',
   ),
 ];
 
@@ -84,7 +60,7 @@ const churchMinistries = <Ministry>[
   Ministry(
     id: 4,
     name: 'Prayer Ministry',
-    info: 'Corporate prayer every Friday and an all night prayer on the first Friday of each month.',
+    info: 'Corporate prayer every Friday at 7:30 PM, and all night prayer from 10:00 PM on the first Friday of each month.',
     image: 'assets/pray.png',
     meets: 'Fridays · 7:30 PM',
   ),

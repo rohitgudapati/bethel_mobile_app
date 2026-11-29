@@ -155,114 +155,98 @@ class _SongsScreenState extends State<SongsScreen> {
 
   List<Widget> _library(SongCatalog c, ThemeData t) {
     final state = AppScope.of(context);
-    final tk = BethelTokens.of(context);
     final newest = c.newest;
-    final recent = state.recentSongs.take(8).toList();
-    // Heights fit the cover plus two lines of text, with room for larger text sizes.
-    Widget shelf(List<Widget> items, {required double height}) => SizedBox(
-          height: height,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: items.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (_, i) => items[i],
-          ),
-        );
+    final recent = state.recentSongs.take(4).toList();
+    final byId = {for (final s in [...c.allSongs, ...state.recentSongs]) s.id: s};
+    final favourites = state.guest ? <Song>[] : state.savedSongs.map((id) => byId[id]).whereType<Song>().toList();
+    final topicBook = c.books.where((b) => b.topics.isNotEmpty).firstOrNull;
+    Widget section(Widget child, {double top = 32}) =>
+        SliverPadding(padding: EdgeInsets.fromLTRB(20, top, 20, 0), sliver: SliverToBoxAdapter(child: child));
+    void openBook(SongBook b) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b)));
     return [
-      if (newest != null)
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          sliver: SliverToBoxAdapter(
-            child: Pressable(
-              semanticLabel: 'New album: ${newest.title}',
-              onTap: () => openAlbum(context, newest),
-              child: Row(children: [
-                SongCover(title: newest.title, sub: _year(newest), color: SongCover.colorFor(newest.id), size: 96),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(newest.addedOn == null ? 'New' : 'New · added ${_mon(newest.addedOn!)}',
-                        style: t.textTheme.bodySmall?.copyWith(color: tk.brassText)),
-                    const SizedBox(height: 2),
-                    Text(newest.title, style: t.textTheme.titleLarge),
-                    const SizedBox(height: 4),
-                    Text(
-                      [
-                        if (c.albumSongs[newest.id] != null) '${c.albumSongs[newest.id]!.length} songs',
-                        if (newest.dates.isNotEmpty) newest.dates,
-                      ].join(' · '),
-                      style: t.textTheme.bodySmall,
-                    ),
-                  ]),
-                ),
-              ]),
+      if (c.books.isNotEmpty) section(SongBookCovers(books: c.books, onOpen: openBook), top: 24),
+      if (favourites.isNotEmpty) ...[
+        section(V6SectionTitle('Your favourites',
+            action: favourites.length > 3 ? 'See all ${favourites.length}' : null,
+            onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedSongsScreen(catalog: c))))),
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 156 + 10,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+              itemCount: favourites.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, i) => _FavouriteCard(song: favourites[i]),
             ),
           ),
         ),
-      if (c.books.isNotEmpty) ...[
-        const SliverPadding(padding: EdgeInsets.fromLTRB(20, 28, 20, 12), sliver: SliverToBoxAdapter(child: BethelSectionTitle('Song books'))),
-        SliverToBoxAdapter(
-          child: shelf([
-            for (final b in c.books)
-              Pressable(
-                semanticLabel: '${b.album.title}, ${b.songs.length} songs',
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b))),
-                child: SizedBox(
-                  width: 148,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    SongCover(
-                      title: b.album.title == 'Songs of Zion' ? 'సీయోను\nగీతములు' : b.album.title,
-                      sub: '',
-                      color: SongCover.colorFor(b.album.id),
-                      size: 148,
-                      telugu: b.album.title == 'Songs of Zion',
-                    ),
-                    const SizedBox(height: 8),
-                    Text(b.album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall),
-                    Text('${b.songs.length} songs${b.album.language.isEmpty ? '' : ' · ${b.album.language}'}', style: t.textTheme.bodySmall),
-                  ]),
-                ),
-              ),
-          ], height: 148 + 8 + 64),
-        ),
-      ],
-      if (c.albums.isNotEmpty) ...[
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          sliver: SliverToBoxAdapter(
-            child: BethelSectionTitle('Albums',
-                action: c.albums.length > 3 ? 'See all' : null,
-                onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AlbumsScreen(albums: c.albums)))),
-          ),
-        ),
-        SliverToBoxAdapter(
-          child: shelf([
-            for (final a in c.albums)
-              Pressable(
-                semanticLabel: a.title,
-                onTap: () => openAlbum(context, a),
-                child: SizedBox(
-                  width: 120,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    a.image.isEmpty
-                        ? SongCover(title: a.title, sub: _year(a), color: SongCover.colorFor(a.id), size: 120)
-                        : BethelImage(a.image, width: 120, height: 120, radius: 12),
-                    const SizedBox(height: 8),
-                    Text(a.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500)),
-                  ]),
-                ),
-              ),
-          ], height: 120 + 8 + 52),
-        ),
       ],
       if (recent.isNotEmpty) ...[
-        const SliverPadding(padding: EdgeInsets.fromLTRB(20, 20, 20, 0), sliver: SliverToBoxAdapter(child: BethelSectionTitle('Recently viewed'))),
+        section(V6SectionTitle('Recently viewed', action: 'Clear', onAction: state.clearRecentSongs)),
         SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          sliver: SliverList.list(children: [for (final s in recent.take(4)) SongRow(song: s, showBook: true)]),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+          sliver: SliverList.list(children: [for (final s in recent) _RecentRow(song: s)]),
         ),
       ],
+      if (topicBook != null) ...[
+        section(V6SectionTitle('Browse by topic',
+            action: 'All ${topicBook.topics.length}',
+            onAction: () => openBook(topicBook))),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
+            itemCount: topicBook.topics.length < 4 ? topicBook.topics.length : 4,
+            itemBuilder: (_, i) => TopicTile(
+              topic: topicBook.topics[i],
+              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongTopicScreen(book: topicBook, topic: topicBook.topics[i]))),
+            ),
+          ),
+        ),
+      ],
+      if (newest != null)
+        section(Pressable(
+          semanticLabel: 'New album: ${newest.title}',
+          onTap: () => openAlbum(context, newest),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: BethelColors.brown, borderRadius: BorderRadius.circular(22)),
+            child: Row(children: [
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: const Color(0x1FF5F2EB), borderRadius: BorderRadius.circular(14)),
+                child: Text(_year(newest).isEmpty ? '♪' : '’${_year(newest).substring(2)}',
+                    style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 22, color: BethelColors.ivory)),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('New album', style: TextStyle(fontSize: 13, color: BethelColors.brassLight)),
+                  Text(newest.title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
+                  if (c.albumSongs[newest.id] != null)
+                    Text('${c.albumSongs[newest.id]!.length} songs', style: const TextStyle(fontSize: 13, color: Color(0xBFF5F2EB))),
+                ]),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: BethelColors.ivory),
+            ]),
+          ),
+        )),
+      if (c.albums.length > 1)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 20, 0),
+          sliver: SliverToBoxAdapter(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AlbumsScreen(albums: c.albums))),
+                child: Text('All albums (${c.albums.length})'),
+              ),
+            ),
+          ),
+        ),
     ];
   }
 
@@ -379,8 +363,6 @@ class _SongsScreenState extends State<SongsScreen> {
   }
 }
 
-const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-String _mon(DateTime d) => '${_months[d.month - 1]} ${d.day}';
 String _year(Album a) => RegExp(r'\d{4}').firstMatch('${a.title} ${a.dates}')?.group(0) ?? '';
 
 void openSong(BuildContext context, Song song) {
@@ -401,6 +383,228 @@ TextStyle? _titleStyle(BuildContext context, String title, {double? size}) {
   final base = Theme.of(context).textTheme.titleSmall;
   if (!_isTelugu(title)) return size == null ? base : base?.copyWith(fontSize: size);
   return base?.copyWith(fontFamily: BethelFonts.telugu, fontWeight: FontWeight.w400, fontSize: size ?? BethelType.lead, height: 1.4);
+}
+
+/// Song books, sized to how many there are: one wide card; two large covers side by side;
+/// three or more as smaller covers in a row you swipe (in the order the church sets).
+class SongBookCovers extends StatelessWidget {
+  const SongBookCovers({super.key, required this.books, required this.onOpen});
+  final List<SongBook> books;
+  final ValueChanged<SongBook> onOpen;
+
+  static const _colors = [BethelColors.ink, BethelColors.forest, BethelColors.brown, Color(0xFF2F3B37)];
+
+  static bool _zion(SongBook b) => b.album.title == 'Songs of Zion';
+
+  Widget _coverTitle(SongBook b, double size) => Text(
+        _zion(b) ? 'సీయోను గీతములు' : b.album.title,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: _zion(b)
+            ? TextStyle(fontFamily: BethelFonts.telugu, fontSize: size, height: 1.35, color: BethelColors.ivory)
+            : TextStyle(fontFamily: BethelFonts.display, fontSize: size + 2, height: 1.2, color: BethelColors.ivory),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    String count(SongBook b) => '${b.songs.length} songs';
+    if (books.length == 1) {
+      final b = books.first;
+      return Pressable(
+        semanticLabel: '${b.album.title}, ${count(b)}',
+        onTap: () => onOpen(b),
+        child: Container(
+          height: 170,
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(color: _colors[0], borderRadius: BorderRadius.circular(22)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(
+              child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _coverTitle(b, 24),
+                Text('${b.album.title} · ${count(b)}', style: const TextStyle(fontSize: 13, color: Color(0xB3F5F2EB))),
+              ]),
+            ),
+            const Icon(Icons.arrow_forward_rounded, color: BethelColors.ivory),
+          ]),
+        ),
+      );
+    }
+    if (books.length == 2) {
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (var i = 0; i < 2; i++) ...[
+          if (i > 0) const SizedBox(width: 14),
+          Expanded(
+            child: Pressable(
+              semanticLabel: '${books[i].album.title}, ${count(books[i])}',
+              onTap: () => onOpen(books[i]),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  height: 200,
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(18),
+                  alignment: Alignment.bottomLeft,
+                  decoration: BoxDecoration(color: _colors[i % _colors.length], borderRadius: BorderRadius.circular(22)),
+                  child: ExcludeSemantics(child: _coverTitle(books[i], 22)),
+                ),
+                const SizedBox(height: 10),
+                Text(books[i].album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                Text('${count(books[i])}${books[i].album.language.isEmpty ? '' : ' · ${books[i].album.language}'}', style: t.textTheme.bodySmall),
+              ]),
+            ),
+          ),
+        ],
+      ]);
+    }
+    return SizedBox(
+      height: 170 + 8 + 44,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: books.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 12),
+        itemBuilder: (_, i) {
+          final b = books[i];
+          return Pressable(
+            semanticLabel: '${b.album.title}, ${count(b)}',
+            onTap: () => onOpen(b),
+            child: SizedBox(
+              width: 140,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  height: 170,
+                  width: 140,
+                  padding: const EdgeInsets.all(16),
+                  alignment: Alignment.bottomLeft,
+                  decoration: BoxDecoration(color: _colors[i % _colors.length], borderRadius: BorderRadius.circular(20)),
+                  child: ExcludeSemantics(child: _coverTitle(b, 18)),
+                ),
+                const SizedBox(height: 8),
+                Text(b.album.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                Text(count(b), style: t.textTheme.bodySmall),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A topic of a song book, words only: Telugu name, English name and the song numbers, with a brass left edge.
+class TopicTile extends StatelessWidget {
+  const TopicTile({super.key, required this.topic, required this.onTap});
+  final SongTopic topic;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tk = BethelTokens.of(context);
+    return Pressable(
+      semanticLabel: '${topic.en}, songs ${topic.range}',
+      onTap: onTap,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: tk.hairline)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Container(width: 4, color: BethelColors.brassText),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
+              child: ExcludeSemantics(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  if (topic.te.isNotEmpty)
+                    Text(topic.te, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15, height: 1.4)),
+                  Text(topic.en, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w600)),
+                  const Spacer(),
+                  Text(topic.range, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: tk.brassText)),
+                ]),
+              ),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A saved song as a small card with its number in brass.
+class _FavouriteCard extends StatelessWidget {
+  const _FavouriteCard({required this.song});
+  final Song song;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final title = _display(song);
+    final telugu = _isTelugu(title);
+    return Pressable(
+      semanticLabel: '${song.number > 0 ? 'Song ${song.number}, ' : ''}${song.title}',
+      onTap: () => openSong(context, song),
+      child: Container(
+        width: 156,
+        height: 156,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(20), border: Border.all(color: tk.hairline)),
+        child: ExcludeSemantics(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(song.number > 0 ? '${song.number}' : '♪',
+                style: TextStyle(fontFamily: BethelFonts.display, fontSize: 34, height: 1, color: tk.brassText)),
+            const Spacer(),
+            Text(title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: telugu
+                    ? const TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15, height: 1.35)
+                    : const TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w500)),
+            if (telugu) Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// A recently opened song: brass number, title, and the book it's in.
+class _RecentRow extends StatelessWidget {
+  const _RecentRow({required this.song});
+  final Song song;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final title = _display(song);
+    final telugu = _isTelugu(title);
+    final sub = [if (telugu) song.title, if ((song.albumTitle ?? '').isNotEmpty) song.albumTitle!].join(' · ');
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () => openSong(context, song),
+        highlightColor: tk.raised,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 64),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+          child: Row(children: [
+            SizedBox(
+              width: 44,
+              child: Text(song.number > 0 ? '${song.number}' : '♪',
+                  style: TextStyle(fontFamily: BethelFonts.display, fontSize: 22, color: tk.brassText)),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: telugu ? const TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15) : const TextStyle(fontSize: 15)),
+                if (sub.isNotEmpty) Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
+              ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 /// Typographic cover for a book or album without a picture: Forest-family colour, brass rule, title.
@@ -584,20 +788,39 @@ class _SongBookScreenState extends State<SongBookScreen> {
   bool _teluguSort = false;
   String? _letter;
 
-  static const _icons = <String, IconData>{
-    'book': Icons.menu_book_outlined,
-    'worship': Icons.volunteer_activism_outlined,
-    'music': Icons.music_note_outlined,
-    'thanks': Icons.favorite_border_rounded,
-    'calendar': Icons.calendar_today_outlined,
-    'star': Icons.star_outline_rounded,
-    'cross': Icons.add_rounded,
-    'sun': Icons.wb_sunny_outlined,
-    'cloud': Icons.cloud_outlined,
-    'campaign': Icons.campaign_outlined,
-    'invite': Icons.waving_hand_outlined,
-    'heart': Icons.favorite_border_rounded,
-  };
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  /// Search inside this book: a number opens straight to that song; words match titles.
+  List<Widget> _found(SongBook b, String q, ThemeData t) {
+    final n = int.tryParse(q);
+    final lower = q.toLowerCase();
+    final hits = n != null
+        ? b.songs.where((s) => s.number == n).toList()
+        : b.songs.where((s) => s.title.toLowerCase().contains(lower) || s.altTitle.toLowerCase().contains(lower)).toList();
+    if (hits.isEmpty) {
+      return [
+        SliverToBoxAdapter(
+          child: BethelEmptyState(
+            icon: Icons.search_rounded,
+            title: n != null ? 'No song number $n in this book' : 'No songs match “$q”',
+            message: n != null ? 'This book has ${b.songs.length} songs' : 'Try a song number or another spelling',
+          ),
+        ),
+      ];
+    }
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        sliver: SliverList.builder(itemCount: hits.length > 60 ? 60 : hits.length, itemBuilder: (_, i) => SongRow(song: hits[i])),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -613,21 +836,38 @@ class _SongBookScreenState extends State<SongBookScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
           sliver: SliverList.list(children: [
-            Row(children: [
-              SongCover(title: zion ? 'సీయోను\nగీతములు' : b.album.title, sub: '', color: SongCover.colorFor(b.album.id), size: 72, telugu: zion),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(b.album.title, style: t.textTheme.headlineSmall),
-                  Text('${b.songs.length} songs${b.album.language.isEmpty ? '' : ' · ${b.album.language}'}', style: t.textTheme.bodySmall),
-                ]),
-              ),
-            ]),
+            if (zion) Text('సీయోను గీతములు', style: TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15, color: tk.brassText)),
+            Text(b.album.title, style: t.textTheme.displaySmall?.copyWith(height: 1.12)),
+            const SizedBox(height: 4),
+            Text(
+              [
+                '${b.songs.length} songs',
+                if (b.topics.isNotEmpty) '${b.topics.length} topics' else if (b.album.language.isNotEmpty) b.album.language,
+              ].join(' · '),
+              style: t.textTheme.bodySmall,
+            ),
             const SizedBox(height: 20),
-            UnderlineTabs(labels: tabs, selected: tab.clamp(0, tabs.length - 1), onSelected: (i) => setState(() => _tab = b.topics.isEmpty ? i + 1 : i)),
+            TileField(
+              controller: _query,
+              hint: 'Search this book or type a number',
+              label: 'Search ${b.album.title}',
+              textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
+              trailing: _query.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear',
+                      icon: const Icon(Icons.close_rounded),
+                      onPressed: () => setState(_query.clear),
+                    ),
+            ),
+            const SizedBox(height: 12),
+            if (_query.text.trim().isEmpty) UnderlineTabs(labels: tabs, selected: tab.clamp(0, tabs.length - 1), onSelected: (i) => setState(() => _tab = b.topics.isEmpty ? i + 1 : i)),
           ]),
         ),
-        if (b.songs.isEmpty)
+        if (_query.text.trim().isNotEmpty)
+          ..._found(b, _query.text.trim(), t)
+        else if (b.songs.isEmpty)
           const SliverToBoxAdapter(
             child: BethelEmptyState(icon: Icons.library_music_outlined, title: 'No songs in this book yet', message: 'Songs appear here once the church adds them'),
           )
@@ -635,39 +875,12 @@ class _SongBookScreenState extends State<SongBookScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, mainAxisExtent: 108),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
               itemCount: b.topics.length,
-              itemBuilder: (_, i) {
-                final tp = b.topics[i];
-                return Material(
-                  color: tk.card,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: tk.hairline)),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongTopicScreen(book: b, topic: tp))),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Row(children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(color: tk.raised, shape: BoxShape.circle),
-                          child: Icon(_icons[tp.icon] ?? Icons.music_note_outlined, size: 18, color: tk.brassText),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            if (tp.te.isNotEmpty)
-                              Text(tp.te, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontFamily: BethelFonts.telugu, fontSize: 13, height: 1.3)),
-                            Text(tp.en, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall?.copyWith(height: 1.25)),
-                            Text(tp.range, style: t.textTheme.bodySmall?.copyWith(fontSize: 11)),
-                          ]),
-                        ),
-                      ]),
-                    ),
-                  ),
-                );
-              },
+              itemBuilder: (_, i) => TopicTile(
+                topic: b.topics[i],
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => SongTopicScreen(book: b, topic: b.topics[i]))),
+              ),
             ),
           )
         else if (_tab == 1)
