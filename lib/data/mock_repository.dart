@@ -158,40 +158,8 @@ class MockRepository implements BethelRepository {
   Future<void> shareVerse(int id) => _delay(null);
 
   @override
-  Future<List<DailyVerse>> verseArchive() => _delay([
-        DailyVerse(
-            id: 11,
-            date: _day(-1),
-            image: 'assets/verse1.png',
-            reference: 'Romans 1:16',
-            likes: 4241,
-            shares: 217,
-            views: 18300),
-        DailyVerse(
-            id: 12,
-            date: _day(-2),
-            image: 'assets/verse2.png',
-            reference: 'Romans 1:16',
-            likes: 3870,
-            shares: 190,
-            views: 15200),
-        DailyVerse(
-            id: 13,
-            date: _day(-3),
-            image: 'assets/verse3.png',
-            reference: 'Romans 1:16',
-            likes: 2954,
-            shares: 172,
-            views: 12900),
-        DailyVerse(
-            id: 14,
-            date: _day(-4),
-            image: 'assets/doe.png',
-            reference: 'Isaiah 40:31',
-            likes: 2102,
-            shares: 98,
-            views: 9400),
-      ]);
+  Future<List<DailyVerse>> verseArchive() =>
+      _delay([for (var i = 0; i < 14; i++) builtInVerse(_day(-i))]);
 
   @override
   Future<ChurchInfo> churchInfo() => _delay(const ChurchInfo(
