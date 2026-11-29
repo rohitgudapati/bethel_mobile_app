@@ -5,6 +5,8 @@ import 'package:bethelprayerhouse/app/theme.dart';
 import 'package:bethelprayerhouse/data/church_content.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
+import 'package:bethelprayerhouse/home/home_sections.dart';
+import 'package:bethelprayerhouse/home/v6_home.dart';
 import 'package:bethelprayerhouse/main.dart';
 import 'package:bethelprayerhouse/screens/church_screens.dart';
 import 'package:bethelprayerhouse/screens/songs_screen.dart';
@@ -92,6 +94,41 @@ void main() {
       await tester.tap(find.text('Songs of Zion'));
       expect(opened, ['Songs of Zion']);
     });
+  });
+
+  testWidgets('leaderboard podium: 2 · 1 · 3 in the warm colours, then your row', (tester) async {
+    phone(tester);
+    const board = Leaderboard(week: '2026-11-30', top: [
+      LeaderboardEntry(uid: 'a', name: 'Grace Polugari', points: 72),
+      LeaderboardEntry(uid: 'b', name: 'Samuel Somepalli', points: 58),
+      LeaderboardEntry(uid: 'c', name: 'Ruth Kumar', points: 44),
+    ], me: LeaderboardEntry(uid: 'me', name: 'Samuel Raju', points: 40), myRank: 6);
+    await tester.pumpWidget(host(AppState(repository: MockRepository()), const LeaderboardList(board: board)));
+    expect(find.text('This week · resets Monday'), findsOneWidget);
+    final first = tester.getCenter(find.text('Grace Polugari')).dx;
+    expect(tester.getCenter(find.text('Samuel Somepalli')).dx, lessThan(first), reason: '2nd stands on the left');
+    expect(tester.getCenter(find.text('Ruth Kumar')).dx, greaterThan(first), reason: '3rd on the right');
+    expect(find.text('You · Samuel Raju'), findsOneWidget);
+    expect(find.text('#6'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('This week tiles: TODAY and ZOOM pills, weekday, and the event date block', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 2, 9)); // Wednesday
+    final items = [
+      WeekItem(start: DateTime(2026, 12, 2, 19, 30), hasTime: true, title: 'Bible Study', icon: Icons.videocam_outlined, isOnline: true),
+      WeekItem(start: DateTime(2026, 12, 4, 22), hasTime: true, title: 'All Night Prayer', icon: Icons.event_outlined, isEvent: true),
+    ];
+    await tester.pumpWidget(host(AppState(repository: MockRepository()), WeekTiles(items: items)));
+    expect(find.text('TODAY · ZOOM'), findsOneWidget);
+    expect(find.text('WEDNESDAY'), findsOneWidget);
+    expect(find.text('7:30 PM'), findsOneWidget);
+    expect(find.text('UPCOMING'), findsOneWidget);
+    expect(find.text('04'), findsOneWidget);
+    expect(find.text('DEC'), findsOneWidget);
+    expect(find.text('10:00 PM'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Songs of Zion: text-only topic tiles, all 24, and search inside the book', (tester) async {

@@ -351,11 +351,15 @@ class _LiveBadgeState extends State<LiveBadge> with SingleTickerProviderStateMix
   }
 }
 
-/// "This week at Bethel": flat warm colour tiles you swipe. Forest for events and Zoom meetings,
-/// brown for services at church.
+/// "This week at Bethel": tall tiles you swipe. Services are forest (with faint rings in the
+/// corner), events brown with a big date. A pill marks today and Zoom meetings; the bottom
+/// row has the time and a round arrow.
 class WeekTiles extends StatelessWidget {
   const WeekTiles({super.key, required this.items});
   final List<WeekItem> items;
+
+  static const _weekdays = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+  static const _caps = TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 2.4, color: BethelColors.brassLight);
 
   @override
   Widget build(BuildContext context) {
@@ -369,49 +373,108 @@ class WeekTiles extends StatelessWidget {
         Text('Nothing else on the calendar this week.', style: t.textTheme.bodyMedium)
       else
         SizedBox(
-          height: 180,
+          height: 220,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
             itemCount: items.length,
             separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (_, i) {
-              final it = items[i];
-              final chip = it.isEvent ? 'Event' : (it.isOnline ? 'Zoom' : null);
-              final day = dayLabel(it.start, now, hasTime: it.hasTime);
-              final when = it.hasTime ? '$day · ${clockTime(it.start)}' : day;
-              return Pressable(
-                semanticLabel: '${it.title}, $when',
-                onTap: it.onTap,
-                child: Container(
-                  width: 180,
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: it.isEvent || it.isOnline ? BethelColors.forest : BethelColors.brown,
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    if (chip != null)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(color: const Color(0x29F5F2EB), borderRadius: BorderRadius.circular(20)),
-                        child: Text(chip, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
-                      ),
-                    const Spacer(),
-                    Text(it.title,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.25, color: BethelColors.ivory)),
-                    const SizedBox(height: 6),
-                    Text(when, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: _ivoryMuted)),
-                  ]),
-                ),
-              );
-            },
+            itemBuilder: (_, i) => _tile(context, items[i], now),
           ),
         ),
     ]);
   }
+
+  Widget _tile(BuildContext context, WeekItem it, DateTime now) {
+    final today = it.start.year == now.year && it.start.month == now.month && it.start.day == now.day;
+    final event = it.isEvent;
+    final pill = [if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
+    final weekday = _weekdays[it.start.weekday - 1];
+    final when = it.hasTime ? clockTime(it.start) : (event ? weekday[0] + weekday.substring(1).toLowerCase() : 'All day');
+    Widget pillChip(String text) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
+          decoration: BoxDecoration(color: BethelColors.brassLight, borderRadius: BorderRadius.circular(20)),
+          child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: BethelColors.forest)),
+        );
+    return Pressable(
+      semanticLabel: '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
+      onTap: it.onTap,
+      child: Container(
+        width: 196,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: event ? BethelColors.brown : BethelColors.forest, borderRadius: BorderRadius.circular(24)),
+        child: Stack(children: [
+          if (!event) const Positioned(right: -40, top: -30, child: CustomPaint(size: Size(150, 150), painter: _RingsPainter())),
+          if (event)
+            Positioned(
+              right: 18,
+              top: 16,
+              child: ExcludeSemantics(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(it.start.day.toString().padLeft(2, '0'),
+                      style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 40, height: 1, color: BethelColors.brassLight)),
+                  const SizedBox(height: 2),
+                  Text(_months[it.start.month - 1].toUpperCase(), style: _caps),
+                ]),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: ExcludeSemantics(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (pill.isNotEmpty) pillChip(pill) else if (event) const Text('UPCOMING', style: _caps),
+                if (!event) ...[
+                  if (pill.isNotEmpty) const SizedBox(height: 14),
+                  Text(weekday, style: _caps),
+                ],
+                const Spacer(),
+                Text(it.title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 22, height: 1.2, color: BethelColors.ivory)),
+                Container(height: 1, margin: const EdgeInsets.only(top: 14, bottom: 10), color: const Color(0x2EF5F2EB)),
+                Row(children: [
+                  if (it.hasTime) ...[
+                    const Icon(Icons.schedule_rounded, size: 16, color: BethelColors.brassLight),
+                    const SizedBox(width: 7),
+                  ],
+                  Expanded(
+                    child: Text(when, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, color: BethelColors.ivory)),
+                  ),
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: Color(event ? 0x29F5F2EB : 0x1FF5F2EB), shape: BoxShape.circle),
+                    child: const Icon(Icons.arrow_forward_rounded, size: 18, color: BethelColors.ivory),
+                  ),
+                ]),
+              ]),
+            ),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Faint concentric rings in the corner of a forest tile.
+class _RingsPainter extends CustomPainter {
+  const _RingsPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x17F5F2EB);
+    final c = Offset(size.width * 95 / 150, size.height * 55 / 150);
+    for (final r in [34.0, 48.0, 62.0, 76.0]) {
+      canvas.drawCircle(c, r * size.width / 150, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingsPainter old) => false;
 }
 
 /// The first event after this week's 7 days, for "Coming up". Regular services are left out.
@@ -707,12 +770,14 @@ class NeedPrayerRow extends StatelessWidget {
   }
 }
 
-/// The weekly leaderboard as a list: the top three, then your own row.
+/// The weekly leaderboard as a podium in the warm colours (brass 1st, brown 2nd, forest 3rd,
+/// standing 2 · 1 · 3), then your own row.
 class LeaderboardList extends StatelessWidget {
   const LeaderboardList({super.key, required this.board});
   final Leaderboard board;
 
-  static const _medals = [Color(0xFFC9A44C), Color(0xFFA7ADB4), Color(0xFFB98B5E)];
+  static const _colors = [BethelColors.brassText, BethelColors.brown, BethelColors.forest];
+  static const _heights = [100.0, 70.0, 50.0];
 
   @override
   Widget build(BuildContext context) {
@@ -721,43 +786,81 @@ class LeaderboardList extends StatelessWidget {
     final b = board;
     final top = b.top.take(3).toList();
     final meInTop = b.me != null && top.any((e) => e.uid == b.me!.uid);
-    Widget row(int rank, LeaderboardEntry e, {bool me = false, bool boxed = false}) => Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          margin: EdgeInsets.only(top: boxed ? 6 : 0),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: boxed
-              ? BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12))
-              : BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
-          child: Row(children: [
-            SizedBox(
-              width: 28,
-              child: Text('$rank',
-                  style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: rank >= 1 && rank <= 3 && !boxed ? _medals[rank - 1] : t.colorScheme.onSurfaceVariant)),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(me ? 'You · ${e.name}' : e.name,
-                  maxLines: 1,
+    Widget column(int i) {
+      if (i >= top.length) return const Expanded(child: SizedBox());
+      final e = top[i];
+      final initials = e.name.split(' ').where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join();
+      final me = e.uid == b.me?.uid;
+      return Expanded(
+        child: Semantics(
+          label: '${i + 1}${['st', 'nd', 'rd'][i]} place, ${me ? 'you, ' : ''}${e.name}, ${e.points} points',
+          child: ExcludeSemantics(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Container(
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: tk.card, border: Border.all(color: _colors[i], width: 3)),
+                child: Text(initials, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: t.colorScheme.onSurface)),
+              ),
+              const SizedBox(height: 8),
+              Text(me ? 'You' : e.name,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, fontWeight: me ? FontWeight.w600 : FontWeight.w400)),
-            ),
-            Text('${e.points}', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          ]),
-        );
+                  style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w600)),
+              Text('${e.points} pts', style: t.textTheme.bodySmall),
+              const SizedBox(height: 10),
+              Container(
+                height: _heights[i],
+                width: double.infinity,
+                alignment: Alignment.topCenter,
+                padding: const EdgeInsets.only(top: 10),
+                decoration: BoxDecoration(color: _colors[i], borderRadius: const BorderRadius.vertical(top: Radius.circular(14))),
+                child: Text('${i + 1}', style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 26, height: 1, color: BethelColors.ivory)),
+              ),
+            ]),
+          ),
+        ),
+      );
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       V6SectionTitle('Leaderboard',
           action: 'See all', onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LeaderboardScreen()))),
-      const SizedBox(height: 6),
+      Text('This week · resets Monday', style: t.textTheme.bodySmall),
+      const SizedBox(height: 14),
       if (top.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Text('No scores yet this week. Play today’s trivia to be first.', style: t.textTheme.bodyMedium),
+        Text('No scores yet this week. Play today’s trivia to be first.', style: t.textTheme.bodyMedium)
+      else
+        Container(
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            column(1),
+            const SizedBox(width: 10),
+            column(0),
+            const SizedBox(width: 10),
+            column(2),
+          ]),
         ),
-      for (var i = 0; i < top.length; i++) row(i + 1, top[i], me: top[i].uid == b.me?.uid),
-      if (b.me != null && !meInTop) row(b.myRank ?? 0, b.me!, me: true, boxed: true),
+      if (b.me != null && !meInTop) ...[
+        const SizedBox(height: 14),
+        Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(14)),
+          child: Row(children: [
+            Text(b.myRank == null ? '–' : '#${b.myRank}',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.colorScheme.onSurfaceVariant)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text('You · ${b.me!.name}',
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+            ),
+            Text('${b.me!.points} pts', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ],
     ]);
   }
 }
