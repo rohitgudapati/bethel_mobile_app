@@ -178,7 +178,10 @@ void main() {
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(state.user?.name, 'Samuel K. Raju');
-    expect((await repo.profileDetails()).showOnLeaderboard, isFalse);
+    // The demo repository answers after a short (fake) delay: move the test clock past it.
+    final details = repo.profileDetails();
+    await tester.pump(const Duration(seconds: 2));
+    expect((await details).showOnLeaderboard, isFalse);
     expect(find.text('Samuel K. Raju'), findsOneWidget, reason: 'back on More with the new name');
     expect(tester.takeException(), isNull);
   });

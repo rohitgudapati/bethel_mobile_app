@@ -297,6 +297,9 @@ void main() {
     // A number that isn't in any book says so.
     await tester.pageBack();
     await tester.pumpAndSettle();
+    // Back to the top of Songs, where the search field is.
+    await tester.fling(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, 3000), 4000);
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '9999');
     await tester.pumpAndSettle();
     expect(find.text('No song number 9999'), findsOneWidget);
