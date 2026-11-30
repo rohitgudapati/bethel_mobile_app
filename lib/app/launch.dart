@@ -4,6 +4,7 @@
 ///   start  songs | watch | home | prayer | more   – skips the welcome screen as a guest
 ///   book   part of a song book title to open first
 ///   live   1 = demo shows the service as live
+///   member 1 = signed in as a demo member (to try trivia in the preview)
 class LaunchOptions {
   static Map<String, String> get _params {
     try {
@@ -23,6 +24,9 @@ class LaunchOptions {
   static bool get skipWelcome => startTab != null;
 
   static String? get book => _params['book']?.toLowerCase();
+
+  /// `member=1` signs the preview in as a demo member, so trivia can be played.
+  static bool get member => _params['member'] == '1';
 
   /// `live=1` shows the demo as if the Sunday service were streaming right now.
   static bool get forceLive => _params['live'] == '1';
