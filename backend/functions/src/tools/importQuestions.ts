@@ -23,7 +23,8 @@ async function main() {
   const files = process.argv.slice(2).filter((a) => !a.startsWith('--')).map((f) => resolve(f));
   if (files.length === 0) throw new Error('Usage: import-questions <accepted/batch-NNN.json …> [--production]');
   for (const file of files) {
-    if (!file.includes('/accepted/')) throw new Error(`Only import files from backend/questions/accepted/ (they passed every check): ${file}`);
+    // Compare with forward slashes so the check also works with Windows paths.
+    if (!file.replace(/\\/g, '/').includes('/accepted/')) throw new Error(`Only import files from backend/questions/accepted/ (they passed every check): ${file}`);
   }
   const production = process.argv.includes('--production');
   if (!production && !process.env.FIRESTORE_EMULATOR_HOST) throw new Error('Set FIRESTORE_EMULATOR_HOST, or pass --production.');
