@@ -814,7 +814,12 @@ class FirebaseRepository implements BethelRepository {
     final items = [
       for (final q in (data['questions'] as List? ?? const []))
         if (q is Map)
-          QuizItem(id: '${q['id']}', question: '${q['q']}', choices: [for (final c in (q['choices'] as List? ?? const [])) '$c']),
+          QuizItem(
+            id: '${q['id']}',
+            question: '${q['q']}',
+            type: QuizType.parse(q['type']),
+            choices: [for (final c in (q['choices'] as List? ?? const [])) '$c'],
+          ),
     ];
     final stats = (await _db.doc('quizStats/$date').get()).data();
     final answers = <int, QuizAnswer>{};

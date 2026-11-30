@@ -944,15 +944,36 @@ class MockRepository implements BethelRepository {
     ('Which disciple was also called Didymus?', ['Thomas', 'Bartholomew', 'Thaddaeus', 'James'], 0, 'John 11:16'),
     ('How many times did Naaman dip himself in the Jordan?', ['Three', 'Five', 'Seven', 'Twelve'], 2, '2 Kings 5:14'),
   ];
+  static const _demoTrueFalse = [
+    ('Ruth was one of the women of Moab.', 0, 'Ruth 1:4'),
+    ('Shamgar slew six hundred Philistines with a jawbone.', 1, 'Judges 3:31'),
+    ('Enoch walked with God after he begat Methuselah.', 0, 'Genesis 5:22'),
+  ];
+  static const _demoPickAll = [
+    ('Which of these were sons of Leah?', ['Reuben', 'Joseph', 'Levi', 'Benjamin', 'Judah'], 0x15, 'Genesis 35:23'),
+    ('Which of these were sons of Noah?', ['Shem', 'Enoch', 'Ham', 'Japheth'], 0xD, 'Genesis 6:10'),
+  ];
+
+  /// The demo's five for a day: one-answer questions with one true-or-false (2nd) and one
+  /// pick-all (4th), so the first is always a one-answer question.
+  List<(QuizType, String, List<String>, int, String)> _todaysPicks(DateTime now) {
+    final day = now.difference(DateTime(2024)).inDays;
+    final one = [for (var i = 0; i < 3; i++) _demoQuiz[(day * 3 + i) % _demoQuiz.length]];
+    final tf = _demoTrueFalse[day % _demoTrueFalse.length];
+    final pick = _demoPickAll[day % _demoPickAll.length];
+    return [
+      (QuizType.one, one[0].$1, one[0].$2, one[0].$3, one[0].$4),
+      (QuizType.trueFalse, tf.$1, const ['True', 'False'], tf.$2, tf.$3),
+      (QuizType.one, one[1].$1, one[1].$2, one[1].$3, one[1].$4),
+      (QuizType.pickAll, pick.$1, pick.$2, pick.$3, pick.$4),
+      (QuizType.one, one[2].$1, one[2].$2, one[2].$3, one[2].$4),
+    ];
+  }
+
   final Map<String, Map<int, QuizAnswer>> _quizAnswers = {};
   int _myPoints = 0;
 
   String _dateKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-  List<int> _todaysPicks(DateTime now) {
-    final start = now.difference(DateTime(2024)).inDays * 5;
-    return [for (var i = 0; i < 5; i++) (start + i) % _demoQuiz.length];
-  }
 
   @override
   Future<DailyQuiz?> dailyQuiz() {
@@ -961,7 +982,9 @@ class MockRepository implements BethelRepository {
     return _delay(DailyQuiz(
       date: _dateKey(now),
       week: 'demo',
-      items: [for (final i in picks) QuizItem(id: 'demo$i', question: _demoQuiz[i].$1, choices: _demoQuiz[i].$2)],
+      items: [
+        for (var i = 0; i < picks.length; i++) QuizItem(id: 'demo$i', question: picks[i].$2, choices: picks[i].$3, type: picks[i].$1),
+      ],
       answers: Map.of(_quizAnswers[_dateKey(now)] ?? const {}),
       players: 38,
     ));
@@ -978,11 +1001,11 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) {
-    final q = _demoQuiz[_todaysPicks(appNow())[index]];
-    final correct = choice == q.$3;
+    final q = _todaysPicks(appNow())[index];
+    final correct = choice == q.$4;
     final done = (_quizAnswers[quiz.date]?.length ?? 0) + 1;
     final pts = (correct ? 10 : 0) + (done >= quiz.total ? 4 : 0);
-    final a = QuizAnswer(choice: choice, correct: correct, answer: q.$3, ref: q.$4, points: pts, rightPercent: 30 + (index * 13) % 50);
+    final a = QuizAnswer(choice: choice, correct: correct, answer: q.$4, ref: q.$5, points: pts, rightPercent: 30 + (index * 13) % 50);
     (_quizAnswers[quiz.date] ??= {})[index] = a;
     _myPoints += pts;
     return _delay(a);

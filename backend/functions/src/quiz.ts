@@ -6,6 +6,8 @@
 
 export interface QuizQuestion {
   q: string;
+  /** 'one' (the default), 'truefalse' or 'pickall'; see src/questions.ts. */
+  type?: 'one' | 'truefalse' | 'pickall';
   /** 'hard' or 'medium'. The daily five lean hard. */
   level?: 'hard' | 'medium';
   choices: [string, string, string, string];
@@ -221,10 +223,32 @@ function seeded(seed: string) {
 }
 
 /**
- * Picks the day's questions from the ones never used: mostly hard (3 of 5 when there are
- * enough), in a shuffled order. Returns fewer than [n] only when the bank runs dry.
+ * Picks the day's questions from the ones never used, in a shuffled order: one true-or-false
+ * and one pick-all-that-apply when the bank has them, the rest one-answer questions, mostly
+ * hard (3 of 5 when there are enough). Returns fewer than [n] only when the bank runs dry.
  */
-export function pickDaily(unused: { id: string; level?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
+export function pickDaily(unused: { id: string; level?: string; type?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
+  const rnd = seeded(`${date}:types`);
+  const of = (t: string) => unused.filter((q) => (q.type ?? 'one') === t);
+  const extra: string[] = [];
+  for (const t of ['truefalse', 'pickall']) {
+    const pool = of(t);
+    if (pool.length && extra.length < n - 1) extra.push(pool[Math.floor(rnd() * pool.length)].id);
+  }
+  const ones = pickOne(unused.filter((q) => !extra.includes(q.id) && (q.type ?? 'one') === 'one'), date, n - extra.length);
+  // Too few one-answer questions left: fill up with the other kinds rather than skip a day.
+  const rest = unused.filter((q) => !extra.includes(q.id) && !ones.includes(q.id)).map((q) => q.id);
+  const all = [...ones, ...extra, ...rest.slice(0, Math.max(0, n - ones.length - extra.length))];
+  const r2 = seeded(`${date}:order`);
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(r2() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
+/** [n] one-answer questions, mostly hard, in a shuffled order. */
+function pickOne(unused: { id: string; level?: string }[], date: string, n: number): string[] {
   const rnd = seeded(date);
   const shuffle = <T,>(xs: T[]) => {
     const a = [...xs];

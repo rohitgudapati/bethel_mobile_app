@@ -16,7 +16,7 @@ import { basename, resolve } from 'node:path';
 import { initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 
-import { DraftQuestion } from '../questions';
+import { DraftQuestion, typeOf } from '../questions';
 import { questionId, similarity } from '../quiz';
 
 async function main() {
@@ -49,6 +49,7 @@ async function importFile(db: FirebaseFirestore.Firestore, file: string, bank: {
     }
     batch.set(db.collection('questionBank').doc(id), {
       q: q.q,
+      type: typeOf(q),
       choices: q.choices,
       answer: q.answer,
       ref: q.ref,

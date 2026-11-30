@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 
-import { DraftQuestion, checkBatch, checkQuestion, containsWords, finalVerdict, parseRef, passage } from '../src/questions';
-import { REPORTS_TO_FLAG, questionId, shouldFlagLowScore } from '../src/quiz';
+import { DraftQuestion, checkBatch, checkQuestion, containsWords, finalVerdict, parseRef, passage, rightIndexes } from '../src/questions';
+import { REPORTS_TO_FLAG, pickDaily, questionId, shouldFlagLowScore } from '../src/quiz';
 import { choiceOrder, loadBible, reorder } from '../src/tools/checkQuestions';
 
 const { bible, books } = loadBible();
@@ -40,7 +40,7 @@ test('the quote must be copied word for word from the passage', () => {
 
 test('the right answer must be in the quote', () => {
   const why = checkQuestion({ ...good, answer: 0 }, bible, books, []);
-  assert.ok(why.includes('right answer is not in the quote'));
+  assert.ok(why.some((w) => w.startsWith('right answer “A sword” is not in the quote')));
 });
 
 test('a wrong choice that is also in the quote is rejected', () => {
@@ -93,8 +93,74 @@ test('choices are shuffled repeatably, and the answer moves with them', () => {
   assert.deepEqual([...a].sort(), [0, 1, 2, 3]);
   assert.deepEqual(choiceOrder(good.q, 'blind'), a, 'same order every run');
   const moved = reorder(good, choiceOrder(good.q, 'store'));
-  assert.equal(moved.choices[moved.answer], good.choices[good.answer]);
+  assert.equal(moved.choices[moved.answer as number], good.choices[good.answer as number]);
   // Across many questions, every position gets used (no pattern left).
   const positions = new Set(Array.from({ length: 40 }, (_, i) => reorder({ ...good, q: `Question ${i}?` }, choiceOrder(`Question ${i}?`, 'store')).answer));
   assert.equal(positions.size, 4);
+});
+
+const tf: DraftQuestion = {
+  type: 'truefalse',
+  q: 'Ruth was one of the women of Moab.',
+  choices: ['True', 'False'],
+  answer: 0,
+  detail: 'Moab',
+  ref: 'Ruth 1:4',
+  quote: 'they took them wives of the women of Moab',
+};
+
+test('true or false: the tested detail must be in the verse when true, and replaced when false', () => {
+  assert.deepEqual(checkQuestion(tf, bible, books, []), []);
+  const falseOne: DraftQuestion = { ...tf, q: 'Ruth was one of the women of Edom.', answer: 1, detail: 'Edom', real: 'Moab' };
+  assert.deepEqual(checkQuestion(falseOne, bible, books, []), []);
+  // Marked false, but the detail is really in the verse.
+  assert.ok(checkQuestion({ ...tf, answer: 1, real: 'Orpah' }, bible, books, []).includes('false statement: the detail is in the passage after all'));
+  // Marked true, but the detail isn't in the quote.
+  assert.ok(checkQuestion({ ...falseOne, answer: 0 }, bible, books, []).includes('true statement: the detail is not in the quote'));
+  assert.ok(checkQuestion({ ...tf, q: 'Was Ruth from Moab?' }, bible, books, []).includes('a true or false statement must end with “.”'));
+  assert.ok(checkQuestion({ ...tf, choices: ['Yes', 'No'] }, bible, books, []).includes('choices must be ["True", "False"]'));
+});
+
+const pick: DraftQuestion = {
+  type: 'pickall',
+  q: 'Which of these were sons of Leah?',
+  choices: ['Reuben', 'Joseph', 'Levi', 'Benjamin', 'Judah'],
+  answers: [0, 2, 4],
+  ref: 'Genesis 35:23',
+  quote: 'The sons of Leah; Reuben, Jacob’s firstborn, and Simeon, and Levi, and Judah',
+};
+
+test('pick all: every right choice is in the quote and no wrong one is', () => {
+  assert.deepEqual(checkQuestion(pick, bible, books, []), []);
+  assert.ok(checkQuestion({ ...pick, answers: [0, 1] }, bible, books, []).some((w) => w.startsWith('right answer “Joseph”')));
+  assert.ok(checkQuestion({ ...pick, answers: [0, 2] }, bible, books, []).some((w) => w.startsWith('wrong choice “Judah”')));
+  assert.ok(checkQuestion({ ...pick, answers: [0] }, bible, books, []).includes('answers must list 2 or 3 different right choices'));
+  assert.ok(checkQuestion({ ...pick, choices: pick.choices.slice(0, 3), answers: [0, 2] }, bible, books, []).includes('needs 4 or 5 choices'));
+});
+
+test('pick all: the checker must tick exactly the same set; stored as a bitmask that moves with the shuffle', () => {
+  const ok = { ok: true, why: [] };
+  assert.ok(finalVerdict(pick, ok, { index: 0, picks: [4, 0, 2], sure: true, ambiguous: false }).keep);
+  assert.ok(!finalVerdict(pick, ok, { index: 0, picks: [0, 2], sure: true, ambiguous: false }).keep);
+  const order = choiceOrder(pick.q, 'store', 5, 'pickall');
+  const stored = reorder(pick, order);
+  assert.equal(stored.answers, undefined);
+  assert.deepEqual(rightIndexes(stored).map((i) => stored.choices[i]).sort(), ['Judah', 'Levi', 'Reuben']);
+  // True or false keeps True first.
+  assert.deepEqual(choiceOrder(tf.q, 'blind', 2, 'truefalse'), [0, 1]);
+});
+
+test('daily pick: one true or false and one pick all when the bank has them', () => {
+  const bank = [
+    ...Array.from({ length: 20 }, (_, i) => ({ id: `o${i}`, level: 'hard', type: 'one' })),
+    ...Array.from({ length: 5 }, (_, i) => ({ id: `t${i}`, level: 'hard', type: 'truefalse' })),
+    ...Array.from({ length: 5 }, (_, i) => ({ id: `p${i}`, level: 'hard', type: 'pickall' })),
+  ];
+  const ids = pickDaily(bank, '2026-12-01');
+  assert.equal(ids.length, 5);
+  assert.equal(ids.filter((i) => i.startsWith('t')).length, 1);
+  assert.equal(ids.filter((i) => i.startsWith('p')).length, 1);
+  assert.deepEqual(pickDaily(bank, '2026-12-01'), ids);
+  // Old questions have no type: they count as one-answer questions.
+  assert.equal(pickDaily([{ id: 'a' }, { id: 'b' }], '2026-12-01').length, 2);
 });

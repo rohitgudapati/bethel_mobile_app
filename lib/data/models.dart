@@ -421,19 +421,49 @@ class ChannelVideo {
   final bool liveRecording;
 }
 
+/// The three kinds of trivia question.
+enum QuizType {
+  /// Four choices, one right.
+  one,
+
+  /// A statement; the choices are True and False.
+  trueFalse,
+
+  /// Four or five choices, two or three right. The answer (and the member's choice) is a
+  /// bitmask: bit i set = choice i ticked.
+  pickAll;
+
+  static QuizType parse(Object? v) => switch (v) {
+        'truefalse' => QuizType.trueFalse,
+        'pickall' => QuizType.pickAll,
+        _ => QuizType.one,
+      };
+}
+
+/// Choice indexes in a pick-all bitmask.
+Set<int> quizPicks(int mask) => {for (var i = 0; i < 31; i++) if ((mask >> i) & 1 == 1) i};
+
+/// The bitmask for a set of ticked choices.
+int quizMask(Iterable<int> picks) => picks.fold(0, (m, i) => m | (1 << i));
+
 /// One of today's trivia questions (no answer: that stays on the server).
 class QuizItem {
-  const QuizItem({required this.id, required this.question, required this.choices});
+  const QuizItem({required this.id, required this.question, required this.choices, this.type = QuizType.one});
   final String id;
   final String question;
   final List<String> choices;
+  final QuizType type;
 }
 
 /// A member's answer to one question, once the server has checked it.
 class QuizAnswer {
   const QuizAnswer({required this.choice, this.correct, this.answer, this.ref = '', this.points = 0, this.rightPercent});
+
+  /// The choice's index, or for a pick-all question a bitmask of the ticked choices.
   final int choice;
   final bool? correct;
+
+  /// The right choice's index, or a bitmask of the right choices (pick all).
   final int? answer;
   final String ref;
   final int points;
