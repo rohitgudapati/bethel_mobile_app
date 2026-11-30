@@ -163,6 +163,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ] else ...[
                   if (data.offline) ...[const SizedBox(height: 20), _OfflineNotice(onRetry: _refresh)],
                   ..._sections(state, data),
+                  const SizedBox(height: 32),
+                  const FollowUsSection(),
                 ],
               ],
             ),

@@ -114,21 +114,20 @@ void main() {
     expect(find.text('Songs of Zion'), findsWidgets);
     expect(find.text('Special Meetings 2026'), findsWidgets, reason: 'the newest album leads');
 
-    // Search by number: song 3 is in Hymns of Faith.
-    await tester.enterText(find.byType(TextField).first, '3');
-    await tester.pumpAndSettle();
-    expect(find.text('Blessed Assurance'), findsOneWidget);
+    expect(find.text('Hymns of Faith'), findsNothing, reason: 'replaced by Bethel English Songs');
 
-    await tester.tap(find.text('Blessed Assurance'));
+    // Search by number, then open song 2 of Songs of Zion and save it.
+    await tester.enterText(find.byType(TextField).first, '2');
     await tester.pumpAndSettle();
-    expect(find.textContaining('Fanny Crosby'), findsOneWidget);
-    expect(find.textContaining('Blessed assurance, Jesus is mine!'), findsOneWidget);
+    // Sample title without the bundled book file; the real song 2 with it.
+    await tester.tap(find.textContaining(RegExp('Aagi Mandimchu|Anyajanulela')).first);
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
-    expect(state.savedSongs, contains(3));
+    expect(state.savedSongs, hasLength(1));
     expect(find.text('Saved to your songs'), findsOneWidget);
-    expect(state.recentSongs.first.id, 3);
+    expect(state.recentSongs.first.number, 2);
     expect(tester.takeException(), isNull);
   });
 
@@ -305,4 +304,42 @@ void main() {
     expect(find.text('No song number 9999'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Bethel English Songs: second song book, search by number, save',
+    (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+
+      // Saving needs an account (guests get a sign-in prompt).
+      final state = AppState(repository: MockRepository())
+        ..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
+      await tester.pumpWidget(BethelApp(state: state));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Songs').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Bethel English Songs').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('60 songs'), findsOneWidget);
+      expect(find.text('Be still, for the presence of the Lord'), findsOneWidget);
+
+      await tester.tap(find.text('Be still, for the presence of the Lord'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('The Holy one is here'), findsWidgets);
+      await tester.tap(find.byTooltip('Save'));
+      await tester.pumpAndSettle();
+      expect(state.savedSongs, hasLength(1));
+
+      // Search by number across both books.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '30');
+      await tester.pumpAndSettle();
+      expect(find.text('I will sing of the mercies of the Lord'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+    skip: !File('assets/songs/bethel_english.json').existsSync(),
+  );
 }

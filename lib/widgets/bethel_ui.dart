@@ -93,15 +93,22 @@ class HymnPlaque extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       alignment: Alignment.center,
-      child: large
-          ? Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('No.', style: TextStyle(fontSize: BethelType.caption, color: cs.onSurfaceVariant, height: 1.1)),
-              Text(number,
-                  style: TextStyle(
-                      fontFamily: BethelFonts.display, fontSize: BethelType.display, height: 1.1, color: cs.onSurface)),
-            ])
-          : Text(number,
-              style: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.title, color: cs.onSurface)),
+      // Three- and four-digit numbers (and large system text) shrink to fit the plaque.
+      padding: const EdgeInsets.all(4),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: large
+            ? Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('No.', style: TextStyle(fontSize: BethelType.caption, color: cs.onSurfaceVariant, height: 1.1)),
+                Text(number,
+                    maxLines: 1,
+                    style: TextStyle(
+                        fontFamily: BethelFonts.display, fontSize: BethelType.display, height: 1.1, color: cs.onSurface)),
+              ])
+            : Text(number,
+                maxLines: 1,
+                style: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.title, color: cs.onSurface)),
+      ),
     );
   }
 }

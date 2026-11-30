@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app/app_state.dart';
 import '../app/calendar.dart';
@@ -770,6 +771,76 @@ class NeedPrayerRow extends StatelessWidget {
             Icon(Icons.chevron_right_rounded, size: 18, color: t.colorScheme.onSurfaceVariant),
           ]),
         ),
+      ),
+    );
+  }
+}
+
+/// "Follow us" at the bottom of Home: Facebook, Instagram, YouTube and the website,
+/// as four round line icons in the church's green, each opening the page outside the app.
+class FollowUsSection extends StatelessWidget {
+  const FollowUsSection({super.key});
+
+  // Simple one-colour line marks, drawn to match the app's other line icons.
+  static const _instagram = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8">'
+      '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/>'
+      '<circle cx="17.2" cy="6.8" r="1" fill="#000" stroke="none"/></svg>';
+  static const _youtube = '<svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8">'
+      '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/>'
+      '<path d="M10 9.2v5.6l4.8-2.8z" fill="#000" stroke="none"/></svg>';
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final green = t.colorScheme.primary;
+    Widget svg(String data) =>
+        SvgPicture.string(data, width: 24, height: 24, colorFilter: ColorFilter.mode(green, BlendMode.srcIn));
+    final links = [
+      ('Facebook', Icon(Icons.facebook_outlined, size: 24, color: green), AppConfig.facebookUrl),
+      ('Instagram', svg(_instagram), AppConfig.instagramUrl),
+      ('YouTube', svg(_youtube), AppConfig.youtubeChannelUrl),
+      ('Website', Icon(Icons.language_rounded, size: 24, color: green), AppConfig.websiteUrl),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const V6SectionTitle('Follow us'),
+      const SizedBox(height: 2),
+      Text('Sermons, photos and church news', style: t.textTheme.bodySmall),
+      const SizedBox(height: 14),
+      Row(children: [
+        for (final (label, icon, url) in links)
+          Expanded(child: _FollowLink(label: label, icon: icon, onTap: () => openLink(context, url))),
+      ]),
+    ]);
+  }
+}
+
+class _FollowLink extends StatelessWidget {
+  const _FollowLink({required this.label, required this.icon, required this.onTap});
+  final String label;
+  final Widget icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Semantics(
+      link: true,
+      label: '${AppConfig.churchName} on $label',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: onTap,
+        child: Column(children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: tk.raised, shape: BoxShape.circle, border: Border.all(color: tk.hairline)),
+            child: icon,
+          ),
+          const SizedBox(height: 6),
+          Text(label, maxLines: 1, style: t.textTheme.bodySmall),
+        ]),
       ),
     );
   }

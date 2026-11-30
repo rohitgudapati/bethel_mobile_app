@@ -57,14 +57,16 @@ You need a Google account. Steps 1–3 happen in the browser.
    firebase deploy               # YOUTUBE_CHANNEL defaults to @bethelprayerhousenaperville
    ```
 
-5. **Load the starting content** (song books, hymns, services, ministries, events, verses),
-   including the full Songs of Zion book from `assets/songs/songs_of_zion.json`
+5. **Load the starting content** (song books, services, ministries, elders, events, verses),
+   including the full Songs of Zion and Bethel English Songs books from `assets/songs/`
    (kept out of git; see `assets/songs/README.md`):
 
    ```bash
    gcloud auth application-default login
    cd backend/functions
-   GOOGLE_CLOUD_PROJECT=<project-id> npm run seed -- --production --songs ../../assets/songs/songs_of_zion.json
+   GOOGLE_CLOUD_PROJECT=<project-id> npm run seed -- --production \
+     --book songs-of-zion=../../assets/songs/songs_of_zion.json \
+     --book bethel-english=../../assets/songs/bethel_english.json
    ```
 
 6. **Make yourself an admin** after signing in to the app once:
@@ -104,6 +106,8 @@ cd ../.. && flutter run --dart-define=BACKEND=firebase --dart-define=USE_FIREBAS
 ```
 
 On an Android emulator add `--dart-define=EMULATOR_HOST=10.0.2.2`.
+
+While the emulators run, the admin console at <http://127.0.0.1:4000> shows the data, sign-ins and logs, like the Firebase console.
 
 ## Data model
 

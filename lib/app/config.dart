@@ -22,6 +22,13 @@ class AppConfig {
   static const String youtubeChannelUrl =
       String.fromEnvironment('YOUTUBE_URL', defaultValue: 'https://www.youtube.com/@bethelprayerhousenaperville');
 
+  /// The church's other pages, shown under "Follow us" on Home (from bethelprayerhouse.org).
+  static const String facebookUrl =
+      String.fromEnvironment('FACEBOOK_URL', defaultValue: 'https://www.facebook.com/BethelPrayerHouse');
+  static const String instagramUrl =
+      String.fromEnvironment('INSTAGRAM_URL', defaultValue: 'https://www.instagram.com/BethelPrayerHouse');
+  static const String websiteUrl = String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://bethelprayerhouse.org');
+
   /// Opens whatever the channel is streaming now (or its next scheduled stream).
   static String get youtubeLiveUrl => '$youtubeChannelUrl/live';
 

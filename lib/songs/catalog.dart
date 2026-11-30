@@ -30,7 +30,7 @@ class SongTopic {
   }
 }
 
-/// A numbered song book (Songs of Zion, Hymns of Faith, Bethel English Songs).
+/// A numbered song book (Songs of Zion, Bethel English Songs).
 class SongBook {
   SongBook({required this.album, required this.songs, required this.topics});
   final Album album;
