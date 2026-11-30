@@ -16,6 +16,7 @@
  *
  * Later batches are compared with every accepted batch and the questions the app ships with.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { gunzipSync } from 'node:zlib';
@@ -40,6 +41,32 @@ export function loadBible(): { bible: Bible; books: string[] } {
   const books = [...readFileSync(join(repo, 'lib/bible/books.dart'), 'utf8').matchAll(/BibleBook\(\d+, '([^']*)'/g)].map((m) => m[1]);
   if (books.length !== 66 || bible.length !== 66) throw new Error('Could not read the bundled KJV');
   return { bible, books };
+}
+
+/**
+ * A repeatable shuffle of the 4 choices: the order a question's choices are shown in, as
+ * indexes into the written order. Seeded by the question text and a purpose, so the blind
+ * checker and the stored question get different orders, and reruns give the same result.
+ * Writers tend to put right answers in a pattern (0,1,2,3,…); shuffling means neither the
+ * blind checker nor a player can learn anything from the position.
+ */
+export function choiceOrder(q: string, purpose: 'blind' | 'store'): number[] {
+  const order = [0, 1, 2, 3];
+  const h = createHash('sha256').update(`${purpose}:${q}`).digest();
+  for (let i = 3; i > 0; i--) {
+    const j = h[i] % (i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return order;
+}
+
+/** The question with its choices in [order], and the answer moved with them. */
+export function reorder(d: DraftQuestion, order: number[]): DraftQuestion {
+  return {
+    ...d,
+    choices: order.map((i) => d.choices[i]) as DraftQuestion['choices'],
+    answer: order.indexOf(d.answer),
+  };
 }
 
 /** Questions already accepted (other batches) plus the ones the app ships with. */
@@ -71,10 +98,11 @@ function main() {
   const passed = code.filter((c) => c.ok);
 
   if (!final) {
+    // The blind checker sees the choices shuffled (see choiceOrder); --final maps its pick back.
     const blind = passed.map((c) => ({
       index: c.index,
       q: drafts[c.index].q,
-      choices: drafts[c.index].choices,
+      choices: choiceOrder(drafts[c.index].q, 'blind').map((i) => drafts[c.index].choices[i]),
       ref: drafts[c.index].ref,
       passage: passage(bible, books, drafts[c.index].ref),
     }));
@@ -87,9 +115,18 @@ function main() {
 
   const reFile = join(checks, `${name}.reanswer.json`);
   if (!existsSync(reFile)) throw new Error(`Missing ${reFile}`);
-  const re = new Map((JSON.parse(readFileSync(reFile, 'utf8')) as Reanswer[]).map((r) => [r.index, r]));
+  // The checker picked from the shuffled order it was shown: map each pick back to the written order.
+  const re = new Map(
+    (JSON.parse(readFileSync(reFile, 'utf8')) as Reanswer[]).map((r) => [
+      r.index,
+      { ...r, pick: choiceOrder(drafts[r.index].q, 'blind')[r.pick] ?? -1 },
+    ]),
+  );
   const verdicts = drafts.map((d, i) => ({ i, ...finalVerdict(d, code[i], code[i].ok ? re.get(i) : { index: i, pick: d.answer, sure: true, ambiguous: false }) }));
-  const keep = verdicts.filter((v) => v.keep).map((v) => ({ ...drafts[v.i], level: drafts[v.i].level ?? 'hard' }));
+  // Stored with the choices shuffled once more, so players can't learn a position pattern.
+  const keep = verdicts
+    .filter((v) => v.keep)
+    .map((v) => reorder({ ...drafts[v.i], level: drafts[v.i].level ?? 'hard' }, choiceOrder(drafts[v.i].q, 'store')));
   writeFileSync(join(accepted, `${name}.json`), JSON.stringify(keep, null, 1));
   const failedCode = code.filter((c) => !c.ok).length;
   const failedRe = verdicts.filter((v) => !v.keep).length - failedCode;

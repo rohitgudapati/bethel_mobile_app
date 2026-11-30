@@ -1,0 +1,3031 @@
+[
+ {
+  "q": "From which mount did the apostles return to Jerusalem after Jesus was taken up, according to Acts 1?",
+  "choices": [
+   "Olivet",
+   "Sion",
+   "Carmel",
+   "Tabor"
+  ],
+  "answer": 0,
+  "ref": "Acts 1:12",
+  "quote": "from the mount called Olivet",
+  "level": "hard"
+ },
+ {
+  "q": "How far from Jerusalem was the mount from which the apostles returned after the ascension?",
+  "choices": [
+   "A day's journey",
+   "A sabbath day's journey",
+   "Three days' journey",
+   "Seven furlongs"
+  ],
+  "answer": 1,
+  "ref": "Acts 1:12",
+  "quote": "which is from Jerusalem a sabbath day's journey",
+  "level": "hard"
+ },
+ {
+  "q": "What was the field bought with Judas's reward of iniquity called in the dwellers' proper tongue?",
+  "choices": [
+   "Golgotha",
+   "Gabbatha",
+   "Aceldama",
+   "Bethesda"
+  ],
+  "answer": 2,
+  "ref": "Acts 1:19",
+  "quote": "that field is called in their proper tongue, Aceldama",
+  "level": "hard"
+ },
+ {
+  "q": "About how many souls were added to the church on the day of Pentecost after Peter's sermon?",
+  "choices": [
+   "Five thousand",
+   "Four thousand",
+   "Two thousand",
+   "Three thousand"
+  ],
+  "answer": 3,
+  "ref": "Acts 2:41",
+  "quote": "there were added unto them about three thousand souls",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the temple gate where the man lame from his mother's womb was laid daily to ask alms?",
+  "choices": [
+   "Beautiful",
+   "Sheep",
+   "Golden",
+   "East"
+  ],
+  "answer": 0,
+  "ref": "Acts 3:2",
+  "quote": "the gate of the temple which is called Beautiful",
+  "level": "hard"
+ },
+ {
+  "q": "At what hour did Peter and John go up to the temple when they healed the lame man at the gate?",
+  "choices": [
+   "The third hour",
+   "The ninth hour",
+   "The sixth hour",
+   "The eleventh hour"
+  ],
+  "answer": 1,
+  "ref": "Acts 3:1",
+  "quote": "at the hour of prayer, being the ninth hour",
+  "level": "hard"
+ },
+ {
+  "q": "How many men believed after Peter and John spoke to the people at the temple in Acts 4?",
+  "choices": [
+   "About three thousand",
+   "About four thousand",
+   "About five thousand",
+   "About ten thousand"
+  ],
+  "answer": 2,
+  "ref": "Acts 4:4",
+  "quote": "the number of the men was about five thousand",
+  "level": "hard"
+ },
+ {
+  "q": "What does the surname Barnabas mean when interpreted?",
+  "choices": [
+   "The son of thunder",
+   "The son of peace",
+   "The son of exhortation",
+   "The son of consolation"
+  ],
+  "answer": 3,
+  "ref": "Acts 4:36",
+  "quote": "The son of consolation",
+  "level": "hard"
+ },
+ {
+  "q": "From what country did Joses, surnamed Barnabas, come?",
+  "choices": [
+   "Cyprus",
+   "Cyrene",
+   "Cilicia",
+   "Crete"
+  ],
+  "answer": 0,
+  "ref": "Acts 4:36",
+  "quote": "of the country of Cyprus",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the Pharisee, a doctor of the law, who counselled the council to let the apostles alone?",
+  "choices": [
+   "Nicodemus",
+   "Gamaliel",
+   "Annas",
+   "Caiaphas"
+  ],
+  "answer": 1,
+  "ref": "Acts 5:34",
+  "quote": "a Pharisee, named Gamaliel",
+  "level": "hard"
+ },
+ {
+  "q": "What did people hope would fall on the sick laid in the streets as Peter passed by?",
+  "choices": [
+   "The garment of Peter",
+   "The hand of Peter",
+   "The shadow of Peter",
+   "The breath of Peter"
+  ],
+  "answer": 2,
+  "ref": "Acts 5:15",
+  "quote": "the shadow of Peter passing by might overshadow some of them",
+  "level": "hard"
+ },
+ {
+  "q": "According to Gamaliel, about how many men joined themselves to Theudas?",
+  "choices": [
+   "About six hundred",
+   "About three hundred",
+   "About a thousand",
+   "About four hundred"
+  ],
+  "answer": 3,
+  "ref": "Acts 5:36",
+  "quote": "about four hundred, joined themselves",
+  "level": "hard"
+ },
+ {
+  "q": "Gamaliel said Judas of Galilee rose up in the days of what?",
+  "choices": [
+   "The taxing",
+   "The famine",
+   "The passover",
+   "The dedication"
+  ],
+  "answer": 0,
+  "ref": "Acts 5:37",
+  "quote": "in the days of the taxing",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the synagogue, along with Cyrenians and Alexandrians, whose members disputed with Stephen?",
+  "choices": [
+   "The synagogue of the Nazarenes",
+   "The synagogue of the Libertines",
+   "The synagogue of the Hellenists",
+   "The synagogue of the Galileans"
+  ],
+  "answer": 1,
+  "ref": "Acts 6:9",
+  "quote": "the synagogue of the Libertines",
+  "level": "hard"
+ },
+ {
+  "q": "At whose feet did the witnesses lay down their clothes when Stephen was stoned?",
+  "choices": [
+   "Gamaliel",
+   "Barnabas",
+   "Saul",
+   "Annas"
+  ],
+  "answer": 2,
+  "ref": "Acts 7:58",
+  "quote": "at a young man's feet, whose name was Saul",
+  "level": "hard"
+ },
+ {
+  "q": "In Stephen's speech, how many souls of Jacob's kindred did Joseph call into Egypt?",
+  "choices": [
+   "Threescore and ten",
+   "Threescore and six",
+   "Fourscore and five",
+   "Threescore and fifteen"
+  ],
+  "answer": 3,
+  "ref": "Acts 7:14",
+  "quote": "all his kindred, threescore and fifteen souls",
+  "level": "hard"
+ },
+ {
+  "q": "According to Stephen, where did Abraham dwell after coming out of the land of the Chaldaeans?",
+  "choices": [
+   "Charran",
+   "Ur",
+   "Damascus",
+   "Shechem"
+  ],
+  "answer": 0,
+  "ref": "Acts 7:4",
+  "quote": "and dwelt in Charran",
+  "level": "hard"
+ },
+ {
+  "q": "According to Stephen, how old was Moses when it came into his heart to visit his brethren?",
+  "choices": [
+   "Full thirty years old",
+   "Full forty years old",
+   "Full fifty years old",
+   "Full twenty years old"
+  ],
+  "answer": 1,
+  "ref": "Acts 7:23",
+  "quote": "when he was full forty years old",
+  "level": "hard"
+ },
+ {
+  "q": "Which star of a god does Stephen say Israel took up along with the tabernacle of Moloch?",
+  "choices": [
+   "Chiun",
+   "Baal",
+   "Remphan",
+   "Dagon"
+  ],
+  "answer": 2,
+  "ref": "Acts 7:43",
+  "quote": "the star of your god Remphan",
+  "level": "hard"
+ },
+ {
+  "q": "To what city did Philip go down and preach Christ after the persecution in Jerusalem?",
+  "choices": [
+   "Joppa",
+   "Gaza",
+   "Lydda",
+   "Samaria"
+  ],
+  "answer": 3,
+  "ref": "Acts 8:5",
+  "quote": "Philip went down to the city of Samaria",
+  "level": "hard"
+ },
+ {
+  "q": "Toward which city did the angel send Philip on the desert way from Jerusalem?",
+  "choices": [
+   "Gaza",
+   "Hebron",
+   "Joppa",
+   "Ashdod"
+  ],
+  "answer": 0,
+  "ref": "Acts 8:26",
+  "quote": "from Jerusalem unto Gaza, which is desert",
+  "level": "hard"
+ },
+ {
+  "q": "Which prophet was the Ethiopian eunuch reading in his chariot?",
+  "choices": [
+   "Jeremias",
+   "Esaias",
+   "Elias",
+   "Daniel"
+  ],
+  "answer": 1,
+  "ref": "Acts 8:28",
+  "quote": "read Esaias the prophet",
+  "level": "hard"
+ },
+ {
+  "q": "Where was Philip found after the Spirit caught him away from the Ethiopian eunuch?",
+  "choices": [
+   "Joppa",
+   "Lydda",
+   "Azotus",
+   "Antipatris"
+  ],
+  "answer": 2,
+  "ref": "Acts 8:40",
+  "quote": "Philip was found at Azotus",
+  "level": "hard"
+ },
+ {
+  "q": "How did the disciples help Saul escape from Damascus by night?",
+  "choices": [
+   "In a cart",
+   "In a boat",
+   "In a coffin",
+   "In a basket"
+  ],
+  "answer": 3,
+  "ref": "Acts 9:25",
+  "quote": "let him down by the wall in a basket",
+  "level": "hard"
+ },
+ {
+  "q": "To what city did the brethren send Saul from Caesarea when the Grecians sought to slay him?",
+  "choices": [
+   "Tarsus",
+   "Antioch",
+   "Damascus",
+   "Ephesus"
+  ],
+  "answer": 0,
+  "ref": "Acts 9:30",
+  "quote": "sent him forth to Tarsus",
+  "level": "hard"
+ },
+ {
+  "q": "How many years had Aeneas kept his bed sick of the palsy before Peter healed him?",
+  "choices": [
+   "Twelve years",
+   "Eight years",
+   "Eighteen years",
+   "Thirty and eight years"
+  ],
+  "answer": 1,
+  "ref": "Acts 9:33",
+  "quote": "which had kept his bed eight years",
+  "level": "hard"
+ },
+ {
+  "q": "What trade did Simon, with whom Peter lodged at Joppa, follow?",
+  "choices": [
+   "A fisherman",
+   "A tentmaker",
+   "A tanner",
+   "A potter"
+  ],
+  "answer": 2,
+  "ref": "Acts 10:6",
+  "quote": "He lodgeth with one Simon a tanner",
+  "level": "hard"
+ },
+ {
+  "q": "About what hour did Peter go up on the housetop to pray before his vision of the sheet?",
+  "choices": [
+   "The ninth hour",
+   "The third hour",
+   "The first hour",
+   "The sixth hour"
+  ],
+  "answer": 3,
+  "ref": "Acts 10:9",
+  "quote": "Peter went up upon the housetop to pray about the sixth hour",
+  "level": "hard"
+ },
+ {
+  "q": "At what hour was Cornelius praying when a man in bright clothing stood before him?",
+  "choices": [
+   "The ninth hour",
+   "The sixth hour",
+   "The third hour",
+   "The twelfth hour"
+  ],
+  "answer": 0,
+  "ref": "Acts 10:30",
+  "quote": "at the ninth hour I prayed in my house",
+  "level": "hard"
+ },
+ {
+  "q": "In which city were the disciples first called Christians?",
+  "choices": [
+   "Jerusalem",
+   "Antioch",
+   "Damascus",
+   "Ephesus"
+  ],
+  "answer": 1,
+  "ref": "Acts 11:26",
+  "quote": "the disciples were called Christians first in Antioch",
+  "level": "hard"
+ },
+ {
+  "q": "How long did Barnabas and Saul assemble with the church at Antioch and teach much people?",
+  "choices": [
+   "Two whole years",
+   "Three months",
+   "A whole year",
+   "Six months"
+  ],
+  "answer": 2,
+  "ref": "Acts 11:26",
+  "quote": "a whole year they assembled themselves with the church",
+  "level": "hard"
+ },
+ {
+  "q": "Which prophet foretold a great dearth throughout all the world, which came to pass in the days of Claudius?",
+  "choices": [
+   "Silas",
+   "Judas",
+   "Simeon",
+   "Agabus"
+  ],
+  "answer": 3,
+  "ref": "Acts 11:28",
+  "quote": "one of them named Agabus",
+  "level": "hard"
+ },
+ {
+  "q": "To how many quaternions of soldiers did Herod deliver Peter in prison?",
+  "choices": [
+   "Four",
+   "Two",
+   "Three",
+   "Six"
+  ],
+  "answer": 0,
+  "ref": "Acts 12:4",
+  "quote": "delivered him to four quaternions of soldiers",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of gate opened to Peter and the angel of its own accord?",
+  "choices": [
+   "The brasen gate",
+   "The iron gate",
+   "The wooden gate",
+   "The golden gate"
+  ],
+  "answer": 1,
+  "ref": "Acts 12:10",
+  "quote": "they came unto the iron gate",
+  "level": "hard"
+ },
+ {
+  "q": "Who was king Herod's chamberlain whom the people of Tyre and Sidon made their friend?",
+  "choices": [
+   "Erastus",
+   "Manaen",
+   "Blastus",
+   "Rhoda"
+  ],
+  "answer": 2,
+  "ref": "Acts 12:20",
+  "quote": "Blastus the king's chamberlain",
+  "level": "hard"
+ },
+ {
+  "q": "By what was Herod eaten after the angel smote him for not giving God the glory?",
+  "choices": [
+   "Dogs",
+   "Lions",
+   "Fire",
+   "Worms"
+  ],
+  "answer": 3,
+  "ref": "Acts 12:23",
+  "quote": "he was eaten of worms",
+  "level": "hard"
+ },
+ {
+  "q": "Which prophet or teacher at Antioch had been brought up with Herod the tetrarch?",
+  "choices": [
+   "Manaen",
+   "Lucius",
+   "Simeon",
+   "Silas"
+  ],
+  "answer": 0,
+  "ref": "Acts 13:1",
+  "quote": "Manaen, which had been brought up with Herod the tetrarch",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the sorcerer at Paphos who was with the deputy Sergius Paulus?",
+  "choices": [
+   "Bar-jona",
+   "Bar-jesus",
+   "Simon",
+   "Sceva"
+  ],
+  "answer": 1,
+  "ref": "Acts 13:6",
+  "quote": "whose name was Bar-jesus",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the deputy of the country at Paphos who desired to hear the word of God?",
+  "choices": [
+   "Gallio",
+   "Felix",
+   "Sergius Paulus",
+   "Publius"
+  ],
+  "answer": 2,
+  "ref": "Acts 13:7",
+  "quote": "Sergius Paulus, a prudent man",
+  "level": "hard"
+ },
+ {
+  "q": "Where did John depart from Paul's company and return to Jerusalem?",
+  "choices": [
+   "Antioch in Pisidia",
+   "Lystra",
+   "Paphos",
+   "Perga in Pamphylia"
+  ],
+  "answer": 3,
+  "ref": "Acts 13:13",
+  "quote": "they came to Perga in Pamphylia",
+  "level": "hard"
+ },
+ {
+  "q": "After shaking the dust off their feet at Antioch in Pisidia, to which city did Paul and Barnabas come?",
+  "choices": [
+   "Iconium",
+   "Lystra",
+   "Derbe",
+   "Perga"
+  ],
+  "answer": 0,
+  "ref": "Acts 13:51",
+  "quote": "came unto Iconium",
+  "level": "hard"
+ },
+ {
+  "q": "Lystra and Derbe were cities of which region?",
+  "choices": [
+   "Pamphylia",
+   "Lycaonia",
+   "Galatia",
+   "Phrygia"
+  ],
+  "answer": 1,
+  "ref": "Acts 14:6",
+  "quote": "cities of Lycaonia",
+  "level": "hard"
+ },
+ {
+  "q": "What did the people of Lystra call Barnabas?",
+  "choices": [
+   "Mercurius",
+   "Apollo",
+   "Jupiter",
+   "Saturn"
+  ],
+  "answer": 2,
+  "ref": "Acts 14:12",
+  "quote": "they called Barnabas, Jupiter",
+  "level": "hard"
+ },
+ {
+  "q": "Why did the people of Lystra call Paul Mercurius?",
+  "choices": [
+   "Because he healed the cripple",
+   "Because he was the younger",
+   "Because he carried a staff",
+   "Because he was the chief speaker"
+  ],
+  "answer": 3,
+  "ref": "Acts 14:12",
+  "quote": "because he was the chief speaker",
+  "level": "hard"
+ },
+ {
+  "q": "From which two cities did Jews come to Lystra and persuade the people to stone Paul?",
+  "choices": [
+   "Antioch and Iconium",
+   "Derbe and Perga",
+   "Tarsus and Damascus",
+   "Ephesus and Troas"
+  ],
+  "answer": 0,
+  "ref": "Acts 14:19",
+  "quote": "certain Jews from Antioch and Iconium",
+  "level": "hard"
+ },
+ {
+  "q": "Which chosen man, surnamed Barsabas, was sent with Silas from the Jerusalem council to Antioch?",
+  "choices": [
+   "Joseph",
+   "Judas",
+   "Justus",
+   "Joses"
+  ],
+  "answer": 1,
+  "ref": "Acts 15:22",
+  "quote": "Judas surnamed Barsabas",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Barnabas sail with Mark after his sharp contention with Paul?",
+  "choices": [
+   "Crete",
+   "Cilicia",
+   "Cyprus",
+   "Rhodes"
+  ],
+  "answer": 2,
+  "ref": "Acts 15:39",
+  "quote": "Barnabas took Mark, and sailed unto Cyprus",
+  "level": "hard"
+ },
+ {
+  "q": "What was the nationality of Timotheus's father?",
+  "choices": [
+   "A Jew",
+   "A Roman",
+   "A Samaritan",
+   "A Greek"
+  ],
+  "answer": 3,
+  "ref": "Acts 16:1",
+  "quote": "his father was a Greek",
+  "level": "hard"
+ },
+ {
+  "q": "What did Paul see in a vision in the night at Troas?",
+  "choices": [
+   "A man of Macedonia",
+   "A man of Asia",
+   "A man of Bithynia",
+   "A man of Achaia"
+  ],
+  "answer": 0,
+  "ref": "Acts 16:9",
+  "quote": "There stood a man of Macedonia",
+  "level": "hard"
+ },
+ {
+  "q": "Which city is described as the chief city of that part of Macedonia, and a colony?",
+  "choices": [
+   "Thessalonica",
+   "Philippi",
+   "Berea",
+   "Neapolis"
+  ],
+  "answer": 1,
+  "ref": "Acts 16:12",
+  "quote": "to Philippi, which is the chief city of that part of Macedonia",
+  "level": "hard"
+ },
+ {
+  "q": "Lydia, a seller of purple, came from which city?",
+  "choices": [
+   "Philippi",
+   "Sardis",
+   "Thyatira",
+   "Laodicea"
+  ],
+  "answer": 2,
+  "ref": "Acts 16:14",
+  "quote": "of the city of Thyatira",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of spirit possessed the damsel at Philippi who brought her masters much gain?",
+  "choices": [
+   "A spirit of infirmity",
+   "A dumb spirit",
+   "An unclean spirit",
+   "A spirit of divination"
+  ],
+  "answer": 3,
+  "ref": "Acts 16:16",
+  "quote": "possessed with a spirit of divination",
+  "level": "hard"
+ },
+ {
+  "q": "At what time did Paul and Silas pray and sing praises in the Philippian prison?",
+  "choices": [
+   "At midnight",
+   "At the ninth hour",
+   "At cockcrow",
+   "At the dawning of the day"
+  ],
+  "answer": 0,
+  "ref": "Acts 16:25",
+  "quote": "at midnight Paul and Silas prayed",
+  "level": "hard"
+ },
+ {
+  "q": "Through which two towns did Paul and Silas pass before coming to Thessalonica?",
+  "choices": [
+   "Neapolis and Samothracia",
+   "Amphipolis and Apollonia",
+   "Philippi and Berea",
+   "Troas and Assos"
+  ],
+  "answer": 1,
+  "ref": "Acts 17:1",
+  "quote": "passed through Amphipolis and Apollonia",
+  "level": "hard"
+ },
+ {
+  "q": "Whose house at Thessalonica did the unbelieving Jews assault seeking Paul and Silas?",
+  "choices": [
+   "Aristarchus",
+   "Secundus",
+   "Jason",
+   "Gaius"
+  ],
+  "answer": 2,
+  "ref": "Acts 17:5",
+  "quote": "assaulted the house of Jason",
+  "level": "hard"
+ },
+ {
+  "q": "Which city's Jews were more noble than those in Thessalonica because they searched the scriptures daily?",
+  "choices": [
+   "Athens",
+   "Corinth",
+   "Philippi",
+   "Berea"
+  ],
+  "answer": 3,
+  "ref": "Acts 17:10-11",
+  "quote": "unto Berea",
+  "level": "hard"
+ },
+ {
+  "q": "To what place in Athens did they bring Paul to hear his new doctrine?",
+  "choices": [
+   "Areopagus",
+   "The temple of Diana",
+   "The school of Tyrannus",
+   "The market of Appius"
+  ],
+  "answer": 0,
+  "ref": "Acts 17:19",
+  "quote": "brought him unto Areopagus",
+  "level": "hard"
+ },
+ {
+  "q": "What inscription did Paul find on an altar at Athens?",
+  "choices": [
+   "To the God of heaven",
+   "To the unknown God",
+   "To the most high God",
+   "To the gods of Greece"
+  ],
+  "answer": 1,
+  "ref": "Acts 17:23",
+  "quote": "TO THE UNKNOWN GOD",
+  "level": "hard"
+ },
+ {
+  "q": "Paul quoted the Athenians' own poets saying that we are also his what?",
+  "choices": [
+   "Children",
+   "Servants",
+   "Offspring",
+   "Image"
+  ],
+  "answer": 2,
+  "ref": "Acts 17:28",
+  "quote": "For we are also his offspring",
+  "level": "hard"
+ },
+ {
+  "q": "Who was deputy of Achaia when the Jews brought Paul to the judgment seat at Corinth?",
+  "choices": [
+   "Festus",
+   "Felix",
+   "Sergius Paulus",
+   "Gallio"
+  ],
+  "answer": 3,
+  "ref": "Acts 18:12",
+  "quote": "when Gallio was the deputy of Achaia",
+  "level": "hard"
+ },
+ {
+  "q": "Which chief ruler of the synagogue at Corinth did the Greeks beat before the judgment seat?",
+  "choices": [
+   "Sosthenes",
+   "Crispus",
+   "Justus",
+   "Jason"
+  ],
+  "answer": 0,
+  "ref": "Acts 18:17",
+  "quote": "took Sosthenes, the chief ruler of the synagogue",
+  "level": "hard"
+ },
+ {
+  "q": "Which chief ruler of the synagogue at Corinth believed on the Lord with all his house?",
+  "choices": [
+   "Sosthenes",
+   "Crispus",
+   "Stephanas",
+   "Gaius"
+  ],
+  "answer": 1,
+  "ref": "Acts 18:8",
+  "quote": "Crispus, the chief ruler of the synagogue",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Paul shear his head because he had a vow?",
+  "choices": [
+   "Corinth",
+   "Ephesus",
+   "Cenchrea",
+   "Troas"
+  ],
+  "answer": 2,
+  "ref": "Acts 18:18",
+  "quote": "having shorn his head in Cenchrea",
+  "level": "hard"
+ },
+ {
+  "q": "Where was Apollos born?",
+  "choices": [
+   "Antioch",
+   "Tarsus",
+   "Cyrene",
+   "Alexandria"
+  ],
+  "answer": 3,
+  "ref": "Acts 18:24",
+  "quote": "born at Alexandria",
+  "level": "hard"
+ },
+ {
+  "q": "About how many disciples at Ephesus received the Holy Ghost when Paul laid his hands on them?",
+  "choices": [
+   "About twelve",
+   "About seven",
+   "About seventy",
+   "About forty"
+  ],
+  "answer": 0,
+  "ref": "Acts 19:7",
+  "quote": "the men were about twelve",
+  "level": "hard"
+ },
+ {
+  "q": "In whose school did Paul dispute daily at Ephesus?",
+  "choices": [
+   "Gamaliel",
+   "Tyrannus",
+   "Apollos",
+   "Sceva"
+  ],
+  "answer": 1,
+  "ref": "Acts 19:9",
+  "quote": "in the school of one Tyrannus",
+  "level": "hard"
+ },
+ {
+  "q": "What was brought from Paul's body to the sick at Ephesus so that diseases departed?",
+  "choices": [
+   "Cloaks or girdles",
+   "Oil and wine",
+   "Handkerchiefs or aprons",
+   "Bread and water"
+  ],
+  "answer": 2,
+  "ref": "Acts 19:12",
+  "quote": "handkerchiefs or aprons",
+  "level": "hard"
+ },
+ {
+  "q": "How many sons of Sceva tried to cast out evil spirits in the name of Jesus?",
+  "choices": [
+   "Three",
+   "Five",
+   "Twelve",
+   "Seven"
+  ],
+  "answer": 3,
+  "ref": "Acts 19:14",
+  "quote": "seven sons of one Sceva",
+  "level": "hard"
+ },
+ {
+  "q": "What was Demetrius of Ephesus by trade?",
+  "choices": [
+   "A silversmith",
+   "A coppersmith",
+   "A tentmaker",
+   "A goldsmith"
+  ],
+  "answer": 0,
+  "ref": "Acts 19:24",
+  "quote": "Demetrius, a silversmith",
+  "level": "hard"
+ },
+ {
+  "q": "Into what place did the Ephesian mob rush with Gaius and Aristarchus?",
+  "choices": [
+   "The temple",
+   "The theatre",
+   "The synagogue",
+   "The market"
+  ],
+  "answer": 1,
+  "ref": "Acts 19:29",
+  "quote": "they rushed with one accord into the theatre",
+  "level": "hard"
+ },
+ {
+  "q": "For about how long did the Ephesian crowd cry out, Great is Diana of the Ephesians?",
+  "choices": [
+   "Three hours",
+   "One hour",
+   "Two hours",
+   "Half a day"
+  ],
+  "answer": 2,
+  "ref": "Acts 19:34",
+  "quote": "about the space of two hours",
+  "level": "hard"
+ },
+ {
+  "q": "From which town was Sopater, who accompanied Paul into Asia?",
+  "choices": [
+   "Derbe",
+   "Thessalonica",
+   "Philippi",
+   "Berea"
+  ],
+  "answer": 3,
+  "ref": "Acts 20:4",
+  "quote": "Sopater of Berea",
+  "level": "hard"
+ },
+ {
+  "q": "How many days did Paul's company abide at Troas after sailing from Philippi?",
+  "choices": [
+   "Seven days",
+   "Three days",
+   "Fourteen days",
+   "Ten days"
+  ],
+  "answer": 0,
+  "ref": "Acts 20:6",
+  "quote": "where we abode seven days",
+  "level": "hard"
+ },
+ {
+  "q": "From which place did Paul send to Ephesus and call for the elders of the church?",
+  "choices": [
+   "Troas",
+   "Miletus",
+   "Samos",
+   "Chios"
+  ],
+  "answer": 1,
+  "ref": "Acts 20:17",
+  "quote": "from Miletus he sent to Ephesus",
+  "level": "hard"
+ },
+ {
+  "q": "At what city did Paul's ship land to unlade her burden after passing Cyprus?",
+  "choices": [
+   "Sidon",
+   "Ptolemais",
+   "Tyre",
+   "Joppa"
+  ],
+  "answer": 2,
+  "ref": "Acts 21:3",
+  "quote": "landed at Tyre",
+  "level": "hard"
+ },
+ {
+  "q": "How many virgin daughters which did prophesy did Philip the evangelist have?",
+  "choices": [
+   "Two",
+   "Three",
+   "Seven",
+   "Four"
+  ],
+  "answer": 3,
+  "ref": "Acts 21:9",
+  "quote": "had four daughters, virgins",
+  "level": "hard"
+ },
+ {
+  "q": "Which old disciple of Cyprus were Paul's companions to lodge with?",
+  "choices": [
+   "Mnason",
+   "Jason",
+   "Barnabas",
+   "Lucius"
+  ],
+  "answer": 0,
+  "ref": "Acts 21:16",
+  "quote": "one Mnason of Cyprus",
+  "level": "hard"
+ },
+ {
+  "q": "Which Ephesian had the Jews seen in the city with Paul and supposed he had brought into the temple?",
+  "choices": [
+   "Tychicus",
+   "Trophimus",
+   "Gaius",
+   "Aristarchus"
+  ],
+  "answer": 1,
+  "ref": "Acts 21:29",
+  "quote": "Trophimus an Ephesian",
+  "level": "hard"
+ },
+ {
+  "q": "The chief captain asked if Paul was that Egyptian who led out into the wilderness how many murderers?",
+  "choices": [
+   "Four hundred",
+   "Five thousand",
+   "Four thousand",
+   "Two thousand"
+  ],
+  "answer": 2,
+  "ref": "Acts 21:38",
+  "quote": "four thousand men that were murderers",
+  "level": "hard"
+ },
+ {
+  "q": "Paul said his native city Tarsus was in which region?",
+  "choices": [
+   "Cappadocia",
+   "Galatia",
+   "Pamphylia",
+   "Cilicia"
+  ],
+  "answer": 3,
+  "ref": "Acts 21:39",
+  "quote": "a Jew of Tarsus, a city in Cilicia",
+  "level": "hard"
+ },
+ {
+  "q": "Paul said he was brought up in Jerusalem at the feet of whom?",
+  "choices": [
+   "Gamaliel",
+   "Annas",
+   "Ananias",
+   "Hillel"
+  ],
+  "answer": 0,
+  "ref": "Acts 22:3",
+  "quote": "at the feet of Gamaliel",
+  "level": "hard"
+ },
+ {
+  "q": "How did the chief captain say he obtained his Roman freedom?",
+  "choices": [
+   "By birth",
+   "With a great sum",
+   "By military service",
+   "By the emperor's favour"
+  ],
+  "answer": 1,
+  "ref": "Acts 22:28",
+  "quote": "With a great sum obtained I this freedom",
+  "level": "hard"
+ },
+ {
+  "q": "Which high priest commanded those by Paul to smite him on the mouth?",
+  "choices": [
+   "Caiaphas",
+   "Annas",
+   "Ananias",
+   "Jonathan"
+  ],
+  "answer": 2,
+  "ref": "Acts 23:2",
+  "quote": "the high priest Ananias",
+  "level": "hard"
+ },
+ {
+  "q": "How many men made the conspiracy to kill Paul in Acts 23?",
+  "choices": [
+   "More than twenty",
+   "More than seventy",
+   "More than a hundred",
+   "More than forty"
+  ],
+  "answer": 3,
+  "ref": "Acts 23:13",
+  "quote": "they were more than forty",
+  "level": "hard"
+ },
+ {
+  "q": "Who told Paul in the castle of the Jews' lying in wait?",
+  "choices": [
+   "Paul's sister's son",
+   "Paul's brother",
+   "Barnabas",
+   "A centurion"
+  ],
+  "answer": 0,
+  "ref": "Acts 23:16",
+  "quote": "Paul's sister's son",
+  "level": "hard"
+ },
+ {
+  "q": "To what place did the soldiers bring Paul by night on the way to Caesarea?",
+  "choices": [
+   "Joppa",
+   "Antipatris",
+   "Lydda",
+   "Emmaus"
+  ],
+  "answer": 1,
+  "ref": "Acts 23:31",
+  "quote": "brought him by night to Antipatris",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the chief captain who wrote to governor Felix about Paul?",
+  "choices": [
+   "Julius",
+   "Porcius Festus",
+   "Claudius Lysias",
+   "Cornelius"
+  ],
+  "answer": 2,
+  "ref": "Acts 23:26",
+  "quote": "Claudius Lysias unto the most excellent governor Felix",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the orator who accused Paul before Felix?",
+  "choices": [
+   "Tertius",
+   "Tychicus",
+   "Alexander",
+   "Tertullus"
+  ],
+  "answer": 3,
+  "ref": "Acts 24:1",
+  "quote": "a certain orator named Tertullus",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Felix's wife, a Jewess?",
+  "choices": [
+   "Drusilla",
+   "Bernice",
+   "Priscilla",
+   "Herodias"
+  ],
+  "answer": 0,
+  "ref": "Acts 24:24",
+  "quote": "his wife Drusilla",
+  "level": "hard"
+ },
+ {
+  "q": "Who came into Felix's room after two years?",
+  "choices": [
+   "Claudius Lysias",
+   "Porcius Festus",
+   "Herod Agrippa",
+   "Sergius Paulus"
+  ],
+  "answer": 1,
+  "ref": "Acts 24:27",
+  "quote": "Porcius Festus came into Felix' room",
+  "level": "hard"
+ },
+ {
+  "q": "Who came with king Agrippa to Caesarea to salute Festus?",
+  "choices": [
+   "Drusilla",
+   "Herodias",
+   "Bernice",
+   "Salome"
+  ],
+  "answer": 2,
+  "ref": "Acts 25:13",
+  "quote": "king Agrippa and Bernice",
+  "level": "hard"
+ },
+ {
+  "q": "Who said to Paul, Much learning doth make thee mad?",
+  "choices": [
+   "Felix",
+   "Agrippa",
+   "Gallio",
+   "Festus"
+  ],
+  "answer": 3,
+  "ref": "Acts 26:24",
+  "quote": "Festus said with a loud voice",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the centurion of Augustus' band to whom Paul was delivered for the voyage to Italy?",
+  "choices": [
+   "Julius",
+   "Cornelius",
+   "Claudius",
+   "Longinus"
+  ],
+  "answer": 0,
+  "ref": "Acts 27:1",
+  "quote": "one named Julius, a centurion of Augustus' band",
+  "level": "hard"
+ },
+ {
+  "q": "At Myra, a city of which region, did Paul's ship come after sailing the sea of Cilicia?",
+  "choices": [
+   "Pamphylia",
+   "Lycia",
+   "Caria",
+   "Lycaonia"
+  ],
+  "answer": 1,
+  "ref": "Acts 27:5",
+  "quote": "Myra, a city of Lycia",
+  "level": "hard"
+ },
+ {
+  "q": "What place in Crete, near the city of Lasea, did Paul's ship come to?",
+  "choices": [
+   "Phenice",
+   "Salmone",
+   "The fair havens",
+   "Clauda"
+  ],
+  "answer": 2,
+  "ref": "Acts 27:8",
+  "quote": "a place which is called The fair havens",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the tempestuous wind that arose against Paul's ship?",
+  "choices": [
+   "Euphrates",
+   "Aquilo",
+   "Boreas",
+   "Euroclydon"
+  ],
+  "answer": 3,
+  "ref": "Acts 27:14",
+  "quote": "a tempestuous wind, called Euroclydon",
+  "level": "hard"
+ },
+ {
+  "q": "Under what island did the ship run when they had much work to come by the boat?",
+  "choices": [
+   "Clauda",
+   "Melita",
+   "Cyprus",
+   "Rhodes"
+  ],
+  "answer": 0,
+  "ref": "Acts 27:16",
+  "quote": "a certain island which is called Clauda",
+  "level": "hard"
+ },
+ {
+  "q": "How many fathoms did the sailors find at their first sounding before the shipwreck?",
+  "choices": [
+   "Forty fathoms",
+   "Twenty fathoms",
+   "Ten fathoms",
+   "Thirty fathoms"
+  ],
+  "answer": 1,
+  "ref": "Acts 27:28",
+  "quote": "found it twenty fathoms",
+  "level": "hard"
+ },
+ {
+  "q": "How many anchors did the sailors cast out of the stern, fearing the rocks?",
+  "choices": [
+   "Two",
+   "Three",
+   "Four",
+   "Six"
+  ],
+  "answer": 2,
+  "ref": "Acts 27:29",
+  "quote": "they cast four anchors out of the stern",
+  "level": "hard"
+ },
+ {
+  "q": "What came out of the heat and fastened on Paul's hand on the island?",
+  "choices": [
+   "A scorpion",
+   "An adder",
+   "A serpent of brass",
+   "A viper"
+  ],
+  "answer": 3,
+  "ref": "Acts 28:3",
+  "quote": "there came a viper out of the heat",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the chief man of the island who lodged Paul's company three days?",
+  "choices": [
+   "Publius",
+   "Julius",
+   "Pudens",
+   "Linus"
+  ],
+  "answer": 0,
+  "ref": "Acts 28:7",
+  "quote": "whose name was Publius",
+  "level": "hard"
+ },
+ {
+  "q": "What was the sign of the ship of Alexandria in which Paul departed from the island?",
+  "choices": [
+   "Jupiter and Mercurius",
+   "Castor and Pollux",
+   "Diana of the Ephesians",
+   "The eagle of Rome"
+  ],
+  "answer": 1,
+  "ref": "Acts 28:11",
+  "quote": "whose sign was Castor and Pollux",
+  "level": "hard"
+ },
+ {
+  "q": "At which port did Paul's ship arrive the day after the south wind blew from Rhegium?",
+  "choices": [
+   "Syracuse",
+   "Ostia",
+   "Puteoli",
+   "Neapolis"
+  ],
+  "answer": 2,
+  "ref": "Acts 28:13",
+  "quote": "we came the next day to Puteoli",
+  "level": "hard"
+ },
+ {
+  "q": "As far as which places did the brethren from Rome come to meet Paul?",
+  "choices": [
+   "Puteoli and Rhegium",
+   "Syracuse and Rhegium",
+   "Ostia and Capua",
+   "Appii forum, and The three taverns"
+  ],
+  "answer": 3,
+  "ref": "Acts 28:15",
+  "quote": "as far as Appii forum, and The three taverns",
+  "level": "hard"
+ },
+ {
+  "q": "How long did Paul dwell in his own hired house at Rome?",
+  "choices": [
+   "Two whole years",
+   "Three whole years",
+   "One whole year",
+   "Six months"
+  ],
+  "answer": 0,
+  "ref": "Acts 28:30",
+  "quote": "Paul dwelt two whole years in his own hired house",
+  "level": "hard"
+ },
+ {
+  "q": "Who wrote down Paul's epistle to the Romans and sent his own salutation?",
+  "choices": [
+   "Tertullus",
+   "Tertius",
+   "Tychicus",
+   "Timotheus"
+  ],
+  "answer": 1,
+  "ref": "Romans 16:22",
+  "quote": "I Tertius, who wrote this epistle",
+  "level": "hard"
+ },
+ {
+  "q": "In Romans 16, Erastus is described as what?",
+  "choices": [
+   "The steward of the church",
+   "The ruler of the synagogue",
+   "The chamberlain of the city",
+   "The deputy of Achaia"
+  ],
+  "answer": 2,
+  "ref": "Romans 16:23",
+  "quote": "Erastus the chamberlain of the city",
+  "level": "hard"
+ },
+ {
+  "q": "Whom does Paul call 'mine host, and of the whole church' in Romans?",
+  "choices": [
+   "Erastus",
+   "Quartus",
+   "Phebe",
+   "Gaius"
+  ],
+  "answer": 3,
+  "ref": "Romans 16:23",
+  "quote": "Gaius mine host",
+  "level": "hard"
+ },
+ {
+  "q": "Into what land did Paul say he hoped to journey, visiting Rome on the way?",
+  "choices": [
+   "Spain",
+   "Gaul",
+   "Illyricum",
+   "Britain"
+  ],
+  "answer": 0,
+  "ref": "Romans 15:24",
+  "quote": "Whensoever I take my journey into Spain",
+  "level": "hard"
+ },
+ {
+  "q": "Of which tribe did Paul say he was in Romans 11?",
+  "choices": [
+   "Judah",
+   "Benjamin",
+   "Levi",
+   "Ephraim"
+  ],
+  "answer": 1,
+  "ref": "Romans 11:1",
+  "quote": "of the tribe of Benjamin",
+  "level": "hard"
+ },
+ {
+  "q": "According to Romans 4, about how old was Abraham when he considered not his own body now dead?",
+  "choices": [
+   "Fourscore years old",
+   "Ninety years old",
+   "An hundred years old",
+   "An hundred and twenty years old"
+  ],
+  "answer": 2,
+  "ref": "Romans 4:19",
+  "quote": "about an hundred years old",
+  "level": "hard"
+ },
+ {
+  "q": "By them of whose house was it declared to Paul that there were contentions among the Corinthians?",
+  "choices": [
+   "Stephanas",
+   "Crispus",
+   "Gaius",
+   "Chloe"
+  ],
+  "answer": 3,
+  "ref": "1 Corinthians 1:11",
+  "quote": "the house of Chloe",
+  "level": "hard"
+ },
+ {
+  "q": "Besides Crispus, whom did Paul say he baptized at Corinth?",
+  "choices": [
+   "Gaius",
+   "Sosthenes",
+   "Apollos",
+   "Titius"
+  ],
+  "answer": 0,
+  "ref": "1 Corinthians 1:14",
+  "quote": "but Crispus and Gaius",
+  "level": "hard"
+ },
+ {
+  "q": "Whose household did Paul also baptize at Corinth?",
+  "choices": [
+   "Chloe",
+   "Stephanas",
+   "Cornelius",
+   "Lydia"
+  ],
+  "answer": 1,
+  "ref": "1 Corinthians 1:16",
+  "quote": "the household of Stephanas",
+  "level": "hard"
+ },
+ {
+  "q": "Paul said, I have planted, who watered?",
+  "choices": [
+   "Cephas",
+   "Timothy",
+   "Apollos",
+   "Silas"
+  ],
+  "answer": 2,
+  "ref": "1 Corinthians 3:6",
+  "quote": "I have planted, Apollos watered",
+  "level": "hard"
+ },
+ {
+  "q": "Paul wrote that Christ our what is sacrificed for us?",
+  "choices": [
+   "Firstfruits",
+   "Scapegoat",
+   "Peace offering",
+   "Passover"
+  ],
+  "answer": 3,
+  "ref": "1 Corinthians 5:7",
+  "quote": "Christ our passover is sacrificed for us",
+  "level": "hard"
+ },
+ {
+  "q": "What does the law of Moses say not to muzzle, as quoted in 1 Corinthians 9?",
+  "choices": [
+   "The ox that treadeth out the corn",
+   "The ass that beareth the burden",
+   "The horse that ploweth",
+   "The camel that goeth on the way"
+  ],
+  "answer": 0,
+  "ref": "1 Corinthians 9:9",
+  "quote": "the ox that treadeth out the corn",
+  "level": "hard"
+ },
+ {
+  "q": "Of above how many brethren at once was the risen Christ seen?",
+  "choices": [
+   "Three hundred",
+   "Five hundred",
+   "Seventy",
+   "One hundred and twenty"
+  ],
+  "answer": 1,
+  "ref": "1 Corinthians 15:6",
+  "quote": "above five hundred brethren at once",
+  "level": "hard"
+ },
+ {
+  "q": "At what city did Paul say he had fought with beasts after the manner of men?",
+  "choices": [
+   "Rome",
+   "Corinth",
+   "Ephesus",
+   "Lystra"
+  ],
+  "answer": 2,
+  "ref": "1 Corinthians 15:32",
+  "quote": "fought with beasts at Ephesus",
+  "level": "hard"
+ },
+ {
+  "q": "Until what feast did Paul say he would tarry at Ephesus?",
+  "choices": [
+   "The passover",
+   "The feast of tabernacles",
+   "The dedication",
+   "Pentecost"
+  ],
+  "answer": 3,
+  "ref": "1 Corinthians 16:8",
+  "quote": "tarry at Ephesus until Pentecost",
+  "level": "hard"
+ },
+ {
+  "q": "Who came with Stephanas and Achaicus to Paul and supplied what was lacking?",
+  "choices": [
+   "Fortunatus",
+   "Tertius",
+   "Quartus",
+   "Epaphras"
+  ],
+  "answer": 0,
+  "ref": "1 Corinthians 16:17",
+  "quote": "Stephanas and Fortunatus and Achaicus",
+  "level": "hard"
+ },
+ {
+  "q": "How many times did Paul receive forty stripes save one of the Jews?",
+  "choices": [
+   "Three times",
+   "Five times",
+   "Seven times",
+   "Twice"
+  ],
+  "answer": 1,
+  "ref": "2 Corinthians 11:24",
+  "quote": "five times received I forty stripes save one",
+  "level": "hard"
+ },
+ {
+  "q": "How often did Paul say he was beaten with rods?",
+  "choices": [
+   "Once",
+   "Twice",
+   "Thrice",
+   "Five times"
+  ],
+  "answer": 2,
+  "ref": "2 Corinthians 11:25",
+  "quote": "Thrice was I beaten with rods",
+  "level": "hard"
+ },
+ {
+  "q": "Under which king did the governor of Damascus keep the city with a garrison to apprehend Paul?",
+  "choices": [
+   "Agrippa",
+   "Herod",
+   "Antiochus",
+   "Aretas"
+  ],
+  "answer": 3,
+  "ref": "2 Corinthians 11:32",
+  "quote": "the governor under Aretas the king",
+  "level": "hard"
+ },
+ {
+  "q": "To which heaven was the man Paul knew caught up?",
+  "choices": [
+   "The third heaven",
+   "The seventh heaven",
+   "The second heaven",
+   "The highest heaven"
+  ],
+  "answer": 0,
+  "ref": "2 Corinthians 12:2",
+  "quote": "caught up to the third heaven",
+  "level": "hard"
+ },
+ {
+  "q": "By whose coming did God comfort Paul in 2 Corinthians 7?",
+  "choices": [
+   "Timothy",
+   "Titus",
+   "Apollos",
+   "Silas"
+  ],
+  "answer": 1,
+  "ref": "2 Corinthians 7:6",
+  "quote": "comforted us by the coming of Titus",
+  "level": "hard"
+ },
+ {
+  "q": "How many days did Paul abide with Peter on his first visit to Jerusalem after three years?",
+  "choices": [
+   "Seven days",
+   "Forty days",
+   "Fifteen days",
+   "Ten days"
+  ],
+  "answer": 2,
+  "ref": "Galatians 1:18",
+  "quote": "abode with him fifteen days",
+  "level": "hard"
+ },
+ {
+  "q": "Which apostle besides Peter did Paul see on that visit to Jerusalem?",
+  "choices": [
+   "John the son of Zebedee",
+   "Andrew",
+   "Barnabas",
+   "James the Lord's brother"
+  ],
+  "answer": 3,
+  "ref": "Galatians 1:19",
+  "quote": "James the Lord's brother",
+  "level": "hard"
+ },
+ {
+  "q": "After how many years did Paul go up again to Jerusalem with Barnabas and Titus?",
+  "choices": [
+   "Fourteen years",
+   "Three years",
+   "Seven years",
+   "Ten years"
+  ],
+  "answer": 0,
+  "ref": "Galatians 2:1",
+  "quote": "fourteen years after I went up again to Jerusalem",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Paul withstand Peter to the face?",
+  "choices": [
+   "Jerusalem",
+   "Antioch",
+   "Corinth",
+   "Damascus"
+  ],
+  "answer": 1,
+  "ref": "Galatians 2:11",
+  "quote": "when Peter was come to Antioch",
+  "level": "hard"
+ },
+ {
+  "q": "According to Galatians 3, how many years after the covenant came the law?",
+  "choices": [
+   "Four hundred years",
+   "Four hundred and fifty years",
+   "Four hundred and thirty years",
+   "Three hundred and thirty years"
+  ],
+  "answer": 2,
+  "ref": "Galatians 3:17",
+  "quote": "four hundred and thirty years after",
+  "level": "hard"
+ },
+ {
+  "q": "In Paul's allegory, Agar is mount Sinai in what land?",
+  "choices": [
+   "Egypt",
+   "Midian",
+   "Edom",
+   "Arabia"
+  ],
+  "answer": 3,
+  "ref": "Galatians 4:25",
+  "quote": "mount Sinai in Arabia",
+  "level": "hard"
+ },
+ {
+  "q": "In the armour of God, what is the breastplate?",
+  "choices": [
+   "Righteousness",
+   "Faith",
+   "Truth",
+   "Salvation"
+  ],
+  "answer": 0,
+  "ref": "Ephesians 6:14",
+  "quote": "the breastplate of righteousness",
+  "level": "hard"
+ },
+ {
+  "q": "In the armour of God, what is the sword of the Spirit?",
+  "choices": [
+   "The faith of God",
+   "The word of God",
+   "The truth of God",
+   "The peace of God"
+  ],
+  "answer": 1,
+  "ref": "Ephesians 6:17",
+  "quote": "the sword of the Spirit, which is the word of God",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Paul send to make known his affairs to the Ephesians?",
+  "choices": [
+   "Trophimus",
+   "Epaphras",
+   "Tychicus",
+   "Onesimus"
+  ],
+  "answer": 2,
+  "ref": "Ephesians 6:21",
+  "quote": "Tychicus, a beloved brother",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Paul call his brother, companion in labour and fellowsoldier, sent to the Philippians?",
+  "choices": [
+   "Epaphras",
+   "Timotheus",
+   "Clement",
+   "Epaphroditus"
+  ],
+  "answer": 3,
+  "ref": "Philippians 2:25",
+  "quote": "to send to you Epaphroditus",
+  "level": "hard"
+ },
+ {
+  "q": "On what day did Paul say he was circumcised?",
+  "choices": [
+   "The eighth day",
+   "The seventh day",
+   "The third day",
+   "The fortieth day"
+  ],
+  "answer": 0,
+  "ref": "Philippians 3:5",
+  "quote": "Circumcised the eighth day",
+  "level": "hard"
+ },
+ {
+  "q": "Paul besought Euodias to be of the same mind in the Lord with whom?",
+  "choices": [
+   "Lydia",
+   "Syntyche",
+   "Chloe",
+   "Phebe"
+  ],
+  "answer": 1,
+  "ref": "Philippians 4:2",
+  "quote": "beseech Syntyche",
+  "level": "hard"
+ },
+ {
+  "q": "Which of Paul's fellowlabourers is named with the women in Philippians 4:3?",
+  "choices": [
+   "Linus",
+   "Crescens",
+   "Clement",
+   "Zenas"
+  ],
+  "answer": 2,
+  "ref": "Philippians 4:3",
+  "quote": "with Clement also",
+  "level": "hard"
+ },
+ {
+  "q": "Who is called 'the beloved physician' in Colossians?",
+  "choices": [
+   "Demas",
+   "Mark",
+   "Titus",
+   "Luke"
+  ],
+  "answer": 3,
+  "ref": "Colossians 4:14",
+  "quote": "Luke, the beloved physician",
+  "level": "hard"
+ },
+ {
+  "q": "According to Colossians 4, Marcus was sister's son to whom?",
+  "choices": [
+   "Barnabas",
+   "Peter",
+   "Silas",
+   "Paul"
+  ],
+  "answer": 0,
+  "ref": "Colossians 4:10",
+  "quote": "Marcus, sister's son to Barnabas",
+  "level": "hard"
+ },
+ {
+  "q": "In whose house was the church that Paul saluted in Colossians 4?",
+  "choices": [
+   "Philemon",
+   "Nymphas",
+   "Archippus",
+   "Aquila"
+  ],
+  "answer": 1,
+  "ref": "Colossians 4:15",
+  "quote": "Nymphas, and the church which is in his house",
+  "level": "hard"
+ },
+ {
+  "q": "Paul told the Colossians to read the epistle from which place?",
+  "choices": [
+   "Hierapolis",
+   "Ephesus",
+   "Laodicea",
+   "Philippi"
+  ],
+  "answer": 2,
+  "ref": "Colossians 4:16",
+  "quote": "read the epistle from Laodicea",
+  "level": "hard"
+ },
+ {
+  "q": "Whom were the Colossians to tell, Take heed to the ministry which thou hast received?",
+  "choices": [
+   "Epaphras",
+   "Onesimus",
+   "Tychicus",
+   "Archippus"
+  ],
+  "answer": 3,
+  "ref": "Colossians 4:17",
+  "quote": "say to Archippus",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Paul think it good to be left alone when he sent Timothy to Thessalonica?",
+  "choices": [
+   "Athens",
+   "Corinth",
+   "Berea",
+   "Philippi"
+  ],
+  "answer": 0,
+  "ref": "1 Thessalonians 3:1",
+  "quote": "to be left at Athens alone",
+  "level": "hard"
+ },
+ {
+  "q": "Which man is named with Alexander as delivered unto Satan in 1 Timothy?",
+  "choices": [
+   "Philetus",
+   "Hymenaeus",
+   "Demas",
+   "Phygellus"
+  ],
+  "answer": 1,
+  "ref": "1 Timothy 1:20",
+  "quote": "Hymenaeus and Alexander",
+  "level": "hard"
+ },
+ {
+  "q": "What did Paul tell Timothy to use for his stomach's sake?",
+  "choices": [
+   "A little oil",
+   "A little honey",
+   "A little wine",
+   "A little water"
+  ],
+  "answer": 2,
+  "ref": "1 Timothy 5:23",
+  "quote": "use a little wine for thy stomach's sake",
+  "level": "hard"
+ },
+ {
+  "q": "Under what age was a widow not to be taken into the number, according to 1 Timothy 5?",
+  "choices": [
+   "Fifty years old",
+   "Forty years old",
+   "Threescore and ten years old",
+   "Threescore years old"
+  ],
+  "answer": 3,
+  "ref": "1 Timothy 5:9",
+  "quote": "under threescore years old",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Timothy's mother?",
+  "choices": [
+   "Eunice",
+   "Lois",
+   "Damaris",
+   "Chloe"
+  ],
+  "answer": 0,
+  "ref": "2 Timothy 1:5",
+  "quote": "thy mother Eunice",
+  "level": "hard"
+ },
+ {
+  "q": "Whose house did Paul ask the Lord to give mercy because he was not ashamed of Paul's chain?",
+  "choices": [
+   "Onesimus",
+   "Onesiphorus",
+   "Philemon",
+   "Epaphroditus"
+  ],
+  "answer": 1,
+  "ref": "2 Timothy 1:16",
+  "quote": "the house of Onesiphorus",
+  "level": "hard"
+ },
+ {
+  "q": "Who is named with Hymenaeus in 2 Timothy as one whose word eats as a canker?",
+  "choices": [
+   "Alexander",
+   "Demas",
+   "Philetus",
+   "Hermogenes"
+  ],
+  "answer": 2,
+  "ref": "2 Timothy 2:17",
+  "quote": "Hymenaeus and Philetus",
+  "level": "hard"
+ },
+ {
+  "q": "Which two men withstood Moses, according to 2 Timothy?",
+  "choices": [
+   "Dathan and Abiram",
+   "Korah and On",
+   "Eldad and Medad",
+   "Jannes and Jambres"
+  ],
+  "answer": 3,
+  "ref": "2 Timothy 3:8",
+  "quote": "Jannes and Jambres withstood Moses",
+  "level": "hard"
+ },
+ {
+  "q": "Who forsook Paul, having loved this present world?",
+  "choices": [
+   "Demas",
+   "Crescens",
+   "Titus",
+   "Alexander"
+  ],
+  "answer": 0,
+  "ref": "2 Timothy 4:10",
+  "quote": "Demas hath forsaken me",
+  "level": "hard"
+ },
+ {
+  "q": "To what place had Titus departed, according to 2 Timothy 4?",
+  "choices": [
+   "Galatia",
+   "Dalmatia",
+   "Crete",
+   "Thessalonica"
+  ],
+  "answer": 1,
+  "ref": "2 Timothy 4:10",
+  "quote": "Titus unto Dalmatia",
+  "level": "hard"
+ },
+ {
+  "q": "Where had Paul left his cloke with Carpus?",
+  "choices": [
+   "Miletum",
+   "Corinth",
+   "Troas",
+   "Ephesus"
+  ],
+  "answer": 2,
+  "ref": "2 Timothy 4:13",
+  "quote": "The cloke that I left at Troas",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Paul leave Trophimus sick?",
+  "choices": [
+   "Troas",
+   "Corinth",
+   "Nicopolis",
+   "Miletum"
+  ],
+  "answer": 3,
+  "ref": "2 Timothy 4:20",
+  "quote": "Trophimus have I left at Miletum sick",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Erastus abide, according to 2 Timothy 4?",
+  "choices": [
+   "Corinth",
+   "Ephesus",
+   "Rome",
+   "Miletum"
+  ],
+  "answer": 0,
+  "ref": "2 Timothy 4:20",
+  "quote": "Erastus abode at Corinth",
+  "level": "hard"
+ },
+ {
+  "q": "Before what season did Paul urge Timothy to do his diligence to come?",
+  "choices": [
+   "Before Pentecost",
+   "Before winter",
+   "Before the passover",
+   "Before harvest"
+  ],
+  "answer": 1,
+  "ref": "2 Timothy 4:21",
+  "quote": "come before winter",
+  "level": "hard"
+ },
+ {
+  "q": "On what island did Paul leave Titus to ordain elders in every city?",
+  "choices": [
+   "Cyprus",
+   "Melita",
+   "Crete",
+   "Patmos"
+  ],
+  "answer": 2,
+  "ref": "Titus 1:5",
+  "quote": "left I thee in Crete",
+  "level": "hard"
+ },
+ {
+  "q": "According to a prophet of their own, quoted in Titus, the Cretians are alway what?",
+  "choices": [
+   "Gluttons",
+   "Thieves",
+   "Drunkards",
+   "Liars"
+  ],
+  "answer": 3,
+  "ref": "Titus 1:12",
+  "quote": "The Cretians are alway liars",
+  "level": "hard"
+ },
+ {
+  "q": "Where had Paul determined to winter, according to Titus 3?",
+  "choices": [
+   "Nicopolis",
+   "Troas",
+   "Corinth",
+   "Ephesus"
+  ],
+  "answer": 0,
+  "ref": "Titus 3:12",
+  "quote": "come unto me to Nicopolis",
+  "level": "hard"
+ },
+ {
+  "q": "Who is called 'the lawyer' in the epistle to Titus?",
+  "choices": [
+   "Artemas",
+   "Zenas",
+   "Tertullus",
+   "Apollos"
+  ],
+  "answer": 1,
+  "ref": "Titus 3:13",
+  "quote": "Zenas the lawyer",
+  "level": "hard"
+ },
+ {
+  "q": "Which beloved woman is greeted at the beginning of the epistle to Philemon?",
+  "choices": [
+   "Phebe",
+   "Claudia",
+   "Apphia",
+   "Chloe"
+  ],
+  "answer": 2,
+  "ref": "Philemon 1:2",
+  "quote": "to our beloved Apphia",
+  "level": "hard"
+ },
+ {
+  "q": "Whom does Paul call his fellowprisoner in Christ Jesus in Philemon?",
+  "choices": [
+   "Aristarchus",
+   "Demas",
+   "Marcus",
+   "Epaphras"
+  ],
+  "answer": 3,
+  "ref": "Philemon 1:23",
+  "quote": "Epaphras, my fellowprisoner in Christ Jesus",
+  "level": "hard"
+ },
+ {
+  "q": "By interpretation, what is Melchisedec first called in Hebrews 7?",
+  "choices": [
+   "King of righteousness",
+   "King of glory",
+   "King of kings",
+   "King of Israel"
+  ],
+  "answer": 0,
+  "ref": "Hebrews 7:2",
+  "quote": "first being by interpretation King of righteousness",
+  "level": "hard"
+ },
+ {
+  "q": "According to Hebrews 9, what was in the ark of the covenant besides the tables and the golden pot of manna?",
+  "choices": [
+   "The golden candlestick",
+   "Aaron's rod that budded",
+   "The book of the law",
+   "The breastplate of judgment"
+  ],
+  "answer": 1,
+  "ref": "Hebrews 9:4",
+  "quote": "Aaron's rod that budded",
+  "level": "hard"
+ },
+ {
+  "q": "According to Hebrews 11, upon what did Jacob lean when he worshipped as he was dying?",
+  "choices": [
+   "The head of his bed",
+   "The shoulder of Joseph",
+   "The top of his staff",
+   "A pillar of stone"
+  ],
+  "answer": 2,
+  "ref": "Hebrews 11:21",
+  "quote": "leaning upon the top of his staff",
+  "level": "hard"
+ },
+ {
+  "q": "According to Hebrews 11, how long was Moses hid of his parents when he was born?",
+  "choices": [
+   "Forty days",
+   "Six months",
+   "Seven days",
+   "Three months"
+  ],
+  "answer": 3,
+  "ref": "Hebrews 11:23",
+  "quote": "was hid three months of his parents",
+  "level": "hard"
+ },
+ {
+  "q": "In what did the faithful wander about, according to Hebrews 11:37?",
+  "choices": [
+   "Sheepskins and goatskins",
+   "Sackcloth and ashes",
+   "Camel's hair",
+   "Fine linen"
+  ],
+  "answer": 0,
+  "ref": "Hebrews 11:37",
+  "quote": "in sheepskins and goatskins",
+  "level": "hard"
+ },
+ {
+  "q": "For what did Esau sell his birthright, according to Hebrews 12?",
+  "choices": [
+   "A loaf of bread",
+   "One morsel of meat",
+   "A cup of wine",
+   "A mess of lentiles"
+  ],
+  "answer": 1,
+  "ref": "Hebrews 12:16",
+  "quote": "for one morsel of meat",
+  "level": "hard"
+ },
+ {
+  "q": "Which brother does the writer of Hebrews say is set at liberty?",
+  "choices": [
+   "Titus",
+   "Silas",
+   "Timothy",
+   "Mark"
+  ],
+  "answer": 2,
+  "ref": "Hebrews 13:23",
+  "quote": "our brother Timothy is set at liberty",
+  "level": "hard"
+ },
+ {
+  "q": "According to James, for how long did it not rain on the earth when Elias prayed?",
+  "choices": [
+   "Two years",
+   "Seven years",
+   "Forty days",
+   "Three years and six months"
+  ],
+  "answer": 3,
+  "ref": "James 5:17",
+  "quote": "three years and six months",
+  "level": "hard"
+ },
+ {
+  "q": "Whose patience does James say ye have heard of?",
+  "choices": [
+   "Job",
+   "Abraham",
+   "Moses",
+   "Jeremiah"
+  ],
+  "answer": 0,
+  "ref": "James 5:11",
+  "quote": "the patience of Job",
+  "level": "hard"
+ },
+ {
+  "q": "According to 1 Peter 3, what did Sara call Abraham?",
+  "choices": [
+   "Master",
+   "Lord",
+   "Husband",
+   "Father"
+  ],
+  "answer": 1,
+  "ref": "1 Peter 3:6",
+  "quote": "calling him lord",
+  "level": "hard"
+ },
+ {
+  "q": "How many souls were saved by water in the ark, according to 1 Peter 3?",
+  "choices": [
+   "Seven",
+   "Six",
+   "Eight",
+   "Ten"
+  ],
+  "answer": 2,
+  "ref": "1 Peter 3:20",
+  "quote": "eight souls were saved by water",
+  "level": "hard"
+ },
+ {
+  "q": "By whom did Peter say he had written briefly in his first epistle?",
+  "choices": [
+   "Marcus",
+   "Timotheus",
+   "Tertius",
+   "Silvanus"
+  ],
+  "answer": 3,
+  "ref": "1 Peter 5:12",
+  "quote": "By Silvanus, a faithful brother",
+  "level": "hard"
+ },
+ {
+  "q": "Whom does Peter call 'my son' in his first epistle?",
+  "choices": [
+   "Marcus",
+   "Silvanus",
+   "Timotheus",
+   "Titus"
+  ],
+  "answer": 0,
+  "ref": "1 Peter 5:13",
+  "quote": "Marcus my son",
+  "level": "hard"
+ },
+ {
+  "q": "According to 2 Peter, Balaam was the son of whom?",
+  "choices": [
+   "Beor",
+   "Bosor",
+   "Zippor",
+   "Balac"
+  ],
+  "answer": 1,
+  "ref": "2 Peter 2:15",
+  "quote": "Balaam the son of Bosor",
+  "level": "hard"
+ },
+ {
+  "q": "What rebuked Balaam's madness, according to 2 Peter 2?",
+  "choices": [
+   "An angel with a sword",
+   "A burning bush",
+   "The dumb ass",
+   "A voice from heaven"
+  ],
+  "answer": 2,
+  "ref": "2 Peter 2:16",
+  "quote": "the dumb ass speaking with man's voice",
+  "level": "hard"
+ },
+ {
+  "q": "According to 2 Peter 2, Noah was saved as which person?",
+  "choices": [
+   "The seventh person",
+   "The first person",
+   "The tenth person",
+   "The eighth person"
+  ],
+  "answer": 3,
+  "ref": "2 Peter 2:5",
+  "quote": "saved Noah the eighth person",
+  "level": "hard"
+ },
+ {
+  "q": "To whom is the third epistle of John addressed?",
+  "choices": [
+   "Gaius",
+   "Demetrius",
+   "Diotrephes",
+   "Titus"
+  ],
+  "answer": 0,
+  "ref": "3 John 1:1",
+  "quote": "The elder unto the wellbeloved Gaius",
+  "level": "hard"
+ },
+ {
+  "q": "Who loved to have the preeminence and received not the elder, according to 3 John?",
+  "choices": [
+   "Demetrius",
+   "Diotrephes",
+   "Gaius",
+   "Demas"
+  ],
+  "answer": 1,
+  "ref": "3 John 1:9",
+  "quote": "Diotrephes, who loveth to have the preeminence",
+  "level": "hard"
+ },
+ {
+  "q": "Who hath good report of all men, according to 3 John?",
+  "choices": [
+   "Diotrephes",
+   "Gaius",
+   "Demetrius",
+   "Alexander"
+  ],
+  "answer": 2,
+  "ref": "3 John 1:12",
+  "quote": "Demetrius hath good report of all men",
+  "level": "hard"
+ },
+ {
+  "q": "About whose body did Michael the archangel dispute with the devil?",
+  "choices": [
+   "Elias",
+   "Enoch",
+   "Abraham",
+   "Moses"
+  ],
+  "answer": 3,
+  "ref": "Jude 1:9",
+  "quote": "disputed about the body of Moses",
+  "level": "hard"
+ },
+ {
+  "q": "In whose gainsaying does Jude say the ungodly perished?",
+  "choices": [
+   "Core",
+   "Cain",
+   "Balaam",
+   "Dathan"
+  ],
+  "answer": 0,
+  "ref": "Jude 1:11",
+  "quote": "perished in the gainsaying of Core",
+  "level": "hard"
+ },
+ {
+  "q": "According to Jude, Enoch was the seventh from whom?",
+  "choices": [
+   "Seth",
+   "Adam",
+   "Noah",
+   "Abraham"
+  ],
+  "answer": 1,
+  "ref": "Jude 1:14",
+  "quote": "Enoch also, the seventh from Adam",
+  "level": "hard"
+ },
+ {
+  "q": "Jude calls himself the brother of whom?",
+  "choices": [
+   "John",
+   "Peter",
+   "James",
+   "Jesus"
+  ],
+  "answer": 2,
+  "ref": "Jude 1:1",
+  "quote": "brother of James",
+  "level": "hard"
+ },
+ {
+  "q": "Which church is listed between Smyrna and Thyatira among the seven churches in Revelation 1:11?",
+  "choices": [
+   "Sardis",
+   "Philadelphia",
+   "Laodicea",
+   "Pergamos"
+  ],
+  "answer": 3,
+  "ref": "Revelation 1:11",
+  "quote": "unto Smyrna, and unto Pergamos",
+  "level": "hard"
+ },
+ {
+  "q": "What did the one like the Son of man hold in his right hand in John's vision?",
+  "choices": [
+   "Seven stars",
+   "Seven candlesticks",
+   "Seven seals",
+   "Seven keys"
+  ],
+  "answer": 0,
+  "ref": "Revelation 1:16",
+  "quote": "in his right hand seven stars",
+  "level": "hard"
+ },
+ {
+  "q": "According to Revelation 1, what are the seven stars?",
+  "choices": [
+   "The seven Spirits of God",
+   "The angels of the seven churches",
+   "The seven kings",
+   "The seven lamps of fire"
+  ],
+  "answer": 1,
+  "ref": "Revelation 1:20",
+  "quote": "The seven stars are the angels of the seven churches",
+  "level": "hard"
+ },
+ {
+  "q": "Whose deeds did the church of Ephesus hate, which the Lord also hated?",
+  "choices": [
+   "The Pharisees",
+   "The Sadducees",
+   "The Nicolaitans",
+   "The Herodians"
+  ],
+  "answer": 2,
+  "ref": "Revelation 2:6",
+  "quote": "the deeds of the Nicolaitans",
+  "level": "hard"
+ },
+ {
+  "q": "For how many days was the church in Smyrna told it would have tribulation?",
+  "choices": [
+   "Seven days",
+   "Forty days",
+   "Three days",
+   "Ten days"
+  ],
+  "answer": 3,
+  "ref": "Revelation 2:10",
+  "quote": "ye shall have tribulation ten days",
+  "level": "hard"
+ },
+ {
+  "q": "What was the faithful martyr slain at Pergamos called?",
+  "choices": [
+   "Antipas",
+   "Stephen",
+   "Antipater",
+   "Andronicus"
+  ],
+  "answer": 0,
+  "ref": "Revelation 2:13",
+  "quote": "Antipas was my faithful martyr",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Balaam teach to cast a stumblingblock before Israel, according to Revelation 2?",
+  "choices": [
+   "Zimri",
+   "Balac",
+   "Phinehas",
+   "Eglon"
+  ],
+  "answer": 1,
+  "ref": "Revelation 2:14",
+  "quote": "who taught Balac to cast a stumblingblock",
+  "level": "hard"
+ },
+ {
+  "q": "What colour stone is promised to him that overcometh at Pergamos?",
+  "choices": [
+   "A red stone",
+   "A precious stone",
+   "A white stone",
+   "A black stone"
+  ],
+  "answer": 2,
+  "ref": "Revelation 2:17",
+  "quote": "will give him a white stone",
+  "level": "hard"
+ },
+ {
+  "q": "What woman, calling herself a prophetess, did the church in Thyatira suffer?",
+  "choices": [
+   "Athaliah",
+   "Herodias",
+   "Delilah",
+   "Jezebel"
+  ],
+  "answer": 3,
+  "ref": "Revelation 2:20",
+  "quote": "that woman Jezebel",
+  "level": "hard"
+ },
+ {
+  "q": "To the church in Philadelphia, he that is holy is said to have the key of whom?",
+  "choices": [
+   "David",
+   "Peter",
+   "Solomon",
+   "Abraham"
+  ],
+  "answer": 0,
+  "ref": "Revelation 3:7",
+  "quote": "he that hath the key of David",
+  "level": "hard"
+ },
+ {
+  "q": "Because the church of Laodicea was lukewarm, what did the Lord say he would do?",
+  "choices": [
+   "Remove thy candlestick",
+   "Spue thee out of my mouth",
+   "Blot out thy name",
+   "Come quickly unto thee"
+  ],
+  "answer": 1,
+  "ref": "Revelation 3:16",
+  "quote": "I will spue thee out of my mouth",
+  "level": "hard"
+ },
+ {
+  "q": "How many elders sat on seats round about the throne in Revelation 4?",
+  "choices": [
+   "Twelve",
+   "Seven",
+   "Four and twenty",
+   "Seventy"
+  ],
+  "answer": 2,
+  "ref": "Revelation 4:4",
+  "quote": "four and twenty elders sitting",
+  "level": "hard"
+ },
+ {
+  "q": "What was before the throne in Revelation 4, like unto crystal?",
+  "choices": [
+   "A river of water",
+   "A rainbow",
+   "A golden altar",
+   "A sea of glass"
+  ],
+  "answer": 3,
+  "ref": "Revelation 4:6",
+  "quote": "a sea of glass like unto crystal",
+  "level": "hard"
+ },
+ {
+  "q": "What was the fourth beast before the throne like?",
+  "choices": [
+   "A flying eagle",
+   "A lion",
+   "A calf",
+   "A leopard"
+  ],
+  "answer": 0,
+  "ref": "Revelation 4:7",
+  "quote": "the fourth beast was like a flying eagle",
+  "level": "hard"
+ },
+ {
+  "q": "How many wings did each of the four beasts have about him?",
+  "choices": [
+   "Four wings",
+   "Six wings",
+   "Two wings",
+   "Eight wings"
+  ],
+  "answer": 1,
+  "ref": "Revelation 4:8",
+  "quote": "each of them six wings",
+  "level": "hard"
+ },
+ {
+  "q": "Who prevailed to open the book, according to the elder in Revelation 5?",
+  "choices": [
+   "The Lamb of Zion",
+   "The Prince of the kings of the earth",
+   "The Lion of the tribe of Juda",
+   "The angel of the covenant"
+  ],
+  "answer": 2,
+  "ref": "Revelation 5:5",
+  "quote": "the Lion of the tribe of Juda",
+  "level": "hard"
+ },
+ {
+  "q": "What did the rider of the white horse at the first seal have?",
+  "choices": [
+   "A sword",
+   "A pair of balances",
+   "A sickle",
+   "A bow"
+  ],
+  "answer": 3,
+  "ref": "Revelation 6:2",
+  "quote": "he that sat on him had a bow",
+  "level": "hard"
+ },
+ {
+  "q": "What colour was the horse whose rider was given a great sword to take peace from the earth?",
+  "choices": [
+   "Red",
+   "Black",
+   "Pale",
+   "White"
+  ],
+  "answer": 0,
+  "ref": "Revelation 6:4",
+  "quote": "another horse that was red",
+  "level": "hard"
+ },
+ {
+  "q": "What did the rider of the black horse have in his hand?",
+  "choices": [
+   "A bow",
+   "A pair of balances",
+   "A great sword",
+   "A golden crown"
+  ],
+  "answer": 1,
+  "ref": "Revelation 6:5",
+  "quote": "a pair of balances in his hand",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of him that sat on the pale horse?",
+  "choices": [
+   "Hell",
+   "Famine",
+   "Death",
+   "Destruction"
+  ],
+  "answer": 2,
+  "ref": "Revelation 6:8",
+  "quote": "his name that sat on him was Death",
+  "level": "hard"
+ },
+ {
+  "q": "How many of all the tribes of Israel were sealed in Revelation 7?",
+  "choices": [
+   "Twelve thousand",
+   "Seventy thousand",
+   "An hundred and twenty thousand",
+   "An hundred and forty and four thousand"
+  ],
+  "answer": 3,
+  "ref": "Revelation 7:4",
+  "quote": "an hundred and forty and four thousand",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the great star that made the waters bitter?",
+  "choices": [
+   "Wormwood",
+   "Abaddon",
+   "Lucifer",
+   "Gall"
+  ],
+  "answer": 0,
+  "ref": "Revelation 8:11",
+  "quote": "the name of the star is called Wormwood",
+  "level": "hard"
+ },
+ {
+  "q": "What is the name of the angel of the bottomless pit in the Greek tongue?",
+  "choices": [
+   "Abaddon",
+   "Apollyon",
+   "Beelzebub",
+   "Belial"
+  ],
+  "answer": 1,
+  "ref": "Revelation 9:11",
+  "quote": "in the Greek tongue hath his name Apollyon",
+  "level": "hard"
+ },
+ {
+  "q": "How many were in the army of the horsemen in Revelation 9?",
+  "choices": [
+   "An hundred thousand thousand",
+   "Ten thousand times ten thousand",
+   "Two hundred thousand thousand",
+   "An hundred and forty and four thousand"
+  ],
+  "answer": 2,
+  "ref": "Revelation 9:16",
+  "quote": "two hundred thousand thousand",
+  "level": "hard"
+ },
+ {
+  "q": "According to Revelation 10, how would the little book taste in John's mouth?",
+  "choices": [
+   "Bitter as gall",
+   "Sour as vinegar",
+   "Sweet as wine",
+   "Sweet as honey"
+  ],
+  "answer": 3,
+  "ref": "Revelation 10:9",
+  "quote": "in thy mouth sweet as honey",
+  "level": "hard"
+ },
+ {
+  "q": "How long would the Gentiles tread the holy city under foot, according to Revelation 11?",
+  "choices": [
+   "Forty and two months",
+   "Three days and an half",
+   "Seven years",
+   "Ten days"
+  ],
+  "answer": 0,
+  "ref": "Revelation 11:2",
+  "quote": "tread under foot forty and two months",
+  "level": "hard"
+ },
+ {
+  "q": "In what were the two witnesses clothed as they prophesied?",
+  "choices": [
+   "White raiment",
+   "Sackcloth",
+   "Fine linen",
+   "Camel's hair"
+  ],
+  "answer": 1,
+  "ref": "Revelation 11:3",
+  "quote": "clothed in sackcloth",
+  "level": "hard"
+ },
+ {
+  "q": "How many stars were in the crown of the woman clothed with the sun?",
+  "choices": [
+   "Seven",
+   "Ten",
+   "Twelve",
+   "Four and twenty"
+  ],
+  "answer": 2,
+  "ref": "Revelation 12:1",
+  "quote": "a crown of twelve stars",
+  "level": "hard"
+ },
+ {
+  "q": "How many heads did the great red dragon of Revelation 12 have?",
+  "choices": [
+   "Ten heads",
+   "Three heads",
+   "Four heads",
+   "Seven heads"
+  ],
+  "answer": 3,
+  "ref": "Revelation 12:3",
+  "quote": "having seven heads and ten horns",
+  "level": "hard"
+ },
+ {
+  "q": "Who fought with his angels against the dragon in heaven?",
+  "choices": [
+   "Michael",
+   "Gabriel",
+   "Raphael",
+   "Uriel"
+  ],
+  "answer": 0,
+  "ref": "Revelation 12:7",
+  "quote": "Michael and his angels fought against the dragon",
+  "level": "hard"
+ },
+ {
+  "q": "What was given to the woman so that she might fly into the wilderness from the serpent?",
+  "choices": [
+   "The wings of a dove",
+   "Two wings of a great eagle",
+   "A chariot of fire",
+   "The wings of the wind"
+  ],
+  "answer": 1,
+  "ref": "Revelation 12:14",
+  "quote": "two wings of a great eagle",
+  "level": "hard"
+ },
+ {
+  "q": "Out of what did John see the beast with seven heads and ten crowned horns rise in Revelation 13?",
+  "choices": [
+   "The earth",
+   "The bottomless pit",
+   "The sea",
+   "The wilderness"
+  ],
+  "answer": 2,
+  "ref": "Revelation 13:1",
+  "quote": "saw a beast rise up out of the sea",
+  "level": "hard"
+ },
+ {
+  "q": "What is the number of the beast?",
+  "choices": [
+   "Six hundred sixty and six thousand",
+   "Seven hundred threescore and seven",
+   "Six hundred and sixteen",
+   "Six hundred threescore and six"
+  ],
+  "answer": 3,
+  "ref": "Revelation 13:18",
+  "quote": "Six hundred threescore and six",
+  "level": "hard"
+ },
+ {
+  "q": "By the space of how many furlongs did blood come out of the winepress in Revelation 14?",
+  "choices": [
+   "A thousand and six hundred furlongs",
+   "Twelve thousand furlongs",
+   "A thousand furlongs",
+   "Two hundred furlongs"
+  ],
+  "answer": 0,
+  "ref": "Revelation 14:20",
+  "quote": "a thousand and six hundred furlongs",
+  "level": "hard"
+ },
+ {
+  "q": "What was the sea of glass mingled with in Revelation 15?",
+  "choices": [
+   "Blood",
+   "Fire",
+   "Gold",
+   "Light"
+  ],
+  "answer": 1,
+  "ref": "Revelation 15:2",
+  "quote": "a sea of glass mingled with fire",
+  "level": "hard"
+ },
+ {
+  "q": "What is the place of gathering called in the Hebrew tongue in Revelation 16?",
+  "choices": [
+   "Megiddo",
+   "Abaddon",
+   "Armageddon",
+   "Golgotha"
+  ],
+  "answer": 2,
+  "ref": "Revelation 16:16",
+  "quote": "in the Hebrew tongue Armageddon",
+  "level": "hard"
+ },
+ {
+  "q": "About what weight was every stone of the great hail in Revelation 16?",
+  "choices": [
+   "The weight of a shekel",
+   "The weight of a mina",
+   "The weight of a millstone",
+   "The weight of a talent"
+  ],
+  "answer": 3,
+  "ref": "Revelation 16:21",
+  "quote": "every stone about the weight of a talent",
+  "level": "hard"
+ },
+ {
+  "q": "Upon what colour beast did the woman sit in Revelation 17?",
+  "choices": [
+   "Scarlet",
+   "Red",
+   "Purple",
+   "Black"
+  ],
+  "answer": 0,
+  "ref": "Revelation 17:3",
+  "quote": "a scarlet coloured beast",
+  "level": "hard"
+ },
+ {
+  "q": "What name is written on the vesture and thigh of the rider of the white horse in Revelation 19?",
+  "choices": [
+   "Alpha and Omega",
+   "King of kings, and Lord of lords",
+   "The Word of God",
+   "Faithful and True"
+  ],
+  "answer": 1,
+  "ref": "Revelation 19:16",
+  "quote": "KING OF KINGS, AND LORD OF LORDS",
+  "level": "hard"
+ },
+ {
+  "q": "What two names are given to the nations Satan deceives in the four quarters of the earth?",
+  "choices": [
+   "Edom and Moab",
+   "Tyre and Sidon",
+   "Gog and Magog",
+   "Sodom and Gomorrah"
+  ],
+  "answer": 2,
+  "ref": "Revelation 20:8",
+  "quote": "Gog and Magog",
+  "level": "hard"
+ },
+ {
+  "q": "How many furlongs did the angel measure the city New Jerusalem with the reed?",
+  "choices": [
+   "A thousand and six hundred furlongs",
+   "Seven thousand furlongs",
+   "Twelve hundred furlongs",
+   "Twelve thousand furlongs"
+  ],
+  "answer": 3,
+  "ref": "Revelation 21:16",
+  "quote": "twelve thousand furlongs",
+  "level": "hard"
+ },
+ {
+  "q": "How many cubits was the wall of the New Jerusalem measured?",
+  "choices": [
+   "An hundred and forty and four cubits",
+   "Twelve cubits",
+   "An hundred and twenty cubits",
+   "Threescore and ten cubits"
+  ],
+  "answer": 0,
+  "ref": "Revelation 21:17",
+  "quote": "an hundred and forty and four cubits",
+  "level": "hard"
+ },
+ {
+  "q": "What was the first foundation of the wall of the New Jerusalem?",
+  "choices": [
+   "Sapphire",
+   "Jasper",
+   "Emerald",
+   "Amethyst"
+  ],
+  "answer": 1,
+  "ref": "Revelation 21:19",
+  "quote": "The first foundation was jasper",
+  "level": "hard"
+ },
+ {
+  "q": "How many manner of fruits did the tree of life bear in Revelation 22?",
+  "choices": [
+   "Seven",
+   "Ten",
+   "Twelve",
+   "Four"
+  ],
+  "answer": 2,
+  "ref": "Revelation 22:2",
+  "quote": "bare twelve manner of fruits",
+  "level": "hard"
+ },
+ {
+  "q": "What were the leaves of the tree of life for?",
+  "choices": [
+   "The covering of the saints",
+   "The food of the angels",
+   "The crowns of the elders",
+   "The healing of the nations"
+  ],
+  "answer": 3,
+  "ref": "Revelation 22:2",
+  "quote": "the leaves of the tree were for the healing of the nations",
+  "level": "hard"
+ },
+ {
+  "q": "What star does Jesus call himself in Revelation 22?",
+  "choices": [
+   "The bright and morning star",
+   "The day star",
+   "The star of Jacob",
+   "The star of the east"
+  ],
+  "answer": 0,
+  "ref": "Revelation 22:16",
+  "quote": "the bright and morning star",
+  "level": "hard"
+ }
+]

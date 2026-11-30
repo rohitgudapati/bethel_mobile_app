@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { DraftQuestion, checkBatch, checkQuestion, containsWords, finalVerdict, parseRef, passage } from '../src/questions';
 import { REPORTS_TO_FLAG, questionId, shouldFlagLowScore } from '../src/quiz';
-import { loadBible } from '../src/tools/checkQuestions';
+import { choiceOrder, loadBible, reorder } from '../src/tools/checkQuestions';
 
 const { bible, books } = loadBible();
 
@@ -86,4 +86,15 @@ test('safety net: 3 reports, or under 5% right after 50 answers', () => {
   assert.equal(shouldFlagLowScore(50, 2), true);
   assert.equal(shouldFlagLowScore(50, 3), false);
   assert.equal(shouldFlagLowScore(200, 30), false);
+});
+
+test('choices are shuffled repeatably, and the answer moves with them', () => {
+  const a = choiceOrder(good.q, 'blind');
+  assert.deepEqual([...a].sort(), [0, 1, 2, 3]);
+  assert.deepEqual(choiceOrder(good.q, 'blind'), a, 'same order every run');
+  const moved = reorder(good, choiceOrder(good.q, 'store'));
+  assert.equal(moved.choices[moved.answer], good.choices[good.answer]);
+  // Across many questions, every position gets used (no pattern left).
+  const positions = new Set(Array.from({ length: 40 }, (_, i) => reorder({ ...good, q: `Question ${i}?` }, choiceOrder(`Question ${i}?`, 'store')).answer));
+  assert.equal(positions.size, 4);
 });

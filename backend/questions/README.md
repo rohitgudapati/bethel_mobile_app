@@ -26,3 +26,11 @@ After that, in the app: **Report this question** (3 reports) or fewer than 5% ri
 | Batch | Written | Code checks threw away | Independent check threw away | Accepted |
 |---|---|---|---|---|
 | batch-001 | 214 | 17 | 10 | **187** |
+| batch-002 | 248 | 0 | 1 | **247** |
+| batch-003 | 213 | 0 | 0 | **213** |
+| batch-004 | 219 | 0 | 4 | **215** |
+| batch-005 | 236 | 1 | 2 | **233** |
+| batch-006 | 214 | 0 | 30 | **184** |
+| batch-007 | 202 | 0 | 3 | **199** |
+| batch-008 | 233 | 0 | 5 | **228** |
+| **Total** | 1,779 | 18 | 55 | **1,706** |

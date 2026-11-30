@@ -1,0 +1,2589 @@
+[
+ {
+  "q": "To whom is the Gospel of Luke addressed?",
+  "choices": [
+   "Theophilus",
+   "Titus",
+   "Philemon",
+   "Timotheus"
+  ],
+  "answer": 0,
+  "ref": "Luke 1:3",
+  "quote": "most excellent Theophilus",
+  "level": "hard"
+ },
+ {
+  "q": "Where was the angel standing when he appeared to Zacharias in the temple?",
+  "choices": [
+   "Beside the golden candlestick",
+   "On the right side of the altar of incense",
+   "At the door of the temple",
+   "Upon the steps of the porch"
+  ],
+  "answer": 1,
+  "ref": "Luke 1:11",
+  "quote": "standing on the right side of the altar of incense",
+  "level": "hard"
+ },
+ {
+  "q": "After Elisabeth conceived John, how many months did she hide herself?",
+  "choices": [
+   "Three months",
+   "Six months",
+   "Five months",
+   "Seven months"
+  ],
+  "answer": 2,
+  "ref": "Luke 1:24",
+  "quote": "hid herself five months",
+  "level": "hard"
+ },
+ {
+  "q": "What did Zacharias ask for so that he could give his son's name?",
+  "choices": [
+   "A tablet of stone",
+   "A scroll",
+   "A writing table",
+   "An inkhorn"
+  ],
+  "answer": 2,
+  "ref": "Luke 1:63",
+  "quote": "he asked for a writing table",
+  "level": "hard"
+ },
+ {
+  "q": "Where did the child John the Baptist live until the day of his shewing unto Israel?",
+  "choices": [
+   "In Nazareth",
+   "In the temple",
+   "In Jerusalem",
+   "In the deserts"
+  ],
+  "answer": 3,
+  "ref": "Luke 1:80",
+  "quote": "was in the deserts till the day of his shewing unto Israel",
+  "level": "hard"
+ },
+ {
+  "q": "Who was governor of Syria when the taxing at the time of Jesus' birth was first made?",
+  "choices": [
+   "Felix",
+   "Festus",
+   "Cyrenius",
+   "Pontius Pilate"
+  ],
+  "answer": 2,
+  "ref": "Luke 2:2",
+  "quote": "this taxing was first made when Cyrenius was governor of Syria",
+  "level": "hard"
+ },
+ {
+  "q": "Which Caesar sent out the decree that all the world should be taxed at the time of Jesus' birth?",
+  "choices": [
+   "Claudius",
+   "Tiberius",
+   "Nero",
+   "Augustus"
+  ],
+  "answer": 3,
+  "ref": "Luke 2:1",
+  "quote": "there went out a decree from Cæsar Augustus",
+  "level": "hard"
+ },
+ {
+  "q": "What sacrifice was offered when Jesus was presented in the temple, according to the law?",
+  "choices": [
+   "A ram without blemish",
+   "A lamb of the first year",
+   "A pair of turtledoves",
+   "A young bullock"
+  ],
+  "answer": 2,
+  "ref": "Luke 2:24",
+  "quote": "A pair of turtledoves, or two young pigeons",
+  "level": "hard"
+ },
+ {
+  "q": "The prophetess Anna was a widow of about how many years?",
+  "choices": [
+   "Fourscore and four",
+   "Threescore and ten",
+   "Fourscore and six",
+   "Fifty and four"
+  ],
+  "answer": 0,
+  "ref": "Luke 2:37",
+  "quote": "a widow of about fourscore and four years",
+  "level": "hard"
+ },
+ {
+  "q": "When the boy Jesus stayed behind in Jerusalem, after how many days did his parents find him in the temple?",
+  "choices": [
+   "Two days",
+   "Five days",
+   "Three days",
+   "Seven days"
+  ],
+  "answer": 2,
+  "ref": "Luke 2:46",
+  "quote": "after three days they found him in the temple",
+  "level": "hard"
+ },
+ {
+  "q": "In which year of the reign of Tiberius Caesar did the word of God come to John the son of Zacharias?",
+  "choices": [
+   "The tenth year",
+   "The fifteenth year",
+   "The twentieth year",
+   "The twelfth year"
+  ],
+  "answer": 1,
+  "ref": "Luke 3:1",
+  "quote": "in the fifteenth year of the reign of Tiberius",
+  "level": "hard"
+ },
+ {
+  "q": "Who was high priest together with Caiaphas when the word of God came to John in the wilderness?",
+  "choices": [
+   "Alexander",
+   "Jonathan",
+   "Annas",
+   "Ananias"
+  ],
+  "answer": 2,
+  "ref": "Luke 3:2",
+  "quote": "Annas and Caiaphas being the high priests",
+  "level": "hard"
+ },
+ {
+  "q": "What did John the Baptist tell the soldiers to be content with?",
+  "choices": [
+   "Your armour",
+   "Your wages",
+   "Your lot",
+   "Your rations"
+  ],
+  "answer": 1,
+  "ref": "Luke 3:14",
+  "quote": "be content with your wages",
+  "level": "hard"
+ },
+ {
+  "q": "About how old was Jesus when he began his ministry, according to Luke?",
+  "choices": [
+   "Thirty years",
+   "Thirty and three years",
+   "Twenty and five years",
+   "Forty years"
+  ],
+  "answer": 0,
+  "ref": "Luke 3:23",
+  "quote": "about thirty years of age",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's genealogy of Jesus, through which son of David does the line pass?",
+  "choices": [
+   "Absalom",
+   "Nathan",
+   "Adonijah",
+   "Solomon"
+  ],
+  "answer": 1,
+  "ref": "Luke 3:31",
+  "quote": "which was the son of Nathan, which was the son of David",
+  "level": "hard"
+ },
+ {
+  "q": "Which prophet's book was delivered to Jesus in the synagogue at Nazareth?",
+  "choices": [
+   "Jeremias",
+   "Daniel",
+   "Esaias",
+   "Elias"
+  ],
+  "answer": 2,
+  "ref": "Luke 4:17",
+  "quote": "the book of the prophet Esaias",
+  "level": "hard"
+ },
+ {
+  "q": "According to Jesus in the synagogue at Nazareth, for how long was the heaven shut up in the days of Elias?",
+  "choices": [
+   "Two years",
+   "Forty days",
+   "Seven years",
+   "Three years and six months"
+  ],
+  "answer": 3,
+  "ref": "Luke 4:25",
+  "quote": "three years and six months",
+  "level": "hard"
+ },
+ {
+  "q": "To which city did Jesus say Elias was sent, to a woman that was a widow?",
+  "choices": [
+   "Sarepta",
+   "Joppa",
+   "Tyre",
+   "Shunem"
+  ],
+  "answer": 0,
+  "ref": "Luke 4:26",
+  "quote": "save unto Sarepta, a city of Sidon",
+  "level": "hard"
+ },
+ {
+  "q": "What proverb did Jesus say the people of Nazareth would quote to him?",
+  "choices": [
+   "Like father, like son",
+   "Physician, heal thyself",
+   "A prophet is not without honour",
+   "The fathers have eaten sour grapes"
+  ],
+  "answer": 1,
+  "ref": "Luke 4:23",
+  "quote": "Physician, heal thyself",
+  "level": "hard"
+ },
+ {
+  "q": "What illness did Simon's wife's mother have when Jesus rebuked it in Luke's account?",
+  "choices": [
+   "A palsy",
+   "A withered hand",
+   "An issue of blood",
+   "A great fever"
+  ],
+  "answer": 3,
+  "ref": "Luke 4:38",
+  "quote": "taken with a great fever",
+  "level": "hard"
+ },
+ {
+  "q": "After the great draught of fishes, what did Simon Peter say to Jesus?",
+  "choices": [
+   "Lord, bid me come unto thee",
+   "Thou art the Christ",
+   "Lord, to whom shall we go",
+   "Depart from me; for I am a sinful man"
+  ],
+  "answer": 3,
+  "ref": "Luke 5:8",
+  "quote": "Depart from me; for I am a sinful man",
+  "level": "hard"
+ },
+ {
+  "q": "Whose sons were James and John, the partners of Simon?",
+  "choices": [
+   "Jona",
+   "Cleophas",
+   "Zebedee",
+   "Alphaeus"
+  ],
+  "answer": 2,
+  "ref": "Luke 5:10",
+  "quote": "James, and John, the sons of Zebedee",
+  "level": "hard"
+ },
+ {
+  "q": "How was the man taken with a palsy let down before Jesus, in Luke's account?",
+  "choices": [
+   "Through the door",
+   "Through the tiling",
+   "By a rope over the wall",
+   "Through a window"
+  ],
+  "answer": 1,
+  "ref": "Luke 5:19",
+  "quote": "let him down through the tiling with his couch",
+  "level": "hard"
+ },
+ {
+  "q": "According to Jesus, a man having drunk old wine says what?",
+  "choices": [
+   "The old is better",
+   "It is enough",
+   "Bring me more",
+   "The new is sweeter"
+  ],
+  "answer": 0,
+  "ref": "Luke 5:39",
+  "quote": "The old is better",
+  "level": "hard"
+ },
+ {
+  "q": "On which sabbath did the disciples pluck ears of corn, according to Luke?",
+  "choices": [
+   "The last sabbath of the year",
+   "The sabbath of the passover",
+   "The first sabbath of the month",
+   "The second sabbath after the first"
+  ],
+  "answer": 3,
+  "ref": "Luke 6:1",
+  "quote": "on the second sabbath after the first",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's list of the apostles, what is Simon (not Peter) called?",
+  "choices": [
+   "Simon of Cyrene",
+   "Simon the leper",
+   "Simon the tanner",
+   "Simon called Zelotes"
+  ],
+  "answer": 3,
+  "ref": "Luke 6:15",
+  "quote": "Simon called Zelotes",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's list of the apostles, Judas (not Iscariot) is called the brother of whom?",
+  "choices": [
+   "Philip",
+   "Andrew",
+   "James",
+   "Thomas"
+  ],
+  "answer": 2,
+  "ref": "Luke 6:16",
+  "quote": "Judas the brother of James",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 6, what did Jesus say is cast out of thine own eye before pulling the mote from thy brother's?",
+  "choices": [
+   "The splinter",
+   "The thorn",
+   "The beam",
+   "The log"
+  ],
+  "answer": 2,
+  "ref": "Luke 6:42",
+  "quote": "cast out first the beam out of thine own eye",
+  "level": "hard"
+ },
+ {
+  "q": "According to Jesus, men do not gather grapes from what?",
+  "choices": [
+   "A sycamore",
+   "A thorn hedge",
+   "A fig tree",
+   "A bramble bush"
+  ],
+  "answer": 3,
+  "ref": "Luke 6:44",
+  "quote": "nor of a bramble bush gather they grapes",
+  "level": "hard"
+ },
+ {
+  "q": "What had the centurion whose servant was sick built for the Jews at Capernaum?",
+  "choices": [
+   "A school",
+   "A synagogue",
+   "A wall",
+   "A well"
+  ],
+  "answer": 1,
+  "ref": "Luke 7:5",
+  "quote": "he hath built us a synagogue",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus touch when he raised the widow's son?",
+  "choices": [
+   "The young man's eyes",
+   "The grave clothes",
+   "The young man's hand",
+   "The bier"
+  ],
+  "answer": 3,
+  "ref": "Luke 7:14",
+  "quote": "he came and touched the bier",
+  "level": "hard"
+ },
+ {
+  "q": "How many of his disciples did John send to ask Jesus, Art thou he that should come?",
+  "choices": [
+   "Seven",
+   "Twelve",
+   "Three",
+   "Two"
+  ],
+  "answer": 3,
+  "ref": "Luke 7:19",
+  "quote": "two of his disciples",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the Pharisee in whose house a sinful woman washed Jesus' feet with tears, in Luke 7?",
+  "choices": [
+   "Gamaliel",
+   "Nicodemus",
+   "Simon",
+   "Lazarus"
+  ],
+  "answer": 2,
+  "ref": "Luke 7:40",
+  "quote": "Simon, I have somewhat to say unto thee",
+  "level": "hard"
+ },
+ {
+  "q": "What did the sinful woman in the Pharisee's house use to wipe Jesus' feet?",
+  "choices": [
+   "Her garment",
+   "The hairs of her head",
+   "A linen towel",
+   "Her veil"
+  ],
+  "answer": 1,
+  "ref": "Luke 7:38",
+  "quote": "did wipe them with the hairs of her head",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the sower in Luke, why did the seed on the rock wither away?",
+  "choices": [
+   "Because it lacked moisture",
+   "Because the sun scorched it",
+   "Because the thorns choked it",
+   "Because the fowls devoured it"
+  ],
+  "answer": 0,
+  "ref": "Luke 8:6",
+  "quote": "because it lacked moisture",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account, to what country did Jesus arrive where he met the man possessed with devils who lived in the tombs?",
+  "choices": [
+   "The land of Zabulon",
+   "The coasts of Tyre",
+   "The country of the Gadarenes",
+   "The country of the Gergesenes"
+  ],
+  "answer": 2,
+  "ref": "Luke 8:26",
+  "quote": "the country of the Gadarenes",
+  "level": "hard"
+ },
+ {
+  "q": "What name did the man with many devils give when Jesus asked him his name?",
+  "choices": [
+   "Belial",
+   "Abaddon",
+   "Beelzebub",
+   "Legion"
+  ],
+  "answer": 3,
+  "ref": "Luke 8:30",
+  "quote": "he said, Legion",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the ruler of the synagogue whose only daughter lay dying?",
+  "choices": [
+   "Jairus",
+   "Simon",
+   "Sosthenes",
+   "Crispus"
+  ],
+  "answer": 0,
+  "ref": "Luke 8:41",
+  "quote": "a man named Jairus",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus command to be given to Jairus's daughter after she arose?",
+  "choices": [
+   "Meat",
+   "Wine",
+   "Milk",
+   "Water"
+  ],
+  "answer": 0,
+  "ref": "Luke 8:55",
+  "quote": "he commanded to give her meat",
+  "level": "hard"
+ },
+ {
+  "q": "Near which city was the desert place where Jesus fed the five thousand, according to Luke?",
+  "choices": [
+   "Magdala",
+   "Capernaum",
+   "Chorazin",
+   "Bethsaida"
+  ],
+  "answer": 3,
+  "ref": "Luke 9:10",
+  "quote": "the city called Bethsaida",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account, what did Peter answer when Jesus asked, Whom say ye that I am?",
+  "choices": [
+   "The Holy One of Israel",
+   "The prophet that should come",
+   "The Son of the living God",
+   "The Christ of God"
+  ],
+  "answer": 3,
+  "ref": "Luke 9:20",
+  "quote": "The Christ of God",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account of the transfiguration, what did Moses and Elias speak of with Jesus?",
+  "choices": [
+   "His decease which he should accomplish at Jerusalem",
+   "The kingdom of David",
+   "The law and the prophets",
+   "The judgment of the world"
+  ],
+  "answer": 0,
+  "ref": "Luke 9:31",
+  "quote": "spake of his decease which he should accomplish at Jerusalem",
+  "level": "hard"
+ },
+ {
+  "q": "What condition were Peter and those with him in during the transfiguration, according to Luke?",
+  "choices": [
+   "Praying earnestly",
+   "Sore afraid and fasting",
+   "Weeping bitterly",
+   "Heavy with sleep"
+  ],
+  "answer": 3,
+  "ref": "Luke 9:32",
+  "quote": "were heavy with sleep",
+  "level": "hard"
+ },
+ {
+  "q": "Jesus said no man is fit for the kingdom of God who puts his hand to what and looks back?",
+  "choices": [
+   "The sword",
+   "The sickle",
+   "The plough",
+   "The net"
+  ],
+  "answer": 2,
+  "ref": "Luke 9:62",
+  "quote": "put his hand to the plough",
+  "level": "hard"
+ },
+ {
+  "q": "How many others did the Lord appoint and send two and two before his face?",
+  "choices": [
+   "Twelve",
+   "Seventy",
+   "An hundred and twenty",
+   "Forty"
+  ],
+  "answer": 1,
+  "ref": "Luke 10:1",
+  "quote": "the Lord appointed other seventy also",
+  "level": "hard"
+ },
+ {
+  "q": "When the seventy returned, what did Jesus say he beheld fall from heaven as lightning?",
+  "choices": [
+   "The stars",
+   "A great mountain",
+   "Satan",
+   "The angels"
+  ],
+  "answer": 2,
+  "ref": "Luke 10:18",
+  "quote": "I beheld Satan as lightning fall from heaven",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the good Samaritan, the man was going down from Jerusalem to which city?",
+  "choices": [
+   "Samaria",
+   "Joppa",
+   "Jericho",
+   "Bethany"
+  ],
+  "answer": 2,
+  "ref": "Luke 10:30",
+  "quote": "went down from Jerusalem to Jericho",
+  "level": "hard"
+ },
+ {
+  "q": "What did the good Samaritan pour into the wounds of the man who fell among thieves?",
+  "choices": [
+   "Myrrh and aloes",
+   "Water and salt",
+   "Oil and wine",
+   "Honey and balm"
+  ],
+  "answer": 2,
+  "ref": "Luke 10:34",
+  "quote": "pouring in oil and wine",
+  "level": "hard"
+ },
+ {
+  "q": "Who passed by on the other side after the priest, in the parable of the good Samaritan?",
+  "choices": [
+   "A publican",
+   "A Levite",
+   "A Pharisee",
+   "A scribe"
+  ],
+  "answer": 1,
+  "ref": "Luke 10:32",
+  "quote": "likewise a Levite",
+  "level": "hard"
+ },
+ {
+  "q": "In Jesus' parable in Luke 11, how many loaves did the man ask his friend for at midnight?",
+  "choices": [
+   "Five loaves",
+   "Two loaves",
+   "Three loaves",
+   "Seven loaves"
+  ],
+  "answer": 2,
+  "ref": "Luke 11:5",
+  "quote": "lend me three loaves",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 11, by what did Jesus say he cast out devils?",
+  "choices": [
+   "The finger of God",
+   "The breath of his mouth",
+   "The rod of his power",
+   "The arm of the Lord"
+  ],
+  "answer": 0,
+  "ref": "Luke 11:20",
+  "quote": "with the finger of God cast out devils",
+  "level": "hard"
+ },
+ {
+  "q": "What did a certain woman of the company say was blessed, as Jesus spoke?",
+  "choices": [
+   "The womb that bare thee",
+   "The house that received thee",
+   "The day that thou wast born",
+   "The city that bare thee"
+  ],
+  "answer": 0,
+  "ref": "Luke 11:27",
+  "quote": "Blessed is the womb that bare thee",
+  "level": "hard"
+ },
+ {
+  "q": "Besides mint, what herb did Jesus say the Pharisees tithed, according to Luke?",
+  "choices": [
+   "Anise",
+   "Rue",
+   "Hyssop",
+   "Cummin"
+  ],
+  "answer": 1,
+  "ref": "Luke 11:42",
+  "quote": "ye tithe mint and rue",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus say the lawyers had taken away?",
+  "choices": [
+   "The bread of life",
+   "The keys of the kingdom",
+   "The seat of Moses",
+   "The key of knowledge"
+  ],
+  "answer": 3,
+  "ref": "Luke 11:52",
+  "quote": "ye have taken away the key of knowledge",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 12, what did Jesus say the leaven of the Pharisees is?",
+  "choices": [
+   "Hypocrisy",
+   "Pride",
+   "Unbelief",
+   "Covetousness"
+  ],
+  "answer": 0,
+  "ref": "Luke 12:1",
+  "quote": "the leaven of the Pharisees, which is hypocrisy",
+  "level": "hard"
+ },
+ {
+  "q": "According to Luke, for how much were five sparrows sold?",
+  "choices": [
+   "A penny",
+   "Two farthings",
+   "Two mites",
+   "One farthing"
+  ],
+  "answer": 1,
+  "ref": "Luke 12:6",
+  "quote": "five sparrows sold for two farthings",
+  "level": "hard"
+ },
+ {
+  "q": "What did God call the rich man who planned to take his ease, eat, drink, and be merry?",
+  "choices": [
+   "Thou fool",
+   "Thou slothful man",
+   "Thou wicked servant",
+   "Thou hypocrite"
+  ],
+  "answer": 0,
+  "ref": "Luke 12:20",
+  "quote": "Thou fool",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 12, what did Jesus call his disciples when he said it was the Father's good pleasure to give them the kingdom?",
+  "choices": [
+   "Babes",
+   "Little flock",
+   "My friends",
+   "Children of light"
+  ],
+  "answer": 1,
+  "ref": "Luke 12:32",
+  "quote": "Fear not, little flock",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 12, what did Jesus say people say when they see a cloud rise out of the west?",
+  "choices": [
+   "The harvest is come",
+   "There will be heat",
+   "There cometh a shower",
+   "It will be foul weather"
+  ],
+  "answer": 2,
+  "ref": "Luke 12:54",
+  "quote": "There cometh a shower",
+  "level": "hard"
+ },
+ {
+  "q": "How many people were slain when the tower in Siloam fell upon them?",
+  "choices": [
+   "Seven",
+   "Twelve",
+   "Forty",
+   "Eighteen"
+  ],
+  "answer": 3,
+  "ref": "Luke 13:4",
+  "quote": "those eighteen, upon whom the tower in Siloam fell",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the barren fig tree, for how many years had the owner come seeking fruit?",
+  "choices": [
+   "One year",
+   "Three years",
+   "Two years",
+   "Seven years"
+  ],
+  "answer": 1,
+  "ref": "Luke 13:7",
+  "quote": "these three years I come seeking fruit",
+  "level": "hard"
+ },
+ {
+  "q": "How long had the woman who was bowed together had her spirit of infirmity?",
+  "choices": [
+   "Twelve years",
+   "Seven years",
+   "Thirty and eight years",
+   "Eighteen years"
+  ],
+  "answer": 3,
+  "ref": "Luke 13:11",
+  "quote": "a spirit of infirmity eighteen years",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 13, into how many measures of meal did the woman hide the leaven?",
+  "choices": [
+   "Five",
+   "Seven",
+   "Two",
+   "Three"
+  ],
+  "answer": 3,
+  "ref": "Luke 13:21",
+  "quote": "hid in three measures of meal",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus call Herod when the Pharisees warned that Herod would kill him?",
+  "choices": [
+   "That viper",
+   "That wolf",
+   "That fox",
+   "That serpent"
+  ],
+  "answer": 2,
+  "ref": "Luke 13:32",
+  "quote": "tell that fox",
+  "level": "hard"
+ },
+ {
+  "q": "What disease did the man before Jesus have in the house of the chief Pharisee on the sabbath?",
+  "choices": [
+   "A withered hand",
+   "The dropsy",
+   "Leprosy",
+   "Palsy"
+  ],
+  "answer": 1,
+  "ref": "Luke 14:2",
+  "quote": "a certain man before him which had the dropsy",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the great supper, how many yoke of oxen had one guest bought?",
+  "choices": [
+   "Seven yoke",
+   "Ten yoke",
+   "Five yoke",
+   "Two yoke"
+  ],
+  "answer": 2,
+  "ref": "Luke 14:19",
+  "quote": "I have bought five yoke of oxen",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the great supper, where was the servant finally sent to compel people to come in?",
+  "choices": [
+   "Into the villages round about",
+   "Into the temple courts",
+   "Into the highways and hedges",
+   "Into the marketplace"
+  ],
+  "answer": 2,
+  "ref": "Luke 14:23",
+  "quote": "Go out into the highways and hedges",
+  "level": "hard"
+ },
+ {
+  "q": "In Jesus' example of a king going to war, with how many does the other king come against him?",
+  "choices": [
+   "An hundred thousand",
+   "Twenty thousand",
+   "Fifty thousand",
+   "Ten thousand"
+  ],
+  "answer": 1,
+  "ref": "Luke 14:31",
+  "quote": "him that cometh against him with twenty thousand",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 15, how many pieces of silver did the woman have before she lost one?",
+  "choices": [
+   "Twelve",
+   "Ten",
+   "Thirty",
+   "Seven"
+  ],
+  "answer": 1,
+  "ref": "Luke 15:8",
+  "quote": "having ten pieces of silver",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the prodigal son, what was the younger son sent into the fields to feed?",
+  "choices": [
+   "Sheep",
+   "Goats",
+   "Swine",
+   "Cattle"
+  ],
+  "answer": 2,
+  "ref": "Luke 15:15",
+  "quote": "sent him into his fields to feed swine",
+  "level": "hard"
+ },
+ {
+  "q": "What would the prodigal son fain have filled his belly with?",
+  "choices": [
+   "The husks that the swine did eat",
+   "The gleanings of the field",
+   "Crumbs from the table",
+   "Wild honey"
+  ],
+  "answer": 0,
+  "ref": "Luke 15:16",
+  "quote": "the husks that the swine did eat",
+  "level": "hard"
+ },
+ {
+  "q": "What did the father put on the prodigal son's hand?",
+  "choices": [
+   "A bracelet",
+   "A ring",
+   "A glove",
+   "A signet"
+  ],
+  "answer": 1,
+  "ref": "Luke 15:22",
+  "quote": "put a ring on his hand",
+  "level": "hard"
+ },
+ {
+  "q": "What did the elder brother say his father never gave him to make merry with his friends?",
+  "choices": [
+   "A calf",
+   "A feast",
+   "A kid",
+   "A lamb"
+  ],
+  "answer": 2,
+  "ref": "Luke 15:29",
+  "quote": "thou never gavest me a kid",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the unjust steward, how many measures of oil did the first debtor owe?",
+  "choices": [
+   "A thousand measures",
+   "An hundred measures",
+   "Fourscore measures",
+   "Fifty measures"
+  ],
+  "answer": 1,
+  "ref": "Luke 16:6",
+  "quote": "An hundred measures of oil",
+  "level": "hard"
+ },
+ {
+  "q": "What did the unjust steward say he was ashamed to do?",
+  "choices": [
+   "To serve",
+   "To borrow",
+   "To beg",
+   "To dig"
+  ],
+  "answer": 2,
+  "ref": "Luke 16:3",
+  "quote": "to beg I am ashamed",
+  "level": "hard"
+ },
+ {
+  "q": "With what was the rich man clothed in the account of the rich man and Lazarus?",
+  "choices": [
+   "Scarlet and gold",
+   "Silk and broidered work",
+   "Purple and fine linen",
+   "Soft raiment"
+  ],
+  "answer": 2,
+  "ref": "Luke 16:19",
+  "quote": "clothed in purple and fine linen",
+  "level": "hard"
+ },
+ {
+  "q": "What came and licked the sores of the beggar Lazarus?",
+  "choices": [
+   "The dogs",
+   "The ravens",
+   "The swine",
+   "The flies"
+  ],
+  "answer": 0,
+  "ref": "Luke 16:21",
+  "quote": "the dogs came and licked his sores",
+  "level": "hard"
+ },
+ {
+  "q": "What did Abraham say was fixed between the rich man and Lazarus?",
+  "choices": [
+   "A wall of fire",
+   "A river of water",
+   "A high mountain",
+   "A great gulf"
+  ],
+  "answer": 3,
+  "ref": "Luke 16:26",
+  "quote": "there is a great gulf fixed",
+  "level": "hard"
+ },
+ {
+  "q": "Of the ten lepers who were cleansed, what nationality was the one who returned to give thanks?",
+  "choices": [
+   "A Greek",
+   "A Samaritan",
+   "A Syrophenician",
+   "A Galilaean"
+  ],
+  "answer": 1,
+  "ref": "Luke 17:16",
+  "quote": "he was a Samaritan",
+  "level": "hard"
+ },
+ {
+  "q": "Jesus told his disciples to remember whose wife?",
+  "choices": [
+   "Lot's",
+   "Job's",
+   "Abraham's",
+   "Noah's"
+  ],
+  "answer": 0,
+  "ref": "Luke 17:32",
+  "quote": "Remember Lot’s wife",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 17, how many women did Jesus say would be grinding together, one taken and the other left?",
+  "choices": [
+   "Two",
+   "Three",
+   "Ten",
+   "Seven"
+  ],
+  "answer": 0,
+  "ref": "Luke 17:35",
+  "quote": "Two women shall be grinding together",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the unjust judge, who kept coming to him, saying, Avenge me of mine adversary?",
+  "choices": [
+   "A Pharisee",
+   "A stranger",
+   "A widow",
+   "A poor man"
+  ],
+  "answer": 2,
+  "ref": "Luke 18:3",
+  "quote": "there was a widow in that city",
+  "level": "hard"
+ },
+ {
+  "q": "How often did the Pharisee in the temple say he fasted?",
+  "choices": [
+   "Thrice in the year",
+   "Once in the week",
+   "Twice in the week",
+   "Every day"
+  ],
+  "answer": 2,
+  "ref": "Luke 18:12",
+  "quote": "I fast twice in the week",
+  "level": "hard"
+ },
+ {
+  "q": "What did the publican in the temple do as he prayed, God be merciful to me a sinner?",
+  "choices": [
+   "Fell on his face",
+   "Smote upon his breast",
+   "Rent his clothes",
+   "Lifted up his hands"
+  ],
+  "answer": 1,
+  "ref": "Luke 18:13",
+  "quote": "smote upon his breast",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 18, what did Jesus say it is easier for a camel to go through than for a rich man to enter the kingdom of God?",
+  "choices": [
+   "A strait door",
+   "A needle's eye",
+   "A city wall",
+   "A narrow gate"
+  ],
+  "answer": 1,
+  "ref": "Luke 18:25",
+  "quote": "for a camel to go through a needle’s eye",
+  "level": "hard"
+ },
+ {
+  "q": "What was Zacchaeus's position among the publicans?",
+  "choices": [
+   "A servant",
+   "A scribe",
+   "The chief",
+   "A tax gatherer at the gate"
+  ],
+  "answer": 2,
+  "ref": "Luke 19:2",
+  "quote": "the chief among the publicans",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the pounds, how many servants did the nobleman call and deliver pounds to?",
+  "choices": [
+   "Five",
+   "Three",
+   "Twelve",
+   "Ten"
+  ],
+  "answer": 3,
+  "ref": "Luke 19:13",
+  "quote": "he called his ten servants",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the pounds, over how many cities was the servant set whose pound gained ten pounds?",
+  "choices": [
+   "Five cities",
+   "Ten cities",
+   "Two cities",
+   "Twelve cities"
+  ],
+  "answer": 1,
+  "ref": "Luke 19:17",
+  "quote": "have thou authority over ten cities",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the pounds, where did the wicked servant keep his lord's pound?",
+  "choices": [
+   "Hid in the earth",
+   "In a chest",
+   "Laid up in a napkin",
+   "In a bag"
+  ],
+  "answer": 2,
+  "ref": "Luke 19:20",
+  "quote": "laid up in a napkin",
+  "level": "hard"
+ },
+ {
+  "q": "Jesus said Jerusalem's enemies would cast what about the city?",
+  "choices": [
+   "A trench",
+   "A wall",
+   "A net",
+   "A siege of fire"
+  ],
+  "answer": 0,
+  "ref": "Luke 19:43",
+  "quote": "thine enemies shall cast a trench about thee",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's parable of the vineyard, what did the husbandmen do to the third servant the lord sent?",
+  "choices": [
+   "Killed him",
+   "Stoned him",
+   "Bound him",
+   "Wounded him"
+  ],
+  "answer": 3,
+  "ref": "Luke 20:12",
+  "quote": "they wounded him also, and cast him out",
+  "level": "hard"
+ },
+ {
+  "q": "What coin did Jesus ask to be shown when asked about tribute unto Caesar, in Luke 20?",
+  "choices": [
+   "A penny",
+   "A shekel",
+   "A talent",
+   "A mite"
+  ],
+  "answer": 0,
+  "ref": "Luke 20:24",
+  "quote": "Shew me a penny",
+  "level": "hard"
+ },
+ {
+  "q": "In the Sadducees' question to Jesus, how many brethren had the same woman to wife?",
+  "choices": [
+   "Twelve",
+   "Five",
+   "Seven",
+   "Three"
+  ],
+  "answer": 2,
+  "ref": "Luke 20:29",
+  "quote": "There were therefore seven brethren",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 20, at what did Jesus say Moses shewed that the dead are raised?",
+  "choices": [
+   "The sea",
+   "The rock",
+   "The bush",
+   "The mount"
+  ],
+  "answer": 2,
+  "ref": "Luke 20:37",
+  "quote": "even Moses shewed at the bush",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 20, Jesus warned of the scribes who desire to walk in what?",
+  "choices": [
+   "Fine linen",
+   "Long robes",
+   "Purple raiment",
+   "Broad phylacteries"
+  ],
+  "answer": 1,
+  "ref": "Luke 20:46",
+  "quote": "desire to walk in long robes",
+  "level": "hard"
+ },
+ {
+  "q": "How many mites did the poor widow cast into the treasury?",
+  "choices": [
+   "Two mites",
+   "Three mites",
+   "One mite",
+   "Ten mites"
+  ],
+  "answer": 0,
+  "ref": "Luke 21:2",
+  "quote": "casting in thither two mites",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 21, when they see Jerusalem compassed with what, did Jesus say they should know its desolation is nigh?",
+  "choices": [
+   "Chariots",
+   "Famine",
+   "Armies",
+   "Fire"
+  ],
+  "answer": 2,
+  "ref": "Luke 21:20",
+  "quote": "when ye shall see Jerusalem compassed with armies",
+  "level": "hard"
+ },
+ {
+  "q": "Which two disciples did Jesus send to prepare the passover, according to Luke?",
+  "choices": [
+   "Peter and James",
+   "James and John",
+   "Andrew and Philip",
+   "Peter and John"
+  ],
+  "answer": 3,
+  "ref": "Luke 22:8",
+  "quote": "he sent Peter and John",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke 22, Jesus told Simon that Satan desired to sift him as what?",
+  "choices": [
+   "Wheat",
+   "Sand",
+   "Chaff",
+   "Barley"
+  ],
+  "answer": 0,
+  "ref": "Luke 22:31",
+  "quote": "sift you as wheat",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account, what appeared unto Jesus from heaven, strengthening him, as he prayed on the mount of Olives?",
+  "choices": [
+   "An angel",
+   "A bright cloud",
+   "A voice",
+   "A dove"
+  ],
+  "answer": 0,
+  "ref": "Luke 22:43",
+  "quote": "there appeared an angel unto him from heaven",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account, what did Jesus do to the ear of the high priest's servant that was cut off?",
+  "choices": [
+   "Gave it to the servant",
+   "Touched his ear, and healed him",
+   "Commanded it to be buried",
+   "Rebuked Peter for it"
+  ],
+  "answer": 1,
+  "ref": "Luke 22:51",
+  "quote": "he touched his ear, and healed him",
+  "level": "hard"
+ },
+ {
+  "q": "What did Peter do after the Lord turned and looked upon him, following his denials?",
+  "choices": [
+   "Cursed and swore",
+   "Ran to the tomb",
+   "Went out, and wept bitterly",
+   "Fled to Galilee"
+  ],
+  "answer": 2,
+  "ref": "Luke 22:62",
+  "quote": "Peter went out, and wept bitterly",
+  "level": "hard"
+ },
+ {
+  "q": "When Pilate learned Jesus belonged to whose jurisdiction, he sent him there?",
+  "choices": [
+   "Herod's",
+   "Annas's",
+   "Caesar's",
+   "Caiaphas's"
+  ],
+  "answer": 0,
+  "ref": "Luke 23:7",
+  "quote": "he belonged unto Herod’s jurisdiction",
+  "level": "hard"
+ },
+ {
+  "q": "Which two rulers were made friends together on the day Jesus was tried, having before been at enmity?",
+  "choices": [
+   "Pilate and Caiaphas",
+   "Annas and Caiaphas",
+   "Pilate and Herod",
+   "Herod and Philip"
+  ],
+  "answer": 2,
+  "ref": "Luke 23:12",
+  "quote": "Pilate and Herod were made friends together",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Jesus address as he was led away, telling them, Weep not for me, but weep for yourselves?",
+  "choices": [
+   "Children of Zion",
+   "Sons of Abraham",
+   "Daughters of Jerusalem",
+   "Men of Galilee"
+  ],
+  "answer": 2,
+  "ref": "Luke 23:28",
+  "quote": "Daughters of Jerusalem, weep not for me",
+  "level": "hard"
+ },
+ {
+  "q": "What is the place where Jesus was crucified called in Luke's Gospel?",
+  "choices": [
+   "Calvary",
+   "Aceldama",
+   "Golgotha",
+   "Gabbatha"
+  ],
+  "answer": 0,
+  "ref": "Luke 23:33",
+  "quote": "the place, which is called Calvary",
+  "level": "hard"
+ },
+ {
+  "q": "What were Jesus' last words from the cross, according to Luke?",
+  "choices": [
+   "It is finished",
+   "My God, my God, why hast thou forsaken me",
+   "I thirst",
+   "Father, into thy hands I commend my spirit"
+  ],
+  "answer": 3,
+  "ref": "Luke 23:46",
+  "quote": "Father, into thy hands I commend my spirit",
+  "level": "hard"
+ },
+ {
+  "q": "In Luke's account, how many men in shining garments stood by the women at the empty sepulchre?",
+  "choices": [
+   "Seven",
+   "Two",
+   "One",
+   "Three"
+  ],
+  "answer": 1,
+  "ref": "Luke 24:4",
+  "quote": "two men stood by them in shining garments",
+  "level": "hard"
+ },
+ {
+  "q": "How did the apostles regard the women's report of the empty tomb, according to Luke?",
+  "choices": [
+   "As a vision of angels",
+   "As a fable",
+   "As idle tales",
+   "As a dream"
+  ],
+  "answer": 2,
+  "ref": "Luke 24:11",
+  "quote": "their words seemed to them as idle tales",
+  "level": "hard"
+ },
+ {
+  "q": "In what act was the risen Jesus known of the two disciples at Emmaus?",
+  "choices": [
+   "Shewing his hands",
+   "Breaking of bread",
+   "Expounding the prophets",
+   "Calling them by name"
+  ],
+  "answer": 1,
+  "ref": "Luke 24:35",
+  "quote": "how he was known of them in breaking of bread",
+  "level": "hard"
+ },
+ {
+  "q": "Besides a piece of a broiled fish, what did the disciples give the risen Jesus to eat, according to Luke?",
+  "choices": [
+   "Olives",
+   "Bread",
+   "An honeycomb",
+   "Figs"
+  ],
+  "answer": 2,
+  "ref": "Luke 24:42",
+  "quote": "a piece of a broiled fish, and of an honeycomb",
+  "level": "hard"
+ },
+ {
+  "q": "According to Luke 24, the risen Jesus told the disciples to tarry in Jerusalem until they were endued with what?",
+  "choices": [
+   "Tongues of fire",
+   "Power from on high",
+   "Wisdom from above",
+   "Gifts of healing"
+  ],
+  "answer": 1,
+  "ref": "Luke 24:49",
+  "quote": "until ye be endued with power from on high",
+  "level": "hard"
+ },
+ {
+  "q": "In John 1, where was John baptizing when the priests and Levites asked him, Who art thou?",
+  "choices": [
+   "Aenon near to Salim",
+   "Jericho",
+   "Bethany",
+   "Bethabara beyond Jordan"
+  ],
+  "answer": 3,
+  "ref": "John 1:28",
+  "quote": "in Bethabara beyond Jordan",
+  "level": "hard"
+ },
+ {
+  "q": "About what hour was it when the two disciples of John abode with Jesus that day?",
+  "choices": [
+   "The ninth hour",
+   "The tenth hour",
+   "The third hour",
+   "The sixth hour"
+  ],
+  "answer": 1,
+  "ref": "John 1:39",
+  "quote": "it was about the tenth hour",
+  "level": "hard"
+ },
+ {
+  "q": "In John 1, what name did Jesus give Simon the son of Jona?",
+  "choices": [
+   "Barjona",
+   "Didymus",
+   "Boanerges",
+   "Cephas"
+  ],
+  "answer": 3,
+  "ref": "John 1:42",
+  "quote": "thou shalt be called Cephas",
+  "level": "hard"
+ },
+ {
+  "q": "Of what city was Philip, according to John?",
+  "choices": [
+   "Cana",
+   "Nazareth",
+   "Bethsaida",
+   "Capernaum"
+  ],
+  "answer": 2,
+  "ref": "John 1:44",
+  "quote": "Philip was of Bethsaida",
+  "level": "hard"
+ },
+ {
+  "q": "Under what tree did Jesus say he saw Nathanael before Philip called him?",
+  "choices": [
+   "The fig tree",
+   "The olive tree",
+   "The juniper tree",
+   "The sycomore tree"
+  ],
+  "answer": 0,
+  "ref": "John 1:48",
+  "quote": "when thou wast under the fig tree, I saw thee",
+  "level": "hard"
+ },
+ {
+  "q": "At the marriage in Cana, whom did Jesus tell the servants to bear the water made wine to?",
+  "choices": [
+   "The governor of the feast",
+   "The steward of the house",
+   "The bridegroom",
+   "The master of the house"
+  ],
+  "answer": 0,
+  "ref": "John 2:8",
+  "quote": "bear unto the governor of the feast",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus make to drive the money changers out of the temple, according to John?",
+  "choices": [
+   "A scourge of small cords",
+   "A staff",
+   "A rod of iron",
+   "A whip of leather"
+  ],
+  "answer": 0,
+  "ref": "John 2:15",
+  "quote": "he had made a scourge of small cords",
+  "level": "hard"
+ },
+ {
+  "q": "According to the Jews in John 2, how many years was the temple in building?",
+  "choices": [
+   "Seven years",
+   "Twenty years",
+   "Forty years",
+   "Forty and six years"
+  ],
+  "answer": 3,
+  "ref": "John 2:20",
+  "quote": "Forty and six years was this temple in building",
+  "level": "hard"
+ },
+ {
+  "q": "What scripture did the disciples remember when Jesus cleansed the temple, according to John?",
+  "choices": [
+   "Ye have made it a den of thieves",
+   "The stone which the builders refused",
+   "The zeal of thine house hath eaten me up",
+   "My house shall be called a house of prayer"
+  ],
+  "answer": 2,
+  "ref": "John 2:17",
+  "quote": "The zeal of thine house hath eaten me up",
+  "level": "hard"
+ },
+ {
+  "q": "When did Nicodemus first come to Jesus?",
+  "choices": [
+   "At the sixth hour",
+   "On the sabbath",
+   "At the feast",
+   "By night"
+  ],
+  "answer": 3,
+  "ref": "John 3:2",
+  "quote": "The same came to Jesus by night",
+  "level": "hard"
+ },
+ {
+  "q": "What office did Nicodemus hold?",
+  "choices": [
+   "A ruler of the Jews",
+   "A chief priest",
+   "A scribe of the law",
+   "A centurion"
+  ],
+  "answer": 0,
+  "ref": "John 3:1",
+  "quote": "a ruler of the Jews",
+  "level": "hard"
+ },
+ {
+  "q": "What did Moses lift up in the wilderness, as Jesus told Nicodemus?",
+  "choices": [
+   "The serpent",
+   "The tabernacle",
+   "The ark",
+   "The rod"
+  ],
+  "answer": 0,
+  "ref": "John 3:14",
+  "quote": "as Moses lifted up the serpent in the wilderness",
+  "level": "hard"
+ },
+ {
+  "q": "About what hour was it when Jesus, wearied with his journey, sat on Jacob's well?",
+  "choices": [
+   "The ninth hour",
+   "The third hour",
+   "The tenth hour",
+   "The sixth hour"
+  ],
+  "answer": 3,
+  "ref": "John 4:6",
+  "quote": "it was about the sixth hour",
+  "level": "hard"
+ },
+ {
+  "q": "How many husbands did Jesus tell the woman of Samaria she had had?",
+  "choices": [
+   "Four",
+   "Three",
+   "Seven",
+   "Five"
+  ],
+  "answer": 3,
+  "ref": "John 4:18",
+  "quote": "thou hast had five husbands",
+  "level": "hard"
+ },
+ {
+  "q": "How many days did Jesus abide with the Samaritans of Sychar?",
+  "choices": [
+   "Two days",
+   "Three days",
+   "One day",
+   "Seven days"
+  ],
+  "answer": 0,
+  "ref": "John 4:40",
+  "quote": "he abode there two days",
+  "level": "hard"
+ },
+ {
+  "q": "In John 4, how many months did Jesus say people reckoned there were yet until harvest?",
+  "choices": [
+   "Six months",
+   "Three months",
+   "Two months",
+   "Four months"
+  ],
+  "answer": 3,
+  "ref": "John 4:35",
+  "quote": "There are yet four months, and then cometh harvest",
+  "level": "hard"
+ },
+ {
+  "q": "At what hour did the fever leave the nobleman's son?",
+  "choices": [
+   "The seventh hour",
+   "The ninth hour",
+   "The third hour",
+   "The sixth hour"
+  ],
+  "answer": 0,
+  "ref": "John 4:52",
+  "quote": "Yesterday at the seventh hour the fever left him",
+  "level": "hard"
+ },
+ {
+  "q": "By what was the pool of Bethesda located at Jerusalem?",
+  "choices": [
+   "The water gate",
+   "The fish gate",
+   "The temple porch",
+   "The sheep market"
+  ],
+  "answer": 3,
+  "ref": "John 5:2",
+  "quote": "by the sheep market a pool",
+  "level": "hard"
+ },
+ {
+  "q": "According to John 5, what troubled the water of the pool of Bethesda at a certain season?",
+  "choices": [
+   "An angel",
+   "A great wind",
+   "A spring",
+   "An earthquake"
+  ],
+  "answer": 0,
+  "ref": "John 5:4",
+  "quote": "an angel went down at a certain season into the pool, and troubled the water",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus tell the impotent man at the pool of Bethesda when he found him afterward in the temple?",
+  "choices": [
+   "Thy faith hath made thee whole",
+   "Go, shew thyself to the priest",
+   "Tell no man",
+   "Sin no more, lest a worse thing come unto thee"
+  ],
+  "answer": 3,
+  "ref": "John 5:14",
+  "quote": "sin no more, lest a worse thing come unto thee",
+  "level": "hard"
+ },
+ {
+  "q": "In John 5, Jesus described John the Baptist as what kind of light?",
+  "choices": [
+   "A candle that is lighted",
+   "A great light",
+   "A burning and a shining light",
+   "A light to the Gentiles"
+  ],
+  "answer": 2,
+  "ref": "John 5:35",
+  "quote": "He was a burning and a shining light",
+  "level": "hard"
+ },
+ {
+  "q": "By what other name does John call the sea of Galilee?",
+  "choices": [
+   "The lake of Gennesaret",
+   "The Salt Sea",
+   "The sea of Chinnereth",
+   "The sea of Tiberias"
+  ],
+  "answer": 3,
+  "ref": "John 6:1",
+  "quote": "the sea of Galilee, which is the sea of Tiberias",
+  "level": "hard"
+ },
+ {
+  "q": "How many pennyworth of bread did Philip say was not sufficient for the multitude, in John 6?",
+  "choices": [
+   "Three hundred",
+   "Fifty",
+   "Two hundred",
+   "One hundred"
+  ],
+  "answer": 2,
+  "ref": "John 6:7",
+  "quote": "Two hundred pennyworth of bread",
+  "level": "hard"
+ },
+ {
+  "q": "About how many furlongs had the disciples rowed when they saw Jesus walking on the sea, according to John?",
+  "choices": [
+   "An hundred",
+   "Threescore",
+   "Five and twenty or thirty",
+   "Ten or twelve"
+  ],
+  "answer": 2,
+  "ref": "John 6:19",
+  "quote": "about five and twenty or thirty furlongs",
+  "level": "hard"
+ },
+ {
+  "q": "In which town's synagogue did Jesus teach that he was the bread which came down from heaven?",
+  "choices": [
+   "Bethsaida",
+   "Nazareth",
+   "Cana",
+   "Capernaum"
+  ],
+  "answer": 3,
+  "ref": "John 6:59",
+  "quote": "in the synagogue, as he taught in Capernaum",
+  "level": "hard"
+ },
+ {
+  "q": "Whose son was Judas Iscariot, according to John 6?",
+  "choices": [
+   "Alphaeus",
+   "Jona",
+   "Simon",
+   "Zebedee"
+  ],
+  "answer": 2,
+  "ref": "John 6:71",
+  "quote": "Judas Iscariot the son of Simon",
+  "level": "hard"
+ },
+ {
+  "q": "In John 7, what did the Jews marvel that Jesus knew, having never learned?",
+  "choices": [
+   "The prophets",
+   "Tongues",
+   "Letters",
+   "The law"
+  ],
+  "answer": 2,
+  "ref": "John 7:15",
+  "quote": "How knoweth this man letters, having never learned",
+  "level": "hard"
+ },
+ {
+  "q": "What did the officers sent to take Jesus say when asked why they had not brought him?",
+  "choices": [
+   "His hour was not yet come",
+   "He passed through the midst of us",
+   "We feared the people",
+   "Never man spake like this man"
+  ],
+  "answer": 3,
+  "ref": "John 7:46",
+  "quote": "Never man spake like this man",
+  "level": "hard"
+ },
+ {
+  "q": "Out of which town did some say the scripture said Christ would come, in John 7?",
+  "choices": [
+   "Bethlehem",
+   "Hebron",
+   "Jerusalem",
+   "Nazareth"
+  ],
+  "answer": 0,
+  "ref": "John 7:42",
+  "quote": "out of the town of Bethlehem",
+  "level": "hard"
+ },
+ {
+  "q": "Who asked the Pharisees, Doth our law judge any man, before it hear him?",
+  "choices": [
+   "Joseph of Arimathaea",
+   "Gamaliel",
+   "Caiaphas",
+   "Nicodemus"
+  ],
+  "answer": 3,
+  "ref": "John 7:50-51",
+  "quote": "Nicodemus saith unto them",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus do with his finger when the woman taken in adultery was brought to him?",
+  "choices": [
+   "Touched her eyes",
+   "Lifted it to heaven",
+   "Pointed at her accusers",
+   "Wrote on the ground"
+  ],
+  "answer": 3,
+  "ref": "John 8:6",
+  "quote": "with his finger wrote on the ground",
+  "level": "hard"
+ },
+ {
+  "q": "When the accusers of the woman taken in adultery went out one by one, with whom did they begin?",
+  "choices": [
+   "The scribes",
+   "The Pharisees",
+   "The eldest",
+   "The youngest"
+  ],
+  "answer": 2,
+  "ref": "John 8:9",
+  "quote": "beginning at the eldest",
+  "level": "hard"
+ },
+ {
+  "q": "Where was Jesus teaching when he said, I am the light of the world, and no man laid hands on him?",
+  "choices": [
+   "In the synagogue",
+   "In the treasury",
+   "On the mount of Olives",
+   "In Solomon's porch"
+  ],
+  "answer": 1,
+  "ref": "John 8:20",
+  "quote": "These words spake Jesus in the treasury",
+  "level": "hard"
+ },
+ {
+  "q": "In John 8, the Jews said Jesus was not yet how many years old, and asked if he had seen Abraham?",
+  "choices": [
+   "Thirty years",
+   "Fifty years",
+   "Sixty years",
+   "Forty years"
+  ],
+  "answer": 1,
+  "ref": "John 8:57",
+  "quote": "Thou art not yet fifty years old",
+  "level": "hard"
+ },
+ {
+  "q": "In John 8, what did the Jews call Jesus besides saying he had a devil?",
+  "choices": [
+   "A deceiver",
+   "A Samaritan",
+   "A Galilaean",
+   "A Nazarene"
+  ],
+  "answer": 1,
+  "ref": "John 8:48",
+  "quote": "thou art a Samaritan, and hast a devil",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus make to anoint the eyes of the man born blind?",
+  "choices": [
+   "A poultice of figs",
+   "Ointment of spikenard",
+   "Oil and wine",
+   "Clay of the spittle"
+  ],
+  "answer": 3,
+  "ref": "John 9:6",
+  "quote": "made clay of the spittle",
+  "level": "hard"
+ },
+ {
+  "q": "When first asked by the Pharisees what he said of Jesus, what did the man born blind answer?",
+  "choices": [
+   "He is Elias",
+   "He is a sinner",
+   "He is the Christ",
+   "He is a prophet"
+  ],
+  "answer": 3,
+  "ref": "John 9:17",
+  "quote": "He said, He is a prophet",
+  "level": "hard"
+ },
+ {
+  "q": "Why did the parents of the man born blind say, He is of age; ask him?",
+  "choices": [
+   "Because they feared the Jews",
+   "Because they were not there",
+   "Because he was a disciple",
+   "Because they were ashamed of him"
+  ],
+  "answer": 0,
+  "ref": "John 9:22",
+  "quote": "because they feared the Jews",
+  "level": "hard"
+ },
+ {
+  "q": "What did the Pharisees say they were disciples of, after reviling the man born blind?",
+  "choices": [
+   "Elias's",
+   "Abraham's",
+   "Moses'",
+   "David's"
+  ],
+  "answer": 2,
+  "ref": "John 9:28",
+  "quote": "we are Moses’ disciples",
+  "level": "hard"
+ },
+ {
+  "q": "What had the Jews agreed would be done to anyone who confessed Jesus was Christ, according to John 9?",
+  "choices": [
+   "He should be scourged",
+   "He should be stoned",
+   "He should be sent to Pilate",
+   "He should be put out of the synagogue"
+  ],
+  "answer": 3,
+  "ref": "John 9:22",
+  "quote": "he should be put out of the synagogue",
+  "level": "hard"
+ },
+ {
+  "q": "In John 10, what does the hireling do when he sees the wolf coming?",
+  "choices": [
+   "Fights the wolf",
+   "Leaveth the sheep, and fleeth",
+   "Calls the shepherd",
+   "Shuts the door of the fold"
+  ],
+  "answer": 1,
+  "ref": "John 10:12",
+  "quote": "leaveth the sheep, and fleeth",
+  "level": "hard"
+ },
+ {
+  "q": "In John 10, who openeth to the shepherd of the sheep?",
+  "choices": [
+   "The watchman",
+   "The steward",
+   "The hireling",
+   "The porter"
+  ],
+  "answer": 3,
+  "ref": "John 10:3",
+  "quote": "To him the porter openeth",
+  "level": "hard"
+ },
+ {
+  "q": "Which feast was being kept at Jerusalem in winter when Jesus walked in Solomon's porch?",
+  "choices": [
+   "The feast of tabernacles",
+   "The feast of the dedication",
+   "The feast of trumpets",
+   "The passover"
+  ],
+  "answer": 1,
+  "ref": "John 10:22",
+  "quote": "the feast of the dedication, and it was winter",
+  "level": "hard"
+ },
+ {
+  "q": "In what part of the temple did Jesus walk at the feast of the dedication?",
+  "choices": [
+   "The court of the Gentiles",
+   "The holy place",
+   "The treasury",
+   "Solomon's porch"
+  ],
+  "answer": 3,
+  "ref": "John 10:23",
+  "quote": "in Solomon’s porch",
+  "level": "hard"
+ },
+ {
+  "q": "After escaping at the feast of dedication, where did Jesus go and abide, according to John 10?",
+  "choices": [
+   "To Bethany",
+   "Into Galilee",
+   "Into the wilderness of Judaea",
+   "Beyond Jordan into the place where John at first baptized"
+  ],
+  "answer": 3,
+  "ref": "John 10:40",
+  "quote": "beyond Jordan into the place where John at first baptized",
+  "level": "hard"
+ },
+ {
+  "q": "When Jesus heard Lazarus was sick, how many days did he abide still in the same place?",
+  "choices": [
+   "Four days",
+   "One day",
+   "Three days",
+   "Two days"
+  ],
+  "answer": 3,
+  "ref": "John 11:6",
+  "quote": "he abode two days still in the same place",
+  "level": "hard"
+ },
+ {
+  "q": "About how far was Bethany from Jerusalem, according to John 11?",
+  "choices": [
+   "About five furlongs",
+   "About threescore furlongs",
+   "About fifteen furlongs",
+   "About a mile"
+  ],
+  "answer": 2,
+  "ref": "John 11:18",
+  "quote": "about fifteen furlongs off",
+  "level": "hard"
+ },
+ {
+  "q": "What was Lazarus's grave, according to John 11?",
+  "choices": [
+   "A tomb in Jerusalem",
+   "A sepulchre hewn in a rock in a garden",
+   "A pit in the field",
+   "A cave, and a stone lay upon it"
+  ],
+  "answer": 3,
+  "ref": "John 11:38",
+  "quote": "It was a cave, and a stone lay upon it",
+  "level": "hard"
+ },
+ {
+  "q": "When Lazarus came forth, what was his face bound about with?",
+  "choices": [
+   "Spices",
+   "Fine linen",
+   "A veil",
+   "A napkin"
+  ],
+  "answer": 3,
+  "ref": "John 11:44",
+  "quote": "his face was bound about with a napkin",
+  "level": "hard"
+ },
+ {
+  "q": "To which city near the wilderness did Jesus go after the council took counsel to put him to death?",
+  "choices": [
+   "Ephesus",
+   "Emmaus",
+   "Engedi",
+   "Ephraim"
+  ],
+  "answer": 3,
+  "ref": "John 11:54",
+  "quote": "a city called Ephraim",
+  "level": "hard"
+ },
+ {
+  "q": "How many days before the passover did Jesus come to Bethany, where Lazarus was, according to John?",
+  "choices": [
+   "Four days",
+   "Two days",
+   "Eight days",
+   "Six days"
+  ],
+  "answer": 3,
+  "ref": "John 12:1",
+  "quote": "six days before the passover came to Bethany",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did the chief priests consult to put to death along with Jesus, in John 12?",
+  "choices": [
+   "Nicodemus",
+   "Martha",
+   "Lazarus",
+   "Peter"
+  ],
+  "answer": 2,
+  "ref": "John 12:10",
+  "quote": "that they might put Lazarus also to death",
+  "level": "hard"
+ },
+ {
+  "q": "What did the people take to meet Jesus as he came to Jerusalem, according to John 12?",
+  "choices": [
+   "Olive branches",
+   "Branches of palm trees",
+   "Cedar boughs",
+   "Myrtle branches"
+  ],
+  "answer": 1,
+  "ref": "John 12:13",
+  "quote": "Took branches of palm trees",
+  "level": "hard"
+ },
+ {
+  "q": "Who came to Philip saying, Sir, we would see Jesus?",
+  "choices": [
+   "Certain Greeks",
+   "Certain Pharisees",
+   "Certain Romans",
+   "Certain Samaritans"
+  ],
+  "answer": 0,
+  "ref": "John 12:20-21",
+  "quote": "there were certain Greeks among them",
+  "level": "hard"
+ },
+ {
+  "q": "In John 12, Jesus said except what fall into the ground and die, it abideth alone?",
+  "choices": [
+   "A corn of wheat",
+   "A seed of barley",
+   "A grain of mustard seed",
+   "A kernel of corn"
+  ],
+  "answer": 0,
+  "ref": "John 12:24",
+  "quote": "Except a corn of wheat fall into the ground and die",
+  "level": "hard"
+ },
+ {
+  "q": "With what did Jesus gird himself before washing the disciples' feet?",
+  "choices": [
+   "A linen cloth",
+   "A girdle of leather",
+   "A towel",
+   "His outer garment"
+  ],
+  "answer": 2,
+  "ref": "John 13:4",
+  "quote": "took a towel, and girded himself",
+  "level": "hard"
+ },
+ {
+  "q": "When Jesus came to wash his feet, what did Peter first say?",
+  "choices": [
+   "Lord, wash me throughly",
+   "Lord, I am not worthy",
+   "Lord, not my feet only",
+   "Thou shalt never wash my feet"
+  ],
+  "answer": 3,
+  "ref": "John 13:8",
+  "quote": "Thou shalt never wash my feet",
+  "level": "hard"
+ },
+ {
+  "q": "After Jesus said he must wash him, what did Simon Peter ask Jesus to wash besides his feet?",
+  "choices": [
+   "My garments",
+   "My eyes and my mouth",
+   "My whole body",
+   "My hands and my head"
+  ],
+  "answer": 3,
+  "ref": "John 13:9",
+  "quote": "not my feet only, but also my hands and my head",
+  "level": "hard"
+ },
+ {
+  "q": "In John 13, what did Jesus give to the one who would betray him, after dipping it?",
+  "choices": [
+   "A morsel of the lamb",
+   "A cup",
+   "A sop",
+   "A piece of fish"
+  ],
+  "answer": 2,
+  "ref": "John 13:26",
+  "quote": "to whom I shall give a sop",
+  "level": "hard"
+ },
+ {
+  "q": "What did some of the disciples think Jesus told Judas to do, because Judas had the bag?",
+  "choices": [
+   "Fetch the colt",
+   "Pay the tribute money",
+   "Buy those things that we have need of against the feast",
+   "Prepare the upper room"
+  ],
+  "answer": 2,
+  "ref": "John 13:29",
+  "quote": "Buy those things that we have need of against the feast",
+  "level": "hard"
+ },
+ {
+  "q": "Which disciple said, Lord, we know not whither thou goest; and how can we know the way?",
+  "choices": [
+   "Thomas",
+   "Philip",
+   "Peter",
+   "Judas"
+  ],
+  "answer": 0,
+  "ref": "John 14:5",
+  "quote": "Thomas saith unto him, Lord, we know not whither thou goest",
+  "level": "hard"
+ },
+ {
+  "q": "Which disciple said, Lord, shew us the Father, and it sufficeth us?",
+  "choices": [
+   "Nathanael",
+   "Thomas",
+   "Philip",
+   "Andrew"
+  ],
+  "answer": 2,
+  "ref": "John 14:8",
+  "quote": "Philip saith unto him, Lord, shew us the Father",
+  "level": "hard"
+ },
+ {
+  "q": "In John 14, what did Jesus say are in his Father's house?",
+  "choices": [
+   "Many treasures",
+   "Many mansions",
+   "Many crowns",
+   "Many thrones"
+  ],
+  "answer": 1,
+  "ref": "John 14:2",
+  "quote": "many mansions",
+  "level": "hard"
+ },
+ {
+  "q": "In John 15, who did Jesus say is the husbandman?",
+  "choices": [
+   "The apostles",
+   "My Father",
+   "The Spirit",
+   "The Son of man"
+  ],
+  "answer": 1,
+  "ref": "John 15:1",
+  "quote": "my Father is the husbandman",
+  "level": "hard"
+ },
+ {
+  "q": "In John 15, what did Jesus say he called his disciples instead of servants?",
+  "choices": [
+   "Children",
+   "Brethren",
+   "Friends",
+   "Sheep"
+  ],
+  "answer": 2,
+  "ref": "John 15:15",
+  "quote": "I have called you friends",
+  "level": "hard"
+ },
+ {
+  "q": "In John 16, to whom did Jesus compare the disciples' sorrow being turned to joy?",
+  "choices": [
+   "A shepherd who finds his sheep",
+   "A husbandman at harvest",
+   "A servant whose lord returns",
+   "A woman when she is in travail"
+  ],
+  "answer": 3,
+  "ref": "John 16:21",
+  "quote": "A woman when she is in travail hath sorrow",
+  "level": "hard"
+ },
+ {
+  "q": "In John 16, Jesus said the Comforter would reprove the world of sin, of righteousness, and of what?",
+  "choices": [
+   "Wrath",
+   "Iniquity",
+   "Judgment",
+   "Truth"
+  ],
+  "answer": 2,
+  "ref": "John 16:8",
+  "quote": "of sin, and of righteousness, and of judgment",
+  "level": "hard"
+ },
+ {
+  "q": "In John 17, what did Jesus call the one of those given him who was lost?",
+  "choices": [
+   "The son of perdition",
+   "The son of Belial",
+   "The wicked one",
+   "The man of sin"
+  ],
+  "answer": 0,
+  "ref": "John 17:12",
+  "quote": "none of them is lost, but the son of perdition",
+  "level": "hard"
+ },
+ {
+  "q": "What happened when Jesus said, I am he, to those who came to take him in the garden?",
+  "choices": [
+   "They went backward, and fell to the ground",
+   "They bound him at once",
+   "They fled away",
+   "They worshipped him"
+  ],
+  "answer": 0,
+  "ref": "John 18:6",
+  "quote": "they went backward, and fell to the ground",
+  "level": "hard"
+ },
+ {
+  "q": "What relation was Annas to Caiaphas?",
+  "choices": [
+   "Son",
+   "Uncle",
+   "Father in law",
+   "Brother"
+  ],
+  "answer": 2,
+  "ref": "John 18:13",
+  "quote": "he was father in law to Caiaphas",
+  "level": "hard"
+ },
+ {
+  "q": "What had the servants and officers made in the high priest's palace because it was cold?",
+  "choices": [
+   "A fire of coals",
+   "A lamp",
+   "A fire of wood",
+   "A fire of thorns"
+  ],
+  "answer": 0,
+  "ref": "John 18:18",
+  "quote": "a fire of coals",
+  "level": "hard"
+ },
+ {
+  "q": "What does John say Barabbas was?",
+  "choices": [
+   "A seditious Galilaean",
+   "A Samaritan",
+   "A robber",
+   "A murderer"
+  ],
+  "answer": 2,
+  "ref": "John 18:40",
+  "quote": "Barabbas was a robber",
+  "level": "hard"
+ },
+ {
+  "q": "What did Pilate say when Jesus came forth wearing the crown of thorns and the purple robe?",
+  "choices": [
+   "I am innocent of this blood",
+   "Hail, King of the Jews",
+   "Behold the man",
+   "Behold your King"
+  ],
+  "answer": 2,
+  "ref": "John 19:5",
+  "quote": "Behold the man",
+  "level": "hard"
+ },
+ {
+  "q": "According to John, about what hour was it when Pilate said to the Jews, Behold your King?",
+  "choices": [
+   "About the eleventh hour",
+   "About the ninth hour",
+   "About the sixth hour",
+   "About the third hour"
+  ],
+  "answer": 2,
+  "ref": "John 19:14",
+  "quote": "about the sixth hour",
+  "level": "hard"
+ },
+ {
+  "q": "How was Jesus' coat made, according to John?",
+  "choices": [
+   "Of fine linen",
+   "Of camel's hair",
+   "Of purple and scarlet",
+   "Without seam, woven from the top throughout"
+  ],
+  "answer": 3,
+  "ref": "John 19:23",
+  "quote": "the coat was without seam, woven from the top throughout",
+  "level": "hard"
+ },
+ {
+  "q": "What came out when the soldier pierced Jesus' side?",
+  "choices": [
+   "Water only",
+   "Wine and water",
+   "Blood only",
+   "Blood and water"
+  ],
+  "answer": 3,
+  "ref": "John 19:34",
+  "quote": "forthwith came there out blood and water",
+  "level": "hard"
+ },
+ {
+  "q": "What was in the place where Jesus was crucified, according to John 19?",
+  "choices": [
+   "A garden",
+   "A well",
+   "A house",
+   "A vineyard"
+  ],
+  "answer": 0,
+  "ref": "John 19:41",
+  "quote": "in the place where he was crucified there was a garden",
+  "level": "hard"
+ },
+ {
+  "q": "In John 20, where was the napkin that had been about Jesus' head?",
+  "choices": [
+   "Taken away",
+   "Upon the stone",
+   "Wrapped together in a place by itself",
+   "Lying with the linen clothes"
+  ],
+  "answer": 2,
+  "ref": "John 20:7",
+  "quote": "wrapped together in a place by itself",
+  "level": "hard"
+ },
+ {
+  "q": "Who did Mary Magdalene suppose the risen Jesus to be when she first saw him?",
+  "choices": [
+   "A soldier",
+   "An angel",
+   "The gardener",
+   "A disciple"
+  ],
+  "answer": 2,
+  "ref": "John 20:15",
+  "quote": "supposing him to be the gardener",
+  "level": "hard"
+ },
+ {
+  "q": "What did Mary Magdalene call Jesus when she recognized him at the sepulchre?",
+  "choices": [
+   "Good Master",
+   "Rabboni",
+   "Lord God",
+   "Messias"
+  ],
+  "answer": 1,
+  "ref": "John 20:16",
+  "quote": "Rabboni",
+  "level": "hard"
+ },
+ {
+  "q": "After how many days did Jesus appear again to the disciples when Thomas was with them?",
+  "choices": [
+   "Eight days",
+   "Seven days",
+   "Forty days",
+   "Three days"
+  ],
+  "answer": 0,
+  "ref": "John 20:26",
+  "quote": "after eight days again his disciples were within",
+  "level": "hard"
+ },
+ {
+  "q": "What did Thomas say when Jesus told him to reach hither his finger?",
+  "choices": [
+   "Lord, I believe",
+   "My Lord and my God",
+   "Rabbi, thou art the Son of God",
+   "It is the Lord"
+  ],
+  "answer": 1,
+  "ref": "John 20:28",
+  "quote": "My Lord and my God",
+  "level": "hard"
+ },
+ {
+  "q": "Which disciple from Cana in Galilee was fishing with Peter when Jesus appeared at the sea of Tiberias?",
+  "choices": [
+   "Nathanael",
+   "Matthew",
+   "Andrew",
+   "Philip"
+  ],
+  "answer": 0,
+  "ref": "John 21:2",
+  "quote": "Nathanael of Cana in Galilee",
+  "level": "hard"
+ },
+ {
+  "q": "On which side of the ship did the risen Jesus tell the disciples to cast the net, in John 21?",
+  "choices": [
+   "Toward the deep",
+   "Toward the shore",
+   "The left side",
+   "The right side"
+  ],
+  "answer": 3,
+  "ref": "John 21:6",
+  "quote": "Cast the net on the right side of the ship",
+  "level": "hard"
+ },
+ {
+  "q": "What did Simon Peter gird unto him before casting himself into the sea, in John 21?",
+  "choices": [
+   "His girdle",
+   "His fisher's coat",
+   "His cloke",
+   "A linen cloth"
+  ],
+  "answer": 1,
+  "ref": "John 21:7",
+  "quote": "he girt his fisher’s coat unto him",
+  "level": "hard"
+ },
+ {
+  "q": "When the disciples came to land in John 21, what did they see with fish laid thereon, and bread?",
+  "choices": [
+   "A table spread",
+   "A boat",
+   "A basket",
+   "A fire of coals"
+  ],
+  "answer": 3,
+  "ref": "John 21:9",
+  "quote": "they saw a fire of coals there, and fish laid thereon",
+  "level": "hard"
+ },
+ {
+  "q": "After Peter's first answer, Jesus said Feed my what?",
+  "choices": [
+   "Brethren",
+   "Sheep",
+   "Flock",
+   "Lambs"
+  ],
+  "answer": 3,
+  "ref": "John 21:15",
+  "quote": "Feed my lambs",
+  "level": "hard"
+ }
+]
