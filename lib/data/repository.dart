@@ -9,6 +9,30 @@ abstract class BethelRepository {
   Future<UserProfile> signIn(String email, String password);
   Future<UserProfile> signUp(String name, String email, String password);
 
+  /// Phone sign-in, step 1: text a 6-digit code to [phone] (E.164, e.g. +16305551234).
+  Future<void> sendPhoneCode(String phone);
+
+  /// Phone sign-in, step 2: check the code. [name] is saved for new accounts.
+  Future<UserProfile> verifyPhoneCode(String code, {String name = ''});
+
+  /// Sign in with Apple or Google. [provider] is `'apple'` or `'google'`.
+  Future<UserProfile> signInWithProvider(String provider);
+
+  /// Emails a password-reset link.
+  Future<void> sendPasswordReset(String email);
+
+  /// Saves the name a new member types after verifying (phone, Apple or Google).
+  Future<UserProfile> updateName(String name);
+
+  /// Edit profile: email, birthday and leaderboard choice (stored in `users/{uid}`).
+  Future<ProfileDetails> profileDetails();
+
+  /// Saves the Edit profile form and returns the updated profile.
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true});
+
+  /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
+  Future<void> deleteAccount();
+
   Future<ChurchInfo> churchInfo();
 
   // Verse of the day
@@ -20,6 +44,21 @@ abstract class BethelRepository {
   // Watch / resources
   Future<List<LiveStream>> liveStreams();
   Future<List<Sermon>> sermons();
+
+  /// The channel's playlists, in the channel's order.
+  Future<List<VideoPlaylist>> playlists();
+
+  /// Videos in a playlist, newest first.
+  Future<List<ChannelVideo>> playlistVideos(String playlistId, {int limit = 50});
+
+  /// The most recent recorded service (a finished live stream).
+  Future<ChannelVideo?> latestService();
+
+  /// Past live streams (services), newest first — the channel's Live tab.
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60});
+
+  /// Uploaded videos (songs, testimonies, messages, shorts), newest first — the channel's Videos tab.
+  Future<List<ChannelVideo>> uploads({int limit = 120});
   Future<List<SermonComment>> sermonComments(int sermonId);
   Future<void> addSermonComment(int sermonId, String text);
   Future<List<MediaItem>> shorts();
@@ -39,6 +78,10 @@ abstract class BethelRepository {
   /// Song books and albums. Song books (`isSongBook`) come first.
   Future<List<Album>> albums();
   Future<List<Song>> songsForAlbum(int albumId);
+
+  /// Topic ranges per song book, keyed by book title: {'Songs of Zion': [{en, te, from, to, icon}]}.
+  /// Empty means use the ranges built into the app.
+  Future<Map<String, List<Map<String, dynamic>>>> songTopics();
   Future<List<Song>> trendingSongs();
 
   /// Full song with lyrics in every available language, lyricist and chords.
@@ -48,6 +91,20 @@ abstract class BethelRepository {
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.
   Future<List<PrayerRequest>> prayerWall();
+
+  /// Today's five trivia questions (null until the church's server has published them),
+  /// with this member's answers so far.
+  Future<DailyQuiz?> dailyQuiz();
+
+  /// Answers question [index] of [quiz]; completes once the server has checked it.
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice);
+
+  /// "Report this question" after answering it. Three members reporting the same question
+  /// take it out of use on the server.
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason);
+
+  /// This week's leaderboard, or last week's final standings.
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false});
   Future<PrayerRequest> submitPrayer({
     required String name,
     required String email,
@@ -59,4 +116,7 @@ abstract class BethelRepository {
   Future<void> prayFor(int prayerId);
 
   Future<List<BiblePassage>> readingPlan();
+
+  /// Newest first. Read state is kept on the device.
+  Future<List<NotificationItem>> notifications();
 }

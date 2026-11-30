@@ -1,6 +1,6 @@
 {
   "projects": {
     "default": "bethel-prayer-house-eb47e",
-    "demo": "demo-bethel"
+    "emulator": "demo-bethel"
   }
 }

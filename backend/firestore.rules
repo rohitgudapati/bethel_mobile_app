@@ -24,12 +24,19 @@ service cloud.firestore {
     match /elders/{id}           { allow read: if true; allow write: if admin(); }
     match /songBooks/{id}        { allow read: if true; allow write: if admin(); }
     match /songs/{id}            { allow read: if true; allow write: if admin(); }
+    match /albums/{id}           { allow read: if true; allow write: if admin(); }
     match /books/{id}            { allow read: if true; allow write: if admin(); }
     match /pictures/{id}         { allow read: if true; allow write: if admin(); }
     match /readingPlan/{id}      { allow read: if true; allow write: if admin(); }
 
     // YouTube videos are written by the sync function. Admins may hide a video,
     // change its type or name the preacher (these fields survive future syncs).
+    // Playlists are written by the sync function; admins may hide one from Watch.
+    match /playlists/{id} {
+      allow read: if true;
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden']);
+    }
+
     match /videos/{videoId} {
       allow read: if true;
       allow update: if admin()
@@ -109,6 +116,75 @@ service cloud.firestore {
     match /events/{eventId}/rsvps/{uid} {
       allow read: if admin() || (signedIn() && uid == request.auth.uid);
       allow create, delete: if signedIn() && uid == request.auth.uid;
+    }
+
+    // ---------------------------------------------------------- daily questions
+    // The question bank and the day's answers: only the server (admins may read the bank).
+    match /questionBank/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /quizKeys/{date} {
+      allow read, write: if false;
+    }
+    // The day's five questions (no answers), written by publishQuiz.
+    match /quiz/{date} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // One answer per member per question, only while that day's questions are open.
+    // onQuizAnswer checks it and fills in correct, answer, ref and points.
+    match /quizAnswers/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'choice'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.index is int
+        && request.resource.data.choice is int
+        && request.resource.data.choice >= 0 && request.resource.data.choice <= 3
+        && id == request.resource.data.date + '_' + request.auth.uid + '_' + string(request.resource.data.index)
+        && exists(/databases/$(database)/documents/quiz/$(request.resource.data.date))
+        && request.resource.data.index >= 0
+        && request.resource.data.index < get(/databases/$(database)/documents/quiz/$(request.resource.data.date)).data.count
+        && request.time >= get(/databases/$(database)/documents/quiz/$(request.resource.data.date)).data.opensAt
+        && request.time < get(/databases/$(database)/documents/quiz/$(request.resource.data.date)).data.closesAt;
+      allow update, delete: if false;
+    }
+    // "Report this question": one report per member per question, only after answering it.
+    // onQuizReport counts them; at 3 the question is taken out of use and the admins are told.
+    match /quizReports/{id} {
+      allow read: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'reason'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.index is int
+        && request.resource.data.reason is string
+        && request.resource.data.reason.size() <= 300
+        && id == request.resource.data.date + '_' + request.auth.uid + '_' + string(request.resource.data.index)
+        && exists(/databases/$(database)/documents/quizAnswers/$(id));
+      allow update, delete: if false;
+    }
+    match /quizProgress/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    // How many answered / got each question right: shown after answering.
+    match /quizStats/{date} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /adminAlerts/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /quizStreaks/{uid} {
+      allow read: if signedIn() && uid == request.auth.uid;
+      allow write: if false;
+    }
+    // Weekly leaderboard (full names, as the church chose). Written only by onQuizAnswer.
+    match /leaderboards/{week}/scores/{uid} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // ---------------------------------------------------------- people

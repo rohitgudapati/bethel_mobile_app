@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/launch.dart';
 import 'church_content.dart';
@@ -49,7 +50,7 @@ class MockRepository implements BethelRepository {
     ];
   }
 
-  static final DateTime _now = DateTime.now();
+  static DateTime get _now => appNow();
   static DateTime _day(int offset) => DateTime(_now.year, _now.month, _now.day).add(Duration(days: offset));
   static DateTime get _lastSunday => _day(-(_now.weekday % 7));
   static DateTime get _nextSunday => _day(7 - (_now.weekday % 7));
@@ -66,17 +67,79 @@ class MockRepository implements BethelRepository {
     }
     final local = email.split('@').first;
     final name = local.isEmpty ? 'Friend' : '${local[0].toUpperCase()}${local.substring(1)}';
-    return _delay(UserProfile(name: name, email: email.trim()));
+    return _delay(_current = UserProfile(name: name, email: email.trim()));
   }
 
   @override
   Future<UserProfile> signUp(String name, String email, String password) =>
-      _delay(UserProfile(name: name.trim(), email: email.trim()));
+      _delay(_current = UserProfile(name: name.trim(), email: email.trim()));
+
+  String? _pendingPhone;
+
+  /// Demo: no text is sent; any 6-digit code works.
+  @override
+  Future<void> sendPhoneCode(String phone) {
+    if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
+      return Future.error('Please enter a valid phone number.');
+    }
+    _pendingPhone = phone;
+    return _delay(null);
+  }
+
+  @override
+  Future<UserProfile> verifyPhoneCode(String code, {String name = ''}) {
+    if (_pendingPhone == null) return Future.error('Please request a code first.');
+    if (!RegExp(r'^\d{6}$').hasMatch(code.trim())) return Future.error('Enter the 6-digit code we texted you.');
+    return _delay(_current = UserProfile(name: name.trim().isEmpty ? 'Friend' : name.trim(), email: '', phone: _pendingPhone!));
+  }
+
+  UserProfile? _current;
+
+  final Set<String> _providersUsed = {};
+
+  /// Demo: Apple and Google always succeed. The first time each is used after launch it acts as a
+  /// new member (no name yet, so the card asks for one); after that, as a returning member.
+  @override
+  Future<UserProfile> signInWithProvider(String provider) {
+    final email = provider == 'apple' ? 'samuel@icloud.com' : 'samuel@gmail.com';
+    final isNew = _providersUsed.add(provider);
+    return _delay(_current = UserProfile(name: isNew ? '' : 'Samuel Raju', email: email));
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) {
+    if (!email.contains('@')) return Future.error('Enter your email first.');
+    return _delay(null);
+  }
+
+  @override
+  Future<UserProfile> updateName(String name) {
+    final u = _current;
+    return _delay(_current = UserProfile(name: name.trim(), email: u?.email ?? '', phone: u?.phone ?? _pendingPhone ?? ''));
+  }
+
+  ProfileDetails _details = const ProfileDetails();
+
+  @override
+  Future<ProfileDetails> profileDetails() => _delay(_details);
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
+    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    return updateName(name);
+  }
+
+  @override
+  Future<void> deleteAccount() {
+    _current = null;
+    _details = const ProfileDetails();
+    return _delay(null);
+  }
 
   @override
   Future<DailyVerse> todayVerse() {
     // A different verse every day (see daily_verses.dart), with sample counts.
-    final v = builtInVerse(DateTime.now());
+    final v = builtInVerse(appNow());
     return _delay(DailyVerse(
       id: v.id,
       date: v.date,
@@ -95,40 +158,8 @@ class MockRepository implements BethelRepository {
   Future<void> shareVerse(int id) => _delay(null);
 
   @override
-  Future<List<DailyVerse>> verseArchive() => _delay([
-        DailyVerse(
-            id: 11,
-            date: _day(-1),
-            image: 'assets/verse1.png',
-            reference: 'Romans 1:16',
-            likes: 4241,
-            shares: 217,
-            views: 18300),
-        DailyVerse(
-            id: 12,
-            date: _day(-2),
-            image: 'assets/verse2.png',
-            reference: 'Romans 1:16',
-            likes: 3870,
-            shares: 190,
-            views: 15200),
-        DailyVerse(
-            id: 13,
-            date: _day(-3),
-            image: 'assets/verse3.png',
-            reference: 'Romans 1:16',
-            likes: 2954,
-            shares: 172,
-            views: 12900),
-        DailyVerse(
-            id: 14,
-            date: _day(-4),
-            image: 'assets/doe.png',
-            reference: 'Isaiah 40:31',
-            likes: 2102,
-            shares: 98,
-            views: 9400),
-      ]);
+  Future<List<DailyVerse>> verseArchive() =>
+      _delay([for (var i = 0; i < 14; i++) builtInVerse(_day(-i))]);
 
   @override
   Future<ChurchInfo> churchInfo() => _delay(const ChurchInfo(
@@ -155,7 +186,7 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<void> addSermonComment(int sermonId, String text) async {
-    (_comments[sermonId] ??= []).add(SermonComment(name: 'You', text: text, at: DateTime.now()));
+    (_comments[sermonId] ??= []).insert(0, SermonComment(name: _current?.name ?? 'You', text: text, at: DateTime.now()));
   }
 
   @override
@@ -210,6 +241,86 @@ class MockRepository implements BethelRepository {
   @override
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note}) =>
       _delay(null);
+
+  static final _playlists = <VideoPlaylist>[
+    const VideoPlaylist(id: 'PLsun', title: 'Sunday Services', thumbnail: 'assets/live_event.jpeg', count: 84),
+    const VideoPlaylist(id: 'PLtel', title: 'Telugu Messages', thumbnail: 'assets/sermon-hero.png', count: 42),
+    const VideoPlaylist(id: 'PLsp26', title: 'Special Meetings 2026', thumbnail: 'assets/church.jpg', count: 9),
+    const VideoPlaylist(id: 'PLtest', title: 'Testimonies', thumbnail: 'assets/picture3.png', count: 27, kind: 'testimony'),
+    const VideoPlaylist(id: 'PLkids', title: 'Kids and Youth', thumbnail: 'assets/ministriesimage.png', count: 18),
+  ];
+
+  static final _playlistVideos = <String, List<ChannelVideo>>{
+    'PLsun': [
+      ChannelVideo(liveRecording: true, id: 'svc1122', title: 'Sunday Worship Service', thumbnail: 'assets/live_event.jpeg', published: DateTime(2026, 11, 22, 15), duration: '2:14:05', preacher: 'Bro. Moses Polugari'),
+      ChannelVideo(liveRecording: true, id: 'svc1115', title: 'Walking in the light', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 11, 15, 15), duration: '1:58:40', preacher: 'Bro. Vinod Somepalli'),
+      ChannelVideo(liveRecording: true, id: 'svc1108', title: 'Peace that guards your heart', thumbnail: 'assets/church.jpg', published: DateTime(2026, 11, 8, 15), duration: '2:02:11', preacher: 'Bro. Moses Polugari'),
+      ChannelVideo(liveRecording: true, id: 'svc1101', title: 'Thanksgiving service', thumbnail: 'assets/picture3.png', published: DateTime(2026, 11, 1, 15), duration: '2:20:30'),
+      ChannelVideo(liveRecording: true, id: 'svc1025', title: 'Communion Sunday', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 10, 25, 15), duration: '2:05:10'),
+    ],
+    'PLtel': [
+      ChannelVideo(id: 'tel1030', title: 'దేవుని ప్రేమ', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 10, 30), duration: '48:12'),
+      ChannelVideo(id: 'tel1012', title: 'విశ్వాసము', thumbnail: 'assets/church.jpg', published: DateTime(2026, 10, 12), duration: '51:03'),
+    ],
+    'PLsp26': [
+      ChannelVideo(liveRecording: true, id: 'sp1', title: 'Special Meetings · Night 1', thumbnail: 'assets/church.jpg', published: DateTime(2026, 3, 6, 19), duration: '1:45:00'),
+    ],
+    'PLtest': [
+      ChannelVideo(type: 'testimony', id: 'tst1', title: 'How God carried our family through 2025', thumbnail: 'assets/picture3.png', published: DateTime(2026, 9, 14), duration: '6:40'),
+    ],
+    'PLkids': [
+      ChannelVideo(id: 'kid1', title: 'Christmas program 2025', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 12, 21), duration: '38:20'),
+    ],
+  };
+
+  @override
+  Future<List<VideoPlaylist>> playlists() => _delay(_playlists);
+
+  @override
+  Future<List<ChannelVideo>> playlistVideos(String playlistId, {int limit = 50}) =>
+      _delay((_playlistVideos[playlistId] ?? const <ChannelVideo>[]).take(limit).toList());
+
+  @override
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) {
+    // The most recent Sunday service that has finished (3:02 PM, 2 h 10 min), by the demo clock.
+    final now = appNow();
+    var sunday = DateTime(now.year, now.month, now.day - (now.weekday % 7), 15, 2);
+    if (sunday.add(const Duration(hours: 2, minutes: 10)).isAfter(now)) sunday = sunday.subtract(const Duration(days: 7));
+    final latest = ChannelVideo(
+      liveRecording: true,
+      id: 'svc-latest',
+      title: 'Sunday Worship Service',
+      thumbnail: 'assets/church/worship.jpg',
+      published: sunday,
+      duration: '2:10:00',
+      preacher: 'Bro. Moses Polugari',
+    );
+    final all = {
+      latest.id: latest,
+      for (final l in _playlistVideos.values)
+        for (final v in l)
+          if (v.liveRecording && v.published.isBefore(sunday)) v.id: v,
+    }.values.toList()
+      ..sort((a, b) => b.published.compareTo(a.published));
+    return _delay(all.take(limit).toList());
+  }
+
+  static final _uploads = <ChannelVideo>[
+    ChannelVideo(type: 'song', id: 'song01', title: 'Yesu Raja · Bethel Worship', thumbnail: 'assets/picture3.png', published: DateTime(2026, 11, 18), duration: '5:42'),
+    ChannelVideo(type: 'testimony', id: 'tst2', title: 'Testimony · Sis. Grace, healed after surgery', thumbnail: 'assets/pray.png', published: DateTime(2026, 11, 10), duration: '8:15'),
+    ChannelVideo(type: 'song', id: 'song02', title: 'నీ ప్రేమ · Telugu worship song', thumbnail: 'assets/church.jpg', published: DateTime(2026, 10, 28), duration: '4:58'),
+    ChannelVideo(type: 'sermon', id: 'tel1030', title: 'దేవుని ప్రేమ', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 10, 30), duration: '48:12'),
+    ChannelVideo(type: 'testimony', id: 'tst1', title: 'How God carried our family through 2025', thumbnail: 'assets/picture3.png', published: DateTime(2026, 9, 14), duration: '6:40'),
+    ChannelVideo(type: 'song', id: 'song03', title: 'Christmas carol · Youth choir', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 12, 22), duration: '3:30'),
+    ChannelVideo(type: 'short', id: 'sh01', title: 'One verse for your week', thumbnail: 'assets/videoimage.png', published: DateTime(2026, 11, 20), duration: '0:45'),
+  ];
+
+  @override
+  Future<List<ChannelVideo>> uploads({int limit = 120}) =>
+      _delay(([..._uploads]..sort((a, b) => b.published.compareTo(a.published))).take(limit).toList());
+
+  @override
+  Future<ChannelVideo?> latestService() => _delay(_playlistVideos['PLsun']!.first);
 
   @override
   Future<List<Sermon>> sermons() => _delay([
@@ -286,7 +397,7 @@ class MockRepository implements BethelRepository {
       ),
       ChurchEvent(
         id: 2,
-        title: 'Prayer Meeting',
+        title: 'Church Prayer Meeting',
         date: nextFriday,
         time: '7:30 PM',
         venue: AppConfig.churchName,
@@ -295,24 +406,37 @@ class MockRepository implements BethelRepository {
         category: 'Prayer',
       ),
       ChurchEvent(
-        id: 3,
-        title: 'Youth Meeting',
-        date: _nextSunday,
-        time: '6:30 PM',
-        venue: AppConfig.churchName,
-        description: 'Practical teaching, small group discussions and mentorship for young people.',
-        image: 'assets/picture2.png',
-        category: 'Youth',
-      ),
-      ChurchEvent(
         id: 4,
         title: 'All Night Prayer',
         date: firstFriday,
-        time: 'All night',
+        time: '10:00 PM',
         venue: AppConfig.churchName,
         description: 'Extended time in God\'s presence: corporate intercession and worship, fellowship and renewal.',
         image: 'assets/church/building.jpg',
         category: 'Prayer',
+      ),
+      for (var n = 1; n <= 3; n++)
+        ChurchEvent(
+          id: 20 + n,
+          title: 'Special Meetings · Night $n',
+          date: DateTime(2026, 12, 3 + n),
+          time: '7:00 PM',
+          venue: AppConfig.churchName,
+          description: 'Three nights of worship and the Word. Everyone is welcome.',
+          image: 'assets/church/building.jpg',
+          speakers: const ['Bro. Samuel Raju'],
+          category: 'Special',
+        ),
+      // Sample only (not real data): something for "Coming up" after this week.
+      ChurchEvent(
+        id: 30,
+        title: 'Christmas Service',
+        date: DateTime(_now.year, 12, 25).isBefore(_day(0)) ? DateTime(_now.year + 1, 12, 25) : DateTime(_now.year, 12, 25),
+        time: '6:00 PM',
+        venue: AppConfig.churchName,
+        description: 'Carols, the Christmas story and a meal together. Bring your family and friends.',
+        image: 'assets/church/building.jpg',
+        category: 'Special',
       ),
     ]..sort((a, b) => a.date.compareTo(b.date)));
   }
@@ -322,7 +446,7 @@ class MockRepository implements BethelRepository {
   /// Demo: live only during the Sunday service (3:00–5:30 PM), like the real
   /// YouTube check. Otherwise nothing is streaming and the app shows the next service.
   Future<List<LiveStream>> liveStreams() {
-    final now = DateTime.now();
+    final now = appNow();
     final start = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour);
     final duringService = now.weekday == DateTime.sunday &&
         !now.isBefore(start) &&
@@ -365,8 +489,16 @@ class MockRepository implements BethelRepository {
               language: 'English',
               songCount: (await _bundledBook(_bethelEnglish)).length,
               isSongBook: true),
-        Album(id: 1, title: 'Sunday Praise', image: 'assets/live_event.jpeg', artist: 'Bethel Worship'),
-        Album(id: 2, title: 'Kids Worship', image: 'assets/ministriesimage.png', artist: 'Children\'s Ministry'),
+        Album(
+            id: 3,
+            title: 'Special Meetings 2026',
+            image: '',
+            artist: 'Bethel Prayer House',
+            dates: 'Dec 4–6, 2026',
+            isNew: true,
+            addedOn: DateTime(2026, 11, 20)),
+        Album(id: 1, title: 'Sunday Praise', image: 'assets/live_event.jpeg', artist: 'Bethel Worship', addedOn: DateTime(2026, 6, 1)),
+        Album(id: 2, title: 'Kids Worship', image: 'assets/ministriesimage.png', artist: 'Children\'s Ministry', addedOn: DateTime(2026, 3, 1)),
       ]);
 
   static const _zion = 10;
@@ -378,6 +510,7 @@ class MockRepository implements BethelRepository {
       id: 101,
       number: 1,
       title: 'Aadhaaram Naaku Aadhaaram',
+      altTitle: 'ఆధారం నాకు ఆధారం',
       artist: 'Bethel Worship',
       lyricist: 'Bonigala Babu Rao',
       image: 'assets/church.jpg',
@@ -396,8 +529,6 @@ class MockRepository implements BethelRepository {
     ),
   ];
 
-  /// Songs of Zion, loaded from `assets/songs/songs_of_zion.json` when it is bundled
-  /// (the file is git-ignored). Without it, the two sample titles above are used.
   /// Song books bundled as JSON in assets/songs/ (git-ignored; see its README).
   /// Without the file, Songs of Zion falls back to the two sample titles above
   /// and other books are hidden.
@@ -450,6 +581,9 @@ class MockRepository implements BethelRepository {
   Future<List<Song>> _zionSongs() => _bundledBook(_zion);
 
   @override
+  Future<Map<String, List<Map<String, dynamic>>>> songTopics() async => const {};
+
+  @override
   Future<List<Song>> trendingSongs() async {
     final zion = await _zionSongs();
     final english = await _bundledBook(_bethelEnglish);
@@ -463,6 +597,12 @@ class MockRepository implements BethelRepository {
   @override
   Future<List<Song>> songsForAlbum(int albumId) async {
     if (_bundledBooks.containsKey(albumId)) return _delay(await _bundledBook(albumId));
+    if (albumId == 3) {
+      // Special meetings: songs from both books, in the order they'll be sung.
+      final zion = await _zionSongs();
+      final english = await _bundledBook(_bethelEnglish);
+      return _delay([...zion.take(2), ...english.take(3)]);
+    }
     final list = _songs.where((s) => s.albumId == albumId).toList();
     // Albums that aren't song books reuse a few Bethel English songs in the demo.
     return _delay(list.isEmpty ? (await _bundledBook(_bethelEnglish)).take(5).toList() : list);
@@ -500,6 +640,84 @@ class MockRepository implements BethelRepository {
         GalleryPicture(id: 5, image: 'assets/church.jpg', caption: 'Sanctuary'),
         GalleryPicture(id: 6, image: 'assets/pray.png', caption: 'Prayer meeting'),
       ]);
+
+  // Demo trivia: the real questions come from the church's server.
+  static const _demoQuiz = [
+    ('Which judge of Israel was left-handed?', ['Gideon', 'Ehud', 'Jephthah', 'Othniel'], 1, 'Judges 3:15'),
+    ('How old was Methuselah when he died?', ['930 years', '950 years', '969 years', '912 years'], 2, 'Genesis 5:27'),
+    ('What was the name of the servant whose ear Peter cut off?', ['Malchus', 'Rhoda', 'Annas', 'Alexander'], 0, 'John 18:10'),
+    ('How many years did Solomon spend building the temple?', ['Seven', 'Thirteen', 'Twenty', 'Forty'], 0, '1 Kings 6:38'),
+    ('Which young man fell from a window while Paul preached?', ['Tychicus', 'Trophimus', 'Eutychus', 'Erastus'], 2, 'Acts 20:9'),
+    ('Who killed Sisera with a tent nail?', ['Deborah', 'Jael', 'Rahab', 'Abigail'], 1, 'Judges 4:21'),
+    ('Which disciple was also called Didymus?', ['Thomas', 'Bartholomew', 'Thaddaeus', 'James'], 0, 'John 11:16'),
+    ('How many times did Naaman dip himself in the Jordan?', ['Three', 'Five', 'Seven', 'Twelve'], 2, '2 Kings 5:14'),
+  ];
+  final Map<String, Map<int, QuizAnswer>> _quizAnswers = {};
+  int _myPoints = 0;
+
+  String _dateKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  List<int> _todaysPicks(DateTime now) {
+    final start = now.difference(DateTime(2024)).inDays * 5;
+    return [for (var i = 0; i < 5; i++) (start + i) % _demoQuiz.length];
+  }
+
+  @override
+  Future<DailyQuiz?> dailyQuiz() {
+    final now = appNow();
+    final picks = _todaysPicks(now);
+    return _delay(DailyQuiz(
+      date: _dateKey(now),
+      week: 'demo',
+      items: [for (final i in picks) QuizItem(id: 'demo$i', question: _demoQuiz[i].$1, choices: _demoQuiz[i].$2)],
+      answers: Map.of(_quizAnswers[_dateKey(now)] ?? const {}),
+      players: 38,
+    ));
+  }
+
+  /// Reports sent in the demo, as "date#index: reason".
+  final List<String> reports = [];
+
+  @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) {
+    reports.add('${quiz.date}#$index: $reason');
+    return _delay(null);
+  }
+
+  @override
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) {
+    final q = _demoQuiz[_todaysPicks(appNow())[index]];
+    final correct = choice == q.$3;
+    final done = (_quizAnswers[quiz.date]?.length ?? 0) + 1;
+    final pts = (correct ? 10 : 0) + (done >= quiz.total ? 4 : 0);
+    final a = QuizAnswer(choice: choice, correct: correct, answer: q.$3, ref: q.$4, points: pts, rightPercent: 30 + (index * 13) % 50);
+    (_quizAnswers[quiz.date] ??= {})[index] = a;
+    _myPoints += pts;
+    return _delay(a);
+  }
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) {
+    final others = lastWeek
+        ? [
+            const LeaderboardEntry(uid: 'a', name: 'Grace Polugari', points: 212, correct: 19, streak: 7),
+            const LeaderboardEntry(uid: 'b', name: 'Samuel Somepalli', points: 180, correct: 16, streak: 6),
+            const LeaderboardEntry(uid: 'c', name: 'Ruth Kumar', points: 154, correct: 14, streak: 5),
+            const LeaderboardEntry(uid: 'd', name: 'Daniel Raju', points: 120, correct: 11, streak: 3),
+          ]
+        : [
+            const LeaderboardEntry(uid: 'a', name: 'Grace Polugari', points: 72, correct: 6, streak: 6),
+            const LeaderboardEntry(uid: 'b', name: 'Samuel Somepalli', points: 58, correct: 5, streak: 4),
+            const LeaderboardEntry(uid: 'c', name: 'Ruth Kumar', points: 44, correct: 4, streak: 2),
+            const LeaderboardEntry(uid: 'd', name: 'Daniel Raju', points: 30, correct: 3, streak: 1),
+            const LeaderboardEntry(uid: 'e', name: 'Esther Paul', points: 20, correct: 2, streak: 1),
+          ];
+    final me = _current == null
+        ? null
+        : LeaderboardEntry(uid: 'me', name: _current!.name, points: (lastWeek ? 96 : 38) + (lastWeek ? 0 : _myPoints), correct: 3, streak: 3);
+    final all = [...others, if (me != null) me]..sort((a, b) => b.points.compareTo(a.points));
+    return _delay(Leaderboard(week: 'demo', top: all.take(limit).toList(), me: me, myRank: me == null ? null : all.indexOf(me) + 1));
+  }
 
   @override
   Future<List<PrayerRequest>> prayerWall() => _delay(List.of(_wall));
@@ -555,4 +773,16 @@ class MockRepository implements BethelRepository {
           'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.',
         ]),
       ]);
+
+  @override
+  Future<List<NotificationItem>> notifications() {
+    final now = DateTime.now();
+    return _delay([
+      NotificationItem(id: 1, title: 'Church Prayer Meeting is tomorrow', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
+      NotificationItem(id: 2, title: 'New message: Peace That Guards Your Heart', detail: 'Associate Pastor', at: now.subtract(const Duration(hours: 3)), kind: 'sermon'),
+      NotificationItem(id: 3, title: '12 people prayed for your request', detail: 'Prayer wall', at: now.subtract(const Duration(days: 2)), kind: 'prayer'),
+      NotificationItem(id: 4, title: 'Day 3 of your reading plan is ready', detail: 'Peace and Strength', at: now.subtract(const Duration(days: 2)), kind: 'reading'),
+      NotificationItem(id: 5, title: 'Sunday Worship Service starts in 1 hour', detail: 'Sunday · 3:00 PM', at: now.subtract(const Duration(days: 4)), kind: 'service'),
+    ]);
+  }
 }

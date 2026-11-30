@@ -95,6 +95,41 @@ class ApiRepository implements BethelRepository {
     return signIn(email, password);
   }
 
+  // The .NET API has no phone sign-in.
+  @override
+  Future<void> sendPhoneCode(String phone) => Future.error('Phone sign-in isn\'t available yet. Please use email.');
+
+  @override
+  Future<UserProfile> verifyPhoneCode(String code, {String name = ''}) =>
+      Future.error('Phone sign-in isn\'t available yet. Please use email.');
+
+  // The .NET API has no Apple/Google sign-in or password reset.
+  @override
+  Future<UserProfile> signInWithProvider(String provider) =>
+      Future.error('This sign-in option isn\'t available yet. Please use email.');
+
+  @override
+  Future<void> sendPasswordReset(String email) =>
+      Future.error('Password reset isn\'t available yet. Please contact the church office.');
+
+  @override
+  Future<UserProfile> updateName(String name) async => UserProfile(name: name.trim(), email: '', token: _token);
+
+  // The old ASP.NET API has no profile store: these keep the form working for the session only.
+  ProfileDetails _details = const ProfileDetails();
+
+  @override
+  Future<ProfileDetails> profileDetails() async => _details;
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) async {
+    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    return updateName(name);
+  }
+
+  @override
+  Future<void> deleteAccount() async => throw 'To delete your account, please contact the church office.';
+
   // ---------------------------------------------------------------- content
 
   @override
@@ -112,6 +147,22 @@ class ApiRepository implements BethelRepository {
   @override
   Future<void> likeVerse(int id, bool liked) =>
       _postForm('DailyVerseAPI/LikeDailyVerse', const {}, {'id': id, 'isLiked': liked});
+
+  // The church server has no playlist data; Watch shows the demo shelves until Firebase is on.
+  @override
+  Future<List<VideoPlaylist>> playlists() => _fallback.playlists();
+
+  @override
+  Future<List<ChannelVideo>> playlistVideos(String playlistId, {int limit = 50}) => _fallback.playlistVideos(playlistId, limit: limit);
+
+  @override
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) => _fallback.liveRecordings(limit: limit);
+
+  @override
+  Future<List<ChannelVideo>> uploads({int limit = 120}) => _fallback.uploads(limit: limit);
+
+  @override
+  Future<ChannelVideo?> latestService() => _fallback.latestService();
 
   @override
   Future<List<Sermon>> sermons() async {
@@ -203,6 +254,9 @@ class ApiRepository implements BethelRepository {
         albumId: _i(m, ['albumId']),
         albumTitle: _s(m, ['albumName']),
       );
+
+  @override
+  Future<Map<String, List<Map<String, dynamic>>>> songTopics() => _fallback.songTopics();
 
   @override
   Future<List<Song>> trendingSongs() async {
@@ -354,6 +408,18 @@ class ApiRepository implements BethelRepository {
   // ---------------------------------------------------------------- prayer
 
   @override
+  Future<DailyQuiz?> dailyQuiz() => _fallback.dailyQuiz();
+
+  @override
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) => _fallback.answerQuiz(quiz, index, choice);
+
+  @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) => _fallback.reportQuestion(quiz, index, reason);
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) => _fallback.leaderboard(limit: limit, lastWeek: lastWeek);
+
+  @override
   Future<List<PrayerRequest>> prayerWall() async => List.of(_mySubmitted);
 
   @override
@@ -388,6 +454,10 @@ class ApiRepository implements BethelRepository {
 
   @override
   Future<List<BiblePassage>> readingPlan() => _fallback.readingPlan();
+
+  // The .NET API has no notifications endpoint yet.
+  @override
+  Future<List<NotificationItem>> notifications() async => const [];
 }
 
 class ApiException implements Exception {

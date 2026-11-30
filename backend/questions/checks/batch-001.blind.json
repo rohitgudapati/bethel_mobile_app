@@ -1,0 +1,2366 @@
+[
+ {
+  "index": 0,
+  "q": "How many years did Methuselah live?",
+  "choices": [
+   "Nine hundred and thirty years",
+   "Nine hundred sixty and nine years",
+   "Nine hundred and twelve years",
+   "Eight hundred ninety and five years"
+  ],
+  "ref": "Genesis 5:27",
+  "passage": "And all the days of Methuselah were nine hundred sixty and nine years: and he died."
+ },
+ {
+  "index": 1,
+  "q": "According to God’s instructions to Noah, how many cubits long was the ark to be?",
+  "choices": [
+   "Fifty cubits",
+   "Thirty cubits",
+   "Three hundred cubits",
+   "Five hundred cubits"
+  ],
+  "ref": "Genesis 6:15",
+  "passage": "And this is the fashion which thou shalt make it of: The length of the ark shall be three hundred cubits, the breadth of it fifty cubits, and the height of it thirty cubits."
+ },
+ {
+  "index": 2,
+  "q": "From which city did Terah set out with Abram to go into the land of Canaan?",
+  "choices": [
+   "Ur of the Chaldees",
+   "Nineveh",
+   "Damascus",
+   "Babel"
+  ],
+  "ref": "Genesis 11:31",
+  "passage": "And Terah took Abram his son, and Lot the son of Haran his son’s son, and Sarai his daughter in law, his son Abram’s wife; and they went forth with them from Ur of the Chaldees, to go into the land of Canaan; and they came unto Haran, and dwelt there."
+ },
+ {
+  "index": 3,
+  "q": "Melchizedek was king of which place?",
+  "choices": [
+   "Sodom",
+   "Salem",
+   "Gerar",
+   "Elam"
+  ],
+  "ref": "Genesis 14:18",
+  "passage": "And Melchizedek king of Salem brought forth bread and wine: and he was the priest of the most high God."
+ },
+ {
+  "index": 4,
+  "q": "What did Lot’s wife become when she looked back?",
+  "choices": [
+   "A pillar of salt",
+   "A heap of stones",
+   "A pillar of cloud",
+   "Dust of the earth"
+  ],
+  "ref": "Genesis 19:26",
+  "passage": "But his wife looked back from behind him, and she became a pillar of salt."
+ },
+ {
+  "index": 5,
+  "q": "How old was Abraham when Isaac was born?",
+  "choices": [
+   "Ninety years old",
+   "Seventy and five years old",
+   "An hundred years old",
+   "An hundred and twenty years old"
+  ],
+  "ref": "Genesis 21:5",
+  "passage": "And Abraham was an hundred years old, when his son Isaac was born unto him."
+ },
+ {
+  "index": 6,
+  "q": "What animal did Abraham find caught in a thicket by its horns and offer instead of Isaac?",
+  "choices": [
+   "A lamb",
+   "A goat",
+   "A heifer",
+   "A ram"
+  ],
+  "ref": "Genesis 22:13",
+  "passage": "And Abraham lifted up his eyes, and looked, and behold behind him a ram caught in a thicket by his horns: and Abraham went and took the ram, and offered him up for a burnt offering in the stead of his son."
+ },
+ {
+  "index": 8,
+  "q": "What was the name of Rebekah’s brother?",
+  "choices": [
+   "Laban",
+   "Bethuel",
+   "Nahor",
+   "Abimelech"
+  ],
+  "ref": "Genesis 24:29",
+  "passage": "And Rebekah had a brother, and his name was Laban: and Laban ran out unto the man, unto the well."
+ },
+ {
+  "index": 9,
+  "q": "When Jacob was born, what was his hand holding?",
+  "choices": [
+   "Esau’s heel",
+   "A scarlet thread",
+   "His mother’s finger",
+   "Esau’s hand"
+  ],
+  "ref": "Genesis 25:26",
+  "passage": "And after that came his brother out, and his hand took hold on Esau’s heel; and his name was called Jacob: and Isaac was threescore years old when she bare them."
+ },
+ {
+  "index": 10,
+  "q": "How old was Isaac when Esau and Jacob were born?",
+  "choices": [
+   "Forty years old",
+   "Fifty years old",
+   "Threescore years old",
+   "Fourscore years old"
+  ],
+  "ref": "Genesis 25:26",
+  "passage": "And after that came his brother out, and his hand took hold on Esau’s heel; and his name was called Jacob: and Isaac was threescore years old when she bare them."
+ },
+ {
+  "index": 11,
+  "q": "How many years did Jacob first serve for Rachel, years that seemed to him but a few days?",
+  "choices": [
+   "Three years",
+   "Seven years",
+   "Ten years",
+   "Fourteen years"
+  ],
+  "ref": "Genesis 29:20",
+  "passage": "And Jacob served seven years for Rachel; and they seemed unto him but a few days, for the love he had to her."
+ },
+ {
+  "index": 12,
+  "q": "What name did Rachel give Benjamin as she was dying?",
+  "choices": [
+   "Ben-ammi",
+   "Ben-oni",
+   "Benaiah",
+   "Ben-hadad"
+  ],
+  "ref": "Genesis 35:18",
+  "passage": "And it came to pass, as her soul was in departing, (for she died) that she called his name Ben-oni: but his father called him Benjamin."
+ },
+ {
+  "index": 13,
+  "q": "Rachel was buried on the way to Ephrath. What is Ephrath also called?",
+  "choices": [
+   "Hebron",
+   "Shechem",
+   "Beth-lehem",
+   "Beth-el"
+  ],
+  "ref": "Genesis 35:19",
+  "passage": "And Rachel died, and was buried in the way to Ephrath, which is Beth-lehem."
+ },
+ {
+  "index": 14,
+  "q": "For how many pieces of silver was Joseph sold to the Ishmeelites?",
+  "choices": [
+   "Thirty pieces",
+   "Twenty pieces",
+   "Fifteen pieces",
+   "Forty pieces"
+  ],
+  "ref": "Genesis 37:28",
+  "passage": "Then there passed by Midianites merchantmen; and they drew and lifted up Joseph out of the pit, and sold Joseph to the Ishmeelites for twenty pieces of silver: and they brought Joseph into Egypt."
+ },
+ {
+  "index": 15,
+  "q": "What was the name of the wife Judah took for his firstborn son Er?",
+  "choices": [
+   "Tamar",
+   "Shua",
+   "Dinah",
+   "Basemath"
+  ],
+  "ref": "Genesis 38:6",
+  "passage": "And Judah took a wife for Er his firstborn, whose name was Tamar."
+ },
+ {
+  "index": 16,
+  "q": "What Egyptian name did Pharaoh give to Joseph?",
+  "choices": [
+   "Belteshazzar",
+   "Zaphnath-paaneah",
+   "Potiphar",
+   "Poti-pherah"
+  ],
+  "ref": "Genesis 41:45",
+  "passage": "And Pharaoh called Joseph’s name Zaphnath-paaneah; and he gave him to wife Asenath the daughter of Poti-pherah priest of On. And Joseph went out over all the land of Egypt."
+ },
+ {
+  "index": 17,
+  "q": "Who was Joseph’s wife, given to him by Pharaoh?",
+  "choices": [
+   "Zipporah",
+   "Asenath",
+   "Keturah",
+   "Milcah"
+  ],
+  "ref": "Genesis 41:45",
+  "passage": "And Pharaoh called Joseph’s name Zaphnath-paaneah; and he gave him to wife Asenath the daughter of Poti-pherah priest of On. And Joseph went out over all the land of Egypt."
+ },
+ {
+  "index": 18,
+  "q": "What did Joseph name his second son, saying God had made him fruitful in the land of his affliction?",
+  "choices": [
+   "Manasseh",
+   "Ephraim",
+   "Benjamin",
+   "Gershom"
+  ],
+  "ref": "Genesis 41:52",
+  "passage": "And the name of the second called he Ephraim: For God hath caused me to be fruitful in the land of my affliction."
+ },
+ {
+  "index": 19,
+  "q": "How many souls of the house of Jacob came into Egypt?",
+  "choices": [
+   "Threescore and six",
+   "Threescore and ten",
+   "Fourscore and two",
+   "Fifty and five"
+  ],
+  "ref": "Genesis 46:27",
+  "passage": "And the sons of Joseph, which were born him in Egypt, were two souls: all the souls of the house of Jacob, which came into Egypt, were threescore and ten."
+ },
+ {
+  "index": 20,
+  "q": "How old was Joseph when he died?",
+  "choices": [
+   "An hundred and ten years old",
+   "An hundred and twenty years old",
+   "An hundred and thirty years old",
+   "Ninety and nine years old"
+  ],
+  "ref": "Genesis 50:26",
+  "passage": "So Joseph died, being an hundred and ten years old: and they embalmed him, and he was put in a coffin in Egypt."
+ },
+ {
+  "index": 21,
+  "q": "Whom did Moses’ father-in-law give to Moses as his wife?",
+  "choices": [
+   "Miriam",
+   "Zipporah",
+   "Elisheba",
+   "Jochebed"
+  ],
+  "ref": "Exodus 2:21",
+  "passage": "And Moses was content to dwell with the man: and he gave Moses Zipporah his daughter."
+ },
+ {
+  "index": 22,
+  "q": "Who was the mother of Moses and Aaron?",
+  "choices": [
+   "Jochebed",
+   "Miriam",
+   "Elisheba",
+   "Zipporah"
+  ],
+  "ref": "Exodus 6:20",
+  "passage": "And Amram took him Jochebed his father’s sister to wife; and she bare him Aaron and Moses: and the years of the life of Amram were an hundred and thirty and seven years."
+ },
+ {
+  "index": 23,
+  "q": "How many years did Amram, the father of Moses, live?",
+  "choices": [
+   "An hundred and twenty years",
+   "An hundred and thirty and seven years",
+   "An hundred and ten years",
+   "An hundred and forty and seven years"
+  ],
+  "ref": "Exodus 6:20",
+  "passage": "And Amram took him Jochebed his father’s sister to wife; and she bare him Aaron and Moses: and the years of the life of Amram were an hundred and thirty and seven years."
+ },
+ {
+  "index": 24,
+  "q": "Into what did Aaron’s rod turn when he cast it down before Pharaoh?",
+  "choices": [
+   "A serpent",
+   "A dragon",
+   "A tree",
+   "Blood"
+  ],
+  "ref": "Exodus 7:10",
+  "passage": "And Moses and Aaron went in unto Pharaoh, and they did so as the LORD had commanded: and Aaron cast down his rod before Pharaoh, and before his servants, and it became a serpent."
+ },
+ {
+  "index": 25,
+  "q": "From where did the children of Israel first journey when they left Egypt?",
+  "choices": [
+   "Goshen to Marah",
+   "Rameses to Succoth",
+   "Pithom to Etham",
+   "Zoan to Elim"
+  ],
+  "ref": "Exodus 12:37",
+  "passage": "And the children of Israel journeyed from Rameses to Succoth, about six hundred thousand on foot that were men, beside children."
+ },
+ {
+  "index": 26,
+  "q": "About how many men on foot left Egypt with Israel, beside children?",
+  "choices": [
+   "Three hundred thousand",
+   "Six hundred thousand",
+   "Four hundred thousand",
+   "Seventy thousand"
+  ],
+  "ref": "Exodus 12:37",
+  "passage": "And the children of Israel journeyed from Rameses to Succoth, about six hundred thousand on foot that were men, beside children."
+ },
+ {
+  "index": 27,
+  "q": "How long did the children of Israel sojourn in Egypt?",
+  "choices": [
+   "Four hundred years",
+   "Four hundred and thirty years",
+   "Three hundred years",
+   "Two hundred and fifteen years"
+  ],
+  "ref": "Exodus 12:40",
+  "passage": "Now the sojourning of the children of Israel, who dwelt in Egypt, was four hundred and thirty years."
+ },
+ {
+  "index": 28,
+  "q": "At which place could Israel not drink the water because it was bitter?",
+  "choices": [
+   "Elim",
+   "Rephidim",
+   "Marah",
+   "Kadesh"
+  ],
+  "ref": "Exodus 15:23",
+  "passage": "And when they came to Marah, they could not drink of the waters of Marah, for they were bitter: therefore the name of it was called Marah."
+ },
+ {
+  "index": 29,
+  "q": "How many wells of water were at Elim?",
+  "choices": [
+   "Seven wells",
+   "Ten wells",
+   "Twelve wells",
+   "Seventy wells"
+  ],
+  "ref": "Exodus 15:27",
+  "passage": "And they came to Elim, where were twelve wells of water, and threescore and ten palm trees: and they encamped there by the waters."
+ },
+ {
+  "index": 30,
+  "q": "How many palm trees were at Elim?",
+  "choices": [
+   "Threescore and ten",
+   "Twelve",
+   "Forty",
+   "An hundred"
+  ],
+  "ref": "Exodus 15:27",
+  "passage": "And they came to Elim, where were twelve wells of water, and threescore and ten palm trees: and they encamped there by the waters."
+ },
+ {
+  "index": 31,
+  "q": "Manna was like which seed?",
+  "choices": [
+   "Mustard seed",
+   "Coriander seed",
+   "Cummin seed",
+   "Flax seed"
+  ],
+  "ref": "Exodus 16:31",
+  "passage": "And the house of Israel called the name thereof Manna: and it was like coriander seed, white; and the taste of it was like wafers made with honey."
+ },
+ {
+  "index": 32,
+  "q": "Who held up Moses’ hands, one on each side, during the battle?",
+  "choices": [
+   "Joshua and Caleb",
+   "Aaron and Hur",
+   "Eleazar and Ithamar",
+   "Nadab and Abihu"
+  ],
+  "ref": "Exodus 17:12",
+  "passage": "But Moses’ hands were heavy; and they took a stone, and put it under him, and he sat thereon; and Aaron and Hur stayed up his hands, the one on the one side, and the other on the other side; and his hands were steady until the going down of the sun."
+ },
+ {
+  "index": 33,
+  "q": "Jethro, Moses’ father-in-law, was the priest of which place?",
+  "choices": [
+   "Midian",
+   "Moab",
+   "Edom",
+   "On"
+  ],
+  "ref": "Exodus 18:1",
+  "passage": "When Jethro, the priest of Midian, Moses’ father in law, heard of all that God had done for Moses, and for Israel his people, and that the LORD had brought Israel out of Egypt;"
+ },
+ {
+  "index": 34,
+  "q": "What were put in the breastplate of judgment worn by Aaron?",
+  "choices": [
+   "The Urim and the Thummim",
+   "Two tables of stone",
+   "The pot of manna",
+   "Bells of gold"
+  ],
+  "ref": "Exodus 28:30",
+  "passage": "And thou shalt put in the breastplate of judgment the Urim and the Thummim; and they shall be upon Aaron’s heart, when he goeth in before the LORD : and Aaron shall bear the judgment of the children of Israel upon his heart before the LORD continually."
+ },
+ {
+  "index": 35,
+  "q": "Whom did God call by name and fill with wisdom to make the work of the tabernacle?",
+  "choices": [
+   "Aholiab",
+   "Bezaleel",
+   "Eleazar",
+   "Ithamar"
+  ],
+  "ref": "Exodus 31:2",
+  "passage": "See, I have called by name Bezaleel the son of Uri, the son of Hur, of the tribe of Judah:"
+ },
+ {
+  "index": 36,
+  "q": "From which tribe was Bezaleel, the craftsman of the tabernacle?",
+  "choices": [
+   "Levi",
+   "Dan",
+   "Judah",
+   "Ephraim"
+  ],
+  "ref": "Exodus 31:2",
+  "passage": "See, I have called by name Bezaleel the son of Uri, the son of Hur, of the tribe of Judah:"
+ },
+ {
+  "index": 37,
+  "q": "Which two sons of Aaron offered strange fire before the LORD?",
+  "choices": [
+   "Eleazar and Ithamar",
+   "Nadab and Abihu",
+   "Hophni and Phinehas",
+   "Korah and Dathan"
+  ],
+  "ref": "Leviticus 10:1",
+  "passage": "And Nadab and Abihu, the sons of Aaron, took either of them his censer, and put fire therein, and put incense thereon, and offered strange fire before the LORD , which he commanded them not."
+ },
+ {
+  "index": 38,
+  "q": "On the day of atonement, Aaron cast lots upon two of which animal?",
+  "choices": [
+   "Lambs",
+   "Bullocks",
+   "Goats",
+   "Doves"
+  ],
+  "ref": "Leviticus 16:8",
+  "passage": "And Aaron shall cast lots upon the two goats; one lot for the LORD , and the other lot for the scapegoat."
+ },
+ {
+  "index": 39,
+  "q": "How high were the quails that fell around the camp of Israel?",
+  "choices": [
+   "Two cubits high",
+   "Ten cubits high",
+   "One cubit high",
+   "Five cubits high"
+  ],
+  "ref": "Numbers 11:31",
+  "passage": "And there went forth a wind from the LORD , and brought quails from the sea, and let them fall by the camp, as it were a day’s journey on this side, and as it were a day’s journey on the other side, round about the camp, and as it were two cubits high upon the face of the earth."
+ },
+ {
+  "index": 40,
+  "q": "What was Joshua’s name when he was sent as a spy from the tribe of Ephraim?",
+  "choices": [
+   "Hoshea son of Nun",
+   "Oshea the son of Nun",
+   "Caleb the son of Jephunneh",
+   "Igal the son of Joseph"
+  ],
+  "ref": "Numbers 13:8",
+  "passage": "Of the tribe of Ephraim, Oshea the son of Nun."
+ },
+ {
+  "index": 41,
+  "q": "At which brook did the spies cut down a cluster of grapes carried on a staff between two men?",
+  "choices": [
+   "The brook Kidron",
+   "The brook Cherith",
+   "The brook of Eshcol",
+   "The brook Zered"
+  ],
+  "ref": "Numbers 13:23",
+  "passage": "And they came unto the brook of Eshcol, and cut down from thence a branch with one cluster of grapes, and they bare it between two upon a staff; and they brought of the pomegranates, and of the figs."
+ },
+ {
+  "index": 42,
+  "q": "What fruit did Aaron’s rod yield when it budded in the tabernacle?",
+  "choices": [
+   "Almonds",
+   "Figs",
+   "Pomegranates",
+   "Olives"
+  ],
+  "ref": "Numbers 17:8",
+  "passage": "And it came to pass, that on the morrow Moses went into the tabernacle of witness; and, behold, the rod of Aaron for the house of Levi was budded, and brought forth buds, and bloomed blossoms, and yielded almonds."
+ },
+ {
+  "index": 43,
+  "q": "How many times did Moses strike the rock with his rod at Meribah?",
+  "choices": [
+   "Once",
+   "Twice",
+   "Three times",
+   "Seven times"
+  ],
+  "ref": "Numbers 20:11",
+  "passage": "And Moses lifted up his hand, and with his rod he smote the rock twice: and the water came out abundantly, and the congregation drank, and their beasts also ."
+ },
+ {
+  "index": 44,
+  "q": "Of what metal was the serpent Moses put on a pole?",
+  "choices": [
+   "Gold",
+   "Silver",
+   "Brass",
+   "Iron"
+  ],
+  "ref": "Numbers 21:9",
+  "passage": "And Moses made a serpent of brass, and put it upon a pole, and it came to pass, that if a serpent had bitten any man, when he beheld the serpent of brass, he lived."
+ },
+ {
+  "index": 45,
+  "q": "How many times had Balaam struck his ass when the LORD opened her mouth?",
+  "choices": [
+   "Two times",
+   "Three times",
+   "Four times",
+   "Seven times"
+  ],
+  "ref": "Numbers 22:28",
+  "passage": "And the LORD opened the mouth of the ass, and she said unto Balaam, What have I done unto thee, that thou hast smitten me these three times?"
+ },
+ {
+  "index": 47,
+  "q": "Of what was the bedstead of Og king of Bashan made?",
+  "choices": [
+   "Cedar",
+   "Ivory",
+   "Iron",
+   "Brass"
+  ],
+  "ref": "Deuteronomy 3:11",
+  "passage": "For only Og king of Bashan remained of the remnant of giants; behold, his bedstead was a bedstead of iron; is it not in Rabbath of the children of Ammon? nine cubits was the length thereof, and four cubits the breadth of it, after the cubit of a man."
+ },
+ {
+  "index": 48,
+  "q": "How many cubits long was the bedstead of Og king of Bashan?",
+  "choices": [
+   "Six cubits",
+   "Nine cubits",
+   "Twelve cubits",
+   "Four cubits"
+  ],
+  "ref": "Deuteronomy 3:11",
+  "passage": "For only Og king of Bashan remained of the remnant of giants; behold, his bedstead was a bedstead of iron; is it not in Rabbath of the children of Ammon? nine cubits was the length thereof, and four cubits the breadth of it, after the cubit of a man."
+ },
+ {
+  "index": 50,
+  "q": "How old was Moses when he died?",
+  "choices": [
+   "An hundred and ten years old",
+   "An hundred and twenty years old",
+   "Fourscore years old",
+   "An hundred and thirty years old"
+  ],
+  "ref": "Deuteronomy 34:7",
+  "passage": "And Moses was an hundred and twenty years old when he died: his eye was not dim, nor his natural force abated."
+ },
+ {
+  "index": 51,
+  "q": "From where did Joshua send out the two spies to Jericho?",
+  "choices": [
+   "Gilgal",
+   "Shittim",
+   "Ai",
+   "Bethel"
+  ],
+  "ref": "Joshua 2:1",
+  "passage": "And Joshua the son of Nun sent out of Shittim two men to spy secretly, saying, Go view the land, even Jericho. And they went, and came into an harlot’s house, named Rahab, and lodged there."
+ },
+ {
+  "index": 53,
+  "q": "How many shekels of silver did Achan take from the spoils of Jericho?",
+  "choices": [
+   "Thirty shekels",
+   "Two hundred shekels",
+   "Fifty shekels",
+   "One thousand shekels"
+  ],
+  "ref": "Joshua 7:21",
+  "passage": "When I saw among the spoils a goodly Babylonish garment, and two hundred shekels of silver, and a wedge of gold of fifty shekels weight, then I coveted them, and took them; and, behold, they are hid in the earth in the midst of my tent, and the silver under it."
+ },
+ {
+  "index": 54,
+  "q": "What kind of garment did Achan covet and take among the spoils?",
+  "choices": [
+   "A goodly Babylonish garment",
+   "A purple robe of Tyre",
+   "A coat of many colours",
+   "A linen ephod"
+  ],
+  "ref": "Joshua 7:21",
+  "passage": "When I saw among the spoils a goodly Babylonish garment, and two hundred shekels of silver, and a wedge of gold of fifty shekels weight, then I coveted them, and took them; and, behold, they are hid in the earth in the midst of my tent, and the silver under it."
+ },
+ {
+  "index": 55,
+  "q": "In which book does Joshua say the sun standing still was written?",
+  "choices": [
+   "The book of the wars of the LORD",
+   "The book of Jasher",
+   "The book of the chronicles of the kings",
+   "The book of the law"
+  ],
+  "ref": "Joshua 10:13",
+  "passage": "And the sun stood still, and the moon stayed, until the people had avenged themselves upon their enemies. Is not this written in the book of Jasher? So the sun stood still in the midst of heaven, and hasted not to go down about a whole day."
+ },
+ {
+  "index": 56,
+  "q": "How old did Caleb say he was when he asked Joshua for Hebron?",
+  "choices": [
+   "Forty years old",
+   "Fourscore and five years old",
+   "Threescore and ten years old",
+   "An hundred years old"
+  ],
+  "ref": "Joshua 14:10",
+  "passage": "And now, behold, the LORD hath kept me alive, as he said, these forty and five years, even since the LORD spake this word unto Moses, while the children of Israel wandered in the wilderness: and now, lo, I am this day fourscore and five years old."
+ },
+ {
+  "index": 57,
+  "q": "How old was Joshua when he died?",
+  "choices": [
+   "An hundred and ten years old",
+   "An hundred and twenty years old",
+   "Ninety years old",
+   "An hundred and thirty years old"
+  ],
+  "ref": "Joshua 24:29",
+  "passage": "And it came to pass after these things, that Joshua the son of Nun, the servant of the LORD , died, being an hundred and ten years old."
+ },
+ {
+  "index": 59,
+  "q": "With what did Shamgar slay six hundred Philistines?",
+  "choices": [
+   "A jawbone of an ass",
+   "An ox goad",
+   "A sling",
+   "A tent nail"
+  ],
+  "ref": "Judges 3:31",
+  "passage": "And after him was Shamgar the son of Anath, which slew of the Philistines six hundred men with an ox goad: and he also delivered Israel."
+ },
+ {
+  "index": 60,
+  "q": "Who was the husband of Deborah the prophetess?",
+  "choices": [
+   "Barak",
+   "Lapidoth",
+   "Heber",
+   "Abinoam"
+  ],
+  "ref": "Judges 4:4",
+  "passage": "And Deborah, a prophetess, the wife of Lapidoth, she judged Israel at that time."
+ },
+ {
+  "index": 61,
+  "q": "What did Gideon put on the floor to ask for a sign of dew?",
+  "choices": [
+   "A fleece of wool",
+   "A linen cloth",
+   "A sheaf of wheat",
+   "A clay pot"
+  ],
+  "ref": "Judges 6:37",
+  "passage": "Behold, I will put a fleece of wool in the floor; and if the dew be on the fleece only, and it be dry upon all the earth beside , then shall I know that thou wilt save Israel by mine hand, as thou hast said."
+ },
+ {
+  "index": 62,
+  "q": "How many men lapped water, putting their hand to their mouth, and were chosen for Gideon’s army?",
+  "choices": [
+   "Ten thousand men",
+   "Three hundred men",
+   "Seven hundred men",
+   "Thirty two thousand men"
+  ],
+  "ref": "Judges 7:6",
+  "passage": "And the number of them that lapped, putting their hand to their mouth, were three hundred men: but all the rest of the people bowed down upon their knees to drink water."
+ },
+ {
+  "index": 63,
+  "q": "What did Gideon’s three companies break as they blew their trumpets?",
+  "choices": [
+   "Their swords",
+   "The pitchers",
+   "The torches",
+   "Their bows"
+  ],
+  "ref": "Judges 7:20",
+  "passage": "And the three companies blew the trumpets, and brake the pitchers, and held the lamps in their left hands, and the trumpets in their right hands to blow withal: and they cried, The sword of the LORD , and of Gideon."
+ },
+ {
+  "index": 64,
+  "q": "What did the Ephraimites say instead of “Shibboleth”?",
+  "choices": [
+   "Sibboleth",
+   "Shibbolet",
+   "Sibolet",
+   "Shiboleth"
+  ],
+  "ref": "Judges 12:6",
+  "passage": "Then said they unto him, Say now Shibboleth: and he said Sibboleth: for he could not frame to pronounce it right. Then they took him, and slew him at the passages of Jordan: and there fell at that time of the Ephraimites forty and two thousand."
+ },
+ {
+  "index": 65,
+  "q": "With what did Samson slay a thousand men?",
+  "choices": [
+   "An ox goad",
+   "A new jawbone of an ass",
+   "A sword of iron",
+   "Two pillars"
+  ],
+  "ref": "Judges 15:15",
+  "passage": "And he found a new jawbone of an ass, and put forth his hand, and took it, and slew a thousand men therewith."
+ },
+ {
+  "index": 66,
+  "q": "In which valley did Delilah live?",
+  "choices": [
+   "The valley of Elah",
+   "The valley of Sorek",
+   "The valley of Achor",
+   "The valley of Jezreel"
+  ],
+  "ref": "Judges 16:4",
+  "passage": "And it came to pass afterward, that he loved a woman in the valley of Sorek, whose name was Delilah."
+ },
+ {
+  "index": 67,
+  "q": "To which city did the Philistines bring Samson after putting out his eyes?",
+  "choices": [
+   "Ashkelon",
+   "Gaza",
+   "Gath",
+   "Ekron"
+  ],
+  "ref": "Judges 16:21",
+  "passage": "But the Philistines took him, and put out his eyes, and brought him down to Gaza, and bound him with fetters of brass; and he did grind in the prison house."
+ },
+ {
+  "index": 68,
+  "q": "With what were Samson’s fetters made when he ground in the prison house?",
+  "choices": [
+   "Iron",
+   "Brass",
+   "New ropes",
+   "Green withs"
+  ],
+  "ref": "Judges 16:21",
+  "passage": "But the Philistines took him, and put out his eyes, and brought him down to Gaza, and bound him with fetters of brass; and he did grind in the prison house."
+ },
+ {
+  "index": 69,
+  "q": "Which Moabite woman married one of Naomi’s sons but stayed in Moab?",
+  "choices": [
+   "Ruth",
+   "Orpah",
+   "Peninnah",
+   "Zeruiah"
+  ],
+  "ref": "Ruth 1:4",
+  "passage": "And they took them wives of the women of Moab; the name of the one was Orpah, and the name of the other Ruth: and they dwelled there about ten years."
+ },
+ {
+  "index": 70,
+  "q": "How long did Naomi’s family dwell in Moab?",
+  "choices": [
+   "About seven years",
+   "About ten years",
+   "About three years",
+   "About twenty years"
+  ],
+  "ref": "Ruth 1:4",
+  "passage": "And they took them wives of the women of Moab; the name of the one was Orpah, and the name of the other Ruth: and they dwelled there about ten years."
+ },
+ {
+  "index": 71,
+  "q": "What was the name of the son of Ruth and Boaz?",
+  "choices": [
+   "Jesse",
+   "Obed",
+   "Salmon",
+   "Perez"
+  ],
+  "ref": "Ruth 4:17",
+  "passage": "And the women her neighbours gave it a name, saying, There is a son born to Naomi; and they called his name Obed: he is the father of Jesse, the father of David."
+ },
+ {
+  "index": 73,
+  "q": "With what did Samuel anoint David in the midst of his brethren?",
+  "choices": [
+   "A vial of oil",
+   "The horn of oil",
+   "A cruse of oil",
+   "A box of ointment"
+  ],
+  "ref": "1 Samuel 16:13",
+  "passage": "Then Samuel took the horn of oil, and anointed him in the midst of his brethren: and the Spirit of the LORD came upon David from that day forward. So Samuel rose up, and went to Ramah."
+ },
+ {
+  "index": 74,
+  "q": "From which city was Goliath the champion of the Philistines?",
+  "choices": [
+   "Gath",
+   "Gaza",
+   "Ashdod",
+   "Ekron"
+  ],
+  "ref": "1 Samuel 17:4",
+  "passage": "And there went out a champion out of the camp of the Philistines, named Goliath, of Gath, whose height was six cubits and a span."
+ },
+ {
+  "index": 75,
+  "q": "How tall was Goliath?",
+  "choices": [
+   "Four cubits and a span",
+   "Six cubits and a span",
+   "Nine cubits",
+   "Seven cubits"
+  ],
+  "ref": "1 Samuel 17:4",
+  "passage": "And there went out a champion out of the camp of the Philistines, named Goliath, of Gath, whose height was six cubits and a span."
+ },
+ {
+  "index": 76,
+  "q": "How many smooth stones did David choose out of the brook?",
+  "choices": [
+   "Three",
+   "Five",
+   "Seven",
+   "Twelve"
+  ],
+  "ref": "1 Samuel 17:40",
+  "passage": "And he took his staff in his hand, and chose him five smooth stones out of the brook, and put them in a shepherd’s bag which he had, even in a scrip; and his sling was in his hand: and he drew near to the Philistine."
+ },
+ {
+  "index": 77,
+  "q": "Which daughter of Saul did David marry?",
+  "choices": [
+   "Merab",
+   "Michal",
+   "Abigail",
+   "Ahinoam"
+  ],
+  "ref": "1 Samuel 18:27",
+  "passage": "Wherefore David arose and went, he and his men, and slew of the Philistines two hundred men; and David brought their foreskins, and they gave them in full tale to the king, that he might be the king’s son in law. And Saul gave him Michal his daughter to wife."
+ },
+ {
+  "index": 78,
+  "q": "Where was the sword of Goliath kept, wrapped in a cloth, when David asked the priest for a weapon?",
+  "choices": [
+   "Behind the ephod",
+   "Under the altar",
+   "In the ark",
+   "In the king’s house"
+  ],
+  "ref": "1 Samuel 21:9",
+  "passage": "And the priest said, The sword of Goliath the Philistine, whom thou slewest in the valley of Elah, behold, it is here wrapped in a cloth behind the ephod: if thou wilt take that, take it: for there is no other save that here. And David said, There is none like that; give it me."
+ },
+ {
+  "index": 79,
+  "q": "In which valley did David slay Goliath, according to the priest at Nob?",
+  "choices": [
+   "The valley of Elah",
+   "The valley of Hinnom",
+   "The valley of Rephaim",
+   "The valley of Sorek"
+  ],
+  "ref": "1 Samuel 21:9",
+  "passage": "And the priest said, The sword of Goliath the Philistine, whom thou slewest in the valley of Elah, behold, it is here wrapped in a cloth behind the ephod: if thou wilt take that, take it: for there is no other save that here. And David said, There is none like that; give it me."
+ },
+ {
+  "index": 80,
+  "q": "What was the name of Nabal’s wife, a woman of good understanding?",
+  "choices": [
+   "Abigail",
+   "Ahinoam",
+   "Bathsheba",
+   "Michal"
+  ],
+  "ref": "1 Samuel 25:3",
+  "passage": "Now the name of the man was Nabal; and the name of his wife Abigail: and she was a woman of good understanding, and of a beautiful countenance: but the man was churlish and evil in his doings; and he was of the house of Caleb."
+ },
+ {
+  "index": 81,
+  "q": "Nabal was of the house of which man?",
+  "choices": [
+   "Caleb",
+   "Jesse",
+   "Kish",
+   "Eli"
+  ],
+  "ref": "1 Samuel 25:3",
+  "passage": "Now the name of the man was Nabal; and the name of his wife Abigail: and she was a woman of good understanding, and of a beautiful countenance: but the man was churlish and evil in his doings; and he was of the house of Caleb."
+ },
+ {
+  "index": 82,
+  "q": "Where lived the woman with a familiar spirit whom Saul went to enquire of?",
+  "choices": [
+   "Endor",
+   "Shiloh",
+   "Gilgal",
+   "Ramah"
+  ],
+  "ref": "1 Samuel 28:7",
+  "passage": "Then said Saul unto his servants, Seek me a woman that hath a familiar spirit, that I may go to her, and enquire of her. And his servants said to him, Behold, there is a woman that hath a familiar spirit at Endor."
+ },
+ {
+  "index": 83,
+  "q": "How old was David when he began to reign?",
+  "choices": [
+   "Twenty years old",
+   "Thirty years old",
+   "Forty years old",
+   "Twenty and five years old"
+  ],
+  "ref": "2 Samuel 5:4",
+  "passage": "David was thirty years old when he began to reign, and he reigned forty years."
+ },
+ {
+  "index": 84,
+  "q": "At whose threshingfloor did Uzzah put forth his hand to the ark of God?",
+  "choices": [
+   "Nachon’s threshingfloor",
+   "Araunah’s threshingfloor",
+   "Ornan’s threshingfloor",
+   "Atad’s threshingfloor"
+  ],
+  "ref": "2 Samuel 6:6",
+  "passage": "And when they came to Nachon’s threshingfloor, Uzzah put forth his hand to the ark of God, and took hold of it; for the oxen shook it ."
+ },
+ {
+  "index": 85,
+  "q": "Mephibosheth, who came before David, was the son of whom?",
+  "choices": [
+   "Saul",
+   "Jonathan",
+   "Abner",
+   "Ish-bosheth"
+  ],
+  "ref": "2 Samuel 9:6",
+  "passage": "Now when Mephibosheth, the son of Jonathan, the son of Saul, was come unto David, he fell on his face, and did reverence. And David said, Mephibosheth. And he answered, Behold thy servant!"
+ },
+ {
+  "index": 86,
+  "q": "Who was the father of Bath-sheba?",
+  "choices": [
+   "Uriah",
+   "Eliam",
+   "Ahithophel",
+   "Nathan"
+  ],
+  "ref": "2 Samuel 11:3",
+  "passage": "And David sent and enquired after the woman. And one said, Is not this Bath-sheba, the daughter of Eliam, the wife of Uriah the Hittite?"
+ },
+ {
+  "index": 87,
+  "q": "How much did Absalom’s hair weigh when he polled his head?",
+  "choices": [
+   "Fifty shekels",
+   "Two hundred shekels",
+   "One hundred shekels",
+   "Five hundred shekels"
+  ],
+  "ref": "2 Samuel 14:26",
+  "passage": "And when he polled his head, (for it was at every year’s end that he polled it: because the hair was heavy on him, therefore he polled it:) he weighed the hair of his head at two hundred shekels after the king’s weight."
+ },
+ {
+  "index": 88,
+  "q": "On what animal was Absalom riding when his head caught in the oak?",
+  "choices": [
+   "A horse",
+   "A mule",
+   "A camel",
+   "An ass"
+  ],
+  "ref": "2 Samuel 18:9",
+  "passage": "And Absalom met the servants of David. And Absalom rode upon a mule, and the mule went under the thick boughs of a great oak, and his head caught hold of the oak, and he was taken up between the heaven and the earth; and the mule that was under him went away."
+ },
+ {
+  "index": 89,
+  "q": "Against how many men did Adino the Eznite lift up his spear, slaying them at one time?",
+  "choices": [
+   "Three hundred",
+   "Six hundred",
+   "Eight hundred",
+   "One thousand"
+  ],
+  "ref": "2 Samuel 23:8",
+  "passage": "These be the names of the mighty men whom David had: The Tachmonite that sat in the seat, chief among the captains; the same was Adino the Eznite: he lift up his spear against eight hundred, whom he slew at one time."
+ },
+ {
+  "index": 90,
+  "q": "Which priest anointed Solomon with a horn of oil from the tabernacle?",
+  "choices": [
+   "Abiathar",
+   "Zadok",
+   "Nathan",
+   "Benaiah"
+  ],
+  "ref": "1 Kings 1:39",
+  "passage": "And Zadok the priest took an horn of oil out of the tabernacle, and anointed Solomon. And they blew the trumpet; and all the people said, God save king Solomon."
+ },
+ {
+  "index": 91,
+  "q": "How many proverbs did Solomon speak?",
+  "choices": [
+   "One thousand",
+   "Three thousand",
+   "Five thousand",
+   "Seven hundred"
+  ],
+  "ref": "1 Kings 4:32",
+  "passage": "And he spake three thousand proverbs: and his songs were a thousand and five."
+ },
+ {
+  "index": 92,
+  "q": "How many were Solomon’s songs?",
+  "choices": [
+   "A thousand and five",
+   "Three thousand",
+   "One hundred and fifty",
+   "Seven hundred"
+  ],
+  "ref": "1 Kings 4:32",
+  "passage": "And he spake three thousand proverbs: and his songs were a thousand and five."
+ },
+ {
+  "index": 93,
+  "q": "In which month did Solomon begin to build the house of the LORD?",
+  "choices": [
+   "The month Zif",
+   "The month Bul",
+   "The month Nisan",
+   "The month Elul"
+  ],
+  "ref": "1 Kings 6:1",
+  "passage": "And it came to pass in the four hundred and eightieth year after the children of Israel were come out of the land of Egypt, in the fourth year of Solomon’s reign over Israel, in the month Zif, which is the second month, that he began to build the house of the LORD ."
+ },
+ {
+  "index": 95,
+  "q": "How many years was Solomon in building the house of the LORD?",
+  "choices": [
+   "Seven years",
+   "Thirteen years",
+   "Twenty years",
+   "Three years"
+  ],
+  "ref": "1 Kings 6:38",
+  "passage": "And in the eleventh year, in the month Bul, which is the eighth month, was the house finished throughout all the parts thereof, and according to all the fashion of it. So was he seven years in building it."
+ },
+ {
+  "index": 96,
+  "q": "In which month was Solomon’s temple finished?",
+  "choices": [
+   "The month Zif",
+   "The month Bul",
+   "The month Adar",
+   "The month Abib"
+  ],
+  "ref": "1 Kings 6:38",
+  "passage": "And in the eleventh year, in the month Bul, which is the eighth month, was the house finished throughout all the parts thereof, and according to all the fashion of it. So was he seven years in building it."
+ },
+ {
+  "index": 97,
+  "q": "How many wives, princesses, did Solomon have?",
+  "choices": [
+   "Three hundred",
+   "Seven hundred",
+   "One thousand",
+   "Sixty"
+  ],
+  "ref": "1 Kings 11:3",
+  "passage": "And he had seven hundred wives, princesses, and three hundred concubines: and his wives turned away his heart."
+ },
+ {
+  "index": 98,
+  "q": "What did Jeroboam make so the people would not go up to Jerusalem?",
+  "choices": [
+   "Two calves of gold",
+   "A serpent of brass",
+   "An altar of stone",
+   "A golden image of Baal"
+  ],
+  "ref": "1 Kings 12:28",
+  "passage": "Whereupon the king took counsel, and made two calves of gold, and said unto them, It is too much for you to go up to Jerusalem: behold thy gods, O Israel, which brought thee up out of the land of Egypt."
+ },
+ {
+  "index": 99,
+  "q": "Jezebel was the daughter of which king?",
+  "choices": [
+   "Hiram king of Tyre",
+   "Ethbaal king of the Zidonians",
+   "Ben-hadad king of Syria",
+   "Mesha king of Moab"
+  ],
+  "ref": "1 Kings 16:31",
+  "passage": "And it came to pass, as if it had been a light thing for him to walk in the sins of Jeroboam the son of Nebat, that he took to wife Jezebel the daughter of Ethbaal king of the Zidonians, and went and served Baal, and worshipped him."
+ },
+ {
+  "index": 100,
+  "q": "Which birds brought Elijah bread and flesh by the brook?",
+  "choices": [
+   "Doves",
+   "Ravens",
+   "Eagles",
+   "Sparrows"
+  ],
+  "ref": "1 Kings 17:6",
+  "passage": "And the ravens brought him bread and flesh in the morning, and bread and flesh in the evening; and he drank of the brook."
+ },
+ {
+  "index": 102,
+  "q": "To which mountain did Elijah go in the strength of the angel’s meat for forty days?",
+  "choices": [
+   "Carmel",
+   "Horeb",
+   "Nebo",
+   "Gilboa"
+  ],
+  "ref": "1 Kings 19:8",
+  "passage": "And he arose, and did eat and drink, and went in the strength of that meat forty days and forty nights unto Horeb the mount of God."
+ },
+ {
+  "index": 103,
+  "q": "How many yoke of oxen was Elisha plowing with when Elijah called him?",
+  "choices": [
+   "Seven",
+   "Ten",
+   "Twelve",
+   "Two"
+  ],
+  "ref": "1 Kings 19:19",
+  "passage": "So he departed thence, and found Elisha the son of Shaphat, who was plowing with twelve yoke of oxen before him, and he with the twelfth: and Elijah passed by him, and cast his mantle upon him."
+ },
+ {
+  "index": 104,
+  "q": "Who was Elisha’s father?",
+  "choices": [
+   "Shaphat",
+   "Jehu",
+   "Nimshi",
+   "Amoz"
+  ],
+  "ref": "1 Kings 19:19",
+  "passage": "So he departed thence, and found Elisha the son of Shaphat, who was plowing with twelve yoke of oxen before him, and he with the twelfth: and Elijah passed by him, and cast his mantle upon him."
+ },
+ {
+  "index": 105,
+  "q": "Why did Ahab want Naboth’s vineyard?",
+  "choices": [
+   "For a garden of herbs",
+   "To build a palace",
+   "To plant olives",
+   "To make a threshingfloor"
+  ],
+  "ref": "1 Kings 21:2",
+  "passage": "And Ahab spake unto Naboth, saying, Give me thy vineyard, that I may have it for a garden of herbs, because it is near unto my house: and I will give thee for it a better vineyard than it; or , if it seem good to thee, I will give thee the worth of it in money."
+ },
+ {
+  "index": 106,
+  "q": "Where was the king of Israel struck by the arrow drawn “at a venture”?",
+  "choices": [
+   "In the forehead",
+   "Between the joints of the harness",
+   "In the thigh",
+   "Through the heart"
+  ],
+  "ref": "1 Kings 22:34",
+  "passage": "And a certain man drew a bow at a venture, and smote the king of Israel between the joints of the harness: wherefore he said unto the driver of his chariot, Turn thine hand, and carry me out of the host; for I am wounded."
+ },
+ {
+  "index": 107,
+  "q": "How did Elijah go up into heaven?",
+  "choices": [
+   "By a whirlwind",
+   "In a cloud",
+   "On a ladder",
+   "In a pillar of fire"
+  ],
+  "ref": "2 Kings 2:11",
+  "passage": "And it came to pass, as they still went on, and talked, that, behold, there appeared a chariot of fire, and horses of fire, and parted them both asunder; and Elijah went up by a whirlwind into heaven."
+ },
+ {
+  "index": 108,
+  "q": "What did the children of Beth-el say to mock Elisha?",
+  "choices": [
+   "Go up, thou bald head",
+   "Thou man of God, come down",
+   "Where is the God of Elijah",
+   "Thou troubler of Israel"
+  ],
+  "ref": "2 Kings 2:23",
+  "passage": "And he went up from thence unto Beth-el: and as he was going up by the way, there came forth little children out of the city, and mocked him, and said unto him, Go up, thou bald head; go up, thou bald head."
+ },
+ {
+  "index": 109,
+  "q": "How many times did the Shunammite’s son sneeze before he opened his eyes?",
+  "choices": [
+   "Three times",
+   "Seven times",
+   "Once",
+   "Twelve times"
+  ],
+  "ref": "2 Kings 4:35",
+  "passage": "Then he returned, and walked in the house to and fro; and went up, and stretched himself upon him: and the child sneezed seven times, and the child opened his eyes."
+ },
+ {
+  "index": 110,
+  "q": "How many times did Naaman dip himself in Jordan?",
+  "choices": [
+   "Three times",
+   "Five times",
+   "Seven times",
+   "Ten times"
+  ],
+  "ref": "2 Kings 5:14",
+  "passage": "Then went he down, and dipped himself seven times in Jordan, according to the saying of the man of God: and his flesh came again like unto the flesh of a little child, and he was clean."
+ },
+ {
+  "index": 111,
+  "q": "What did Elisha cast into the water to make the axe head swim?",
+  "choices": [
+   "Salt",
+   "A stick",
+   "His mantle",
+   "Meal"
+  ],
+  "ref": "2 Kings 6:6",
+  "passage": "And the man of God said, Where fell it? And he shewed him the place. And he cut down a stick, and cast it in thither; and the iron did swim."
+ },
+ {
+  "index": 112,
+  "q": "How old was Jehoash when he began to reign?",
+  "choices": [
+   "Seven years old",
+   "Eight years old",
+   "Twelve years old",
+   "Sixteen years old"
+  ],
+  "ref": "2 Kings 11:21",
+  "passage": "Seven years old was Jehoash when he began to reign."
+ },
+ {
+  "index": 113,
+  "q": "What did Hezekiah call the brasen serpent of Moses when he broke it in pieces?",
+  "choices": [
+   "Nehushtan",
+   "Chemosh",
+   "Ashtaroth",
+   "Molech"
+  ],
+  "ref": "2 Kings 18:4",
+  "passage": "He removed the high places, and brake the images, and cut down the groves, and brake in pieces the brasen serpent that Moses had made: for unto those days the children of Israel did burn incense to it: and he called it Nehushtan."
+ },
+ {
+  "index": 114,
+  "q": "How many years did the LORD add to Hezekiah’s days?",
+  "choices": [
+   "Ten years",
+   "Twelve years",
+   "Fifteen years",
+   "Twenty years"
+  ],
+  "ref": "2 Kings 20:6",
+  "passage": "And I will add unto thy days fifteen years; and I will deliver thee and this city out of the hand of the king of Assyria; and I will defend this city for mine own sake, and for my servant David’s sake."
+ },
+ {
+  "index": 115,
+  "q": "Which high priest found the book of the law in the house of the LORD?",
+  "choices": [
+   "Hilkiah",
+   "Zadok",
+   "Jehoiada",
+   "Azariah"
+  ],
+  "ref": "2 Kings 22:8",
+  "passage": "And Hilkiah the high priest said unto Shaphan the scribe, I have found the book of the law in the house of the LORD . And Hilkiah gave the book to Shaphan, and he read it."
+ },
+ {
+  "index": 117,
+  "q": "Who went up first against the Jebusites and so became chief and captain?",
+  "choices": [
+   "Abner",
+   "Joab the son of Zeruiah",
+   "Abishai",
+   "Benaiah"
+  ],
+  "ref": "1 Chronicles 11:6",
+  "passage": "And David said, Whosoever smiteth the Jebusites first shall be chief and captain. So Joab the son of Zeruiah went first up, and was chief."
+ },
+ {
+  "index": 118,
+  "q": "How often did the ships of Tarshish come to king Solomon?",
+  "choices": [
+   "Every year",
+   "Every three years once",
+   "Every seven years",
+   "Twice a year"
+  ],
+  "ref": "2 Chronicles 9:21",
+  "passage": "For the king’s ships went to Tarshish with the servants of Huram: every three years once came the ships of Tarshish bringing gold, and silver, ivory, and apes, and peacocks."
+ },
+ {
+  "index": 119,
+  "q": "Which king was a leper unto the day of his death?",
+  "choices": [
+   "Uzziah",
+   "Jotham",
+   "Ahaz",
+   "Asa"
+  ],
+  "ref": "2 Chronicles 26:21",
+  "passage": "And Uzziah the king was a leper unto the day of his death, and dwelt in a several house, being a leper; for he was cut off from the house of the LORD : and Jotham his son was over the king’s house, judging the people of the land."
+ },
+ {
+  "index": 121,
+  "q": "How many years did Josiah reign in Jerusalem?",
+  "choices": [
+   "Twenty and nine years",
+   "One and thirty years",
+   "Forty years",
+   "Fifty and five years"
+  ],
+  "ref": "2 Chronicles 34:1",
+  "passage": "Josiah was eight years old when he began to reign, and he reigned in Jerusalem one and thirty years."
+ },
+ {
+  "index": 122,
+  "q": "In which month was Nehemiah the cupbearer before king Artaxerxes when he was sad?",
+  "choices": [
+   "The month Nisan",
+   "The month Chisleu",
+   "The month Elul",
+   "The month Adar"
+  ],
+  "ref": "Nehemiah 2:1",
+  "passage": "And it came to pass in the month Nisan, in the twentieth year of Artaxerxes the king, that wine was before him: and I took up the wine, and gave it unto the king. Now I had not been beforetime sad in his presence."
+ },
+ {
+  "index": 123,
+  "q": "In how many days was the wall of Jerusalem finished under Nehemiah?",
+  "choices": [
+   "Forty days",
+   "Fifty and two days",
+   "Seventy days",
+   "Thirty days"
+  ],
+  "ref": "Nehemiah 6:15",
+  "passage": "So the wall was finished in the twenty and fifth day of the month Elul, in fifty and two days."
+ },
+ {
+  "index": 124,
+  "q": "Over how many provinces did Ahasuerus reign?",
+  "choices": [
+   "An hundred and twenty",
+   "An hundred and seven and twenty",
+   "Seventy",
+   "Ten and two"
+  ],
+  "ref": "Esther 1:1",
+  "passage": "Now it came to pass in the days of Ahasuerus, (this is Ahasuerus which reigned, from India even unto Ethiopia, over an hundred and seven and twenty provinces:)"
+ },
+ {
+  "index": 125,
+  "q": "What was Esther’s other name?",
+  "choices": [
+   "Hadassah",
+   "Vashti",
+   "Zeresh",
+   "Abihail"
+  ],
+  "ref": "Esther 2:7",
+  "passage": "And he brought up Hadassah, that is , Esther, his uncle’s daughter: for she had neither father nor mother, and the maid was fair and beautiful; whom Mordecai, when her father and mother were dead, took for his own daughter."
+ },
+ {
+  "index": 126,
+  "q": "Haman was the son of whom?",
+  "choices": [
+   "Hammedatha",
+   "Mordecai",
+   "Agag",
+   "Abihail"
+  ],
+  "ref": "Esther 3:1",
+  "passage": "After these things did king Ahasuerus promote Haman the son of Hammedatha the Agagite, and advanced him, and set his seat above all the princes that were with him."
+ },
+ {
+  "index": 127,
+  "q": "After what were the days of Purim named?",
+  "choices": [
+   "Pur",
+   "Adar",
+   "Pul",
+   "Purah"
+  ],
+  "ref": "Esther 9:26",
+  "passage": "Wherefore they called these days Purim after the name of Pur. Therefore for all the words of this letter, and of that which they had seen concerning this matter, and which had come unto them,"
+ },
+ {
+  "index": 128,
+  "q": "How many camels did Job have before his trials?",
+  "choices": [
+   "Seven thousand",
+   "Three thousand",
+   "Five hundred",
+   "One thousand"
+  ],
+  "ref": "Job 1:3",
+  "passage": "His substance also was seven thousand sheep, and three thousand camels, and five hundred yoke of oxen, and five hundred she asses, and a very great household; so that this man was the greatest of all the men of the east."
+ },
+ {
+  "index": 129,
+  "q": "How many sheep did Job have before his trials?",
+  "choices": [
+   "Seven thousand",
+   "Three thousand",
+   "Ten thousand",
+   "Five thousand"
+  ],
+  "ref": "Job 1:3",
+  "passage": "His substance also was seven thousand sheep, and three thousand camels, and five hundred yoke of oxen, and five hundred she asses, and a very great household; so that this man was the greatest of all the men of the east."
+ },
+ {
+  "index": 130,
+  "q": "Bildad, one of Job’s three friends, was called what?",
+  "choices": [
+   "The Temanite",
+   "The Shuhite",
+   "The Naamathite",
+   "The Buzite"
+  ],
+  "ref": "Job 2:11",
+  "passage": "Now when Job’s three friends heard of all this evil that was come upon him, they came every one from his own place; Eliphaz the Temanite, and Bildad the Shuhite, and Zophar the Naamathite: for they had made an appointment together to come to mourn with him and to comfort him."
+ },
+ {
+  "index": 131,
+  "q": "Which of Job’s friends was the Naamathite?",
+  "choices": [
+   "Eliphaz",
+   "Bildad",
+   "Zophar",
+   "Elihu"
+  ],
+  "ref": "Job 2:11",
+  "passage": "Now when Job’s three friends heard of all this evil that was come upon him, they came every one from his own place; Eliphaz the Temanite, and Bildad the Shuhite, and Zophar the Naamathite: for they had made an appointment together to come to mourn with him and to comfort him."
+ },
+ {
+  "index": 132,
+  "q": "How many years did Job live after his trials?",
+  "choices": [
+   "An hundred and forty years",
+   "Seventy years",
+   "An hundred and twenty years",
+   "Two hundred years"
+  ],
+  "ref": "Job 42:16",
+  "passage": "After this lived Job an hundred and forty years, and saw his sons, and his sons’ sons, even four generations."
+ },
+ {
+  "index": 134,
+  "q": "What name was given to Mishael in Babylon?",
+  "choices": [
+   "Shadrach",
+   "Meshach",
+   "Abed-nego",
+   "Belteshazzar"
+  ],
+  "ref": "Daniel 1:7",
+  "passage": "Unto whom the prince of the eunuchs gave names: for he gave unto Daniel the name of Belteshazzar; and to Hananiah, of Shadrach; and to Mishael, of Meshach; and to Azariah, of Abed-nego."
+ },
+ {
+  "index": 135,
+  "q": "How much hotter did Nebuchadnezzar command the furnace to be heated?",
+  "choices": [
+   "Three times",
+   "Seven times",
+   "Ten times",
+   "Twice"
+  ],
+  "ref": "Daniel 3:19",
+  "passage": "Then was Nebuchadnezzar full of fury, and the form of his visage was changed against Shadrach, Meshach, and Abed-nego: therefore he spake, and commanded that they should heat the furnace one seven times more than it was wont to be heated."
+ },
+ {
+  "index": 137,
+  "q": "Which angel was told to make Daniel understand the vision by the banks of Ulai?",
+  "choices": [
+   "Michael",
+   "Gabriel",
+   "Raphael",
+   "Uriel"
+  ],
+  "ref": "Daniel 8:16",
+  "passage": "And I heard a man’s voice between the banks of Ulai, which called, and said, Gabriel, make this man to understand the vision."
+ },
+ {
+  "index": 138,
+  "q": "To which city did Jonah go down to find a ship to Tarshish?",
+  "choices": [
+   "Tyre",
+   "Joppa",
+   "Sidon",
+   "Caesarea"
+  ],
+  "ref": "Jonah 1:3",
+  "passage": "But Jonah rose up to flee unto Tarshish from the presence of the LORD , and went down to Joppa; and he found a ship going to Tarshish: so he paid the fare thereof, and went down into it, to go with them unto Tarshish from the presence of the LORD ."
+ },
+ {
+  "index": 139,
+  "q": "How long did Jonah say Nineveh had before it would be overthrown?",
+  "choices": [
+   "Seven days",
+   "Forty days",
+   "Three days",
+   "Seventy days"
+  ],
+  "ref": "Jonah 3:4",
+  "passage": "And Jonah began to enter into the city a day’s journey, and he cried, and said, Yet forty days, and Nineveh shall be overthrown."
+ },
+ {
+  "index": 140,
+  "q": "What did the LORD prepare to come up over Jonah to shade his head?",
+  "choices": [
+   "A vine",
+   "A gourd",
+   "A fig tree",
+   "A booth"
+  ],
+  "ref": "Jonah 4:6",
+  "passage": "And the LORD God prepared a gourd, and made it to come up over Jonah, that it might be a shadow over his head, to deliver him from his grief. So Jonah was exceeding glad of the gourd."
+ },
+ {
+  "index": 141,
+  "q": "Whom did Hosea take as his wife?",
+  "choices": [
+   "Gomer the daughter of Diblaim",
+   "Lo-ruhamah",
+   "Rahab",
+   "Huldah"
+  ],
+  "ref": "Hosea 1:3",
+  "passage": "So he went and took Gomer the daughter of Diblaim; which conceived, and bare him a son."
+ },
+ {
+  "index": 142,
+  "q": "What was Amos before the LORD called him, besides a herdman?",
+  "choices": [
+   "A gatherer of sycomore fruit",
+   "A potter",
+   "A fisherman",
+   "A priest’s son"
+  ],
+  "ref": "Amos 7:14",
+  "passage": "Then answered Amos, and said to Amaziah, I was no prophet, neither was I a prophet’s son; but I was an herdman, and a gatherer of sycomore fruit:"
+ },
+ {
+  "index": 143,
+  "q": "For how many pieces of silver was the shepherd’s price weighed in Zechariah?",
+  "choices": [
+   "Twenty",
+   "Thirty",
+   "Fifty",
+   "One hundred"
+  ],
+  "ref": "Zechariah 11:12",
+  "passage": "And I said unto them, If ye think good, give me my price; and if not, forbear. So they weighed for my price thirty pieces of silver."
+ },
+ {
+  "index": 144,
+  "q": "Which prophet did Malachi say God would send before the great and dreadful day of the LORD?",
+  "choices": [
+   "Moses",
+   "Elijah",
+   "Isaiah",
+   "Enoch"
+  ],
+  "ref": "Malachi 4:5",
+  "passage": "Behold, I will send you Elijah the prophet before the coming of the great and dreadful day of the LORD :"
+ },
+ {
+  "index": 145,
+  "q": "What did the seraphim bring to touch Isaiah’s lips?",
+  "choices": [
+   "A live coal",
+   "A burning censer",
+   "Oil",
+   "A cup of water"
+  ],
+  "ref": "Isaiah 6:6",
+  "passage": "Then flew one of the seraphims unto me, having a live coal in his hand, which he had taken with the tongs from off the altar:"
+ },
+ {
+  "index": 146,
+  "q": "On whose sun dial did the shadow go back ten degrees as a sign to Hezekiah?",
+  "choices": [
+   "Ahaz",
+   "Hezekiah",
+   "Solomon",
+   "Uzziah"
+  ],
+  "ref": "Isaiah 38:8",
+  "passage": "Behold, I will bring again the shadow of the degrees, which is gone down in the sun dial of Ahaz, ten degrees backward. So the sun returned ten degrees, by which degrees it was gone down."
+ },
+ {
+  "index": 148,
+  "q": "With what did the king cut Jeremiah’s roll before throwing it into the fire?",
+  "choices": [
+   "A sword",
+   "The penknife",
+   "A razor",
+   "Scissors"
+  ],
+  "ref": "Jeremiah 36:23",
+  "passage": "And it came to pass, that when Jehudi had read three or four leaves, he cut it with the penknife, and cast it into the fire that was on the hearth, until all the roll was consumed in the fire that was on the hearth."
+ },
+ {
+  "index": 149,
+  "q": "Into whose dungeon was Jeremiah let down with cords?",
+  "choices": [
+   "The dungeon of Malchiah",
+   "The dungeon of Jonathan",
+   "The dungeon of Pashur",
+   "The dungeon of Baruch"
+  ],
+  "ref": "Jeremiah 38:6",
+  "passage": "Then took they Jeremiah, and cast him into the dungeon of Malchiah the son of Hammelech, that was in the court of the prison: and they let down Jeremiah with cords. And in the dungeon there was no water, but mire: so Jeremiah sunk in the mire."
+ },
+ {
+  "index": 150,
+  "q": "In Jeremiah’s dungeon there was no water. What was there instead?",
+  "choices": [
+   "Mire",
+   "Sand",
+   "Stones",
+   "Bones"
+  ],
+  "ref": "Jeremiah 38:6",
+  "passage": "Then took they Jeremiah, and cast him into the dungeon of Malchiah the son of Hammelech, that was in the court of the prison: and they let down Jeremiah with cords. And in the dungeon there was no water, but mire: so Jeremiah sunk in the mire."
+ },
+ {
+  "index": 151,
+  "q": "What did John the Baptist eat in the wilderness?",
+  "choices": [
+   "Bread and dates",
+   "Locusts and wild honey",
+   "Manna and quails",
+   "Figs and fish"
+  ],
+  "ref": "Matthew 3:4",
+  "passage": "And the same John had his raiment of camel’s hair, and a leathern girdle about his loins; and his meat was locusts and wild honey."
+ },
+ {
+  "index": 152,
+  "q": "Of what was John the Baptist’s raiment made?",
+  "choices": [
+   "Camel’s hair",
+   "Sackcloth",
+   "Fine linen",
+   "Goats’ skins"
+  ],
+  "ref": "Matthew 3:4",
+  "passage": "And the same John had his raiment of camel’s hair, and a leathern girdle about his loins; and his meat was locusts and wild honey."
+ },
+ {
+  "index": 153,
+  "q": "Where was Matthew sitting when Jesus said to him, “Follow me”?",
+  "choices": [
+   "At the receipt of custom",
+   "By the sea of Galilee",
+   "Under a fig tree",
+   "In the synagogue"
+  ],
+  "ref": "Matthew 9:9",
+  "passage": "And as Jesus passed forth from thence, he saw a man, named Matthew, sitting at the receipt of custom: and he saith unto him, Follow me. And he arose, and followed him."
+ },
+ {
+  "index": 154,
+  "q": "How many men ate when Jesus fed the multitude with seven loaves, beside women and children?",
+  "choices": [
+   "Three thousand",
+   "Four thousand",
+   "Five thousand",
+   "Seven thousand"
+  ],
+  "ref": "Matthew 15:38",
+  "passage": "And they that did eat were four thousand men, beside women and children."
+ },
+ {
+  "index": 155,
+  "q": "After how many days did Jesus take Peter, James and John up into an high mountain?",
+  "choices": [
+   "Three days",
+   "Six days",
+   "Seven days",
+   "Forty days"
+  ],
+  "ref": "Matthew 17:1",
+  "passage": "And after six days Jesus taketh Peter, James, and John his brother, and bringeth them up into an high mountain apart,"
+ },
+ {
+  "index": 156,
+  "q": "What did the chief priests buy with Judas’ thirty pieces of silver?",
+  "choices": [
+   "The potter’s field",
+   "A tomb in a garden",
+   "A field of blood in Bethany",
+   "Sacrifices for the temple"
+  ],
+  "ref": "Matthew 27:7",
+  "passage": "And they took counsel, and bought with them the potter’s field, to bury strangers in."
+ },
+ {
+  "index": 157,
+  "q": "Simon, who was compelled to bear Jesus’ cross, was a man of which place?",
+  "choices": [
+   "Cyrene",
+   "Cyprus",
+   "Bethany",
+   "Arimathæa"
+  ],
+  "ref": "Matthew 27:32",
+  "passage": "And as they came out, they found a man of Cyrene, Simon by name: him they compelled to bear his cross."
+ },
+ {
+  "index": 158,
+  "q": "Joseph, the rich man who asked for Jesus’ body, was from which place?",
+  "choices": [
+   "Arimathæa",
+   "Cyrene",
+   "Bethsaida",
+   "Emmaus"
+  ],
+  "ref": "Matthew 27:57",
+  "passage": "When the even was come, there came a rich man of Arimathæa, named Joseph, who also himself was Jesus’ disciple:"
+ },
+ {
+  "index": 159,
+  "q": "What name did the man possessed with unclean spirits give in the country of the Gadarenes?",
+  "choices": [
+   "Beelzebub",
+   "Legion",
+   "Abaddon",
+   "Belial"
+  ],
+  "ref": "Mark 5:9",
+  "passage": "And he asked him, What is thy name? And he answered, saying, My name is Legion: for we are many."
+ },
+ {
+  "index": 160,
+  "q": "About how many swine ran into the sea when the unclean spirits entered them?",
+  "choices": [
+   "Two thousand",
+   "Five hundred",
+   "One thousand",
+   "Four thousand"
+  ],
+  "ref": "Mark 5:13",
+  "passage": "And forthwith Jesus gave them leave. And the unclean spirits went out, and entered into the swine: and the herd ran violently down a steep place into the sea, (they were about two thousand;) and were choked in the sea."
+ },
+ {
+  "index": 161,
+  "q": "Blind Bartimæus was the son of whom?",
+  "choices": [
+   "Timæus",
+   "Zebedee",
+   "Alphæus",
+   "Jonas"
+  ],
+  "ref": "Mark 10:46",
+  "passage": "And they came to Jericho: and as he went out of Jericho with his disciples and a great number of people, blind Bartimæus, the son of Timæus, sat by the highway side begging."
+ },
+ {
+  "index": 162,
+  "q": "Which two sons of Simon the Cyrenian are named in Mark?",
+  "choices": [
+   "James and John",
+   "Alexander and Rufus",
+   "Andrew and Philip",
+   "Jason and Sosipater"
+  ],
+  "ref": "Mark 15:21",
+  "passage": "And they compel one Simon a Cyrenian, who passed by, coming out of the country, the father of Alexander and Rufus, to bear his cross."
+ },
+ {
+  "index": 163,
+  "q": "Zacharias the priest was of which course?",
+  "choices": [
+   "The course of Abia",
+   "The course of Jedaiah",
+   "The course of Gershon",
+   "The course of Kohath"
+  ],
+  "ref": "Luke 1:5",
+  "passage": "There was in the days of Herod, the king of Judæa, a certain priest named Zacharias, of the course of Abia: and his wife was of the daughters of Aaron, and her name was Elisabeth."
+ },
+ {
+  "index": 164,
+  "q": "In which month of Elisabeth’s pregnancy was the angel Gabriel sent to Nazareth?",
+  "choices": [
+   "The third month",
+   "The sixth month",
+   "The ninth month",
+   "The first month"
+  ],
+  "ref": "Luke 1:26",
+  "passage": "And in the sixth month the angel Gabriel was sent from God unto a city of Galilee, named Nazareth,"
+ },
+ {
+  "index": 165,
+  "q": "Anna the prophetess was of which tribe?",
+  "choices": [
+   "Judah",
+   "Levi",
+   "Aser",
+   "Benjamin"
+  ],
+  "ref": "Luke 2:36",
+  "passage": "And there was one Anna, a prophetess, the daughter of Phanuel, of the tribe of Aser: she was of a great age, and had lived with an husband seven years from her virginity;"
+ },
+ {
+  "index": 166,
+  "q": "Who was the father of Anna the prophetess?",
+  "choices": [
+   "Phanuel",
+   "Simeon",
+   "Zacharias",
+   "Heli"
+  ],
+  "ref": "Luke 2:36",
+  "passage": "And there was one Anna, a prophetess, the daughter of Phanuel, of the tribe of Aser: she was of a great age, and had lived with an husband seven years from her virginity;"
+ },
+ {
+  "index": 167,
+  "q": "How long had Anna the prophetess lived with an husband from her virginity?",
+  "choices": [
+   "Seven years",
+   "Twelve years",
+   "Forty years",
+   "Three years"
+  ],
+  "ref": "Luke 2:36",
+  "passage": "And there was one Anna, a prophetess, the daughter of Phanuel, of the tribe of Aser: she was of a great age, and had lived with an husband seven years from her virginity;"
+ },
+ {
+  "index": 168,
+  "q": "How old was Jesus when he went up to Jerusalem and stayed behind in the temple?",
+  "choices": [
+   "Eight years old",
+   "Ten years old",
+   "Twelve years old",
+   "Thirteen years old"
+  ],
+  "ref": "Luke 2:42",
+  "passage": "And when he was twelve years old, they went up to Jerusalem after the custom of the feast."
+ },
+ {
+  "index": 169,
+  "q": "Joanna, who ministered to Jesus, was the wife of whom?",
+  "choices": [
+   "Chuza Herod’s steward",
+   "Cleopas",
+   "Alphæus",
+   "Zebedee"
+  ],
+  "ref": "Luke 8:3",
+  "passage": "And Joanna the wife of Chuza Herod’s steward, and Susanna, and many others, which ministered unto him of their substance."
+ },
+ {
+  "index": 170,
+  "q": "How many lepers met Jesus as he entered a certain village?",
+  "choices": [
+   "One",
+   "Seven",
+   "Ten",
+   "Twelve"
+  ],
+  "ref": "Luke 17:12",
+  "passage": "And as he entered into a certain village, there met him ten men that were lepers, which stood afar off:"
+ },
+ {
+  "index": 171,
+  "q": "What kind of tree did Zacchæus climb to see Jesus?",
+  "choices": [
+   "A fig tree",
+   "A sycomore tree",
+   "An olive tree",
+   "A palm tree"
+  ],
+  "ref": "Luke 19:4",
+  "passage": "And he ran before, and climbed up into a sycomore tree to see him: for he was to pass that way ."
+ },
+ {
+  "index": 172,
+  "q": "How far was Emmaus from Jerusalem?",
+  "choices": [
+   "About threescore furlongs",
+   "About fifteen furlongs",
+   "A sabbath day’s journey",
+   "About a hundred furlongs"
+  ],
+  "ref": "Luke 24:13",
+  "passage": "And, behold, two of them went that same day to a village called Emmaus, which was from Jerusalem about threescore furlongs."
+ },
+ {
+  "index": 173,
+  "q": "Which city was the home of Philip, Andrew and Peter?",
+  "choices": [
+   "Capernaum",
+   "Bethsaida",
+   "Nazareth",
+   "Chorazin"
+  ],
+  "ref": "John 1:44",
+  "passage": "Now Philip was of Bethsaida, the city of Andrew and Peter."
+ },
+ {
+  "index": 174,
+  "q": "How many waterpots of stone were set at the wedding in Cana?",
+  "choices": [
+   "Four",
+   "Six",
+   "Seven",
+   "Twelve"
+  ],
+  "ref": "John 2:6",
+  "passage": "And there were set there six waterpots of stone, after the manner of the purifying of the Jews, containing two or three firkins apiece."
+ },
+ {
+  "index": 175,
+  "q": "Near which city of Samaria was Jacob’s well, where Jesus met the woman?",
+  "choices": [
+   "Sychar",
+   "Samaria",
+   "Shechem",
+   "Sebaste"
+  ],
+  "ref": "John 4:5",
+  "passage": "Then cometh he to a city of Samaria, which is called Sychar, near to the parcel of ground that Jacob gave to his son Joseph."
+ },
+ {
+  "index": 176,
+  "q": "How many porches did the pool of Bethesda have?",
+  "choices": [
+   "Three",
+   "Five",
+   "Seven",
+   "Twelve"
+  ],
+  "ref": "John 5:2",
+  "passage": "Now there is at Jerusalem by the sheep market a pool, which is called in the Hebrew tongue Bethesda, having five porches."
+ },
+ {
+  "index": 177,
+  "q": "How long had the man at the pool of Bethesda had his infirmity?",
+  "choices": [
+   "Twelve years",
+   "Eighteen years",
+   "Thirty and eight years",
+   "Forty years"
+  ],
+  "ref": "John 5:5",
+  "passage": "And a certain man was there, which had an infirmity thirty and eight years."
+ },
+ {
+  "index": 178,
+  "q": "What kind of loaves did the lad have when Jesus fed the five thousand?",
+  "choices": [
+   "Wheaten loaves",
+   "Barley loaves",
+   "Unleavened loaves",
+   "Shewbread"
+  ],
+  "ref": "John 6:9",
+  "passage": "There is a lad here, which hath five barley loaves, and two small fishes: but what are they among so many?"
+ },
+ {
+  "index": 179,
+  "q": "In which pool did Jesus tell the blind man to wash?",
+  "choices": [
+   "Bethesda",
+   "Siloam",
+   "Gihon",
+   "Solomon’s pool"
+  ],
+  "ref": "John 9:7",
+  "passage": "And said unto him, Go, wash in the pool of Siloam, (which is by interpretation, Sent.) He went his way therefore, and washed, and came seeing."
+ },
+ {
+  "index": 180,
+  "q": "What does “Siloam” mean, according to John?",
+  "choices": [
+   "Sent",
+   "Peace",
+   "House of mercy",
+   "Healing"
+  ],
+  "ref": "John 9:7",
+  "passage": "And said unto him, Go, wash in the pool of Siloam, (which is by interpretation, Sent.) He went his way therefore, and washed, and came seeing."
+ },
+ {
+  "index": 181,
+  "q": "How long had Lazarus been dead when Jesus said, “Take ye away the stone”?",
+  "choices": [
+   "Two days",
+   "Three days",
+   "Four days",
+   "Seven days"
+  ],
+  "ref": "John 11:39",
+  "passage": "Jesus said, Take ye away the stone. Martha, the sister of him that was dead, saith unto him, Lord, by this time he stinketh: for he hath been dead four days."
+ },
+ {
+  "index": 182,
+  "q": "With what ointment did Mary anoint the feet of Jesus?",
+  "choices": [
+   "Spikenard",
+   "Myrrh",
+   "Frankincense",
+   "Oil of olives"
+  ],
+  "ref": "John 12:3",
+  "passage": "Then took Mary a pound of ointment of spikenard, very costly, and anointed the feet of Jesus, and wiped his feet with her hair: and the house was filled with the odour of the ointment."
+ },
+ {
+  "index": 183,
+  "q": "For how much did Judas say Mary’s ointment could have been sold?",
+  "choices": [
+   "Thirty pieces of silver",
+   "Three hundred pence",
+   "Two hundred pence",
+   "One hundred pence"
+  ],
+  "ref": "John 12:5",
+  "passage": "Why was not this ointment sold for three hundred pence, and given to the poor?"
+ },
+ {
+  "index": 185,
+  "q": "Which ear of the high priest’s servant did Peter cut off?",
+  "choices": [
+   "His left ear",
+   "His right ear",
+   "Both ears",
+   "The tip of his ear"
+  ],
+  "ref": "John 18:10",
+  "passage": "Then Simon Peter having a sword drew it, and smote the high priest’s servant, and cut off his right ear. The servant’s name was Malchus."
+ },
+ {
+  "index": 186,
+  "q": "About how much myrrh and aloes did Nicodemus bring for Jesus’ burial?",
+  "choices": [
+   "About an hundred pound weight",
+   "About ten pound weight",
+   "About fifty pound weight",
+   "About a pound"
+  ],
+  "ref": "John 19:39",
+  "passage": "And there came also Nicodemus, which at the first came to Jesus by night, and brought a mixture of myrrh and aloes, about an hundred pound weight ."
+ },
+ {
+  "index": 187,
+  "q": "How many great fishes were in the net Peter drew to land after the resurrection?",
+  "choices": [
+   "An hundred and fifty and three",
+   "An hundred and forty and four",
+   "Seventy and seven",
+   "Two hundred"
+  ],
+  "ref": "John 21:11",
+  "passage": "Simon Peter went up, and drew the net to land full of great fishes, an hundred and fifty and three: and for all there were so many, yet was not the net broken."
+ },
+ {
+  "index": 188,
+  "q": "Who was chosen by lot to be numbered with the eleven apostles?",
+  "choices": [
+   "Barsabas",
+   "Matthias",
+   "Barnabas",
+   "Stephen"
+  ],
+  "ref": "Acts 1:26",
+  "passage": "And they gave forth their lots; and the lot fell upon Matthias; and he was numbered with the eleven apostles."
+ },
+ {
+  "index": 189,
+  "q": "What was the surname of Joseph called Barsabas?",
+  "choices": [
+   "Justus",
+   "Niger",
+   "Mark",
+   "Silas"
+  ],
+  "ref": "Acts 1:23",
+  "passage": "And they appointed two, Joseph called Barsabas, who was surnamed Justus, and Matthias."
+ },
+ {
+  "index": 191,
+  "q": "Who was the wife of Ananias, who sold a possession and kept back part of the price?",
+  "choices": [
+   "Sapphira",
+   "Priscilla",
+   "Drusilla",
+   "Bernice"
+  ],
+  "ref": "Acts 5:1",
+  "passage": "But a certain man named Ananias, with Sapphira his wife, sold a possession,"
+ },
+ {
+  "index": 192,
+  "q": "Nicolas, one of the seven chosen to serve, was a proselyte of which city?",
+  "choices": [
+   "Antioch",
+   "Tarsus",
+   "Rome",
+   "Alexandria"
+  ],
+  "ref": "Acts 6:5",
+  "passage": "And the saying pleased the whole multitude: and they chose Stephen, a man full of faith and of the Holy Ghost, and Philip, and Prochorus, and Nicanor, and Timon, and Parmenas, and Nicolas a proselyte of Antioch:"
+ },
+ {
+  "index": 193,
+  "q": "The Ethiopian eunuch served under which queen?",
+  "choices": [
+   "Candace",
+   "Sheba",
+   "Vashti",
+   "Jezebel"
+  ],
+  "ref": "Acts 8:27",
+  "passage": "And he arose and went: and, behold, a man of Ethiopia, an eunuch of great authority under Candace queen of the Ethiopians, who had the charge of all her treasure, and had come to Jerusalem for to worship,"
+ },
+ {
+  "index": 195,
+  "q": "In whose house in Damascus was Saul of Tarsus praying?",
+  "choices": [
+   "The house of Judas",
+   "The house of Ananias",
+   "The house of Simon",
+   "The house of Mnason"
+  ],
+  "ref": "Acts 9:11",
+  "passage": "And the Lord said unto him, Arise, and go into the street which is called Straight, and enquire in the house of Judas for one called Saul, of Tarsus: for, behold, he prayeth,"
+ },
+ {
+  "index": 196,
+  "q": "What was the Greek name of Tabitha, the disciple at Joppa?",
+  "choices": [
+   "Dorcas",
+   "Rhoda",
+   "Lydia",
+   "Phebe"
+  ],
+  "ref": "Acts 9:36",
+  "passage": "Now there was at Joppa a certain disciple named Tabitha, which by interpretation is called Dorcas: this woman was full of good works and almsdeeds which she did."
+ },
+ {
+  "index": 197,
+  "q": "With whom did Peter tarry many days in Joppa?",
+  "choices": [
+   "Simon a tanner",
+   "Simon the Zealot",
+   "Simon of Cyrene",
+   "Simon the sorcerer"
+  ],
+  "ref": "Acts 9:43",
+  "passage": "And it came to pass, that he tarried many days in Joppa with one Simon a tanner."
+ },
+ {
+  "index": 198,
+  "q": "Cornelius the centurion belonged to which band?",
+  "choices": [
+   "The Italian band",
+   "Augustus’ band",
+   "The Roman band",
+   "The Syrian band"
+  ],
+  "ref": "Acts 10:1",
+  "passage": "There was a certain man in Cæsarea called Cornelius, a centurion of the band called the Italian band ,"
+ },
+ {
+  "index": 199,
+  "q": "What was the name of the damsel who came to the gate when Peter knocked?",
+  "choices": [
+   "Rhoda",
+   "Mary",
+   "Dorcas",
+   "Lydia"
+  ],
+  "ref": "Acts 12:13",
+  "passage": "And as Peter knocked at the door of the gate, a damsel came to hearken, named Rhoda."
+ },
+ {
+  "index": 200,
+  "q": "Lydia, the seller of purple, was from which city?",
+  "choices": [
+   "Philippi",
+   "Thyatira",
+   "Thessalonica",
+   "Ephesus"
+  ],
+  "ref": "Acts 16:14",
+  "passage": "And a certain woman named Lydia, a seller of purple, of the city of Thyatira, which worshipped God, heard us : whose heart the Lord opened, that she attended unto the things which were spoken of Paul."
+ },
+ {
+  "index": 201,
+  "q": "Which woman believed in Athens together with Dionysius the Areopagite?",
+  "choices": [
+   "Damaris",
+   "Lydia",
+   "Priscilla",
+   "Phebe"
+  ],
+  "ref": "Acts 17:34",
+  "passage": "Howbeit certain men clave unto him, and believed: among the which was Dionysius the Areopagite, and a woman named Damaris, and others with them."
+ },
+ {
+  "index": 202,
+  "q": "Where was Aquila, the husband of Priscilla, born?",
+  "choices": [
+   "Pontus",
+   "Corinth",
+   "Rome",
+   "Tarsus"
+  ],
+  "ref": "Acts 18:2",
+  "passage": "And found a certain Jew named Aquila, born in Pontus, lately come from Italy, with his wife Priscilla; (because that Claudius had commanded all Jews to depart from Rome:) and came unto them."
+ },
+ {
+  "index": 203,
+  "q": "Which emperor had commanded all Jews to depart from Rome?",
+  "choices": [
+   "Claudius",
+   "Nero",
+   "Augustus",
+   "Tiberius"
+  ],
+  "ref": "Acts 18:2",
+  "passage": "And found a certain Jew named Aquila, born in Pontus, lately come from Italy, with his wife Priscilla; (because that Claudius had commanded all Jews to depart from Rome:) and came unto them."
+ },
+ {
+  "index": 204,
+  "q": "What was the occupation of Paul, Aquila and Priscilla?",
+  "choices": [
+   "Tentmakers",
+   "Tanners",
+   "Fishermen",
+   "Coppersmiths"
+  ],
+  "ref": "Acts 18:3",
+  "passage": "And because he was of the same craft, he abode with them, and wrought: for by their occupation they were tentmakers."
+ },
+ {
+  "index": 205,
+  "q": "What was the value of the books of curious arts burned at Ephesus?",
+  "choices": [
+   "Fifty thousand pieces of silver",
+   "Thirty thousand pieces of silver",
+   "Ten thousand talents",
+   "Five thousand pence"
+  ],
+  "ref": "Acts 19:19",
+  "passage": "Many of them also which used curious arts brought their books together, and burned them before all men : and they counted the price of them, and found it fifty thousand pieces of silver."
+ },
+ {
+  "index": 206,
+  "q": "From which loft did Eutychus fall while Paul was preaching?",
+  "choices": [
+   "The second loft",
+   "The third loft",
+   "The upper room",
+   "The fourth loft"
+  ],
+  "ref": "Acts 20:9",
+  "passage": "And there sat in a window a certain young man named Eutychus, being fallen into a deep sleep: and as Paul was long preaching, he sunk down with sleep, and fell down from the third loft, and was taken up dead."
+ },
+ {
+  "index": 207,
+  "q": "How many souls were in the ship with Paul when it was wrecked?",
+  "choices": [
+   "Two hundred threescore and sixteen",
+   "Three hundred",
+   "One hundred and twenty",
+   "Two hundred and seventy"
+  ],
+  "ref": "Acts 27:37",
+  "passage": "And we were in all in the ship two hundred threescore and sixteen souls."
+ },
+ {
+  "index": 208,
+  "q": "What was the island called where Paul’s ship was wrecked?",
+  "choices": [
+   "Crete",
+   "Cyprus",
+   "Melita",
+   "Patmos"
+  ],
+  "ref": "Acts 28:1",
+  "passage": "And when they were escaped, then they knew that the island was called Melita."
+ },
+ {
+  "index": 209,
+  "q": "Phebe was a servant of the church in which place?",
+  "choices": [
+   "Corinth",
+   "Cenchrea",
+   "Rome",
+   "Philippi"
+  ],
+  "ref": "Romans 16:1",
+  "passage": "I commend unto you Phebe our sister, which is a servant of the church which is at Cenchrea:"
+ },
+ {
+  "index": 210,
+  "q": "For whom did Paul plead in his letter to Philemon?",
+  "choices": [
+   "Onesimus",
+   "Tychicus",
+   "Epaphras",
+   "Archippus"
+  ],
+  "ref": "Philemon 1:10",
+  "passage": "I beseech thee for my son Onesimus, whom I have begotten in my bonds:"
+ },
+ {
+  "index": 212,
+  "q": "On which isle was John when he received the Revelation?",
+  "choices": [
+   "Patmos",
+   "Crete",
+   "Cyprus",
+   "Melita"
+  ],
+  "ref": "Revelation 1:9",
+  "passage": "I John, who also am your brother, and companion in tribulation, and in the kingdom and patience of Jesus Christ, was in the isle that is called Patmos, for the word of God, and for the testimony of Jesus Christ."
+ },
+ {
+  "index": 213,
+  "q": "What were the twelve gates of the new Jerusalem made of?",
+  "choices": [
+   "Gold",
+   "Jasper",
+   "Twelve pearls",
+   "Sapphire"
+  ],
+  "ref": "Revelation 21:21",
+  "passage": "And the twelve gates were twelve pearls; every several gate was of one pearl: and the street of the city was pure gold, as it were transparent glass."
+ }
+]

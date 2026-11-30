@@ -5,7 +5,7 @@ Everything the app needs runs on Firebase (Google Cloud):
 | Piece | What it does |
 |---|---|
 | **Firestore** | Church content: song books and songs, events, services, ministries, verses, prayer wall, sermon comments |
-| **Firebase Auth** | Email/password, Google and guest (anonymous) sign-in |
+| **Firebase Auth** | Email/password, phone (texted code), Google and guest (anonymous) sign-in |
 | **Cloud Functions** | `syncYouTube` every 10 minutes, `syncYouTubeSunday` every 2 minutes on Sunday afternoons, `syncYouTubeFull` nightly, `syncYouTubeNow` for admins, and counters for "I prayed" and verse likes |
 | **Secret Manager** | The YouTube Data API key |
 | **Storage** | Church images, song recordings and book PDFs (under `public/`) |
@@ -38,7 +38,7 @@ You need a Google account. Steps 1–3 happen in the browser.
    and Secret Manager need it. A church this size normally stays inside the free allowance;
    set a budget alert (e.g. $10/month) under *Usage and billing*.
 3. **Turn on what the app uses:**
-   - *Build → Authentication → Sign-in method*: enable **Email/Password**, **Google** and **Anonymous**.
+   - *Build → Authentication → Sign-in method*: enable **Email/Password**, **Phone**, **Google** and **Anonymous**. For Phone, add test numbers under *Phone numbers for testing* while developing; real texts are billed after the free tier.
    - *Build → Firestore Database*: create the database (production mode, region `us-central1`).
    - *Build → Storage*: get started (same region).
    - In the Google Cloud console for the same project, open
@@ -118,7 +118,9 @@ While the emulators run, the admin console at <http://127.0.0.1:4000> shows the 
 | `church/youtube` | channelId, channelTitle, lastSync, series |
 | `videos/{youtubeId}` | kind, type, title, description, thumbnail, publishedAt, durationSec, series, hidden, removed, typeOverride, preacher, seriesOverride |
 | `videos/{id}/comments` | uid, name, text, createdAt |
-| `songBooks/{id}` | title, language, image, order, songCount |
+| `songBooks/{id}` | title, language, image, order, songCount, topics (optional list of {en, te, from, to, icon}: the sections of the book by song number) |
+| `albums/{id}` | title, subtitle, image, startDate, endDate, dates (optional text, e.g. "Dec 4–6, 2027"), addedOn, songIds (song document ids in singing order), hidden, isNew (optional; otherwise new until a week after endDate) |
+| `playlists/{youtubeId}` | title, thumbnail, itemCount, position, kind, removed, hidden (written by the YouTube sync) |
 | `songs/{bookId}-{number}` | bookId, number, title, artist, lyricist, lyrics {language: text}, chordKey, chords, audioUrl, trendingScore |
 | `events/{id}` | title, date, time, venue, description, image, speakers, category |
 | `events/{id}/rsvps/{uid}` | one per person |

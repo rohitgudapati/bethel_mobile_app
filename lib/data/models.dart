@@ -114,6 +114,13 @@ class Album {
   final String language;
   final int songCount;
   final bool isSongBook;
+
+  /// Shown first on Songs with a New label, e.g. songs for this year's special meetings.
+  final bool isNew;
+
+  /// When the album is for, e.g. "Dec 4–6, 2026".
+  final String dates;
+  final DateTime? addedOn;
   const Album({
     required this.id,
     required this.title,
@@ -122,6 +129,9 @@ class Album {
     this.language = '',
     this.songCount = 0,
     this.isSongBook = false,
+    this.isNew = false,
+    this.dates = '',
+    this.addedOn,
   });
 }
 
@@ -223,6 +233,9 @@ class ChurchService {
   final String schedule;
   final String image;
   final IconDataRef icon;
+
+  /// Link to join online (a Zoom meeting): set for meetings held online.
+  final String joinUrl;
   const ChurchService({
     required this.id,
     required this.name,
@@ -230,7 +243,10 @@ class ChurchService {
     required this.image,
     this.schedule = '',
     this.icon = IconDataRef.prayer,
+    this.joinUrl = '',
   });
+
+  bool get isOnline => joinUrl.isNotEmpty;
 }
 
 enum IconDataRef { prayer, worship, bible, family, fasting }
@@ -318,15 +334,155 @@ class BiblePassage {
   const BiblePassage({required this.reference, required this.title, required this.verses});
 }
 
+/// Something the church or the app wants the member to see (service reminders, new messages, prayer updates).
+class NotificationItem {
+  final int id;
+  final String title;
+  final String detail;
+  final DateTime at;
+
+  /// `event`, `sermon`, `prayer`, `reading` or `service`; picks the icon and where a tap goes.
+  final String kind;
+  const NotificationItem({required this.id, required this.title, required this.detail, required this.at, required this.kind});
+}
+
 class UserProfile {
   final String name;
   final String email;
   final String? token;
-  const UserProfile({required this.name, required this.email, this.token});
+
+  /// Set when the person signed in with their phone number.
+  final String phone;
+  const UserProfile({required this.name, required this.email, this.token, this.phone = ''});
+
+  /// Email, or phone number for phone sign-ins.
+  String get contact => email.isNotEmpty ? email : phone;
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return '?';
     return parts.take(2).map((p) => p[0].toUpperCase()).join();
   }
+}
+
+/// The parts of a member's profile that live in `users/{uid}` beside the name.
+class ProfileDetails {
+  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true});
+
+  /// Optional contact email (phone members sign in without one).
+  final String email;
+  final DateTime? birthday;
+
+  /// Off: answers still count for the member, but their name stays off the weekly board.
+  final bool showOnLeaderboard;
+}
+
+/// A playlist on the church's YouTube channel (Watch shows one shelf per playlist).
+class VideoPlaylist {
+  const VideoPlaylist({required this.id, required this.title, required this.thumbnail, required this.count, this.kind = 'series'});
+  final String id;
+  final String title;
+  final String thumbnail;
+  final int count;
+
+  /// series, testimony or interview.
+  final String kind;
+}
+
+/// A video from the church's YouTube channel.
+class ChannelVideo {
+  const ChannelVideo({
+    required this.id,
+    required this.title,
+    required this.thumbnail,
+    required this.published,
+    this.duration = '',
+    this.description = '',
+    this.preacher = '',
+    this.embeddable = true,
+    this.type = 'sermon',
+    this.liveRecording = false,
+  });
+
+  /// The YouTube video id.
+  final String id;
+  final String title;
+  final String thumbnail;
+  final DateTime published;
+  final String duration;
+  final String description;
+  final String preacher;
+  final bool embeddable;
+
+  /// sermon, song, testimony, interview or short (as sorted by the YouTube sync).
+  final String type;
+
+  /// A recording of a live stream (a service), not an upload.
+  final bool liveRecording;
+}
+
+/// One of today's trivia questions (no answer: that stays on the server).
+class QuizItem {
+  const QuizItem({required this.id, required this.question, required this.choices});
+  final String id;
+  final String question;
+  final List<String> choices;
+}
+
+/// A member's answer to one question, once the server has checked it.
+class QuizAnswer {
+  const QuizAnswer({required this.choice, this.correct, this.answer, this.ref = '', this.points = 0, this.rightPercent});
+  final int choice;
+  final bool? correct;
+  final int? answer;
+  final String ref;
+  final int points;
+
+  /// How much of the church got this one right (0–100), when known.
+  final int? rightPercent;
+}
+
+/// Today's five trivia questions and this member's answers so far.
+class DailyQuiz {
+  const DailyQuiz({required this.date, required this.week, required this.items, this.answers = const {}, this.players = 0});
+  final String date;
+  final String week;
+  final List<QuizItem> items;
+  final Map<int, QuizAnswer> answers;
+
+  /// People who have played today.
+  final int players;
+
+  int get total => items.length;
+  int get done => answers.length;
+  int get right => answers.values.where((a) => a.correct == true).length;
+  int get points => answers.values.fold(0, (s, a) => s + a.points);
+  bool get finished => total > 0 && done >= total;
+  int? get nextIndex {
+    for (var i = 0; i < items.length; i++) {
+      if (!answers.containsKey(i)) return i;
+    }
+    return null;
+  }
+
+  DailyQuiz withAnswer(int index, QuizAnswer a) =>
+      DailyQuiz(date: date, week: week, items: items, answers: {...answers, index: a}, players: players);
+}
+
+class LeaderboardEntry {
+  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0});
+  final String uid;
+  final String name;
+  final int points;
+  final int correct;
+  final int streak;
+}
+
+/// This week's leaderboard: the top players and where the signed-in member stands.
+class Leaderboard {
+  const Leaderboard({required this.week, required this.top, this.me, this.myRank});
+  final String week;
+  final List<LeaderboardEntry> top;
+  final LeaderboardEntry? me;
+  final int? myRank;
 }

@@ -1,354 +1,605 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
-import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../bible/bible_text.dart';
+import '../bible/books.dart';
 import '../widgets/common.dart';
-import 'bible_screen.dart';
-import 'events_screen.dart';
+import '../app/clock.dart';
+import '../home/home_order.dart';
+import '../home/trivia.dart';
+import '../home/home_sections.dart';
+import '../home/schedule.dart';
+import '../home/v6_home.dart';
+import 'reading_plan_screen.dart';
 import 'church_screens.dart';
-import 'live_banner.dart';
+import 'events_screen.dart';
+import 'notifications_screen.dart';
+import 'prayer_screen.dart' show openPrayerRequest, openPrayerWall;
 import 'shell.dart';
-import 'watch_screen.dart';
+import 'video_screen.dart';
+import 'watch_screen.dart' show PlaylistScreen;
 
-class HomeScreen extends StatelessWidget {
+/// Everything Home shows, loaded together so the screen appears in one go.
+class _HomeData {
+  _HomeData({
+    required this.verse,
+    required this.events,
+    required this.streams,
+    required this.notifications,
+    required this.services,
+    required this.playlists,
+    required this.lastService,
+    required this.quiz,
+    required this.board,
+    required this.lastWeek,
+    required this.offline,
+  });
+
+  final DailyVerse? verse;
+  final List<ChurchEvent> events;
+  final List<LiveStream> streams;
+  final List<NotificationItem> notifications;
+  final List<ChurchService> services;
+  final List<VideoPlaylist> playlists;
+
+  /// The most recent recorded live stream (for "Missed it?").
+  final ChannelVideo? lastService;
+  final DailyQuiz? quiz;
+  final Leaderboard? board;
+
+  /// Last week's final standings (loaded on Mondays).
+  final Leaderboard? lastWeek;
+
+  /// Nothing could be loaded: show the offline notice.
+  final bool offline;
+}
+
+/// Home: greeting, verse of the day, a live card while the service streams, what's coming up,
+/// and where to pick up (reading plan, latest message).
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
-  String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<_HomeData> _future = _load();
+
+  Future<_HomeData> _load() async {
+    final repo = AppScope.read(context).repo;
+    var failures = 0;
+    Future<T> safe<T>(Future<T> Function() load, T fallback) async {
+      try {
+        return await load();
+      } catch (_) {
+        failures++;
+        return fallback;
+      }
+    }
+
+    final monday = appNow().weekday == DateTime.monday;
+    final results = await Future.wait<Object?>([
+      safe<DailyVerse?>(() => repo.todayVerse(), null),
+      safe<List<ChurchEvent>>(() => repo.events(), const []),
+      safe<List<LiveStream>>(() => repo.liveStreams(), const []),
+      safe<List<NotificationItem>>(() => repo.notifications(), const []),
+      safe<List<ChurchService>>(() => repo.services(), const []),
+      safe<List<VideoPlaylist>>(() => repo.playlists(), const []),
+      safe<List<ChannelVideo>>(() => repo.liveRecordings(limit: 1), const []),
+      safe<DailyQuiz?>(() => repo.dailyQuiz(), null),
+      safe<Leaderboard?>(() => repo.leaderboard(limit: 10), null),
+      if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
+    ]);
+    return _HomeData(
+      verse: results[0] as DailyVerse?,
+      events: results[1] as List<ChurchEvent>,
+      streams: results[2] as List<LiveStream>,
+      notifications: results[3] as List<NotificationItem>,
+      services: results[4] as List<ChurchService>,
+      playlists: results[5] as List<VideoPlaylist>,
+      lastService: (results[6] as List<ChannelVideo>).firstOrNull,
+      quiz: results[7] as DailyQuiz?,
+      board: results[8] as Leaderboard?,
+      lastWeek: monday ? results[9] as Leaderboard? : null,
+      offline: failures >= 7,
+    );
   }
+
+  Future<void> _refresh() async {
+    final f = _load();
+    setState(() { _future = f; });
+    await f;
+  }
+
+  void _openNotification(String kind) {
+    switch (kind) {
+      case 'sermon':
+        AppShell.goToTab(context, AppShell.watch);
+      case 'prayer':
+        openPrayerWall(context);
+      case 'reading':
+        _push(const ReadingPlanScreen());
+      default:
+        _push(const EventsScreen());
+    }
+  }
+
+  void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final t = Theme.of(context);
     return SafeArea(
       bottom: false,
-      child: CustomScrollView(slivers: [
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-            child: Row(children: [
-              const ClipOval(child: BethelImage('assets/church/logo.png', width: 52, height: 52)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${_greeting()},', style: TextStyle(color: t.colorScheme.onSurfaceVariant, fontSize: 15)),
-                  Text(state.guest ? 'Welcome, friend' : state.greetingName,
-                      style: t.textTheme.headlineMedium?.copyWith(height: 1.2)),
-                  const SizedBox(height: 4),
-                  InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => openLink(context, AppConfig.mapsUrl),
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.place_rounded, size: 16, color: BethelColors.rose),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(AppConfig.churchAddress,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 13, color: t.colorScheme.onSurfaceVariant)),
-                      ),
-                    ]),
-                  ),
-                ]),
-              ),
-              IconButton.filledTonal(
-                onPressed: () =>
-                    showToast(context, 'Notifications: service reminders, new sermons and prayer updates.'),
-                icon: const Icon(Icons.notifications_none_rounded),
-              ),
-            ]),
-          ),
-        ),
-        if (AppConfig.isDemo)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: t.colorScheme.surfaceContainer,
-                  borderRadius: BorderRadius.circular(14),
+      child: FutureBuilder<_HomeData>(
+        future: _future,
+        builder: (context, snap) {
+          final data = snap.data;
+          final unread = data == null ? 0 : data.notifications.where((n) => !state.readNotifications.contains(n.id)).length;
+          return RefreshIndicator(
+            color: BethelColors.forest,
+            onRefresh: _refresh,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+              children: [
+                V6Greeting(
+                  name: state.guest ? 'friend' : state.greetingName,
+                  initials: state.guest ? '' : (state.user?.initials ?? ''),
+                  unread: unread,
+                  onBell: () => _push(NotificationsScreen(
+                    items: data?.notifications ?? const [],
+                    onOpen: _openNotification,
+                  )),
+                  onAvatar: () => AppShell.goToTab(context, AppShell.more),
                 ),
-                child: Row(children: [
-                  Icon(Icons.science_outlined, size: 18, color: t.colorScheme.onSurfaceVariant),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text('Demo mode: showing sample content until the API is connected.',
-                        style: TextStyle(fontSize: 12.5, color: t.colorScheme.onSurfaceVariant)),
-                  ),
-                ]),
-              ),
+                if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
+                if (data == null) ...[
+                  const SizedBox(height: 20),
+                  const _HomeSkeleton(),
+                ] else ...[
+                  if (data.offline) ...[const SizedBox(height: 20), _OfflineNotice(onRetry: _refresh)],
+                  ..._sections(state, data),
+                ],
+              ],
             ),
-          ),
-        // Verse of the day (first thing on Home)
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-            child: AsyncView<DailyVerse>(load: state.repo.todayVerse, builder: (_, v) => VerseCard(verse: v)),
-          ),
-        ),
-        // Live / next service hero
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-            child: AsyncView<List<LiveStream>>(
-              load: state.repo.liveStreams,
-              builder: (context, streams) => LiveBanner(streams: streams),
-            ),
-          ),
-        ),
-        // Quick actions
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 20, 12, 0),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-              _QuickAction(
-                  icon: Icons.favorite_rounded,
-                  label: 'Testimonies',
-                  color: BethelColors.rose,
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) =>
-                              MediaListScreen(title: 'Testimonies', kind: 'Testimony', load: state.repo.testimonies)))),
-              _QuickAction(
-                  icon: Icons.volunteer_activism,
-                  label: 'Pray',
-                  color: BethelColors.gold,
-                  onTap: () => AppShell.goToTab(context, AppShell.prayer)),
-              _QuickAction(
-                  icon: Icons.event_rounded,
-                  label: 'Events',
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EventsScreen()))),
-              _QuickAction(
-                  icon: Icons.menu_book_rounded,
-                  label: 'Bible',
-                  color: const Color(0xFF4E7D6A),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen()))),
-            ]),
-          ),
-        ),
-        // Upcoming events
-        SliverToBoxAdapter(
-          child: SectionHeader('Upcoming',
-              action: 'See all',
-              onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EventsScreen()))),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 232,
-            child: AsyncView<List<ChurchEvent>>(
-              load: state.repo.events,
-              builder: (context, events) => ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: events.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 14),
-                itemBuilder: (_, i) => EventCard(event: events[i]),
-              ),
-            ),
-          ),
-        ),
-        // Services
-        SliverToBoxAdapter(
-          child: SectionHeader('Services',
-              action: 'View all',
-              onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ServicesScreen()))),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 128,
-            child: AsyncView<List<ChurchService>>(
-              load: state.repo.services,
-              builder: (context, services) => ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: services.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => ServiceChipCard(service: services[i]),
-              ),
-            ),
-          ),
-        ),
-        // Latest sermons
-        SliverToBoxAdapter(
-          child: SectionHeader('Latest messages',
-              action: 'All sermons', onAction: () => AppShell.goToTab(context, AppShell.watch)),
-        ),
-        AsyncView<List<Sermon>>(
-          sliver: true,
-          load: state.repo.sermons,
-          builder: (context, sermons) => SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
-            sliver: SliverList.separated(
-              itemCount: sermons.length.clamp(0, 3),
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (_, i) => SermonTile(sermon: sermons[i]),
-            ),
-          ),
-        ),
-        // Verse of the day images (archive)
-        SliverToBoxAdapter(
-          child: SectionHeader('Verse of the day images',
-              padding: const EdgeInsets.fromLTRB(20, 0, 12, 12),
-              action: 'View more',
-              onAction: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VerseArchiveScreen()))),
-        ),
-        SliverToBoxAdapter(
-          child: SizedBox(
-            height: 150,
-            child: AsyncView<List<DailyVerse>>(
-              load: state.repo.verseArchive,
-              builder: (context, verses) => ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: verses.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => GestureDetector(
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VerseArchiveScreen())),
-                  child: BethelImage(verses[i].image ?? '', width: 150, height: 150, radius: 18),
-                ),
-              ),
-            ),
-          ),
-        ),
-        // Church address
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 28, 20, 32),
-            child: AsyncView<ChurchInfo>(load: state.repo.churchInfo, builder: (_, c) => ChurchAddressCard(info: c)),
-          ),
-        ),
-      ]),
+          );
+        },
+      ),
     );
+  }
+
+  /// The sections, in the order home_order.dart decides from what is happening now.
+  List<Widget> _sections(AppState state, _HomeData data) {
+    final now = appNow();
+    final live = data.streams.where((s) => s.isLive).firstOrNull;
+    final next = nextService(data.services.where((s) => !s.isOnline).toList(), now);
+    // Today's online meeting (Bible study on Zoom), counted until 90 minutes after it starts.
+    ({ChurchService service, DateTime start})? online;
+    for (final s in data.services.where((s) => s.isOnline)) {
+      final o = nextOccurrence(s.schedule, now, grace: const Duration(minutes: 90));
+      if (o != null && o.hasTime && o.start.year == now.year && o.start.month == now.month && o.start.day == now.day) {
+        if (online == null || o.start.isBefore(online.start)) online = (service: s, start: o.start);
+      }
+    }
+    final scheduled = data.streams.where((s) => !s.isLive && s.scheduledStart != null).map((s) => s.scheduledStart!.toLocal()).firstOrNull;
+    final nextStart = [next?.when.hasTime == true ? next!.when.start : null, scheduled].whereType<DateTime>().fold<DateTime?>(
+        null, (a, b) => a == null || b.isBefore(a) ? b : a);
+    // Top card when nothing more urgent is on: the very next service, online ones included.
+    final upcoming = nextService(data.services, now, grace: Duration.zero);
+    final comingUp = comingUpEvent(data.services, data.events, now);
+    final today = eventsToday(data.services, data.events, now);
+    final last = data.lastService;
+    final quiz = data.quiz;
+    final plan = state.plan;
+    var planStatus = PlanStatus.none;
+    var behindDays = 0;
+    if (plan != null) {
+      final day = plan.dayFor(now);
+      behindDays = state.planProgress.behind(plan, now).length;
+      if (day < 1 || day > plan.days) {
+        planStatus = PlanStatus.waiting;
+      } else if (behindDays > 0) {
+        planStatus = PlanStatus.behind;
+      } else if (!state.planProgress.dayComplete(plan, day)) {
+        planStatus = PlanStatus.today;
+      } else {
+        planStatus = PlanStatus.done;
+      }
+    }
+    final order = orderHome(HomeSignals(
+      now: now,
+      live: live != null,
+      nextStart: nextStart,
+      eventToday: today.isNotEmpty,
+      lastStreamEnded: last == null ? null : last.published.add(_parseDuration(last.duration)),
+      triviaTotal: quiz?.total ?? 0,
+      triviaDone: quiz?.done ?? 0,
+      plan: planStatus,
+      guest: state.guest,
+      onlineStart: online?.start,
+      hasNext: upcoming != null,
+      comingUp: comingUp != null,
+    ));
+    // The service in the top card is left out of "This week".
+    final topService = order.contains(HomeSection.live) || order.contains(HomeSection.startingSoon)
+        ? next?.service
+        : order.contains(HomeSection.joinOnline) || order.contains(HomeSection.onlineToday)
+            ? online?.service
+            : order.contains(HomeSection.nextUp)
+                ? upcoming?.service
+                : null;
+
+    void openTrivia() async {
+      if (quiz == null) return;
+      final result = await Navigator.push<DailyQuiz>(context, MaterialPageRoute(builder: (_) => TriviaScreen(quiz: quiz)));
+      if (result != null && mounted) _refresh();
+    }
+
+    Widget? section(HomeSection s) => switch (s) {
+          HomeSection.live => LiveVideoCard(
+              stream: live!,
+              startedAt: next != null && next.when.hasTime && !next.when.start.isAfter(now) ? next.when.start : null,
+              onTap: () => playVideo(context,
+                  youtubeId: live.youtubeId, url: live.youtubeUrl, title: live.title, subtitle: live.description, isLive: true),
+            ),
+          HomeSection.joinOnline => JoinOnlineCard(service: online!.service, start: online.start),
+          HomeSection.onlineToday => TopServiceCard(service: online!.service, when: Occurrence(online.start, hasTime: true)),
+          HomeSection.startingSoon => next != null ? TopServiceCard(service: next.service, when: next.when) : null,
+          HomeSection.nextUp => upcoming == null ? null : TopServiceCard(service: upcoming.service, when: upcoming.when),
+          HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
+          HomeSection.eventToday => EventTodayCard(event: today.first),
+          HomeSection.replay => ReplayCard(
+              video: last!,
+              onTap: () => playVideo(context,
+                  youtubeId: last.embeddable ? last.id : null,
+                  url: 'https://www.youtube.com/watch?v=${last.id}',
+                  title: last.title,
+                  subtitle: last.preacher),
+            ),
+          HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),
+          HomeSection.finalDay => data.board == null
+              ? null
+              : FinalDayCard(board: data.board!, onPlay: openTrivia, canPlay: quiz != null && !quiz.finished),
+          HomeSection.trivia => TriviaCard(quiz: quiz!, onChanged: (_) => _refresh()),
+          HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
+          HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _push(const ReadingPlanScreen())),
+          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, data.events, now,
+              exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
+          HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
+          HomeSection.needPrayer => NeedPrayerRow(onTap: () => openPrayerRequest(context)),
+          HomeSection.playlists => data.playlists.isEmpty
+              ? null
+              : YouTubeShelf(
+                  playlists: data.playlists,
+                  onOpen: (p) => _push(PlaylistScreen(playlist: p)),
+                  onSeeAll: () => AppShell.goToTab(context, AppShell.watch),
+                ),
+          HomeSection.leaderboard => data.board == null ? null : LeaderboardList(board: data.board!),
+          HomeSection.doneToday => DoneTodayRow(
+              parts: [
+                if (planStatus == PlanStatus.done) 'Reading done',
+                if (quiz != null && quiz.finished) 'Trivia ${quiz.right}/${quiz.total}',
+                if (state.planProgress.streak(now) > 1) '${state.planProgress.streak(now)}-day streak',
+              ],
+              onReview: () => quiz != null && quiz.finished ? openTrivia() : _push(const ReadingPlanScreen()),
+            ),
+        };
+
+    final out = <Widget>[];
+    for (final s in order) {
+      final w = section(s);
+      if (w == null) continue;
+      out
+        ..add(SizedBox(height: out.isEmpty ? 24 : 32))
+        ..add(KeyedSubtree(key: ValueKey('home-${s.name}'), child: w));
+    }
+    return out;
   }
 }
 
-class _QuickAction extends StatelessWidget {
-  const _QuickAction({required this.icon, required this.label, this.color, required this.onTap});
-  final IconData icon;
-  final String label;
-  final Color? color;
+Duration _parseDuration(String d) {
+  final parts = d.split(':').map((p) => int.tryParse(p) ?? 0).toList();
+  var secs = 0;
+  for (final p in parts) {
+    secs = secs * 60 + p;
+  }
+  return Duration(seconds: secs);
+}
+
+class _SignInNudge extends StatelessWidget {
+  const _SignInNudge({required this.onTap});
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    return Expanded(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Column(children: [
-            Container(
-              width: 62,
-              height: 62,
-              decoration: BoxDecoration(
-                color: t.colorScheme.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: t.colorScheme.outlineVariant),
-              ),
-              child: Icon(icon, color: color ?? t.colorScheme.primary, size: 27),
-            ),
-            const SizedBox(height: 8),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-            ),
-          ]),
-        ),
+    final tk = BethelTokens.of(context);
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Sign in to save songs and notes',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(14)),
+        child: Row(children: [
+          const RowIcon(Icons.person_outline_rounded),
+          const SizedBox(width: 12),
+          const Expanded(child: Text('Sign in to save songs and notes')),
+          Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
+        ]),
       ),
     );
   }
 }
 
-class VerseCard extends StatelessWidget {
+class _OfflineNotice extends StatelessWidget {
+  const _OfflineNotice({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+      decoration: BoxDecoration(border: Border.all(color: tk.hairline), borderRadius: BorderRadius.circular(14)),
+      child: Row(children: [
+        const RowIcon(Icons.wifi_off_rounded),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('You’re offline', style: t.textTheme.titleSmall),
+            const SizedBox(height: 2),
+            Text('Couldn’t reach the church. Downloaded songs still work.', style: t.textTheme.bodySmall),
+          ]),
+        ),
+        TextButton(onPressed: onRetry, child: const Text('Retry')),
+      ]),
+    );
+  }
+}
+
+/// Verse of the day on the gold card. English first; swipe (or tap తెలుగు) for Telugu.
+/// Text comes from the church's verse when it has text, otherwise from the bundled KJV and Telugu Bibles.
+class VerseCard extends StatefulWidget {
   const VerseCard({super.key, required this.verse});
   final DailyVerse verse;
 
   @override
+  State<VerseCard> createState() => _VerseCardState();
+}
+
+class _VerseCardState extends State<VerseCard> {
+  bool _te = false;
+  bool _forward = true;
+  late Future<(String?, String?)> _texts = _load();
+
+  @override
+  void didUpdateWidget(VerseCard old) {
+    super.didUpdateWidget(old);
+    if (old.verse.id != widget.verse.id || old.verse.reference != widget.verse.reference) _texts = _load();
+  }
+
+  Future<(String?, String?)> _load() async {
+    final v = widget.verse;
+    final ref = parseBibleRef(v.reference);
+    String? en = (v.text?.trim().isNotEmpty ?? false) ? v.text!.trim() : null;
+    String? te;
+    if (ref != null) {
+      try {
+        en ??= await biblePassage(BibleVersion.kjv, ref);
+        te = await biblePassage(BibleVersion.te, ref);
+      } catch (_) {}
+    }
+    return (en, te);
+  }
+
+  void _show(bool te) {
+    if (te == _te) return;
+    setState(() {
+      _forward = te;
+      _te = te;
+    });
+  }
+
+  String _teRef(BibleRef r) => '${bibleBooks[r.book].teName} ${r.chapter}:${r.from}${r.to > r.from ? '–${r.to}' : ''}';
+
+  @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final hasText = verse.text != null && verse.text!.isNotEmpty;
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(22),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFF2A2F3A), Color(0xFF232731)] : const [Color(0xFFF7EBD3), Color(0xFFFBF3E4)],
-        ),
-        border: Border.all(color: dark ? const Color(0xFF3A3F4B) : const Color(0xFFEBD9B4)),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 18, 12, 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Icon(Icons.format_quote_rounded, color: BethelColors.gold, size: 30),
-          const SizedBox(width: 6),
-          const Expanded(
-            child: Text('VERSE OF THE DAY',
-                style:
-                    TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: BethelColors.gold)),
-          ),
-          Text(fmtShort(verse.date),
-              style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          const SizedBox(width: 8),
-        ]),
-        const SizedBox(height: 6),
-        if (hasText)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: Text(verse.text!, style: const TextStyle(fontSize: 17, height: 1.55, fontWeight: FontWeight.w500)),
-          )
-        else if (verse.image != null)
-          BethelImage(verse.image!, radius: 14, height: 220, width: double.infinity),
-        if (verse.reference != null) ...[
-          const SizedBox(height: 10),
-          Text(verse.reference!,
-              style: const TextStyle(color: BethelColors.gold, fontWeight: FontWeight.w700, letterSpacing: 0.3)),
-        ],
-        const SizedBox(height: 4),
-        Row(children: [
-          IconButton(
-            onPressed: () => state.toggleVerseLike(verse.id),
-            icon: Icon(state.isVerseLiked(verse.id) ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                color: state.isVerseLiked(verse.id) ? BethelColors.rose : null),
-          ),
-          Text(compactCount(verse.likes + (state.isVerseLiked(verse.id) ? 1 : 0)),
-              style: const TextStyle(fontSize: 13)),
-          IconButton(
-            onPressed: () {
-              state.repo.shareVerse(verse.id).ignore();
-              showToast(context, 'Share sheet opens here (copies "${verse.reference ?? 'verse'}").');
-            },
-            icon: const Icon(Icons.ios_share_rounded),
-          ),
-          Expanded(
-            child: verse.views > 0
-                ? Row(children: [
-                    Icon(Icons.visibility_outlined, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(compactCount(verse.views),
-                          maxLines: 1, overflow: TextOverflow.clip, style: const TextStyle(fontSize: 13)),
+    final verse = widget.verse;
+    final ref = verse.reference ?? '';
+    final parsed = parseBibleRef(ref);
+    final liked = state.isVerseLiked(verse.id);
+    final likes = verse.likes + (liked ? 1 : 0);
+    return FutureBuilder<(String?, String?)>(
+      future: _texts,
+      builder: (context, snap) {
+        final en = snap.data?.$1 ?? ((verse.text?.trim().isNotEmpty ?? false) ? verse.text!.trim() : null);
+        final te = snap.data?.$2;
+        final hasTe = te != null;
+        final showTe = _te && hasTe;
+        final text = showTe ? te : en;
+        // English / తెలుగు segmented toggle on a light wash.
+        Widget lang(String label, bool isTe) => Semantics(
+              button: true,
+              selected: showTe == isTe,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _show(isTe),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: showTe == isTe ? BethelColors.card : Colors.transparent,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(label,
+                      style: TextStyle(
+                        fontSize: BethelType.caption,
+                        fontWeight: isTe ? FontWeight.w400 : FontWeight.w600,
+                        fontFamily: isTe ? BethelFonts.telugu : null,
+                        color: showTe == isTe ? BethelColors.verseInk : BethelColors.verseLabel,
+                      )),
+                ),
+              ),
+            );
+        return Pressable(
+          semanticLabel: 'Verse of the day. Opens past verses.',
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VerseArchiveScreen())),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(22, 22, 12, 12),
+            decoration: BoxDecoration(color: BethelColors.brassLight, borderRadius: BorderRadius.circular(24)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Row(children: [
+                  const Expanded(
+                    child: Text('Verse of the day', style: TextStyle(fontSize: BethelType.caption, color: BethelColors.verseLabel)),
+                  ),
+                  if (hasTe)
+                    Container(
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: BorderRadius.circular(10)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [lang('English', false), lang('తెలుగు', true)]),
                     ),
-                  ])
-                : const SizedBox.shrink(),
+                ]),
+              ),
+              const SizedBox(height: 14),
+              if (text == null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 10),
+                  child: BethelImage(verse.image ?? '', height: 180, radius: 12),
+                )
+              else
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragEnd: hasTe
+                      ? (d) {
+                          final v = d.primaryVelocity ?? 0;
+                          if (v.abs() > 150) _show(!_te);
+                        }
+                      : null,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 10),
+                    child: AnimatedSwitcher(
+                      duration: reduceMotion(context) ? Duration.zero : const Duration(milliseconds: 260),
+                      transitionBuilder: (child, a) {
+                        final incoming = child.key == ValueKey(showTe);
+                        final from = Offset((incoming == _forward) ? 0.15 : -0.15, 0);
+                        return FadeTransition(
+                          opacity: a,
+                          child: SlideTransition(position: Tween(begin: from, end: Offset.zero).animate(a), child: child),
+                        );
+                      },
+                      layoutBuilder: (current, previous) => Stack(alignment: Alignment.topLeft, children: [...previous, if (current != null) current]),
+                      child: Text('“$text”',
+                          key: ValueKey(showTe),
+                          style: showTe
+                              ? const TextStyle(fontFamily: BethelFonts.telugu, fontSize: 19, height: 1.75, color: BethelColors.verseInk)
+                              : const TextStyle(fontFamily: BethelFonts.display, fontSize: 25, height: 1.35, color: BethelColors.verseInk)),
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 6),
+              Row(children: [
+                Expanded(
+                  child: Text(
+                    showTe && parsed != null ? '${_teRef(parsed)} · తెలుగు' : (ref.isEmpty ? 'KJV' : '$ref · KJV'),
+                    style: const TextStyle(
+                        fontSize: BethelType.caption,
+                        fontWeight: FontWeight.w600,
+                        color: BethelColors.verseLabel,
+                        fontFamilyFallback: [BethelFonts.telugu]),
+                  ),
+                ),
+                Semantics(
+                  button: true,
+                  selected: liked,
+                  label: liked ? 'Liked, $likes likes' : 'Like, $likes likes',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(10),
+                    onTap: () => state.toggleVerseLike(verse.id),
+                    child: SizedBox(
+                      height: 44,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: ExcludeSemantics(
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 18, color: BethelColors.verseInk),
+                            if (likes > 0) ...[
+                              const SizedBox(width: 6),
+                              Text('$likes',
+                                  style: const TextStyle(fontSize: BethelType.caption, fontWeight: FontWeight.w600, color: BethelColors.verseInk)),
+                            ],
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Share verse',
+                  onPressed: () => shareVerse(context, verse, text: text, reference: showTe && parsed != null ? _teRef(parsed) : null),
+                  icon: const Icon(Icons.ios_share_rounded, size: 18, color: BethelColors.verseInk),
+                ),
+              ]),
+            ]),
           ),
-          IconButton(
-            tooltip: 'Read in the Bible',
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const BibleScreen())),
-            icon: const Icon(Icons.menu_book_rounded),
-          ),
-        ]),
+        );
+      },
+    );
+  }
+}
+
+Future<void> shareVerse(BuildContext context, DailyVerse verse, {String? text, String? reference}) async {
+  AppScope.read(context).repo.shareVerse(verse.id).ignore();
+  final ref = reference ?? verse.reference ?? '';
+  final body = text ?? verse.text?.trim();
+  final share = (body?.isNotEmpty ?? false)
+      ? '“$body”\n$ref${reference == null ? ' (KJV)' : ''}\n\nVerse of the day · Bethel Prayer House'
+      : 'Verse of the day $ref · Bethel Prayer House';
+  final box = context.findRenderObject() as RenderBox?;
+  await SharePlus.instance.share(ShareParams(
+    text: share,
+    sharePositionOrigin: box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+  ));
+}
+
+class _HomeSkeleton extends StatelessWidget {
+  const _HomeSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget row(double lead) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(children: [
+            SkeletonBox(width: lead, height: lead == 24 ? 24 : 48),
+            const SizedBox(width: 16),
+            const Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                FractionallySizedBox(widthFactor: 0.7, child: SkeletonBox(height: 14)),
+                SizedBox(height: 8),
+                FractionallySizedBox(widthFactor: 0.45, child: SkeletonBox(height: 12)),
+              ]),
+            ),
+          ]),
+        );
+    return Semantics(
+      label: 'Loading',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SkeletonBox(height: 188, radius: 20),
+        const SizedBox(height: 24),
+        const SkeletonBox(width: 140, height: 20),
+        row(44),
+        row(44),
+        const SizedBox(height: 20),
+        const SkeletonBox(width: 120, height: 20),
+        row(24),
+        row(24),
       ]),
     );
   }

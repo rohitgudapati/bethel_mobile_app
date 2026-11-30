@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/main.dart';
@@ -8,32 +9,57 @@ import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/screens/live_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  // The welcome screen remembers the last sign-in method.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   testWidgets('guest can reach every tab', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+    // The Bible tab reads the bundled text: load it outside the fake clock, before the app starts.
+    await tester.runAsync(() async {
+      await BibleText.load(BibleVersion.kjv);
+      await BibleText.load(BibleVersion.te);
+    });
 
     await tester.pumpWidget(BethelApp(state: AppState(repository: MockRepository())));
-    expect(find.text('Explore as a guest'), findsOneWidget);
+    expect(find.text('Continue as guest'), findsOneWidget);
 
-    await tester.tap(find.text('Explore as a guest'));
+    await tester.ensureVisible(find.text('Continue as guest'));
+    await tester.tap(find.text('Continue as guest'));
     await tester.pumpAndSettle();
-    expect(find.text('VERSE OF THE DAY'), findsOneWidget);
-    expect(find.text(builtInVerse(DateTime.now()).reference!), findsWidgets, reason: "today's verse is shown");
-    await tester.scrollUntilVisible(find.text('Testimonies'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Testimonies'), findsOneWidget, reason: 'heart shortcut opens Testimonies');
+    // Home's data arrives after a short (fake) delay.
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Verse of the day'), findsOneWidget);
+    expect(find.textContaining(builtInVerse(DateTime.now()).reference!), findsWidgets, reason: "today's verse is shown");
+    expect(find.textContaining('Good '), findsOneWidget, reason: 'greeting');
+    expect(find.textContaining('friend'), findsWidgets, reason: 'guests are greeted as friend');
+    expect(find.text('Sign in to save songs and notes'), findsOneWidget);
     expect(find.text('Give'), findsNothing);
     expect(find.text('Meet our elders'), findsNothing, reason: 'elders moved to More');
 
-    for (final tab in ['Songs', 'Watch', 'Prayer', 'More']) {
+    for (final tab in ['Songs', 'Watch', 'Bible', 'More']) {
       await tester.tap(find.text(tab).last);
-      await tester.pumpAndSettle();
+      if (tab == 'Bible') {
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('John 3'), findsWidgets, reason: 'the Bible tab opens at John 3');
+      } else {
+        await tester.pumpAndSettle(const Duration(milliseconds: 100), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 20));
+      }
     }
-    // More: Meet our elders
+    // Guests see where the church is first; prayer lives in More now.
+    expect(find.text('Visit us'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Prayer'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(find.text('Visit us'), -300, scrollable: find.byType(Scrollable).last);
+    // More: Our elders
     await tester.scrollUntilVisible(find.text('Bro. Moses Polugari'), 300, scrollable: find.byType(Scrollable).last);
-    expect(find.text('Meet our elders'), findsOneWidget);
+    expect(find.text('Our elders'), findsOneWidget);
     expect(find.text('Bro. Vinod Somepalli'), findsOneWidget);
     await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
@@ -48,18 +74,29 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Prayer').last);
+    // Prayer is a row in More (and a card on Home), not a tab.
+    expect(find.text('Bible'), findsWidgets);
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Prayer'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.text('Prayer'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Request prayer'));
-    await tester.pumpAndSettle();
+    expect(find.text('How can we pray for you?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Please pray for our exams this week.');
-    await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Sam Lee');
-    await tester.tap(find.text('Send request'));
+    // Guests add a name; members send under their account.
+    await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam Lee');
+    await tester.ensureVisible(find.text('Send prayer request'));
+    await tester.tap(find.text('Send prayer request'));
     await tester.pumpAndSettle();
+    expect(find.text('We’re praying with you'), findsOneWidget);
+    expect(find.textContaining('on the wall as Sam.'), findsOneWidget);
+    await tester.tap(find.text('See the prayer wall'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prayer wall'), findsOneWidget);
 
     expect(find.text('Please pray for our exams this week.'), findsOneWidget);
-    expect(find.text('Sam (you)'), findsOneWidget);
+    expect(find.textContaining('Your request'), findsOneWidget);
   });
 
   testWidgets('song book: search by number, open lyrics, save', (tester) async {
@@ -67,29 +104,30 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState(repository: MockRepository())..continueAsGuest();
+    // Saving needs an account (guests get a sign-in prompt).
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Songs').last);
     await tester.pumpAndSettle();
 
     expect(find.text('Songs of Zion'), findsWidgets);
-    // Song 1 of Songs of Zion: the real book when assets/songs/songs_of_zion.json is present, else the sample.
-    expect(
-      find.text('Dustula allochana choppuna').evaluate().isNotEmpty ||
-          find.text('Aadhaaram Naaku Aadhaaram').evaluate().isNotEmpty,
-      isTrue,
-    );
+    expect(find.text('Special Meetings 2026'), findsWidgets, reason: 'the newest album leads');
 
     expect(find.text('Hymns of Faith'), findsNothing, reason: 'replaced by Bethel English Songs');
 
-    // Open song 1 of Songs of Zion and save it.
-    await tester.tap(find.byType(ListTile).first);
+    // Search by number, then open song 2 of Songs of Zion and save it.
+    await tester.enterText(find.byType(TextField).first, '2');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save'));
+    // Sample title without the bundled book file; the real song 2 with it.
+    await tester.tap(find.textContaining(RegExp('Aagi Mandimchu|Anyajanulela')).first);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(state.savedSongs, hasLength(1));
-    expect(state.recentSongs.first.number, 1);
+    expect(find.text('Saved to your songs'), findsOneWidget);
+    expect(state.recentSongs.first.number, 2);
     expect(tester.takeException(), isNull);
   });
 
@@ -105,11 +143,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Songs').last);
       await tester.pumpAndSettle();
-      expect(find.text('866 songs'), findsOneWidget);
+      expect(find.text('866'), findsOneWidget, reason: 'song count on the Songs of Zion tile');
 
       await tester.enterText(find.byType(TextField).first, '500');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ne Yesuni velugulo nadichedanu'));
+      // Rows show the Telugu title with the transliteration underneath.
+      await tester.tap(find.textContaining('Ne Yesuni velugulo nadichedanu').first);
       await tester.pumpAndSettle();
 
       expect(find.text('నే యేసుని వెలుగులో నడిచెదను'), findsOneWidget, reason: 'Telugu title');
@@ -123,6 +162,51 @@ void main() {
     },
     skip: !File('assets/songs/songs_of_zion.json').existsSync(),
   );
+
+  testWidgets('sign up with a phone number and a texted code', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final state = AppState(repository: MockRepository());
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue with phone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your phone number'), findsOneWidget, reason: 'floating card');
+
+    await tester.enterText(find.byType(TextField), '6305550123');
+    await tester.pump();
+    expect(find.text('+1 (630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
+    await tester.tap(find.text('Send code'));
+    // The resend countdown ticks every second, so step the clock instead of pumpAndSettle.
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Enter the code'), findsOneWidget, reason: 'its own step');
+    expect(find.text('+1 (630) 555‑0123'), findsOneWidget);
+    expect(find.text('Resend in 0:42'), findsOneWidget);
+
+    // A paste with letters and extra digits is trimmed to six digits, which submits by itself.
+    await tester.enterText(find.byType(TextField), '12a3456789');
+    await tester.pump();
+    expect(find.text('6'), findsOneWidget, reason: 'only digits, at most six');
+    expect(find.text('Checking'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Verified'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Shown on the prayer wall'), findsOneWidget, reason: 'new members give a name');
+    await tester.enterText(find.byType(TextField), 'Grace Paul');
+    await tester.tap(find.text('Continue'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(state.user?.name, 'Grace Paul');
+    expect(state.user?.contact, '+16305550123');
+    expect(find.text('Verse of the day'), findsOneWidget, reason: 'signed in and on Home');
+    expect(find.textContaining('Grace'), findsWidgets, reason: 'greeted by first name');
+  });
 
   test('the built-in verse changes every day and repeats the same verse for everyone', () {
     final a = builtInVerse(DateTime(2026, 11, 25, 6));
@@ -146,8 +230,8 @@ void main() {
         tester.pumpWidget(MaterialApp(home: Scaffold(body: LiveBanner(streams: s))));
 
     await show(const []);
-    expect(find.text('LIVE'), findsNothing);
-    expect(find.text('NEXT SERVICE'), findsOneWidget);
+    expect(find.text('Live now'), findsNothing);
+    expect(find.text('Sunday Worship Service'), findsOneWidget);
     expect(find.textContaining('3:00 PM CT'), findsOneWidget);
 
     await show([
@@ -160,14 +244,65 @@ void main() {
         scheduledStart: DateTime(2027, 3, 26, 11),
       ),
     ]);
-    expect(find.text('LIVE'), findsNothing);
-    expect(find.text('UPCOMING'), findsOneWidget, reason: 'special events scheduled on YouTube');
+    expect(find.text('Live now'), findsNothing);
+    expect(find.text('Good Friday Service'), findsOneWidget, reason: 'special events scheduled on YouTube');
+    expect(find.textContaining('Next stream'), findsOneWidget);
     expect(find.textContaining('11:00 AM'), findsOneWidget);
 
     await show(const [
       LiveStream(id: 1, title: 'Sunday Worship Service', description: '', image: '', youtubeUrl: '', isLive: true),
     ]);
-    expect(find.text('LIVE'), findsOneWidget);
+    expect(find.text('Live now'), findsOneWidget);
+  });
+
+  testWidgets('song book topics, A–Z, and an album with Present all', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: MockRepository())..continueAsGuest();
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Songs').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Songs of Zion').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Worship'), findsOneWidget);
+    expect(find.text('76–201'), findsOneWidget);
+    await tester.tap(find.text('Psalms'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('songs 1–75'), findsOneWidget);
+    expect(find.textContaining('Aadhaaram Naaku Aadhaaram').evaluate().isNotEmpty || find.textContaining('Dustula').evaluate().isNotEmpty, isTrue);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('A–Z'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sorted by English spelling'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Version 6: the new album row sits at the end of the Songs tab.
+    await tester.scrollUntilVisible(find.text('Special Meetings 2026'), 300,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await tester.ensureVisible(find.text('Special Meetings 2026').first); // clear of the tab bar
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Special Meetings 2026').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Album · Dec 4–6, 2026'), findsOneWidget);
+    expect(find.text('Present all'), findsOneWidget);
+    expect(find.text('5 songs'), findsOneWidget);
+
+    // A number that isn't in any book says so.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    // Back to the top of Songs, where the search field is.
+    await tester.fling(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, 3000), 4000);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, '9999');
+    await tester.pumpAndSettle();
+    expect(find.text('No song number 9999'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets(
@@ -177,7 +312,9 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      final state = AppState(repository: MockRepository())..continueAsGuest();
+      // Saving needs an account (guests get a sign-in prompt).
+      final state = AppState(repository: MockRepository())
+        ..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
       await tester.pumpWidget(BethelApp(state: state));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Songs').last);
@@ -185,13 +322,13 @@ void main() {
 
       await tester.tap(find.text('Bethel English Songs').first);
       await tester.pumpAndSettle();
-      expect(find.text('60 songs'), findsOneWidget);
+      expect(find.textContaining('60 songs'), findsOneWidget);
       expect(find.text('Be still, for the presence of the Lord'), findsOneWidget);
 
       await tester.tap(find.text('Be still, for the presence of the Lord'));
       await tester.pumpAndSettle();
       expect(find.textContaining('The Holy one is here'), findsWidgets);
-      await tester.tap(find.text('Save'));
+      await tester.tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
       expect(state.savedSongs, hasLength(1));
 

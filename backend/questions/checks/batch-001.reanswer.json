@@ -1,0 +1,1194 @@
+[
+ {
+  "index": 0,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 1,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 2,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 3,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 4,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 5,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 6,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 8,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 9,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 10,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 11,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 12,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 13,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 14,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 15,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 16,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 17,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 18,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 19,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Gen 46:26 counts 'threescore and six' souls that came with Jacob (a listed choice), and Acts 7:14 gives threescore and fifteen."
+ },
+ {
+  "index": 20,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 21,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 22,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 23,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 24,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 25,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 26,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 27,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Gen 15:13 and Acts 7:6 speak of four hundred years (a listed choice) of sojourning or affliction."
+ },
+ {
+  "index": 28,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 29,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 30,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 31,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 32,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 33,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 34,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 35,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 36,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 37,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 38,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 39,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 40,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Deut 32:44 calls him 'Hoshea the son of Nun', so choice 0 is the same man under another KJV spelling."
+ },
+ {
+  "index": 41,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 42,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 43,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Exodus 17:6-7 also places a rock-striking at Meribah, where Moses struck it only once (by implication), so 'Once' could be argued."
+ },
+ {
+  "index": 44,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 45,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 47,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 48,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 50,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 51,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 53,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 54,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 55,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 56,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 57,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 59,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 60,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 61,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 62,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 63,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 64,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 65,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 66,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 67,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 68,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 69,
+  "pick": 1,
+  "sure": false,
+  "ambiguous": false,
+  "note": "The passage names Orpah and Ruth as Moabite wives but does not itself show that Orpah stayed in Moab (that is Ruth 1:14-15)."
+ },
+ {
+  "index": 70,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 71,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 73,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 74,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 75,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 76,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 77,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 78,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 79,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 80,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 81,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 82,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 83,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 84,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 85,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "2 Sam 21:8 names another Mephibosheth who was Saul's son, and Jonathan's son was also Saul's grandson, so 'Saul' could be argued."
+ },
+ {
+  "index": 86,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 87,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 88,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 89,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "The parallel in 1 Chr 11:11 says Jashobeam slew three hundred at one time, which is a listed choice."
+ },
+ {
+  "index": 90,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 91,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 92,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 93,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 95,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 96,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 97,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 98,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 99,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 100,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 102,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 103,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 104,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 105,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 106,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 107,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 108,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 109,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 110,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 111,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 112,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Two kings are named Jehoash (Judah and Israel); the question doesn't say which, though only Judah's king has an age given (seven)."
+ },
+ {
+  "index": 113,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 114,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 115,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 117,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 118,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 119,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 121,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 122,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 123,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 124,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 125,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 126,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 127,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 128,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 129,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 130,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 131,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 132,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 134,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 135,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 137,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 138,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 139,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 140,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 141,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 142,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 143,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 144,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 145,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 146,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 148,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 149,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 150,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 151,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 152,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 153,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 154,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 155,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 156,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 157,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 158,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 159,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 160,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 161,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 162,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 163,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 164,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 165,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 166,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 167,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 168,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 169,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 170,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 171,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 172,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 173,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 1:21,29 places the house of Simon and Andrew in Capernaum (a listed choice), so 'home' could be read that way."
+ },
+ {
+  "index": 174,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 175,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 176,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 177,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 178,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 179,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 180,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 181,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 182,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 183,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 185,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 186,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 187,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 188,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 189,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 191,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 192,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 193,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 195,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 196,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 197,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 198,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 199,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 200,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Lydia was met and lived at Philippi (a listed choice), so 'from which city' could be misread; the passage says she was of Thyatira."
+ },
+ {
+  "index": 201,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 202,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 203,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 204,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 205,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 206,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 207,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 208,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 209,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 210,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 212,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 213,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ }
+]

@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../app/config.dart';
 import 'daily_verses.dart';
@@ -95,7 +98,163 @@ class FirebaseRepository implements BethelRepository {
     }
   }
 
+  // Phone sign-in. The web uses reCAPTCHA + ConfirmationResult; Android/iOS use a verification id.
+  ConfirmationResult? _webConfirmation;
+  String? _verificationId;
+  String _pendingPhone = '';
+
+  @override
+  Future<void> sendPhoneCode(String phone) async {
+    _pendingPhone = phone;
+    _webConfirmation = null;
+    _verificationId = null;
+    try {
+      if (kIsWeb) {
+        _webConfirmation = await _auth.signInWithPhoneNumber(phone);
+        return;
+      }
+      final sent = Completer<void>();
+      await _auth.verifyPhoneNumber(
+        phoneNumber: phone,
+        // Android can read the SMS itself and sign in straight away.
+        verificationCompleted: (cred) async {
+          await _auth.signInWithCredential(cred);
+          if (!sent.isCompleted) sent.complete();
+        },
+        verificationFailed: (e) {
+          if (!sent.isCompleted) sent.completeError(_authMessage(e));
+        },
+        codeSent: (id, _) {
+          _verificationId = id;
+          if (!sent.isCompleted) sent.complete();
+        },
+        codeAutoRetrievalTimeout: (id) => _verificationId ??= id,
+      );
+      await sent.future;
+    } on FirebaseAuthException catch (e) {
+      throw _authMessage(e);
+    }
+  }
+
+  @override
+  Future<UserProfile> verifyPhoneCode(String code, {String name = ''}) async {
+    try {
+      final UserCredential cred;
+      if (_webConfirmation != null) {
+        cred = await _webConfirmation!.confirm(code.trim());
+      } else if (_verificationId != null) {
+        cred = await _auth
+            .signInWithCredential(PhoneAuthProvider.credential(verificationId: _verificationId!, smsCode: code.trim()));
+      } else if (_auth.currentUser?.phoneNumber != null) {
+        return await _phoneProfile(_auth.currentUser!, name); // auto-verified on Android
+      } else {
+        throw 'Please request a code first.';
+      }
+      return await _phoneProfile(cred.user!, name);
+    } on FirebaseAuthException catch (e) {
+      throw _authMessage(e);
+    }
+  }
+
+  @override
+  Future<UserProfile> signInWithProvider(String provider) async {
+    // Firebase console: enable Apple and Google under Authentication > Sign-in method.
+    // iOS: add the "Sign in with Apple" capability in Xcode.
+    final AuthProvider p = provider == 'apple' ? AppleAuthProvider() : GoogleAuthProvider();
+    try {
+      final cred = kIsWeb ? await _auth.signInWithPopup(p) : await _auth.signInWithProvider(p);
+      final u = cred.user!;
+      await _db.doc('users/${u.uid}').set(
+          {'email': u.email ?? '', 'provider': provider, 'lastSignIn': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+      // New members have no display name yet; the sign-in card then asks for it.
+      return UserProfile(name: u.displayName ?? '', email: u.email ?? '');
+    } on FirebaseAuthException catch (e) {
+      throw _authMessage(e);
+    }
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim());
+    } on FirebaseAuthException catch (e) {
+      throw _authMessage(e);
+    }
+  }
+
+  @override
+  Future<UserProfile> updateName(String name) async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Please sign in again.';
+    await u.updateDisplayName(name.trim());
+    await _db.doc('users/${u.uid}').set({'name': name.trim()}, SetOptions(merge: true));
+    return UserProfile(name: name.trim(), email: u.email ?? '', phone: u.phoneNumber ?? '');
+  }
+
+  @override
+  Future<ProfileDetails> profileDetails() async {
+    final u = _auth.currentUser;
+    if (u == null) return const ProfileDetails();
+    final d = (await _db.doc('users/${u.uid}').get()).data() ?? const <String, dynamic>{};
+    final b = d['birthday'];
+    return ProfileDetails(
+      email: (d['email'] as String?) ?? u.email ?? '',
+      birthday: b is Timestamp ? b.toDate() : (b is String ? DateTime.tryParse(b) : null),
+      showOnLeaderboard: d['showOnLeaderboard'] != false,
+    );
+  }
+
+  @override
+  Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Please sign in again.';
+    final clean = name.trim();
+    if (clean != (u.displayName ?? '')) await u.updateDisplayName(clean);
+    // onQuizAnswer reads the name from here; onUserProfileWritten keeps this week's board in step.
+    await _db.doc('users/${u.uid}').set({
+      'name': clean,
+      'email': email.trim(),
+      'birthday': birthday == null
+          ? FieldValue.delete()
+          : '${birthday.year.toString().padLeft(4, '0')}-${birthday.month.toString().padLeft(2, '0')}-${birthday.day.toString().padLeft(2, '0')}',
+      'showOnLeaderboard': showOnLeaderboard,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    return UserProfile(name: clean, email: u.email ?? '', phone: u.phoneNumber ?? '');
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Please sign in again.';
+    try {
+      // Deleting the sign-in also runs onUserDeleted on the server, which removes the
+      // member's profile, trivia scores, answers and prayer requests.
+      await u.delete();
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        throw 'For your security, please sign out, sign in again, and then delete your account.';
+      }
+      throw _authMessage(e);
+    }
+  }
+
+  Future<UserProfile> _phoneProfile(User u, String name) async {
+    final phone = u.phoneNumber ?? _pendingPhone;
+    if (name.trim().isNotEmpty && (u.displayName ?? '').isEmpty) {
+      await u.updateDisplayName(name.trim());
+      await _db.doc('users/${u.uid}').set(
+          {'name': name.trim(), 'phone': phone, 'createdAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+    }
+    final display = (u.displayName ?? '').isNotEmpty ? u.displayName! : name.trim();
+    return UserProfile(name: display.isEmpty ? 'Friend' : display, email: u.email ?? '', phone: phone);
+  }
+
   String _authMessage(FirebaseAuthException e) => switch (e.code) {
+        'invalid-phone-number' => 'Please enter a valid phone number, including the country code.',
+        'invalid-verification-code' => 'That code isn\'t right. Please check the text and try again.',
+        'session-expired' || 'code-expired' => 'That code has expired. Please send a new one.',
+        'too-many-requests' => 'Too many attempts. Please wait a little and try again.',
         'invalid-credential' || 'wrong-password' || 'user-not-found' => 'That email and password don\'t match.',
         'email-already-in-use' => 'An account with this email already exists. Try signing in.',
         'weak-password' => 'Please choose a password with at least 6 characters.',
@@ -160,9 +319,24 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  /// The last 30 days, newest first: the verse a pastor set for that day, otherwise the list's verse.
   Future<List<DailyVerse>> verseArchive() async {
-    final q = await _db.collection('verses').orderBy('date', descending: true).limit(30).get();
-    return q.docs.map(_verse).where((v) => v.image != null && v.image!.isNotEmpty).toList();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final from = today.subtract(const Duration(days: 29));
+    final q = await _db
+        .collection('verses')
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('date', isLessThan: Timestamp.fromDate(today.add(const Duration(days: 1))))
+        .get();
+    final set = {for (final v in q.docs.map(_verse)) DateTime(v.date.year, v.date.month, v.date.day): v};
+    return [
+      for (var i = 0; i < 30; i++)
+        () {
+          final day = today.subtract(Duration(days: i));
+          return set[day] ?? builtInVerse(day);
+        }(),
+    ];
   }
 
   @override
@@ -212,6 +386,77 @@ class FirebaseRepository implements BethelRepository {
         .limit(limit)
         .get();
     return q.docs.where((d) => d.data()['hidden'] != true && d.data()['removed'] != true).toList();
+  }
+
+  @override
+  Future<List<VideoPlaylist>> playlists() async {
+    final q = await _db.collection('playlists').where('removed', isEqualTo: false).orderBy('position').get();
+    return [
+      for (final d in q.docs)
+        if (d.data()['hidden'] != true && ((d.data()['itemCount'] as num?) ?? 0) > 0)
+          VideoPlaylist(
+            id: d.id,
+            title: _s(d.data(), 'title', 'Playlist'),
+            thumbnail: _s(d.data(), 'thumbnail'),
+            count: ((d.data()['itemCount'] as num?) ?? 0).toInt(),
+            kind: _s(d.data(), 'kind', 'series'),
+          ),
+    ];
+  }
+
+  ChannelVideo _video(QueryDocumentSnapshot<Map<String, dynamic>> d) {
+    final m = d.data();
+    return ChannelVideo(
+      id: d.id,
+      title: _s(m, 'title'),
+      thumbnail: _s(m, 'thumbnail'),
+      published: _date(m['publishedAt']),
+      duration: _duration((m['durationSec'] as num?)?.toInt() ?? 0),
+      description: _s(m, 'description'),
+      preacher: _s(m, 'preacher'),
+      embeddable: m['embeddable'] != false,
+      type: _s(m, 'kind', _s(m, 'type', 'sermon')),
+      liveRecording: m['isStreamRecording'] == true,
+    );
+  }
+
+  Future<List<ChannelVideo>> _byRecording(bool live, int limit) async {
+    final q = await _db
+        .collection('videos')
+        .where('isStreamRecording', isEqualTo: live)
+        .orderBy('publishedAt', descending: true)
+        .limit(limit)
+        .get();
+    return [for (final d in q.docs) if (d.data()['hidden'] != true && d.data()['removed'] != true) _video(d)];
+  }
+
+  @override
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) => _byRecording(true, limit);
+
+  @override
+  Future<List<ChannelVideo>> uploads({int limit = 120}) => _byRecording(false, limit);
+
+  @override
+  Future<List<ChannelVideo>> playlistVideos(String playlistId, {int limit = 50}) async {
+    final q = await _db
+        .collection('videos')
+        .where('playlistIds', arrayContains: playlistId)
+        .orderBy('publishedAt', descending: true)
+        .limit(limit)
+        .get();
+    return [for (final d in q.docs) if (d.data()['hidden'] != true && d.data()['removed'] != true) _video(d)];
+  }
+
+  @override
+  Future<ChannelVideo?> latestService() async {
+    final q = await _db
+        .collection('videos')
+        .where('isStreamRecording', isEqualTo: true)
+        .orderBy('publishedAt', descending: true)
+        .limit(5)
+        .get();
+    final docs = q.docs.where((d) => d.data()['hidden'] != true && d.data()['removed'] != true);
+    return docs.isEmpty ? null : _video(docs.first);
   }
 
   @override
@@ -313,6 +558,7 @@ class FirebaseRepository implements BethelRepository {
         schedule: _s(m, 'schedule'),
         image: _s(m, 'image', 'assets/church.jpg'),
         icon: IconDataRef.values.firstWhere((i) => i.name == m['icon'], orElse: () => IconDataRef.prayer),
+        joinUrl: _s(m, 'joinUrl', _s(m, 'zoomUrl')),
       );
     }).toList();
   }
@@ -382,21 +628,70 @@ class FirebaseRepository implements BethelRepository {
 
   // ------------------------------------------------------------------ songs
 
+  /// Albums that aren't song books (special meetings, a youth camp), kept apart from book ids.
+  final Set<int> _albumKeys = {};
+
   @override
   Future<List<Album>> albums() async {
-    final q = await _db.collection('songBooks').orderBy('order').get();
-    return q.docs.map((d) {
-      final m = d.data();
-      return Album(
-        id: _key(d.id),
-        title: _s(m, 'title'),
-        image: _s(m, 'image', 'assets/church.jpg'),
-        artist: m['language'] == null ? '' : '${m['language']} song book',
-        language: _s(m, 'language'),
-        songCount: (m['songCount'] as num?)?.toInt() ?? 0,
-        isSongBook: true,
-      );
-    }).toList();
+    final books = await _db.collection('songBooks').orderBy('order').get();
+    final out = <Album>[
+      for (final d in books.docs)
+        Album(
+          id: _key(d.id),
+          title: _s(d.data(), 'title'),
+          image: _s(d.data(), 'image', 'assets/church.jpg'),
+          artist: d.data()['language'] == null ? '' : '${d.data()['language']} song book',
+          language: _s(d.data(), 'language'),
+          songCount: (d.data()['songCount'] as num?)?.toInt() ?? 0,
+          isSongBook: true,
+        ),
+    ];
+    try {
+      final albums = await _db.collection('albums').get();
+      final now = DateTime.now();
+      for (final d in albums.docs) {
+        final m = d.data();
+        if (m['hidden'] == true) continue;
+        final start = m['startDate'] == null ? null : _date(m['startDate']);
+        final end = m['endDate'] == null ? start : _date(m['endDate']);
+        final added = m['addedOn'] == null ? start : _date(m['addedOn']);
+        final key = _key('album:${d.id}');
+        _albumKeys.add(key);
+        out.add(Album(
+          id: key,
+          title: _s(m, 'title'),
+          image: _s(m, 'image', 'assets/church.jpg'),
+          artist: _s(m, 'subtitle'),
+          songCount: (m['songIds'] as List?)?.length ?? 0,
+          // New until a week after the meetings end (or 60 days after it was added).
+          isNew: m['isNew'] as bool? ??
+              (end != null ? now.isBefore(end.add(const Duration(days: 7))) : added != null && now.difference(added).inDays < 60),
+          dates: _s(m, 'dates', start == null ? '' : _dateRange(start, end ?? start)),
+          addedOn: added,
+        ));
+      }
+    } catch (_) {
+      // No albums collection yet, or rules not deployed: show the song books only.
+    }
+    return out;
+  }
+
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static String _dateRange(DateTime a, DateTime b) {
+    final m1 = _months[a.month - 1], m2 = _months[b.month - 1];
+    if (a.year == b.year && a.month == b.month) return a.day == b.day ? '$m1 ${a.day}, ${a.year}' : '$m1 ${a.day}–${b.day}, ${a.year}';
+    if (a.year == b.year) return '$m1 ${a.day} – $m2 ${b.day}, ${a.year}';
+    return '$m1 ${a.day}, ${a.year} – $m2 ${b.day}, ${b.year}';
+  }
+
+  @override
+  Future<Map<String, List<Map<String, dynamic>>>> songTopics() async {
+    final q = await _db.collection('songBooks').get();
+    return {
+      for (final d in q.docs)
+        if (d.data()['topics'] is List && (d.data()['topics'] as List).isNotEmpty)
+          _s(d.data(), 'title'): [for (final t in d.data()['topics'] as List) if (t is Map) Map<String, dynamic>.from(t)],
+    };
   }
 
   Song _song(DocumentSnapshot<Map<String, dynamic>> d, {String? bookTitle}) {
@@ -422,6 +717,7 @@ class FirebaseRepository implements BethelRepository {
   final Map<String, String> _bookTitles = {};
 
   Future<String?> _bookTitle(String bookId) async {
+    if (bookId.isEmpty) return null;
     if (_bookTitles.containsKey(bookId)) return _bookTitles[bookId];
     final t = (await _db.doc('songBooks/$bookId').get()).data()?['title'] as String?;
     if (t != null) _bookTitles[bookId] = t;
@@ -430,10 +726,25 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<Song>> songsForAlbum(int albumId) async {
+    if (_albumKeys.contains(albumId)) return _albumSongs(_doc(albumId).substring('album:'.length));
     final bookId = _doc(albumId);
     final title = await _bookTitle(bookId);
     final q = await _db.collection('songs').where('bookId', isEqualTo: bookId).orderBy('number').get();
     return q.docs.map((d) => _song(d, bookTitle: title)).toList();
+  }
+
+  /// An album lists its songs by document id (`songIds`), in the order they're sung.
+  Future<List<Song>> _albumSongs(String albumId) async {
+    final ids = List<String>.from((await _db.doc('albums/$albumId').get()).data()?['songIds'] as List? ?? const []);
+    final found = <String, Song>{};
+    for (var i = 0; i < ids.length; i += 30) {
+      final chunk = ids.sublist(i, i + 30 > ids.length ? ids.length : i + 30);
+      final q = await _db.collection('songs').where(FieldPath.documentId, whereIn: chunk).get();
+      for (final d in q.docs) {
+        found[d.id] = _song(d, bookTitle: await _bookTitle(d.data()['bookId'] as String? ?? ''));
+      }
+    }
+    return [for (final id in ids) if (found[id] != null) found[id]!];
   }
 
   @override
@@ -465,6 +776,121 @@ class FirebaseRepository implements BethelRepository {
       prayedCount: (m['prayedCount'] as num?)?.toInt() ?? 0,
       isMine: myUid != null && m['uid'] == myUid,
     );
+  }
+
+  // ------------------------------------------------------------ daily questions
+
+  Future<Map<String, dynamic>?> _todaysQuiz() async {
+    final now = Timestamp.now();
+    final q = await _db.collection('quiz').where('opensAt', isLessThanOrEqualTo: now).orderBy('opensAt', descending: true).limit(1).get();
+    if (q.docs.isEmpty) return null;
+    final data = q.docs.first.data();
+    final closes = data['closesAt'];
+    if (closes is Timestamp && closes.compareTo(now) <= 0) return null;
+    return data;
+  }
+
+  QuizAnswer _answer(Map<String, dynamic> m, Map<String, dynamic>? stats) {
+    final i = (m['index'] as num?)?.toInt() ?? 0;
+    int? pct;
+    final answered = (stats?['answered'] as Map?)?['$i'] as num?;
+    final right = (stats?['right'] as Map?)?['$i'] as num?;
+    if (answered != null && answered > 0) pct = ((right ?? 0) * 100 / answered).round();
+    return QuizAnswer(
+      choice: (m['choice'] as num?)?.toInt() ?? 0,
+      correct: m['correct'] as bool?,
+      answer: (m['answer'] as num?)?.toInt(),
+      ref: _s(m, 'ref'),
+      points: (m['points'] as num?)?.toInt() ?? 0,
+      rightPercent: pct,
+    );
+  }
+
+  @override
+  Future<DailyQuiz?> dailyQuiz() async {
+    final data = await _todaysQuiz();
+    if (data == null) return null;
+    final date = _s(data, 'date');
+    final items = [
+      for (final q in (data['questions'] as List? ?? const []))
+        if (q is Map)
+          QuizItem(id: '${q['id']}', question: '${q['q']}', choices: [for (final c in (q['choices'] as List? ?? const [])) '$c']),
+    ];
+    final stats = (await _db.doc('quizStats/$date').get()).data();
+    final answers = <int, QuizAnswer>{};
+    final user = _auth.currentUser;
+    if (user != null) {
+      try {
+        final mine = await _db.collection('quizAnswers').where('uid', isEqualTo: user.uid).where('date', isEqualTo: date).get();
+        for (final d in mine.docs) {
+          answers[(d.data()['index'] as num?)?.toInt() ?? 0] = _answer(d.data(), stats);
+        }
+      } catch (_) {}
+    }
+    final played = (stats?['answered'] as Map?)?['0'] as num?;
+    return DailyQuiz(date: date, week: _s(data, 'week'), items: items, answers: answers, players: played?.toInt() ?? 0);
+  }
+
+  @override
+  Future<void> reportQuestion(DailyQuiz quiz, int index, String reason) async {
+    final uid = await _uid();
+    // One report per member per question (the document id makes a second one a no-op).
+    await _db.doc('quizReports/${quiz.date}_${uid}_$index').set({
+      'uid': uid,
+      'date': quiz.date,
+      'index': index,
+      'reason': reason.length > 300 ? reason.substring(0, 300) : reason,
+    });
+  }
+
+  @override
+  Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) async {
+    final uid = await _uid();
+    final ref = _db.doc('quizAnswers/${quiz.date}_${uid}_$index');
+    await ref.set({'uid': uid, 'date': quiz.date, 'index': index, 'choice': choice});
+    // Wait for the server to check it (usually a second or two).
+    final checked = await ref
+        .snapshots()
+        .map((d) => d.data())
+        .firstWhere((m) => m != null && m['correct'] != null)
+        .timeout(const Duration(seconds: 20), onTimeout: () => {'index': index, 'choice': choice});
+    Map<String, dynamic>? stats;
+    try {
+      stats = (await _db.doc('quizStats/${quiz.date}').get()).data();
+    } catch (_) {}
+    return _answer(checked!, stats);
+  }
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) async {
+    final quiz = await _todaysQuiz();
+    var week = quiz == null ? '' : _s(quiz, 'week');
+    if (week.isEmpty) return const Leaderboard(week: '', top: []);
+    if (lastWeek) {
+      final d = DateTime.parse(week).subtract(const Duration(days: 7));
+      week = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    }
+    final scores = _db.collection('leaderboards').doc(week).collection('scores');
+    LeaderboardEntry entry(String id, Map<String, dynamic> m) => LeaderboardEntry(
+          uid: id,
+          name: _s(m, 'name', 'Member'),
+          points: (m['points'] as num?)?.toInt() ?? 0,
+          correct: (m['correct'] as num?)?.toInt() ?? 0,
+          streak: (m['streak'] as num?)?.toInt() ?? 0,
+        );
+    final top = await scores.orderBy('points', descending: true).limit(limit).get();
+    final user = _auth.currentUser;
+    LeaderboardEntry? me;
+    int? rank;
+    if (user != null) {
+      final mine = await scores.doc(user.uid).get();
+      if (mine.exists) {
+        me = entry(mine.id, mine.data()!);
+        final ahead = await scores.where('points', isGreaterThan: me.points).count().get();
+        rank = (ahead.count ?? 0) + 1;
+      }
+    }
+    return Leaderboard(week: week, top: [for (final d in top.docs) entry(d.id, d.data())], me: me, myRank: rank);
   }
 
   @override
@@ -541,5 +967,27 @@ class FirebaseRepository implements BethelRepository {
               verses: List<String>.from(d.data()['verses'] as List? ?? const []),
             ))
         .toList();
+  }
+
+  /// Reads `notifications` (fields: title, detail, at, kind), newest first. Empty if the collection doesn't exist yet.
+  @override
+  Future<List<NotificationItem>> notifications() async {
+    try {
+      final snap = await _db.collection('notifications').orderBy('at', descending: true).limit(30).get();
+      var i = 0;
+      return snap.docs.map((d) {
+        final m = d.data();
+        final at = m['at'];
+        return NotificationItem(
+          id: i++,
+          title: '${m['title'] ?? ''}',
+          detail: '${m['detail'] ?? ''}',
+          at: at is Timestamp ? at.toDate() : DateTime.now(),
+          kind: '${m['kind'] ?? 'event'}',
+        );
+      }).toList();
+    } catch (_) {
+      return const [];
+    }
   }
 }
