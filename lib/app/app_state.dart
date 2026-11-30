@@ -119,8 +119,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  UserProfile? user;
-  bool guest = LaunchOptions.skipWelcome;
+  UserProfile? user = LaunchOptions.member ? const UserProfile(name: 'Samuel Raju', email: 'demo@bethel.example') : null;
+  bool guest = LaunchOptions.skipWelcome && !LaunchOptions.member;
   /// Follows the phone's light or dark setting until the member picks one in More.
   ThemeMode themeMode = ThemeMode.system;
   final Set<int> likedVerses = {};

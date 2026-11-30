@@ -1,0 +1,3070 @@
+[
+ {
+  "q": "Who was the master of the eunuchs whom Nebuchadnezzar told to bring certain children of Israel to be taught?",
+  "choices": [
+   "Ashpenaz",
+   "Melzar",
+   "Arioch",
+   "Nebuzar-adan"
+  ],
+  "answer": 0,
+  "ref": "Daniel 1:3",
+  "quote": "unto Ashpenaz the master of his eunuchs",
+  "level": "hard"
+ },
+ {
+  "q": "For how many days did Daniel ask to be proved with pulse and water instead of the king's meat?",
+  "choices": [
+   "Seven days",
+   "Ten days",
+   "Three days",
+   "Forty days"
+  ],
+  "answer": 1,
+  "ref": "Daniel 1:12",
+  "quote": "ten days; and let them give us pulse",
+  "level": "hard"
+ },
+ {
+  "q": "How much better than all the magicians and astrologers did Nebuchadnezzar find Daniel and his three friends?",
+  "choices": [
+   "Seven times better",
+   "Three times better",
+   "Ten times better",
+   "An hundred times better"
+  ],
+  "answer": 2,
+  "ref": "Daniel 1:20",
+  "quote": "ten times better than all the magicians",
+  "level": "hard"
+ },
+ {
+  "q": "For how many years was Daniel and his companions to be nourished with the king's meat before standing before Nebuchadnezzar?",
+  "choices": [
+   "Seven years",
+   "Two years",
+   "Ten years",
+   "Three years"
+  ],
+  "answer": 3,
+  "ref": "Daniel 1:5",
+  "quote": "nourishing them three years",
+  "level": "hard"
+ },
+ {
+  "q": "Whom had the prince of the eunuchs set over Daniel, Hananiah, Mishael, and Azariah?",
+  "choices": [
+   "Melzar",
+   "Ashpenaz",
+   "Arioch",
+   "Shaphan"
+  ],
+  "answer": 0,
+  "ref": "Daniel 1:11",
+  "quote": "said Daniel to Melzar",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the captain of Nebuchadnezzar's guard that went forth to slay the wise men of Babylon?",
+  "choices": [
+   "Ashpenaz",
+   "Arioch",
+   "Melzar",
+   "Rabshakeh"
+  ],
+  "answer": 1,
+  "ref": "Daniel 2:14",
+  "quote": "to Arioch the captain of the king's guard",
+  "level": "hard"
+ },
+ {
+  "q": "In Nebuchadnezzar's dream image, of what were the breast and the arms?",
+  "choices": [
+   "Brass",
+   "Iron",
+   "Silver",
+   "Clay"
+  ],
+  "answer": 2,
+  "ref": "Daniel 2:32",
+  "quote": "his breast and his arms of silver",
+  "level": "hard"
+ },
+ {
+  "q": "In Nebuchadnezzar's dream image, of what were the belly and thighs?",
+  "choices": [
+   "Silver",
+   "Iron",
+   "Gold",
+   "Brass"
+  ],
+  "answer": 3,
+  "ref": "Daniel 2:32",
+  "quote": "his belly and his thighs of brass",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Daniel sit after he asked the king to set Shadrach, Meshach, and Abed-nego over the province of Babylon?",
+  "choices": [
+   "In the gate of the king",
+   "In the king's palace",
+   "At the king's table",
+   "In the house of the Chaldeans"
+  ],
+  "answer": 0,
+  "ref": "Daniel 2:49",
+  "quote": "Daniel sat in the gate of the king",
+  "level": "hard"
+ },
+ {
+  "q": "In what plain did Nebuchadnezzar set up his golden image?",
+  "choices": [
+   "The plain of Shinar",
+   "The plain of Dura",
+   "The plain of Ono",
+   "The plain of Mamre"
+  ],
+  "answer": 1,
+  "ref": "Daniel 3:1",
+  "quote": "in the plain of Dura",
+  "level": "hard"
+ },
+ {
+  "q": "What was the height of the golden image Nebuchadnezzar set up?",
+  "choices": [
+   "Fifty cubits",
+   "An hundred cubits",
+   "Threescore cubits",
+   "Thirty cubits"
+  ],
+  "answer": 2,
+  "ref": "Daniel 3:1",
+  "quote": "whose height was threescore cubits",
+  "level": "hard"
+ },
+ {
+  "q": "Which of these instruments was named in the list whose sound called the people to worship Nebuchadnezzar's golden image?",
+  "choices": [
+   "Timbrel",
+   "Trumpet",
+   "Cymbal",
+   "Sackbut"
+  ],
+  "answer": 3,
+  "ref": "Daniel 3:5",
+  "quote": "harp, sackbut, psaltery",
+  "level": "hard"
+ },
+ {
+  "q": "When Nebuchadnezzar was driven from men, what did his nails grow like?",
+  "choices": [
+   "Birds' claws",
+   "Lions' claws",
+   "Eagles' talons",
+   "Bears' paws"
+  ],
+  "answer": 0,
+  "ref": "Daniel 4:33",
+  "quote": "his nails like birds' claws",
+  "level": "hard"
+ },
+ {
+  "q": "What did Nebuchadnezzar see in the midst of the earth in his dream?",
+  "choices": [
+   "A mountain",
+   "A tree",
+   "A tower",
+   "A river"
+  ],
+  "answer": 1,
+  "ref": "Daniel 4:10",
+  "quote": "behold a tree in the midst of the earth",
+  "level": "hard"
+ },
+ {
+  "q": "To how many of his lords did Belshazzar make a great feast?",
+  "choices": [
+   "Five hundred",
+   "An hundred",
+   "A thousand",
+   "Three hundred"
+  ],
+  "answer": 2,
+  "ref": "Daniel 5:1",
+  "quote": "a great feast to a thousand of his lords",
+  "level": "hard"
+ },
+ {
+  "q": "Over against what did the fingers of a man's hand write on the wall of Belshazzar's palace?",
+  "choices": [
+   "The throne",
+   "The table",
+   "The door",
+   "The candlestick"
+  ],
+  "answer": 3,
+  "ref": "Daniel 5:5",
+  "quote": "wrote over against the candlestick",
+  "level": "hard"
+ },
+ {
+  "q": "What rank in the kingdom did Belshazzar promise to whoever could read the writing on the wall?",
+  "choices": [
+   "The third ruler",
+   "The second ruler",
+   "The chief captain",
+   "The chief of the eunuchs"
+  ],
+  "answer": 0,
+  "ref": "Daniel 5:7",
+  "quote": "shall be the third ruler in the kingdom",
+  "level": "hard"
+ },
+ {
+  "q": "How old was Darius the Median when he took the kingdom?",
+  "choices": [
+   "Fifty and five years old",
+   "Threescore and two years old",
+   "Threescore and ten years old",
+   "Forty and two years old"
+  ],
+  "answer": 1,
+  "ref": "Daniel 5:31",
+  "quote": "being about threescore and two years old",
+  "level": "hard"
+ },
+ {
+  "q": "How many princes did Darius set over the whole kingdom?",
+  "choices": [
+   "An hundred and twenty and seven",
+   "Threescore",
+   "An hundred and twenty",
+   "Seventy"
+  ],
+  "answer": 2,
+  "ref": "Daniel 6:1",
+  "quote": "an hundred and twenty princes",
+  "level": "hard"
+ },
+ {
+  "q": "In Daniel's vision of four beasts, what did the first beast, like a lion, have?",
+  "choices": [
+   "Three ribs in its mouth",
+   "Four heads",
+   "Iron teeth",
+   "Eagle's wings"
+  ],
+  "answer": 3,
+  "ref": "Daniel 7:4",
+  "quote": "like a lion, and had eagle's wings",
+  "level": "hard"
+ },
+ {
+  "q": "In Daniel's vision, what was the hair of the Ancient of days like?",
+  "choices": [
+   "The pure wool",
+   "Fine gold",
+   "The snow of Lebanon",
+   "Fine linen"
+  ],
+  "answer": 0,
+  "ref": "Daniel 7:9",
+  "quote": "hair of his head like the pure wool",
+  "level": "hard"
+ },
+ {
+  "q": "How many horns did the ram have that Daniel saw standing before the river?",
+  "choices": [
+   "Four horns",
+   "Two horns",
+   "Ten horns",
+   "One horn"
+  ],
+  "answer": 1,
+  "ref": "Daniel 8:3",
+  "quote": "a ram which had two horns",
+  "level": "hard"
+ },
+ {
+  "q": "From which direction did the he goat come in Daniel's vision of the ram?",
+  "choices": [
+   "From the north",
+   "From the east",
+   "From the west",
+   "From the south"
+  ],
+  "answer": 2,
+  "ref": "Daniel 8:5",
+  "quote": "an he goat came from the west",
+  "level": "hard"
+ },
+ {
+  "q": "Until how many days would pass before the sanctuary would be cleansed in Daniel's vision of the ram and goat?",
+  "choices": [
+   "A thousand two hundred and ninety days",
+   "A thousand three hundred and five and thirty days",
+   "Two thousand and five hundred days",
+   "Two thousand and three hundred days"
+  ],
+  "answer": 3,
+  "ref": "Daniel 8:14",
+  "quote": "Unto two thousand and three hundred days",
+  "level": "hard"
+ },
+ {
+  "q": "Who touched Daniel about the time of the evening oblation while he was speaking in prayer?",
+  "choices": [
+   "Gabriel",
+   "Michael",
+   "Raphael",
+   "Uriel"
+  ],
+  "answer": 0,
+  "ref": "Daniel 9:21",
+  "quote": "even the man Gabriel",
+  "level": "hard"
+ },
+ {
+  "q": "For how many weeks did Daniel mourn, eating no pleasant bread?",
+  "choices": [
+   "Seven whole weeks",
+   "Three whole weeks",
+   "Two whole weeks",
+   "Ten whole weeks"
+  ],
+  "answer": 1,
+  "ref": "Daniel 10:3",
+  "quote": "till three whole weeks were fulfilled",
+  "level": "hard"
+ },
+ {
+  "q": "By which great river was Daniel when he saw the man clothed in linen?",
+  "choices": [
+   "Ulai",
+   "Chebar",
+   "Hiddekel",
+   "Euphrates"
+  ],
+  "answer": 2,
+  "ref": "Daniel 10:4",
+  "quote": "the great river, which is Hiddekel",
+  "level": "hard"
+ },
+ {
+  "q": "For how many days did the prince of the kingdom of Persia withstand the messenger who came to Daniel?",
+  "choices": [
+   "Forty days",
+   "Seven days",
+   "Three and twenty days",
+   "One and twenty days"
+  ],
+  "answer": 3,
+  "ref": "Daniel 10:13",
+  "quote": "withstood me one and twenty days",
+  "level": "hard"
+ },
+ {
+  "q": "According to Daniel, how many days from when the daily sacrifice is taken away and the abomination set up?",
+  "choices": [
+   "A thousand two hundred and ninety days",
+   "Two thousand and three hundred days",
+   "A thousand three hundred and five and thirty days",
+   "A thousand two hundred and threescore days"
+  ],
+  "answer": 0,
+  "ref": "Daniel 12:11",
+  "quote": "a thousand two hundred and ninety days",
+  "level": "hard"
+ },
+ {
+  "q": "What did the lions do to the men who had accused Daniel before they reached the bottom of the den?",
+  "choices": [
+   "Shut their mouths",
+   "Brake all their bones in pieces",
+   "Devoured their flesh",
+   "Fled from them"
+  ],
+  "answer": 1,
+  "ref": "Daniel 6:24",
+  "quote": "brake all their bones in pieces",
+  "level": "hard"
+ },
+ {
+  "q": "What did the mariners cast into the sea to lighten the ship Jonah was in?",
+  "choices": [
+   "The anchors",
+   "The tackling",
+   "The wares",
+   "The wheat"
+  ],
+  "answer": 2,
+  "ref": "Jonah 1:5",
+  "quote": "cast forth the wares that were in the ship",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of the prophet Jonah?",
+  "choices": [
+   "Amoz",
+   "Buzi",
+   "Pethuel",
+   "Amittai"
+  ],
+  "answer": 3,
+  "ref": "Jonah 1:1",
+  "quote": "Jonah the son of Amittai",
+  "level": "hard"
+ },
+ {
+  "q": "How long a journey was the exceeding great city of Nineveh?",
+  "choices": [
+   "Three days' journey",
+   "Seven days' journey",
+   "A day's journey",
+   "Forty days' journey"
+  ],
+  "answer": 0,
+  "ref": "Jonah 3:3",
+  "quote": "an exceeding great city of three days' journey",
+  "level": "hard"
+ },
+ {
+  "q": "What did God prepare the next morning to smite Jonah's gourd?",
+  "choices": [
+   "A locust",
+   "A worm",
+   "A caterpiller",
+   "A scorching wind"
+  ],
+  "answer": 1,
+  "ref": "Jonah 4:7",
+  "quote": "God prepared a worm",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of wind did God prepare when the sun beat upon Jonah's head?",
+  "choices": [
+   "A great north wind",
+   "A mighty west wind",
+   "A vehement east wind",
+   "A whirlwind from the south"
+  ],
+  "answer": 2,
+  "ref": "Jonah 4:8",
+  "quote": "a vehement east wind",
+  "level": "hard"
+ },
+ {
+  "q": "How many persons in Nineveh could not discern between their right hand and their left?",
+  "choices": [
+   "More than threescore thousand",
+   "More than an hundred thousand",
+   "More than fourscore thousand",
+   "More than sixscore thousand"
+  ],
+  "answer": 3,
+  "ref": "Jonah 4:11",
+  "quote": "more than sixscore thousand persons",
+  "level": "hard"
+ },
+ {
+  "q": "For how many pieces of silver did Hosea buy back his wife?",
+  "choices": [
+   "Fifteen pieces of silver",
+   "Thirty pieces of silver",
+   "Twenty pieces of silver",
+   "Ten pieces of silver"
+  ],
+  "answer": 0,
+  "ref": "Hosea 3:2",
+  "quote": "for fifteen pieces of silver",
+  "level": "hard"
+ },
+ {
+  "q": "According to Hosea, which tribe 'is joined to idols: let him alone'?",
+  "choices": [
+   "Judah",
+   "Ephraim",
+   "Benjamin",
+   "Manasseh"
+  ],
+  "answer": 1,
+  "ref": "Hosea 4:17",
+  "quote": "Ephraim is joined to idols",
+  "level": "hard"
+ },
+ {
+  "q": "Into which valley did Joel say God would gather all nations to plead with them?",
+  "choices": [
+   "The valley of Hinnom",
+   "The valley of Achor",
+   "The valley of Jehoshaphat",
+   "The valley of Elah"
+  ],
+  "answer": 2,
+  "ref": "Joel 3:2",
+  "quote": "the valley of Jehoshaphat",
+  "level": "hard"
+ },
+ {
+  "q": "Among the herdmen of what town was Amos?",
+  "choices": [
+   "Anathoth",
+   "Moresheth",
+   "Elkosh",
+   "Tekoa"
+  ],
+  "answer": 3,
+  "ref": "Amos 1:1",
+  "quote": "the herdmen of Tekoa",
+  "level": "hard"
+ },
+ {
+  "q": "How long before the earthquake did Amos see his words concerning Israel?",
+  "choices": [
+   "Two years",
+   "Seven years",
+   "Three years",
+   "Forty days"
+  ],
+  "answer": 0,
+  "ref": "Amos 1:1",
+  "quote": "two years before the earthquake",
+  "level": "hard"
+ },
+ {
+  "q": "What did the Lord hold in his hand as he stood upon a wall in Amos's vision?",
+  "choices": [
+   "A measuring reed",
+   "A plumbline",
+   "A sword",
+   "A rod of an almond tree"
+  ],
+  "answer": 1,
+  "ref": "Amos 7:7",
+  "quote": "with a plumbline in his hand",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of basket did the Lord show Amos?",
+  "choices": [
+   "A basket of figs",
+   "A basket of bread",
+   "A basket of summer fruit",
+   "A basket of grapes"
+  ],
+  "answer": 2,
+  "ref": "Amos 8:1",
+  "quote": "a basket of summer fruit",
+  "level": "hard"
+ },
+ {
+  "q": "Amos addressed the women who oppress the poor as 'kine of' what place?",
+  "choices": [
+   "Gilead",
+   "Carmel",
+   "Sharon",
+   "Bashan"
+  ],
+  "answer": 3,
+  "ref": "Amos 4:1",
+  "quote": "ye kine of Bashan",
+  "level": "hard"
+ },
+ {
+  "q": "The vision of Obadiah is concerning what nation?",
+  "choices": [
+   "Edom",
+   "Moab",
+   "Ammon",
+   "Assyria"
+  ],
+  "answer": 0,
+  "ref": "Obadiah 1:1",
+  "quote": "concerning Edom",
+  "level": "hard"
+ },
+ {
+  "q": "According to Obadiah, where did the proud Edomites dwell?",
+  "choices": [
+   "In the tents of Kedar",
+   "In the clefts of the rock",
+   "In the cities of the plain",
+   "In the mountains of Gilead"
+  ],
+  "answer": 1,
+  "ref": "Obadiah 1:3",
+  "quote": "thou that dwellest in the clefts of the rock",
+  "level": "hard"
+ },
+ {
+  "q": "What is the prophet Nahum called in the first verse of his book?",
+  "choices": [
+   "The Tishbite",
+   "The Morasthite",
+   "The Elkoshite",
+   "The Anathothite"
+  ],
+  "answer": 2,
+  "ref": "Nahum 1:1",
+  "quote": "Nahum the Elkoshite",
+  "level": "hard"
+ },
+ {
+  "q": "Nahum's book is the burden of which city?",
+  "choices": [
+   "Babylon",
+   "Tyrus",
+   "Damascus",
+   "Nineveh"
+  ],
+  "answer": 3,
+  "ref": "Nahum 1:1",
+  "quote": "The burden of Nineveh",
+  "level": "hard"
+ },
+ {
+  "q": "Upon what did God tell Habakkuk to write the vision and make it plain?",
+  "choices": [
+   "Tables",
+   "A roll of a book",
+   "A tile",
+   "The posts of the house"
+  ],
+  "answer": 0,
+  "ref": "Habakkuk 2:2",
+  "quote": "make it plain upon tables",
+  "level": "hard"
+ },
+ {
+  "q": "In Habakkuk's prayer, God makes his feet like whose feet?",
+  "choices": [
+   "Roes' feet",
+   "Hinds' feet",
+   "Eagles' feet",
+   "Harts' feet"
+  ],
+  "answer": 1,
+  "ref": "Habakkuk 3:19",
+  "quote": "make my feet like hinds' feet",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of the prophet Zephaniah?",
+  "choices": [
+   "Gedaliah",
+   "Amariah",
+   "Cushi",
+   "Hizkiah"
+  ],
+  "answer": 2,
+  "ref": "Zephaniah 1:1",
+  "quote": "Zephaniah the son of Cushi",
+  "level": "hard"
+ },
+ {
+  "q": "In whose days did the word of the LORD come to Zephaniah?",
+  "choices": [
+   "Hezekiah the son of Ahaz",
+   "Uzziah the son of Amaziah",
+   "Jehoiakim the son of Josiah",
+   "Josiah the son of Amon"
+  ],
+  "answer": 3,
+  "ref": "Zephaniah 1:1",
+  "quote": "in the days of Josiah the son of Amon",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of Zerubbabel, governor of Judah, as named in Haggai?",
+  "choices": [
+   "Shealtiel",
+   "Josedech",
+   "Berechiah",
+   "Iddo"
+  ],
+  "answer": 0,
+  "ref": "Haggai 1:1",
+  "quote": "Zerubbabel the son of Shealtiel",
+  "level": "hard"
+ },
+ {
+  "q": "Haggai said he that earneth wages earneth wages to put it into what?",
+  "choices": [
+   "A broken cistern",
+   "A bag with holes",
+   "A rent garment",
+   "A leaking vessel"
+  ],
+  "answer": 1,
+  "ref": "Haggai 1:6",
+  "quote": "a bag with holes",
+  "level": "hard"
+ },
+ {
+  "q": "God told Zerubbabel in Haggai that he would make him as what?",
+  "choices": [
+   "A crown",
+   "A pillar",
+   "A signet",
+   "A sceptre"
+  ],
+  "answer": 2,
+  "ref": "Haggai 2:23",
+  "quote": "will make thee as a signet",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of the prophet Zechariah?",
+  "choices": [
+   "Iddo",
+   "Shealtiel",
+   "Josedech",
+   "Berechiah"
+  ],
+  "answer": 3,
+  "ref": "Zechariah 1:1",
+  "quote": "Zechariah, the son of Berechiah",
+  "level": "hard"
+ },
+ {
+  "q": "Among what trees did Zechariah see a man riding upon a red horse?",
+  "choices": [
+   "The myrtle trees",
+   "The olive trees",
+   "The palm trees",
+   "The cedar trees"
+  ],
+  "answer": 0,
+  "ref": "Zechariah 1:8",
+  "quote": "among the myrtle trees",
+  "level": "hard"
+ },
+ {
+  "q": "What did the man have in his hand in Zechariah's vision after the four carpenters?",
+  "choices": [
+   "A plumbline",
+   "A measuring line",
+   "A reed",
+   "A sword"
+  ],
+  "answer": 1,
+  "ref": "Zechariah 2:1",
+  "quote": "a man with a measuring line in his hand",
+  "level": "hard"
+ },
+ {
+  "q": "Who stood at Joshua the high priest's right hand to resist him in Zechariah's vision?",
+  "choices": [
+   "The angel of the LORD",
+   "Zerubbabel",
+   "Satan",
+   "A man clothed in linen"
+  ],
+  "answer": 2,
+  "ref": "Zechariah 3:1",
+  "quote": "Satan standing at his right hand",
+  "level": "hard"
+ },
+ {
+  "q": "How long was the flying roll that Zechariah saw?",
+  "choices": [
+   "Ten cubits",
+   "Thirty cubits",
+   "Forty cubits",
+   "Twenty cubits"
+  ],
+  "answer": 3,
+  "ref": "Zechariah 5:2",
+  "quote": "the length thereof is twenty cubits",
+  "level": "hard"
+ },
+ {
+  "q": "What was lifted up from the ephah in Zechariah's vision, revealing a woman sitting inside?",
+  "choices": [
+   "A talent of lead",
+   "A talent of gold",
+   "A stone of tin",
+   "A lid of brass"
+  ],
+  "answer": 0,
+  "ref": "Zechariah 5:7",
+  "quote": "a talent of lead",
+  "level": "hard"
+ },
+ {
+  "q": "Of what were the mountains made between which four chariots came in Zechariah's vision?",
+  "choices": [
+   "Iron",
+   "Brass",
+   "Gold",
+   "Silver"
+  ],
+  "answer": 1,
+  "ref": "Zechariah 6:1",
+  "quote": "the mountains were mountains of brass",
+  "level": "hard"
+ },
+ {
+  "q": "On whose head were the crowns of silver and gold set in Zechariah?",
+  "choices": [
+   "Zerubbabel the son of Shealtiel",
+   "Zechariah the son of Berechiah",
+   "Joshua the son of Josedech",
+   "Heldai the son of Tobijah"
+  ],
+  "answer": 2,
+  "ref": "Zechariah 6:11",
+  "quote": "upon the head of Joshua the son of Josedech",
+  "level": "hard"
+ },
+ {
+  "q": "According to Malachi, what was written before the LORD for them that feared him?",
+  "choices": [
+   "A book of life",
+   "A roll of a book",
+   "A book of the covenant",
+   "A book of remembrance"
+  ],
+  "answer": 3,
+  "ref": "Malachi 3:16",
+  "quote": "a book of remembrance",
+  "level": "hard"
+ },
+ {
+  "q": "In Malachi, what will the Sun of righteousness arise with in his wings?",
+  "choices": [
+   "Healing",
+   "Mercy",
+   "Fire",
+   "Peace"
+  ],
+  "answer": 0,
+  "ref": "Malachi 4:2",
+  "quote": "with healing in his wings",
+  "level": "hard"
+ },
+ {
+  "q": "Malachi said those who fear God's name will go forth and grow up as what?",
+  "choices": [
+   "Lambs of the fold",
+   "Calves of the stall",
+   "Trees of the field",
+   "Plants of the garden"
+  ],
+  "answer": 1,
+  "ref": "Malachi 4:2",
+  "quote": "grow up as calves of the stall",
+  "level": "hard"
+ },
+ {
+  "q": "In what town of Benjamin were the priests from whom Jeremiah the son of Hilkiah came?",
+  "choices": [
+   "Gibeah",
+   "Mizpah",
+   "Anathoth",
+   "Ramah"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 1:1",
+  "quote": "in Anathoth in the land of Benjamin",
+  "level": "hard"
+ },
+ {
+  "q": "What excuse did Jeremiah give when God called him to be a prophet?",
+  "choices": [
+   "I am of uncircumcised lips",
+   "I am slow of speech",
+   "I am the least in my father's house",
+   "I am a child"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 1:6",
+  "quote": "I cannot speak: for I am a child",
+  "level": "hard"
+ },
+ {
+  "q": "What rod did Jeremiah see in his first vision?",
+  "choices": [
+   "A rod of an almond tree",
+   "A rod of iron",
+   "A rod of a willow tree",
+   "A rod of a fig tree"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 1:11",
+  "quote": "I see a rod of an almond tree",
+  "level": "hard"
+ },
+ {
+  "q": "Toward which direction was the face of the seething pot that Jeremiah saw?",
+  "choices": [
+   "Toward the south",
+   "Toward the north",
+   "Toward the east",
+   "Toward the west"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 1:13",
+  "quote": "the face thereof is toward the north",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of girdle did God tell Jeremiah to get and put upon his loins?",
+  "choices": [
+   "A leathern girdle",
+   "A golden girdle",
+   "A linen girdle",
+   "A girdle of sackcloth"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 13:1",
+  "quote": "a linen girdle",
+  "level": "hard"
+ },
+ {
+  "q": "To what river did God send Jeremiah to hide his girdle in a hole of the rock?",
+  "choices": [
+   "Jordan",
+   "Chebar",
+   "Kidron",
+   "Euphrates"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 13:4",
+  "quote": "go to Euphrates, and hide it there",
+  "level": "hard"
+ },
+ {
+  "q": "To whose house did God send Jeremiah to hear his words, where a vessel was marred on the wheels?",
+  "choices": [
+   "The potter's house",
+   "The smith's house",
+   "The carpenter's house",
+   "The fuller's house"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 18:2",
+  "quote": "go down to the potter's house",
+  "level": "hard"
+ },
+ {
+  "q": "Who smote Jeremiah and put him in the stocks in the high gate of Benjamin?",
+  "choices": [
+   "Hananiah",
+   "Pashur",
+   "Irijah",
+   "Shemaiah"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 20:2",
+  "quote": "Then Pashur smote Jeremiah the prophet",
+  "level": "hard"
+ },
+ {
+  "q": "Which prophet took the yoke from off Jeremiah's neck and broke it?",
+  "choices": [
+   "Pashur",
+   "Shemaiah",
+   "Hananiah",
+   "Zedekiah"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 28:10",
+  "quote": "Hananiah the prophet took the yoke",
+  "level": "hard"
+ },
+ {
+  "q": "In what month did the false prophet Hananiah die, the same year Jeremiah prophesied against him?",
+  "choices": [
+   "The fifth month",
+   "The tenth month",
+   "The first month",
+   "The seventh month"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 28:17",
+  "quote": "the same year in the seventh month",
+  "level": "hard"
+ },
+ {
+  "q": "How much did Jeremiah pay for Hanameel's field in Anathoth?",
+  "choices": [
+   "Seventeen shekels of silver",
+   "Thirty shekels of silver",
+   "Fifty shekels of silver",
+   "Four hundred shekels of silver"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 32:9",
+  "quote": "even seventeen shekels of silver",
+  "level": "hard"
+ },
+ {
+  "q": "Who had commanded the Rechabites to drink no wine?",
+  "choices": [
+   "Hobab the son of Raguel",
+   "Jonadab the son of Rechab",
+   "Jaazaniah the son of Jeremiah",
+   "Hanan the son of Igdaliah"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 35:6",
+  "quote": "Jonadab the son of Rechab our father",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of Baruch, who wrote Jeremiah's words on a roll of a book?",
+  "choices": [
+   "Shaphan",
+   "Hilkiah",
+   "Neriah",
+   "Ahikam"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 36:4",
+  "quote": "Baruch the son of Neriah",
+  "level": "hard"
+ },
+ {
+  "q": "Where was King Jehoiakim sitting in the ninth month, with a fire burning on the hearth, when Jeremiah's roll was read?",
+  "choices": [
+   "In the summer house",
+   "In the house of cedar",
+   "In the gate of Benjamin",
+   "In the winterhouse"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 36:22",
+  "quote": "the king sat in the winterhouse",
+  "level": "hard"
+ },
+ {
+  "q": "How many men did King Zedekiah tell Ebed-melech to take to lift Jeremiah out of the dungeon?",
+  "choices": [
+   "Thirty men",
+   "Ten men",
+   "Twenty men",
+   "Three men"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 38:10",
+  "quote": "Take from hence thirty men with thee",
+  "level": "hard"
+ },
+ {
+  "q": "What did Ebed-melech let down by cords to Jeremiah in the dungeon?",
+  "choices": [
+   "A ladder of rope",
+   "Old cast clouts and old rotten rags",
+   "Bread and water",
+   "A basket"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 38:11",
+  "quote": "old cast clouts and old rotten rags",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did the king of Babylon make governor over the cities of Judah after Jerusalem fell?",
+  "choices": [
+   "Ishmael the son of Nethaniah",
+   "Johanan the son of Kareah",
+   "Gedaliah the son of Ahikam",
+   "Seraiah the son of Neriah"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 40:5",
+  "quote": "Gedaliah the son of Ahikam",
+  "level": "hard"
+ },
+ {
+  "q": "Who slew Gedaliah the governor with the sword?",
+  "choices": [
+   "Johanan the son of Kareah",
+   "Jezaniah the son of Hoshaiah",
+   "Baalis king of the Ammonites",
+   "Ishmael the son of Nethaniah"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 41:2",
+  "quote": "Ishmael the son of Nethaniah",
+  "level": "hard"
+ },
+ {
+  "q": "To what Egyptian city did the remnant of Judah come, taking Jeremiah with them?",
+  "choices": [
+   "Tahpanhes",
+   "Noph",
+   "Migdol",
+   "Pathros"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 43:7",
+  "quote": "thus came they even to Tahpanhes",
+  "level": "hard"
+ },
+ {
+  "q": "Where did God tell Jeremiah to hide great stones in Tahpanhes?",
+  "choices": [
+   "Under the threshold of the temple",
+   "In the clay in the brickkiln",
+   "In a hole of the rock",
+   "Beneath the king's throne"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 43:9",
+  "quote": "hide them in the clay in the brickkiln",
+  "level": "hard"
+ },
+ {
+  "q": "What was to be bound to Jeremiah's book of evil against Babylon before casting it into the Euphrates?",
+  "choices": [
+   "A cord of silver",
+   "A talent of lead",
+   "A stone",
+   "A millstone"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 51:63",
+  "quote": "thou shalt bind a stone to it",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the mother of King Zedekiah, as given in Jeremiah?",
+  "choices": [
+   "Nehushta",
+   "Zebudah",
+   "Jedidah",
+   "Hamutal"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 52:1",
+  "quote": "his mother's name was Hamutal",
+  "level": "hard"
+ },
+ {
+  "q": "Which king of Babylon brought Jehoiachin out of prison in the first year of his reign?",
+  "choices": [
+   "Evil-merodach",
+   "Nebuchadrezzar",
+   "Merodach-baladan",
+   "Belshazzar"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 52:31",
+  "quote": "Evil-merodach king of Babylon",
+  "level": "hard"
+ },
+ {
+  "q": "What did God show Jeremiah set before the temple after Jeconiah was carried away?",
+  "choices": [
+   "Two baskets of summer fruit",
+   "Two baskets of figs",
+   "Two jars of wine",
+   "Two loaves of bread"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 24:1",
+  "quote": "two baskets of figs",
+  "level": "hard"
+ },
+ {
+  "q": "Which captain of the ward seized Jeremiah in the gate of Benjamin, saying he was falling away to the Chaldeans?",
+  "choices": [
+   "Pashur",
+   "Jehucal",
+   "Irijah",
+   "Gemariah"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 37:13",
+  "quote": "whose name was Irijah",
+  "level": "hard"
+ },
+ {
+  "q": "What was Jeremiah given daily in the court of the prison until all the bread in the city was spent?",
+  "choices": [
+   "A cake of barley and a cruse of water",
+   "Pulse and water",
+   "A portion from the king's meat",
+   "A piece of bread out of the bakers' street"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 37:21",
+  "quote": "a piece of bread out of the bakers' street",
+  "level": "hard"
+ },
+ {
+  "q": "At what city by the river Euphrates did Nebuchadrezzar smite the army of Pharaoh-necho?",
+  "choices": [
+   "Carchemish",
+   "Riblah",
+   "Hamath",
+   "Megiddo"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 46:2",
+  "quote": "by the river Euphrates in Carchemish",
+  "level": "hard"
+ },
+ {
+  "q": "By what river was Ezekiel among the captives when the heavens were opened?",
+  "choices": [
+   "The river of Ulai",
+   "The river of Chebar",
+   "The river Hiddekel",
+   "The river Ahava"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 1:1",
+  "quote": "by the river of Chebar",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of Ezekiel the priest?",
+  "choices": [
+   "Hilkiah",
+   "Amoz",
+   "Buzi",
+   "Cushi"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 1:3",
+  "quote": "Ezekiel the priest, the son of Buzi",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel's vision, what was the appearance of the wheels like in colour?",
+  "choices": [
+   "A sapphire",
+   "Amber",
+   "Burnished brass",
+   "A beryl"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 1:16",
+  "quote": "like unto the colour of a beryl",
+  "level": "hard"
+ },
+ {
+  "q": "At what place did Ezekiel sit astonished among the captives for seven days?",
+  "choices": [
+   "Tel-abib",
+   "Tel-melah",
+   "Tel-harsa",
+   "Casiphia"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 3:15",
+  "quote": "at Tel-abib",
+  "level": "hard"
+ },
+ {
+  "q": "On what did God tell Ezekiel to pourtray the city of Jerusalem?",
+  "choices": [
+   "A table of stone",
+   "A tile",
+   "A roll of a book",
+   "The wall"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 4:1",
+  "quote": "take thee a tile",
+  "level": "hard"
+ },
+ {
+  "q": "For how many days was Ezekiel to bear the iniquity of the house of Israel?",
+  "choices": [
+   "Forty days",
+   "Four hundred and thirty days",
+   "Three hundred and ninety days",
+   "Three hundred and threescore days"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 4:5",
+  "quote": "three hundred and ninety days: so shalt thou bear",
+  "level": "hard"
+ },
+ {
+  "q": "For how many days did Ezekiel lie on his right side bearing the iniquity of Judah?",
+  "choices": [
+   "Seven days",
+   "Seventy days",
+   "Three hundred and ninety days",
+   "Forty days"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 4:6",
+  "quote": "the house of Judah forty days",
+  "level": "hard"
+ },
+ {
+  "q": "Which of these grains was in the bread God told Ezekiel to make while lying on his side?",
+  "choices": [
+   "Millet",
+   "Rye",
+   "Oats",
+   "Spelt"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 4:9",
+  "quote": "lentiles, and millet, and fitches",
+  "level": "hard"
+ },
+ {
+  "q": "What did God tell Ezekiel to pass over his head and beard, then weigh and divide the hair?",
+  "choices": [
+   "A pair of shears",
+   "A barber's razor",
+   "A sharp sword",
+   "A sickle"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 5:1",
+  "quote": "a barber's razor",
+  "level": "hard"
+ },
+ {
+  "q": "For whom were the women at the north gate of the LORD's house weeping in Ezekiel's vision?",
+  "choices": [
+   "Baal",
+   "Molech",
+   "Tammuz",
+   "Ashtaroth"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 8:14",
+  "quote": "women weeping for Tammuz",
+  "level": "hard"
+ },
+ {
+  "q": "What did the man clothed with linen carry by his side in Ezekiel's vision of the slaughter?",
+  "choices": [
+   "A measuring reed",
+   "A censer of gold",
+   "A slaughter weapon",
+   "A writer's inkhorn"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 9:2",
+  "quote": "a writer's inkhorn by his side",
+  "level": "hard"
+ },
+ {
+  "q": "Who died while Ezekiel was prophesying at the east gate of the LORD's house?",
+  "choices": [
+   "Pelatiah the son of Benaiah",
+   "Jaazaniah the son of Azur",
+   "Jaazaniah the son of Shaphan",
+   "Hananiah the son of Azur"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 11:13",
+  "quote": "Pelatiah the son of Benaiah died",
+  "level": "hard"
+ },
+ {
+  "q": "Which three men did God say could deliver only their own souls by their righteousness, according to Ezekiel?",
+  "choices": [
+   "Abraham, Moses, and Samuel",
+   "Noah, Daniel, and Job",
+   "Noah, Abraham, and Job",
+   "Moses, Samuel, and David"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 14:14",
+  "quote": "Noah, Daniel, and Job",
+  "level": "hard"
+ },
+ {
+  "q": "According to Ezekiel, who did God say was Jerusalem's father?",
+  "choices": [
+   "An Hittite",
+   "A Jebusite",
+   "An Amorite",
+   "A Canaanite"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 16:3",
+  "quote": "thy father was an Amorite",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel's parable of two sisters, which name stood for Samaria?",
+  "choices": [
+   "Aholibah",
+   "Aholibamah",
+   "Adah",
+   "Aholah"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 23:4",
+  "quote": "Samaria is Aholah",
+  "level": "hard"
+ },
+ {
+  "q": "Which city said, 'I am of perfect beauty,' according to Ezekiel?",
+  "choices": [
+   "Tyrus",
+   "Zidon",
+   "Babylon",
+   "Nineveh"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 27:3",
+  "quote": "O Tyrus, thou hast said, I am of perfect beauty",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel, what did Pharaoh the great dragon claim about his river?",
+  "choices": [
+   "My river is the Nile",
+   "My river is mine own",
+   "My river shall never fail",
+   "My river is the gift of my gods"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 29:3",
+  "quote": "My river is mine own",
+  "level": "hard"
+ },
+ {
+  "q": "On the first stick in Ezekiel's sign of two sticks, what was written?",
+  "choices": [
+   "For Ephraim",
+   "For Benjamin",
+   "For Judah",
+   "For Levi"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 37:16",
+  "quote": "write upon it, For Judah",
+  "level": "hard"
+ },
+ {
+  "q": "Gog was the chief prince of Meshech and what other land, according to Ezekiel?",
+  "choices": [
+   "Togarmah",
+   "Javan",
+   "Gomer",
+   "Tubal"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 38:2",
+  "quote": "the chief prince of Meshech and Tubal",
+  "level": "hard"
+ },
+ {
+  "q": "What was the appearance of the man with the measuring reed in Ezekiel's temple vision like?",
+  "choices": [
+   "Brass",
+   "Fire",
+   "Lightning",
+   "Amber"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 40:3",
+  "quote": "like the appearance of brass",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel's vision, how deep were the waters from the temple after the first thousand cubits?",
+  "choices": [
+   "To the knees",
+   "To the ankles",
+   "To the loins",
+   "Waters to swim in"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 47:3",
+  "quote": "the waters were to the ankles",
+  "level": "hard"
+ },
+ {
+  "q": "According to Ezekiel's vision of the healed waters, fishers would stand from En-gedi to what place?",
+  "choices": [
+   "En-rogel",
+   "En-dor",
+   "En-eglaim",
+   "En-shemesh"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 47:10",
+  "quote": "from En-gedi even unto En-eglaim",
+  "level": "hard"
+ },
+ {
+  "q": "What is the name of the city at the end of Ezekiel's prophecy?",
+  "choices": [
+   "The LORD our righteousness",
+   "The LORD will provide",
+   "The LORD is peace",
+   "The LORD is there"
+  ],
+  "answer": 3,
+  "ref": "Ezekiel 48:35",
+  "quote": "The LORD is there",
+  "level": "hard"
+ },
+ {
+  "q": "When the king of Babylon used divination at the parting of the way, what did he look in?",
+  "choices": [
+   "The liver",
+   "The stars",
+   "The entrails of a bird",
+   "A cup"
+  ],
+  "answer": 0,
+  "ref": "Ezekiel 21:21",
+  "quote": "he looked in the liver",
+  "level": "hard"
+ },
+ {
+  "q": "God made Ezekiel's forehead harder than what?",
+  "choices": [
+   "Iron",
+   "Flint",
+   "Brass",
+   "Granite"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 3:9",
+  "quote": "harder than flint",
+  "level": "hard"
+ },
+ {
+  "q": "In whose reign did Isaiah see the Lord sitting upon a throne, high and lifted up?",
+  "choices": [
+   "In the first year of Hezekiah",
+   "In the days of Ahaz",
+   "In the year that king Uzziah died",
+   "In the year that Jotham reigned"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 6:1",
+  "quote": "In the year that king Uzziah died",
+  "level": "hard"
+ },
+ {
+  "q": "Which son of Isaiah went with him to meet Ahaz at the conduit of the upper pool?",
+  "choices": [
+   "Maher-shalal-hash-baz",
+   "Immanuel",
+   "Eliakim",
+   "Shear-jashub"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 7:3",
+  "quote": "Shear-jashub thy son",
+  "level": "hard"
+ },
+ {
+  "q": "Isaiah compared the daughter of Zion to a lodge in a garden of what?",
+  "choices": [
+   "Cucumbers",
+   "Melons",
+   "Lilies",
+   "Herbs"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 1:8",
+  "quote": "a lodge in a garden of cucumbers",
+  "level": "hard"
+ },
+ {
+  "q": "For how many years did Isaiah walk naked and barefoot as a sign upon Egypt and Ethiopia?",
+  "choices": [
+   "Seven years",
+   "Three years",
+   "Forty days",
+   "One year"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 20:3",
+  "quote": "barefoot three years",
+  "level": "hard"
+ },
+ {
+  "q": "Which treasurer, who was over the house, did God send Isaiah to rebuke?",
+  "choices": [
+   "Eliakim",
+   "Joah",
+   "Shebna",
+   "Rabshakeh"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 22:15",
+  "quote": "even unto Shebna",
+  "level": "hard"
+ },
+ {
+  "q": "From what city did the king of Assyria send Rabshakeh to Jerusalem?",
+  "choices": [
+   "Libnah",
+   "Nineveh",
+   "Hamath",
+   "Lachish"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 36:2",
+  "quote": "Rabshakeh from Lachish",
+  "level": "hard"
+ },
+ {
+  "q": "In the house of what god was Sennacherib worshipping when his sons slew him?",
+  "choices": [
+   "Nisroch",
+   "Dagon",
+   "Rimmon",
+   "Nebo"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 37:38",
+  "quote": "in the house of Nisroch his god",
+  "level": "hard"
+ },
+ {
+  "q": "Into what land did Sennacherib's sons escape after slaying him?",
+  "choices": [
+   "The land of Egypt",
+   "The land of Armenia",
+   "The land of Elam",
+   "The land of Media"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 37:38",
+  "quote": "into the land of Armenia",
+  "level": "hard"
+ },
+ {
+  "q": "Who reigned in place of Sennacherib after he was slain?",
+  "choices": [
+   "Adrammelech",
+   "Sharezer",
+   "Esar-haddon",
+   "Shalmaneser"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 37:38",
+  "quote": "Esar-haddon his son reigned in his stead",
+  "level": "hard"
+ },
+ {
+  "q": "What did Isaiah say should be laid as a plaister upon Hezekiah's boil?",
+  "choices": [
+   "A cake of raisins",
+   "Oil and wine",
+   "A poultice of hyssop",
+   "A lump of figs"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 38:21",
+  "quote": "a lump of figs",
+  "level": "hard"
+ },
+ {
+  "q": "Which king of Babylon sent letters and a present to Hezekiah after he recovered?",
+  "choices": [
+   "Merodach-baladan",
+   "Evil-merodach",
+   "Nebuchadnezzar",
+   "Belshazzar"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 39:1",
+  "quote": "Merodach-baladan, the son of Baladan",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah, what does God call Cyrus?",
+  "choices": [
+   "My servant",
+   "My shepherd",
+   "My battle axe",
+   "My signet"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 44:28",
+  "quote": "He is my shepherd",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah, the inhabitants of the earth are as what before him who sitteth upon the circle of the earth?",
+  "choices": [
+   "Locusts",
+   "Ants",
+   "Grasshoppers",
+   "The dust of the balance"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 40:22",
+  "quote": "the inhabitants thereof are as grasshoppers",
+  "level": "hard"
+ },
+ {
+  "q": "What new name did Isaiah say the land would be called, because it shall be married?",
+  "choices": [
+   "Hephzi-bah",
+   "Sought out",
+   "Jehovah-shammah",
+   "Beulah"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 62:4",
+  "quote": "thy land Beulah",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah, from what city of Edom does the one with dyed garments come?",
+  "choices": [
+   "Bozrah",
+   "Teman",
+   "Sela",
+   "Dedan"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 63:1",
+  "quote": "dyed garments from Bozrah",
+  "level": "hard"
+ },
+ {
+  "q": "According to Isaiah, what shall be the serpent's meat?",
+  "choices": [
+   "Straw",
+   "Dust",
+   "Grass",
+   "Ashes"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 65:25",
+  "quote": "dust shall be the serpent's meat",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 1, the blessed man shall be like a tree planted by what?",
+  "choices": [
+   "The still waters",
+   "The fountain of life",
+   "The rivers of water",
+   "The river of God"
+  ],
+  "answer": 2,
+  "ref": "Psalms 1:3",
+  "quote": "planted by the rivers of water",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 2, the nations are dashed in pieces like what?",
+  "choices": [
+   "A broken reed",
+   "An earthen bottle",
+   "A clay tile",
+   "A potter's vessel"
+  ],
+  "answer": 3,
+  "ref": "Psalms 2:9",
+  "quote": "like a potter's vessel",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 19, God's judgments are sweeter than honey and what?",
+  "choices": [
+   "The honeycomb",
+   "New wine",
+   "Fine flour",
+   "Milk"
+  ],
+  "answer": 0,
+  "ref": "Psalms 19:10",
+  "quote": "honey and the honeycomb",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 22, strong bulls of what place have beset the psalmist round?",
+  "choices": [
+   "Gilead",
+   "Bashan",
+   "Sharon",
+   "Moab"
+  ],
+  "answer": 1,
+  "ref": "Psalms 22:12",
+  "quote": "strong bulls of Bashan",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 22, upon what do they cast lots?",
+  "choices": [
+   "My coat",
+   "My girdle",
+   "My vesture",
+   "My mantle"
+  ],
+  "answer": 2,
+  "ref": "Psalms 22:18",
+  "quote": "cast lots upon my vesture",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 45, the psalmist's tongue is the pen of what?",
+  "choices": [
+   "A skilful scribe",
+   "A wise man",
+   "The king's recorder",
+   "A ready writer"
+  ],
+  "answer": 3,
+  "ref": "Psalms 45:1",
+  "quote": "the pen of a ready writer",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 56, into what does the psalmist ask God to put his tears?",
+  "choices": [
+   "Thy bottle",
+   "Thy book",
+   "Thy cup",
+   "Thy vial"
+  ],
+  "answer": 0,
+  "ref": "Psalms 56:8",
+  "quote": "put thou my tears into thy bottle",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 68, which land 'shall soon stretch out her hands unto God'?",
+  "choices": [
+   "Egypt",
+   "Ethiopia",
+   "Tarshish",
+   "Sheba"
+  ],
+  "answer": 1,
+  "ref": "Psalms 68:31",
+  "quote": "Ethiopia shall soon stretch out her hands",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 69, what was the psalmist given to drink in his thirst?",
+  "choices": [
+   "Gall",
+   "Wormwood",
+   "Vinegar",
+   "Bitter water"
+  ],
+  "answer": 2,
+  "ref": "Psalms 69:21",
+  "quote": "they gave me vinegar to drink",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 72, which kings shall offer gifts along with the kings of Sheba?",
+  "choices": [
+   "Tarshish",
+   "Ophir",
+   "Dedan",
+   "Seba"
+  ],
+  "answer": 3,
+  "ref": "Psalms 72:10",
+  "quote": "the kings of Sheba and Seba shall offer gifts",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 78, manna is called the corn of what?",
+  "choices": [
+   "Heaven",
+   "Angels",
+   "The wilderness",
+   "Egypt"
+  ],
+  "answer": 0,
+  "ref": "Psalms 78:24",
+  "quote": "the corn of heaven",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 84, the psalmist had rather be what in the house of his God than dwell in the tents of wickedness?",
+  "choices": [
+   "A servant",
+   "A doorkeeper",
+   "A porter",
+   "A singer"
+  ],
+  "answer": 1,
+  "ref": "Psalms 84:10",
+  "quote": "I had rather be a doorkeeper",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 90, if by reason of strength our years be how many?",
+  "choices": [
+   "Threescore years",
+   "An hundred years",
+   "Fourscore years",
+   "Fourscore and ten years"
+  ],
+  "answer": 2,
+  "ref": "Psalms 90:10",
+  "quote": "they be fourscore years",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 92, the righteous shall grow like a cedar in what place?",
+  "choices": [
+   "Bashan",
+   "Carmel",
+   "Sharon",
+   "Lebanon"
+  ],
+  "answer": 3,
+  "ref": "Psalms 92:12",
+  "quote": "like a cedar in Lebanon",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 102, the afflicted psalmist says he is like a pelican of what place?",
+  "choices": [
+   "The wilderness",
+   "The desert",
+   "The sea",
+   "The marshes"
+  ],
+  "answer": 0,
+  "ref": "Psalms 102:6",
+  "quote": "a pelican of the wilderness",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 104, which bird has the fir trees for her house?",
+  "choices": [
+   "The sparrow",
+   "The stork",
+   "The eagle",
+   "The swallow"
+  ],
+  "answer": 1,
+  "ref": "Psalms 104:17",
+  "quote": "as for the stork, the fir trees are her house",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 105, who was sent before Israel and sold for a servant?",
+  "choices": [
+   "Moses",
+   "Jacob",
+   "Joseph",
+   "Benjamin"
+  ],
+  "answer": 2,
+  "ref": "Psalms 105:17",
+  "quote": "even Joseph, who was sold for a servant",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 106, Israel changed their glory into the similitude of what?",
+  "choices": [
+   "A calf of gold",
+   "A creeping thing",
+   "A bird of the air",
+   "An ox that eateth grass"
+  ],
+  "answer": 3,
+  "ref": "Psalms 106:20",
+  "quote": "an ox that eateth grass",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 114, how did the little hills skip?",
+  "choices": [
+   "Like lambs",
+   "Like rams",
+   "Like calves",
+   "Like young harts"
+  ],
+  "answer": 0,
+  "ref": "Psalms 114:4",
+  "quote": "the little hills like lambs",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 120, the psalmist laments that he dwells in the tents of what people?",
+  "choices": [
+   "Edom",
+   "Kedar",
+   "Moab",
+   "Shem"
+  ],
+  "answer": 1,
+  "ref": "Psalms 120:5",
+  "quote": "the tents of Kedar",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 120, in what place does the psalmist say he sojourns?",
+  "choices": [
+   "Tubal",
+   "Kedar",
+   "Mesech",
+   "Elam"
+  ],
+  "answer": 2,
+  "ref": "Psalms 120:5",
+  "quote": "I sojourn in Mesech",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 128, children round about the table are like what?",
+  "choices": [
+   "Young vines",
+   "Fig trees",
+   "Cedar saplings",
+   "Olive plants"
+  ],
+  "answer": 3,
+  "ref": "Psalms 128:3",
+  "quote": "thy children like olive plants",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 133, the precious ointment ran down upon whose beard?",
+  "choices": [
+   "Aaron's beard",
+   "David's beard",
+   "Moses' beard",
+   "Samuel's beard"
+  ],
+  "answer": 0,
+  "ref": "Psalms 133:2",
+  "quote": "even Aaron's beard",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 141, the psalmist asks that his prayer be set forth before God as what?",
+  "choices": [
+   "A sweet savour",
+   "Incense",
+   "A burnt offering",
+   "A song"
+  ],
+  "answer": 1,
+  "ref": "Psalms 141:2",
+  "quote": "set forth before thee as incense",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 147, what does God tell the number of and call all by their names?",
+  "choices": [
+   "The sands",
+   "The sparrows",
+   "The stars",
+   "The nations"
+  ],
+  "answer": 2,
+  "ref": "Psalms 147:4",
+  "quote": "He telleth the number of the stars",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 60, which nation is God's washpot?",
+  "choices": [
+   "Edom",
+   "Philistia",
+   "Ammon",
+   "Moab"
+  ],
+  "answer": 3,
+  "ref": "Psalms 60:8",
+  "quote": "Moab is my washpot",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 60, over which nation will God cast out his shoe?",
+  "choices": [
+   "Edom",
+   "Moab",
+   "Philistia",
+   "Ammon"
+  ],
+  "answer": 0,
+  "ref": "Psalms 60:8",
+  "quote": "over Edom will I cast out my shoe",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 39, with what will the psalmist keep his mouth while the wicked is before him?",
+  "choices": [
+   "A muzzle",
+   "A bridle",
+   "A seal",
+   "A guard"
+  ],
+  "answer": 1,
+  "ref": "Psalms 39:1",
+  "quote": "keep my mouth with a bridle",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 58, the wicked are like what kind of adder that stoppeth her ear?",
+  "choices": [
+   "The poisonous adder",
+   "The blind adder",
+   "The deaf adder",
+   "The crooked adder"
+  ],
+  "answer": 2,
+  "ref": "Psalms 58:4",
+  "quote": "they are like the deaf adder",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 80, what animal out of the wood doth waste the vine?",
+  "choices": [
+   "The fox",
+   "The bear",
+   "The wolf",
+   "The boar"
+  ],
+  "answer": 3,
+  "ref": "Psalms 80:13",
+  "quote": "The boar out of the wood",
+  "level": "hard"
+ },
+ {
+  "q": "In Psalm 83, which people are listed with the tabernacles of Edom and the Ishmaelites?",
+  "choices": [
+   "The Hagarenes",
+   "The Kenites",
+   "The Horites",
+   "The Zuzims"
+  ],
+  "answer": 0,
+  "ref": "Psalms 83:6",
+  "quote": "of Moab, and the Hagarenes",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs, what is cast into the lap, though the whole disposing thereof is of the LORD?",
+  "choices": [
+   "The dice",
+   "The lot",
+   "The bread",
+   "The seed"
+  ],
+  "answer": 1,
+  "ref": "Proverbs 16:33",
+  "quote": "The lot is cast into the lap",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs, what is said to be 'a mocker'?",
+  "choices": [
+   "Strong drink",
+   "A fool",
+   "Wine",
+   "Pride"
+  ],
+  "answer": 2,
+  "ref": "Proverbs 20:1",
+  "quote": "Wine is a mocker",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the son of Jakeh whose words appear in Proverbs 30?",
+  "choices": [
+   "Lemuel",
+   "Ithiel",
+   "Ucal",
+   "Agur"
+  ],
+  "answer": 3,
+  "ref": "Proverbs 30:1",
+  "quote": "The words of Agur the son of Jakeh",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 30, how many daughters does the horseleach have, crying 'Give, give'?",
+  "choices": [
+   "Two daughters",
+   "Three daughters",
+   "Four daughters",
+   "Seven daughters"
+  ],
+  "answer": 0,
+  "ref": "Proverbs 30:15",
+  "quote": "The horseleach hath two daughters",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 30, which feeble folk make their houses in the rocks?",
+  "choices": [
+   "The ants",
+   "The conies",
+   "The locusts",
+   "The spiders"
+  ],
+  "answer": 1,
+  "ref": "Proverbs 30:26",
+  "quote": "The conies are but a feeble folk",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 30, which creatures have no king yet go forth all of them by bands?",
+  "choices": [
+   "The ants",
+   "The conies",
+   "The locusts",
+   "The bees"
+  ],
+  "answer": 2,
+  "ref": "Proverbs 30:27",
+  "quote": "The locusts have no king",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 30, which creature taketh hold with her hands and is in kings' palaces?",
+  "choices": [
+   "The lizard",
+   "The ant",
+   "The swallow",
+   "The spider"
+  ],
+  "answer": 3,
+  "ref": "Proverbs 30:28",
+  "quote": "The spider taketh hold with her hands",
+  "level": "hard"
+ },
+ {
+  "q": "Which king's words, taught him by his mother, are recorded in Proverbs 31?",
+  "choices": [
+   "Lemuel",
+   "Agur",
+   "Hezekiah",
+   "Solomon"
+  ],
+  "answer": 0,
+  "ref": "Proverbs 31:1",
+  "quote": "The words of king Lemuel",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 31, the virtuous woman layeth her hands to what?",
+  "choices": [
+   "The loom",
+   "The spindle",
+   "The plough",
+   "The oven"
+  ],
+  "answer": 1,
+  "ref": "Proverbs 31:19",
+  "quote": "She layeth her hands to the spindle",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 31, where is the virtuous woman's husband known?",
+  "choices": [
+   "In the king's court",
+   "In the market",
+   "In the gates",
+   "In the temple"
+  ],
+  "answer": 2,
+  "ref": "Proverbs 31:23",
+  "quote": "Her husband is known in the gates",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs, how many pillars has Wisdom hewn out for her house?",
+  "choices": [
+   "Two pillars",
+   "Twelve pillars",
+   "Four pillars",
+   "Seven pillars"
+  ],
+  "answer": 3,
+  "ref": "Proverbs 9:1",
+  "quote": "she hath hewn out her seven pillars",
+  "level": "hard"
+ },
+ {
+  "q": "In Proverbs 20, what is the beauty of old men?",
+  "choices": [
+   "The gray head",
+   "Their wisdom",
+   "Their children",
+   "Their riches"
+  ],
+  "answer": 0,
+  "ref": "Proverbs 20:29",
+  "quote": "the beauty of old men is the gray head",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes, the laughter of the fool is like the crackling of what under a pot?",
+  "choices": [
+   "Twigs",
+   "Thorns",
+   "Straw",
+   "Briers"
+  ],
+  "answer": 1,
+  "ref": "Ecclesiastes 7:6",
+  "quote": "the crackling of thorns under a pot",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes, who delivered the little city by his wisdom, though no man remembered him?",
+  "choices": [
+   "A young king",
+   "An old prophet",
+   "A poor wise man",
+   "A wise woman"
+  ],
+  "answer": 2,
+  "ref": "Ecclesiastes 9:15",
+  "quote": "a poor wise man",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes, what causes the ointment of the apothecary to send forth a stinking savour?",
+  "choices": [
+   "Dead mice",
+   "Spilt wine",
+   "Old leaven",
+   "Dead flies"
+  ],
+  "answer": 3,
+  "ref": "Ecclesiastes 10:1",
+  "quote": "Dead flies cause the ointment",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes, what shall carry the voice if you curse the king in your bedchamber?",
+  "choices": [
+   "A bird of the air",
+   "A servant of the house",
+   "The wind",
+   "The walls of the house"
+  ],
+  "answer": 0,
+  "ref": "Ecclesiastes 10:20",
+  "quote": "a bird of the air shall carry the voice",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes 12, what kind of cord is loosed?",
+  "choices": [
+   "The golden cord",
+   "The silver cord",
+   "The threefold cord",
+   "The scarlet cord"
+  ],
+  "answer": 1,
+  "ref": "Ecclesiastes 12:6",
+  "quote": "the silver cord be loosed",
+  "level": "hard"
+ },
+ {
+  "q": "In Ecclesiastes, of making what is there no end?",
+  "choices": [
+   "Many words",
+   "Many vows",
+   "Many books",
+   "Many feasts"
+  ],
+  "answer": 2,
+  "ref": "Ecclesiastes 12:12",
+  "quote": "of making many books there is no end",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the bride is black but comely as the tents of what?",
+  "choices": [
+   "Shem",
+   "Edom",
+   "Teman",
+   "Kedar"
+  ],
+  "answer": 3,
+  "ref": "Song of Solomon 1:5",
+  "quote": "as the tents of Kedar",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the beloved is as a cluster of camphire in the vineyards of what place?",
+  "choices": [
+   "En-gedi",
+   "Heshbon",
+   "Baal-hamon",
+   "Carmel"
+  ],
+  "answer": 0,
+  "ref": "Song of Solomon 1:14",
+  "quote": "in the vineyards of En-gedi",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, how many valiant men are about Solomon's bed?",
+  "choices": [
+   "Twelve",
+   "Threescore",
+   "An hundred",
+   "Forty"
+  ],
+  "answer": 1,
+  "ref": "Song of Solomon 3:7",
+  "quote": "threescore valiant men are about it",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, of what wood did King Solomon make himself a chariot?",
+  "choices": [
+   "Shittim wood",
+   "Olive wood",
+   "The wood of Lebanon",
+   "Almug trees"
+  ],
+  "answer": 2,
+  "ref": "Song of Solomon 3:9",
+  "quote": "a chariot of the wood of Lebanon",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the bride's hair is as a flock of goats appearing from which mount?",
+  "choices": [
+   "Mount Carmel",
+   "Mount Hermon",
+   "Mount Lebanon",
+   "Mount Gilead"
+  ],
+  "answer": 3,
+  "ref": "Song of Solomon 4:1",
+  "quote": "a flock of goats, that appear from mount Gilead",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, how many bucklers hang on the tower of David to which the bride's neck is compared?",
+  "choices": [
+   "A thousand",
+   "Five hundred",
+   "An hundred",
+   "Three hundred"
+  ],
+  "answer": 0,
+  "ref": "Song of Solomon 4:4",
+  "quote": "there hang a thousand bucklers",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, by what name is the bride called upon to 'Return, return'?",
+  "choices": [
+   "Shunammite",
+   "Shulamite",
+   "Sharonite",
+   "Shiloni"
+  ],
+  "answer": 1,
+  "ref": "Song of Solomon 6:13",
+  "quote": "O Shulamite",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the bride's eyes are like the fishpools in which city?",
+  "choices": [
+   "Gibeon",
+   "Hebron",
+   "Heshbon",
+   "Samaria"
+  ],
+  "answer": 2,
+  "ref": "Song of Solomon 7:4",
+  "quote": "the fishpools in Heshbon",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Solomon have a vineyard that he let out unto keepers, according to Song of Solomon?",
+  "choices": [
+   "En-gedi",
+   "Baal-hazor",
+   "Heshbon",
+   "Baal-hamon"
+  ],
+  "answer": 3,
+  "ref": "Song of Solomon 8:11",
+  "quote": "Solomon had a vineyard at Baal-hamon",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the beloved's locks are bushy and black as what?",
+  "choices": [
+   "A raven",
+   "Ebony",
+   "Night",
+   "Pitch"
+  ],
+  "answer": 0,
+  "ref": "Song of Solomon 5:11",
+  "quote": "black as a raven",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the beloved is as beautiful as which city, along with comely as Jerusalem?",
+  "choices": [
+   "Samaria",
+   "Tirzah",
+   "Shechem",
+   "Hebron"
+  ],
+  "answer": 1,
+  "ref": "Song of Solomon 6:4",
+  "quote": "as Tirzah",
+  "level": "hard"
+ },
+ {
+  "q": "In Song of Solomon, the bride is compared to a company of horses in whose chariots?",
+  "choices": [
+   "Solomon's chariots",
+   "Sisera's chariots",
+   "Pharaoh's chariots",
+   "The king of Assyria's chariots"
+  ],
+  "answer": 2,
+  "ref": "Song of Solomon 1:9",
+  "quote": "a company of horses in Pharaoh's chariots",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, the city that was full of people is become as what?",
+  "choices": [
+   "A harlot",
+   "An orphan",
+   "A wilderness",
+   "A widow"
+  ],
+  "answer": 3,
+  "ref": "Lamentations 1:1",
+  "quote": "how is she become as a widow",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, the Nazarites were whiter than what?",
+  "choices": [
+   "Milk",
+   "Wool",
+   "Fine linen",
+   "Ivory"
+  ],
+  "answer": 0,
+  "ref": "Lamentations 4:7",
+  "quote": "they were whiter than milk",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, where does the daughter of Edom dwell?",
+  "choices": [
+   "In the land of Seir",
+   "In the land of Uz",
+   "In the land of Teman",
+   "In the land of Bozrah"
+  ],
+  "answer": 1,
+  "ref": "Lamentations 4:21",
+  "quote": "that dwellest in the land of Uz",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, what animals walk upon the desolate mountain of Zion?",
+  "choices": [
+   "The jackals",
+   "The owls",
+   "The foxes",
+   "The wild asses"
+  ],
+  "answer": 2,
+  "ref": "Lamentations 5:18",
+  "quote": "the foxes walk upon it",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, with what has God broken the writer's teeth?",
+  "choices": [
+   "A rod of iron",
+   "Hailstones",
+   "Bread of affliction",
+   "Gravel stones"
+  ],
+  "answer": 3,
+  "ref": "Lamentations 3:16",
+  "quote": "broken my teeth with gravel stones",
+  "level": "hard"
+ },
+ {
+  "q": "In Lamentations, the daughter of God's people is become cruel like what birds in the wilderness?",
+  "choices": [
+   "The ostriches",
+   "The owls",
+   "The ravens",
+   "The pelicans"
+  ],
+  "answer": 0,
+  "ref": "Lamentations 4:3",
+  "quote": "like the ostriches in the wilderness",
+  "level": "hard"
+ },
+ {
+  "q": "On which side of Nineveh did Jonah sit under a booth to see what would become of the city?",
+  "choices": [
+   "The west side",
+   "The east side",
+   "The north side",
+   "The south side"
+  ],
+  "answer": 1,
+  "ref": "Jonah 4:5",
+  "quote": "sat on the east side of the city",
+  "level": "hard"
+ },
+ {
+  "q": "What had happened to Jeremiah's linen girdle when he dug it up by the Euphrates?",
+  "choices": [
+   "The girdle was burned",
+   "The girdle was stolen",
+   "The girdle was marred",
+   "The girdle was turned to gold"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 13:7",
+  "quote": "the girdle was marred",
+  "level": "hard"
+ },
+ {
+  "q": "Jeremiah prophesied Jehoiakim would be buried with the burial of what?",
+  "choices": [
+   "A dog",
+   "A stranger",
+   "A beggar",
+   "An ass"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 22:19",
+  "quote": "buried with the burial of an ass",
+  "level": "hard"
+ },
+ {
+  "q": "From what town was Urijah the son of Shemaiah, who prophesied like Jeremiah and was slain by Jehoiakim?",
+  "choices": [
+   "Kirjath-jearim",
+   "Anathoth",
+   "Gibeon",
+   "Beth-shemesh"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 26:20",
+  "quote": "Urijah the son of Shemaiah of Kirjath-jearim",
+  "level": "hard"
+ },
+ {
+  "q": "Whose hand was with Jeremiah so that he was not given to the people to be put to death after his temple sermon?",
+  "choices": [
+   "Gemariah the son of Shaphan",
+   "Ahikam the son of Shaphan",
+   "Gedaliah the son of Ahikam",
+   "Elnathan the son of Achbor"
+  ],
+  "answer": 1,
+  "ref": "Jeremiah 26:24",
+  "quote": "the hand of Ahikam the son of Shaphan",
+  "level": "hard"
+ },
+ {
+  "q": "According to Jeremiah, what did the king of Babylon do to the false prophets Ahab and Zedekiah?",
+  "choices": [
+   "Cast into the den of lions",
+   "Slew with the sword",
+   "Roasted in the fire",
+   "Hanged on a tree"
+  ],
+  "answer": 2,
+  "ref": "Jeremiah 29:22",
+  "quote": "whom the king of Babylon roasted in the fire",
+  "level": "hard"
+ },
+ {
+  "q": "In whose chamber in the higher court did Baruch read Jeremiah's words to all the people?",
+  "choices": [
+   "Elishama the scribe",
+   "Michaiah the son of Gemariah",
+   "Jehudi the son of Nethaniah",
+   "Gemariah the son of Shaphan"
+  ],
+  "answer": 3,
+  "ref": "Jeremiah 36:10",
+  "quote": "in the chamber of Gemariah the son of Shaphan",
+  "level": "hard"
+ },
+ {
+  "q": "What is the son of Neriah who went with Zedekiah into Babylon described as in Jeremiah 51?",
+  "choices": [
+   "A quiet prince",
+   "A mighty man of valour",
+   "A faithful scribe",
+   "A chief chamberlain"
+  ],
+  "answer": 0,
+  "ref": "Jeremiah 51:59",
+  "quote": "this Seraiah was a quiet prince",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah, the Lord would shave with what kind of razor, the king of Assyria?",
+  "choices": [
+   "A razor that is sharp",
+   "A razor that is hired",
+   "A razor of iron",
+   "A razor that is borrowed"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 7:20",
+  "quote": "a razor that is hired",
+  "level": "hard"
+ },
+ {
+  "q": "In what language did Eliakim, Shebna, and Joah ask Rabshakeh to speak, according to Isaiah?",
+  "choices": [
+   "The Chaldee language",
+   "The Egyptian language",
+   "The Syrian language",
+   "The Persian language"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 36:11",
+  "quote": "in the Syrian language",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah's song of the vineyard, what did the vineyard bring forth instead of grapes?",
+  "choices": [
+   "Thorns and briers",
+   "Sour grapes",
+   "Bitter fruit",
+   "Wild grapes"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 5:2",
+  "quote": "it brought forth wild grapes",
+  "level": "hard"
+ },
+ {
+  "q": "Which priest did Isaiah take as a faithful witness to record, along with Zechariah the son of Jeberechiah?",
+  "choices": [
+   "Uriah the priest",
+   "Hilkiah the priest",
+   "Azariah the priest",
+   "Zadok the priest"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 8:2",
+  "quote": "Uriah the priest",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel 10, what was the first face of each of the four, before the faces of a man, a lion, and an eagle?",
+  "choices": [
+   "The face of an ox",
+   "The face of a cherub",
+   "The face of a calf",
+   "The face of a seraph"
+  ],
+  "answer": 1,
+  "ref": "Ezekiel 10:14",
+  "quote": "the first face was the face of a cherub",
+  "level": "hard"
+ },
+ {
+  "q": "In Ezekiel's lament for Tyrus, which merchant traded with silver, iron, tin, and lead?",
+  "choices": [
+   "Javan",
+   "Dedan",
+   "Tarshish",
+   "Sheba"
+  ],
+  "answer": 2,
+  "ref": "Ezekiel 27:12",
+  "quote": "Tarshish was thy merchant",
+  "level": "hard"
+ },
+ {
+  "q": "Hosea said Israel served for a wife and kept sheep after fleeing into what country?",
+  "choices": [
+   "The land of Egypt",
+   "The land of Moab",
+   "The country of the Chaldeans",
+   "The country of Syria"
+  ],
+  "answer": 3,
+  "ref": "Hosea 12:12",
+  "quote": "Jacob fled into the country of Syria",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the priest of Beth-el that sent word to Jeroboam that Amos had conspired against him?",
+  "choices": [
+   "Amaziah",
+   "Amariah",
+   "Azariah",
+   "Hilkiah"
+  ],
+  "answer": 0,
+  "ref": "Amos 7:10",
+  "quote": "Amaziah the priest of Beth-el",
+  "level": "hard"
+ },
+ {
+  "q": "According to Amos, Israel sold the poor for what?",
+  "choices": [
+   "A piece of bread",
+   "A pair of shoes",
+   "A handful of barley",
+   "A measure of wine"
+  ],
+  "answer": 1,
+  "ref": "Amos 2:6",
+  "quote": "the poor for a pair of shoes",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Amaziah tell Amos to flee and eat bread and prophesy there?",
+  "choices": [
+   "The land of Egypt",
+   "The land of Edom",
+   "The land of Judah",
+   "The wilderness of Tekoa"
+  ],
+  "answer": 2,
+  "ref": "Amos 7:12",
+  "quote": "flee thee away into the land of Judah",
+  "level": "hard"
+ },
+ {
+  "q": "In what month, named Chisleu, did the word of the LORD come to Zechariah in the fourth year of Darius?",
+  "choices": [
+   "The seventh month",
+   "The twelfth month",
+   "The first month",
+   "The ninth month"
+  ],
+  "answer": 3,
+  "ref": "Zechariah 7:1",
+  "quote": "the fourth day of the ninth month, even in Chisleu",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the father of the prophet Joel?",
+  "choices": [
+   "Pethuel",
+   "Amittai",
+   "Buzi",
+   "Berechiah"
+  ],
+  "answer": 0,
+  "ref": "Joel 1:1",
+  "quote": "Joel the son of Pethuel",
+  "level": "hard"
+ },
+ {
+  "q": "In Hosea, which valley will God give for a door of hope?",
+  "choices": [
+   "The valley of Jezreel",
+   "The valley of Achor",
+   "The valley of Jehoshaphat",
+   "The valley of Hinnom"
+  ],
+  "answer": 1,
+  "ref": "Hosea 2:15",
+  "quote": "the valley of Achor for a door of hope",
+  "level": "hard"
+ },
+ {
+  "q": "In Hosea 10, which tribe is as an heifer that is taught and loveth to tread out the corn?",
+  "choices": [
+   "Judah",
+   "Jacob",
+   "Ephraim",
+   "Benjamin"
+  ],
+  "answer": 2,
+  "ref": "Hosea 10:11",
+  "quote": "Ephraim is as an heifer that is taught",
+  "level": "hard"
+ },
+ {
+  "q": "According to Zechariah, how many men out of all languages shall take hold of the skirt of him that is a Jew?",
+  "choices": [
+   "Seven men",
+   "Twelve men",
+   "An hundred men",
+   "Ten men"
+  ],
+  "answer": 3,
+  "ref": "Zechariah 8:23",
+  "quote": "ten men shall take hold",
+  "level": "hard"
+ },
+ {
+  "q": "According to Zechariah, what will be written upon the bells of the horses in that day?",
+  "choices": [
+   "HOLINESS UNTO THE LORD",
+   "THE LORD IS THERE",
+   "THE LORD OUR RIGHTEOUSNESS",
+   "PEACE BE UNTO ISRAEL"
+  ],
+  "answer": 0,
+  "ref": "Zechariah 14:20",
+  "quote": "upon the bells of the horses, HOLINESS UNTO THE LORD",
+  "level": "hard"
+ },
+ {
+  "q": "Zechariah compared the great mourning in Jerusalem to the mourning of Hadadrimmon in which valley?",
+  "choices": [
+   "The valley of Achor",
+   "The valley of Megiddon",
+   "The valley of Elah",
+   "The valley of Baca"
+  ],
+  "answer": 1,
+  "ref": "Zechariah 12:11",
+  "quote": "in the valley of Megiddon",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah 2, to what animals will men cast their idols of silver and gold?",
+  "choices": [
+   "To the dogs and to the swine",
+   "To the owls and to the dragons",
+   "To the moles and to the bats",
+   "To the foxes and to the jackals"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 2:20",
+  "quote": "to the moles and to the bats",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah, what does God say about the help of the Egyptians: 'Their strength is to' do what?",
+  "choices": [
+   "Stand fast",
+   "Wait patiently",
+   "Return home",
+   "Sit still"
+  ],
+  "answer": 3,
+  "ref": "Isaiah 30:7",
+  "quote": "Their strength is to sit still",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah 49, upon what has God graven Zion?",
+  "choices": [
+   "The palms of my hands",
+   "The tables of my heart",
+   "The stones of the temple",
+   "The pillars of heaven"
+  ],
+  "answer": 0,
+  "ref": "Isaiah 49:16",
+  "quote": "graven thee upon the palms of my hands",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah 54, of what will God make Zion's windows?",
+  "choices": [
+   "Sapphires",
+   "Agates",
+   "Carbuncles",
+   "Pearls"
+  ],
+  "answer": 1,
+  "ref": "Isaiah 54:12",
+  "quote": "thy windows of agates",
+  "level": "hard"
+ },
+ {
+  "q": "In Isaiah 60, the dromedaries of Midian and what other place shall cover Zion?",
+  "choices": [
+   "Kedar",
+   "Nebaioth",
+   "Ephah",
+   "Dedan"
+  ],
+  "answer": 2,
+  "ref": "Isaiah 60:6",
+  "quote": "the dromedaries of Midian and Ephah",
+  "level": "hard"
+ },
+ {
+  "q": "Which words finish the proverb, 'A word fitly spoken is like...'?",
+  "choices": [
+   "A crown of gold on the head",
+   "Rain upon the mown grass",
+   "Cold waters to a thirsty soul",
+   "Apples of gold in pictures of silver"
+  ],
+  "answer": 3,
+  "ref": "Proverbs 25:11",
+  "quote": "apples of gold in pictures of silver",
+  "level": "hard"
+ },
+ {
+  "q": "Which words finish the proverb, 'As a dog returneth to his vomit, so...'?",
+  "choices": [
+   "A fool returneth to his folly",
+   "A sinner returneth to his sin",
+   "The wicked returneth to his way",
+   "A sluggard returneth to his bed"
+  ],
+  "answer": 0,
+  "ref": "Proverbs 26:11",
+  "quote": "so a fool returneth to his folly",
+  "level": "hard"
+ },
+ {
+  "q": "Which words finish the proverb, 'A whip for the horse, a bridle for the ass, and...'?",
+  "choices": [
+   "A yoke for the ox",
+   "A rod for the fool's back",
+   "A goad for the sluggard",
+   "A sword for the wicked"
+  ],
+  "answer": 1,
+  "ref": "Proverbs 26:3",
+  "quote": "a rod for the fool's back",
+  "level": "hard"
+ },
+ {
+  "q": "Which words finish the proverb, 'As the door turneth upon his hinges, so doth...'?",
+  "choices": [
+   "The fool in his folly",
+   "The wicked in his way",
+   "The slothful upon his bed",
+   "The drunkard upon his couch"
+  ],
+  "answer": 2,
+  "ref": "Proverbs 26:14",
+  "quote": "so doth the slothful upon his bed",
+  "level": "hard"
+ },
+ {
+  "q": "Which words finish the proverb, 'As a jewel of gold in a swine's snout, so is...'?",
+  "choices": [
+   "A fool that uttereth all his mind",
+   "A rich man without understanding",
+   "A king without counsel",
+   "A fair woman which is without discretion"
+  ],
+  "answer": 3,
+  "ref": "Proverbs 11:22",
+  "quote": "so is a fair woman which is without discretion",
+  "level": "hard"
+ }
+]

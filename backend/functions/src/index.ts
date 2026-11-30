@@ -128,13 +128,13 @@ async function publishQuizDays(days: number) {
     const date = addDays(today, i);
     if ((await db.collection('quiz').doc(date).get()).exists) continue; // already published: never re-pick
     const unused = await db.collection('questionBank').where('status', '==', 'ready').where('usedOn', '==', null).get();
-    const ids = pickDaily(unused.docs.map((d) => ({ id: d.id, level: d.get('level') })), date);
+    const ids = pickDaily(unused.docs.map((d) => ({ id: d.id, level: d.get('level'), type: d.get('type') })), date);
     if (ids.length === 0) {
       logger.error('Question bank is empty: no quiz published', { date });
       break;
     }
     const byId = new Map(unused.docs.map((d) => [d.id, d.data()]));
-    const qs = ids.map((id) => ({ id, ...(byId.get(id) as { q: string; choices: string[]; answer: number; ref: string }) }));
+    const qs = ids.map((id) => ({ id, ...(byId.get(id) as { q: string; type?: string; choices: string[]; answer: number; ref: string }) }));
     const { opens, closes } = centralDayBounds(date);
     const batch = db.batch();
     for (const q of qs) batch.update(db.collection('questionBank').doc(q.id), { usedOn: date });
@@ -142,7 +142,8 @@ async function publishQuizDays(days: number) {
       date,
       week: weekKey(date),
       count: qs.length,
-      questions: qs.map((q) => ({ id: q.id, q: q.q, choices: q.choices })),
+      // type: 'one', 'truefalse' or 'pickall'. A pick-all answer (and the member's choice) is a bitmask of choices.
+      questions: qs.map((q) => ({ id: q.id, q: q.q, type: q.type ?? 'one', choices: q.choices })),
       opensAt: Timestamp.fromDate(opens),
       closesAt: Timestamp.fromDate(closes),
     });

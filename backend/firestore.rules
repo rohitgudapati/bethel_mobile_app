@@ -141,7 +141,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.index is int
         && request.resource.data.choice is int
-        && request.resource.data.choice >= 0 && request.resource.data.choice <= 3
+        && request.resource.data.choice >= 0 && request.resource.data.choice <= 31 // an index, or a bitmask for pick all
         && id == request.resource.data.date + '_' + request.auth.uid + '_' + string(request.resource.data.index)
         && exists(/databases/$(database)/documents/quiz/$(request.resource.data.date))
         && request.resource.data.index >= 0

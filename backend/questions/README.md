@@ -26,3 +26,29 @@ After that, in the app: **Report this question** (3 reports) or fewer than 5% ri
 | Batch | Written | Code checks threw away | Independent check threw away | Accepted |
 |---|---|---|---|---|
 | batch-001 | 214 | 17 | 10 | **187** |
+| batch-002 | 248 | 0 | 1 | **247** |
+| batch-003 | 213 | 0 | 0 | **213** |
+| batch-004 | 219 | 0 | 4 | **215** |
+| batch-005 | 236 | 1 | 2 | **233** |
+| batch-006 | 214 | 0 | 30 | **184** |
+| batch-007 | 202 | 0 | 3 | **199** |
+| batch-008 | 233 | 0 | 5 | **228** |
+| **Total** | 1,779 | 18 | 55 | **1,706** |
+
+## Three kinds of question
+
+Each question can have a `type` (missing means `one`):
+
+- **`one`**: as above, 4 choices and `answer` = the right index.
+- **`truefalse`**: `q` is a statement ending in “.”, `choices` is exactly `["True", "False"]`, `answer` is 0 (true) or 1 (false). `detail` is the word(s) in the statement being tested.
+  - True: `detail` must be in `quote`.
+  - False: `detail` must be nowhere in the passage, and `real` (the right detail) must be in `quote`.
+  ```json
+  {"type":"truefalse","q":"Ruth was one of the women of Edom.","choices":["True","False"],"answer":1,"detail":"Edom","real":"Moab","ref":"Ruth 1:4","quote":"wives of the women of Moab","level":"hard"}
+  ```
+- **`pickall`**: 4 or 5 choices, `answers` lists the 2 or 3 right indexes. Every right choice must be in `quote` and no wrong one. In the blind file the checker returns `picks` (every choice it ticks); it must tick exactly the right set. Accepted files store `answer` as a bitmask (bit i = choice i is right), which is also what the app sends.
+  ```json
+  {"type":"pickall","q":"Which of these were sons of Leah?","choices":["Reuben","Joseph","Levi","Benjamin","Judah"],"answers":[0,2,4],"ref":"Genesis 35:23","quote":"The sons of Leah; Reuben, Jacob’s firstborn, and Simeon, and Levi, and Judah","level":"hard"}
+  ```
+
+Each day's 5 questions: 1 true-or-false and 1 pick-all when the bank has them, the rest one-answer.

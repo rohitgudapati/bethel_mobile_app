@@ -161,6 +161,69 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('trivia: true or false and pick all that apply', (tester) async {
+    phone(tester);
+    // Dec 1, 2026: the demo's true-or-false is about Ruth (true), its pick-all about Noah's sons.
+    setTestNow(DateTime(2026, 12, 1, 10));
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
+    late DailyQuiz quiz;
+    await tester.runAsync(() async => quiz = (await repo.dailyQuiz())!);
+    expect(quiz.items.map((i) => i.type), [QuizType.one, QuizType.trueFalse, QuizType.one, QuizType.pickAll, QuizType.one]);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: TriviaScreen(quiz: quiz))));
+    await tester.pumpAndSettle();
+
+    Future<void> settle() async {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> next() async {
+      await tester.ensureVisible(find.text('Next question'));
+      await tester.tap(find.text('Next question'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('ONE ANSWER'), findsOneWidget);
+    await tester.tap(find.text(quiz.items[0].choices.first));
+    await settle();
+    await next();
+
+    expect(find.text('TRUE OR FALSE'), findsOneWidget);
+    expect(find.text('Ruth was one of the women of Moab.'), findsOneWidget);
+    await tester.tap(find.text('True'));
+    await settle();
+    expect(find.text('Right! +10 points'), findsOneWidget);
+    await next();
+
+    await tester.tap(find.text(quiz.items[2].choices.first));
+    await settle();
+    await next();
+
+    expect(find.text('PICK ALL THAT APPLY'), findsOneWidget);
+    final check = find.widgetWithText(FilledButton, 'Check answer');
+    expect(tester.widget<FilledButton>(check).onPressed, isNull, reason: 'nothing ticked yet');
+    await tester.tap(find.text('Shem'));
+    await tester.tap(find.text('Ham'));
+    await tester.pump();
+    expect(find.text('2 ticked'), findsOneWidget);
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await settle();
+    expect(find.text('Almost. You found 2 of 3.'), findsOneWidget);
+    expect(find.textContaining('you missed this'), findsOneWidget);
+    expect(quiz.items[3].choices.length, 4);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('pick-all answers travel as bitmasks', () {
+    expect(quizMask({0, 2, 3}), 13);
+    expect(quizPicks(13), {0, 2, 3});
+    expect(QuizType.parse('pickall'), QuizType.pickAll);
+    expect(QuizType.parse('truefalse'), QuizType.trueFalse);
+    expect(QuizType.parse(null), QuizType.one);
+  });
+
   testWidgets('Songs of Zion: text-only topic tiles, all 24, and search inside the book', (tester) async {
     phone(tester);
     final state = AppState(repository: MockRepository())..continueAsGuest();
