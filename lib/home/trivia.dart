@@ -367,8 +367,11 @@ class _TriviaScreenState extends State<TriviaScreen> {
                       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(item.choices.length > i ? item.choices[i] : (i == 0 ? 'True' : 'False'),
                             style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28)),
-                        const SizedBox(height: 6),
-                        SizedBox(height: 22, child: _checking == i ? _spinner : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null))),
+                        // The icon space only appears once there is something to show, so the word stays centred.
+                        if (_checking == i || right || wrong) ...[
+                          const SizedBox(height: 6),
+                          SizedBox(height: 22, child: _checking == i ? _spinner : (right ? _rightIcon(t) : _wrongIcon())),
+                        ],
                       ]),
                     ),
                   ),
