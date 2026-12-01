@@ -41,6 +41,8 @@ test('song catalog entries are short, and only admin changes rebuild', () => {
   assert.equal(shouldRebuild(undefined, { title: 'x' }), false, 'a bulk import');
   assert.equal(shouldRebuild(undefined, { title: 'x', updatedBy: 'Vijay' }), true);
   assert.equal(shouldRebuild({ title: 'x' }, undefined), true, 'a delete');
+});
+
 import { fundsFrom, validateGift } from '../src/giving';
 
 test('Give accepts the funds admins set', () => {
