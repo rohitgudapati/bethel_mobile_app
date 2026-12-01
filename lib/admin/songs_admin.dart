@@ -485,6 +485,7 @@ class _SongEditScreenState extends State<SongEditScreen> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
                 child: AdminField(
+                  key: const ValueKey('song-number'),
                   label: _d == null ? 'Number' : 'Number (can’t change)',
                   controller: _number,
                   keyboardType: TextInputType.number,
