@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Notifications from the bell on Home: Today and Earlier, a gold dot on unread ones.
 /// Tapping one marks it read, closes this screen and hands the kind to [onOpen].
@@ -58,7 +59,7 @@ class NotificationsScreen extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         title: const Text('Notifications'),
         actions: [
           if (unread.isNotEmpty)

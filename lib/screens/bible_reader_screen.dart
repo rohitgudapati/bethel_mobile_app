@@ -10,6 +10,7 @@ import '../bible/books.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'reading_plan_screen.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// The Bible: one chapter at a time, KJV or Telugu, optionally both verse by verse.
 /// Tap verses to highlight, copy, share or compare them.
@@ -123,7 +124,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final day = plan?.dayFor(now) ?? 0;
     final dueToday = widget.asTab && plan != null && day >= 1 && day <= plan.days && !s.planProgress.dayComplete(plan, day);
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         automaticallyImplyLeading: !widget.asTab,
         titleSpacing: widget.asTab ? 16 : 0,
         title: InkWell(
@@ -499,7 +500,7 @@ class _BiblePickerScreenState extends State<BiblePickerScreen> {
     final tk = BethelTokens.of(context);
     final books = bibleBooks.where((b) => b.oldTestament == _old).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Go to')),
+      appBar: BethelAppBar(title: const Text('Go to')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

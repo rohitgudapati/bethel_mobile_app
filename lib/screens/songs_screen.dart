@@ -10,6 +10,7 @@ import '../songs/catalog.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../home/v6_home.dart' show RingsPainter;
+import '../widgets/bethel_app_bar.dart';
 
 /// Songs tab: the newest album, the song books, albums, and search by title, lyrics or number.
 class SongsScreen extends StatefulWidget {
@@ -836,7 +837,7 @@ class _SongBookScreenState extends State<SongBookScreen> {
     final tabs = [if (b.topics.isNotEmpty) 'Topics', 'A–Z', 'By number'];
     final tab = b.topics.isEmpty ? _tab - 1 : _tab;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: BethelAppBar(),
       body: CustomScrollView(slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -967,7 +968,7 @@ class SongTopicScreen extends StatelessWidget {
     final tk = BethelTokens.of(context);
     final songs = book.inTopic(topic);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: BethelAppBar(),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
         if (topic.te.isNotEmpty) Text(topic.te, style: TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15, color: tk.brassText)),
         Text(topic.en, style: t.textTheme.headlineMedium),
@@ -993,7 +994,7 @@ class AlbumsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Albums')),
+      appBar: BethelAppBar(title: const Text('Albums')),
       body: GridView.builder(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 20, crossAxisSpacing: 16, childAspectRatio: 0.8),
@@ -1033,7 +1034,7 @@ class AlbumScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(actions: [
+      appBar: BethelAppBar(actions: [
         IconButton(
           tooltip: 'Share album',
           icon: const Icon(Icons.ios_share_rounded),
@@ -1119,7 +1120,7 @@ class SavedSongsScreen extends StatelessWidget {
     final saved = state.savedSongs.map((id) => all[id]).whereType<Song>().toList();
     final downloaded = state.downloadedSongs.map((id) => all[id]).whereType<Song>().toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved songs')),
+      appBar: BethelAppBar(title: const Text('Saved songs')),
       body: state.guest
           ? BethelEmptyState(
               icon: Icons.person_outline_rounded,
@@ -1212,7 +1213,7 @@ class _SongScreenState extends State<SongScreen> {
           if ((song.albumTitle ?? '').isNotEmpty) song.albumTitle!,
         ].join(' · ');
         return Scaffold(
-          appBar: AppBar(actions: [
+          appBar: BethelAppBar(trailTitle: song.title, actions: [
             IconButton(tooltip: 'Text size', onPressed: () => _textSize(song), icon: const Icon(Icons.format_size_rounded)),
             IconButton(
               tooltip: saved ? 'Saved' : 'Save',

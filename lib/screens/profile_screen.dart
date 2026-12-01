@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Edit profile (Version 6): photo, full name, phone (verified, used to sign in), optional
 /// email and birthday, "Show me on the leaderboard", Save changes, and Delete my account.
@@ -109,7 +110,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(14), border: Border.all(color: tk.hairline));
     final initials = user?.initials ?? '';
     return Scaffold(
-      appBar: AppBar(title: const Text('Edit profile')),
+      appBar: BethelAppBar(title: const Text('Edit profile')),
       body: AbsorbPointer(
         absorbing: _saving,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [

@@ -5,6 +5,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
@@ -20,7 +21,7 @@ class _EventsScreenState extends State<EventsScreen> {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Events')),
+      appBar: BethelAppBar(title: const Text('Events')),
       body: AsyncView<List<ChurchEvent>>(
         load: state.repo.events,
         builder: (context, events) {

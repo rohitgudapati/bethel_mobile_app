@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../widgets/bethel_ui.dart';
 import '../widgets/sign_in_prompt.dart';
 import 'payment.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Give (wireframe 9a): fund, amount, one time or every month, then Stripe's payment sheet.
 /// Guests can give once; giving every month and My giving need an account.
@@ -100,7 +101,7 @@ class _GiveScreenState extends State<GiveScreen> {
           child: Text(s, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600)),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Give')),
+      appBar: BethelAppBar(title: const Text('Give')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
         Text('TITHES & OFFERINGS',
             style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
@@ -439,7 +440,7 @@ class _MyGivingScreenState extends State<MyGivingScreen> {
     final tk = BethelTokens.of(context);
     final year = DateTime.now().year;
     return Scaffold(
-      appBar: AppBar(title: const Text('My giving')),
+      appBar: BethelAppBar(title: const Text('My giving')),
       body: FutureBuilder<(List<Gift>, List<MonthlyGift>)>(
         future: _data,
         builder: (context, snap) {

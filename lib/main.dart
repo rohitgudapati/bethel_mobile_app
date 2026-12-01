@@ -13,6 +13,7 @@ import 'firebase_options.dart';
 import 'notifications/device_notifications.dart';
 import 'screens/shell.dart';
 import 'screens/welcome_screen.dart';
+import 'widgets/bethel_app_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,6 +52,7 @@ class BethelApp extends StatelessWidget {
           theme: BethelTheme.light(),
           darkTheme: BethelTheme.dark(),
           themeMode: state.themeMode,
+          navigatorObservers: [RouteTrail.instance],
           home: state.signedIn ? const AppShell() : const WelcomeScreen(),
         ),
       ),

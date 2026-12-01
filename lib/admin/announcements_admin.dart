@@ -8,6 +8,7 @@ import '../home/schedule.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -33,7 +34,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Announcements')),
+        appBar: BethelAppBar(title: const Text('Announcements')),
         floatingActionButton: FloatingActionButton.extended(onPressed: _new, icon: const Icon(Icons.edit_outlined), label: const Text('New announcement')),
         body: FutureBuilder<List<AdminDoc>>(
           future: _sent,
@@ -154,7 +155,7 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
     final t = Theme.of(context);
     final title = _title.text.trim(), body = _body.text.trim();
     return Scaffold(
-      appBar: AppBar(title: const Text('New announcement')),
+      appBar: BethelAppBar(title: const Text('New announcement')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

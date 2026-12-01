@@ -5,6 +5,7 @@ import '../home/schedule.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _at(DateTime? d) => d == null ? '' : '${_months[d.month - 1]} ${d.day} · ${clockTime(d)}';
@@ -15,7 +16,7 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('History')),
+        appBar: BethelAppBar(title: const Text('History')),
         body: FutureBuilder<List<AdminDoc>>(
           future: AppScope.read(context).repo.admin.history(),
           builder: (context, snap) {
@@ -59,7 +60,7 @@ class _DeletedScreenState extends State<DeletedScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Recently deleted')),
+        appBar: BethelAppBar(title: const Text('Recently deleted')),
         body: FutureBuilder<List<AdminDoc>>(
           future: _items,
           builder: (context, snap) {

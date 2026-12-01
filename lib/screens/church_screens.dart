@@ -13,6 +13,7 @@ import '../notifications/notification_service.dart';
 import '../widgets/common.dart';
 import 'home_screen.dart' show shareVerse;
 import 'video_screen.dart' show playVideo;
+import '../widgets/bethel_app_bar.dart';
 
 IconData serviceIcon(IconDataRef ref) => switch (ref) {
       IconDataRef.prayer => Icons.volunteer_activism_rounded,
@@ -72,7 +73,7 @@ class ServicesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Services')),
+      appBar: BethelAppBar(title: const Text('Services')),
       body: AsyncView<List<ChurchService>>(
         load: state.repo.services,
         builder: (context, list) => list.isEmpty
@@ -397,7 +398,7 @@ class VerseArchiveScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Verse of the day')),
+      appBar: BethelAppBar(title: const Text('Verse of the day')),
       body: AsyncView<List<DailyVerse>>(
         load: () => _loadVerses(state),
         builder: (context, verses) => verses.isEmpty
@@ -668,7 +669,7 @@ class EldersScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Our elders')),
+      appBar: BethelAppBar(title: const Text('Our elders')),
       body: AsyncView<List<Elder>>(
         load: state.repo.elders,
         builder: (context, list) => ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [

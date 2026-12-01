@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Home's trivia card (Version 6): a flat brown block with "Today’s 5 questions", five
 /// progress bars and Start/Continue. The questions stay hard; the card just doesn't say so.
@@ -211,7 +212,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
         if (!didPop) Navigator.pop(context, _quiz);
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: BethelAppBar(
           title: Text(_index >= _quiz.total ? 'Today’s trivia' : 'Question ${_index + 1} of ${_quiz.total}'),
           leading: IconButton(tooltip: 'Close', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context, _quiz)),
         ),
@@ -668,7 +669,7 @@ class LeaderboardScreen extends StatelessWidget {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Leaderboard')),
+      appBar: BethelAppBar(title: const Text('Leaderboard')),
       body: AsyncView<Leaderboard>(
         load: () => AppScope.read(context).repo.leaderboard(limit: 50, lastWeek: lastWeek),
         builder: (context, b) => ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [

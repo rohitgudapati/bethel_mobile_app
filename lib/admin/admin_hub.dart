@@ -14,6 +14,7 @@ import 'services_admin.dart';
 import 'songs_admin.dart';
 import 'trivia_admin.dart';
 import 'verse_admin.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// More › Church admin (wireframe 12a): everything an admin can change, in one place.
 /// This library is loaded only when an admin opens it, so it costs members nothing.
@@ -43,7 +44,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Church admin')),
+      appBar: BethelAppBar(title: const Text('Church admin')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
         Text('Only admins see this. Changes show in the app within seconds, with no new release.', style: t.textTheme.bodySmall),
         const AdminEyebrow('Content'),

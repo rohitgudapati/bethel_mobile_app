@@ -11,6 +11,7 @@ import '../notifications/notification_service.dart';
 import 'live_banner.dart';
 import 'notes_screen.dart';
 import 'video_screen.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Watch: the church's YouTube channel, grouped the way YouTube groups it —
 /// Live (services), Playlists, and Videos (songs, testimonies, messages, shorts).
@@ -421,7 +422,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     final t = Theme.of(context);
     final p = widget.playlist;
     return Scaffold(
-      appBar: AppBar(actions: [
+      appBar: BethelAppBar(actions: [
         IconButton(
           tooltip: 'Share playlist',
           icon: const Icon(Icons.ios_share_rounded),
@@ -508,7 +509,7 @@ class _VideoSearchScreenState extends State<_VideoSearchScreen> {
         ? const <ChannelVideo>[]
         : widget.data.allVideos.where((v) => v.title.toLowerCase().contains(q) || v.preacher.toLowerCase().contains(q)).toList();
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         title: TextField(
           autofocus: true,
           onChanged: (v) => setState(() => _q = v),
@@ -669,7 +670,7 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
     final t = Theme.of(context);
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Message')),
+      appBar: BethelAppBar(title: const Text('Message')),
       body: Column(children: [
         Expanded(
           child: ListView(
@@ -891,7 +892,7 @@ class MediaListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: BethelAppBar(title: Text(title)),
         body: AsyncView<List<MediaItem>>(
           load: load,
           builder: (context, items) => items.isEmpty

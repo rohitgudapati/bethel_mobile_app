@@ -5,6 +5,7 @@ import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
 import '../app/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Plays a YouTube video inside the app.
 class InlineYouTube extends StatefulWidget {
@@ -106,7 +107,7 @@ class VideoScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(isLive ? 'Live' : 'Watch')),
+      appBar: BethelAppBar(title: Text(isLive ? 'Live' : 'Watch')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
         Center(
           child: ConstrainedBox(
