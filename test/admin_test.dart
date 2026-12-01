@@ -30,7 +30,7 @@ void main() {
   AppState admin() => AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
   Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
   // The page's own list (text fields have scrollables of their own).
-  Finder scrollable() => find.byType(ListView).first;
+  Finder scrollable() => find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
 
   group('schedule sentence', () {
     test('weekly, with an end time, and monthly', () {
