@@ -173,7 +173,7 @@ class _MoreScreenState extends State<MoreScreen> {
             _V6Row(
               icon: Icons.admin_panel_settings_outlined,
               title: 'Church admin',
-              subtitle: 'Banners, services, announcements, admins, church details',
+              subtitle: 'Songs, services, prayer wall, gallery, admins and more',
               onTap: () async {
                 // Loaded only when an admin opens it, so members never pay for it.
                 await admin_hub.loadLibrary();
