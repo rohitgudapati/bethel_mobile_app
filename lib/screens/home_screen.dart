@@ -14,6 +14,7 @@ import '../home/trivia.dart';
 import '../home/home_sections.dart';
 import '../home/schedule.dart';
 import '../home/v6_home.dart';
+import '../events/event_banner.dart';
 import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
@@ -83,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
 
+    final state = AppScope.read(context);
     final monday = appNow().weekday == DateTime.monday;
     final results = await Future.wait<Object?>([
       safe<DailyVerse?>(() => repo.todayVerse(), null),
@@ -96,6 +98,10 @@ class _HomeScreenState extends State<HomeScreen> {
       safe<Leaderboard?>(() => repo.leaderboard(limit: 10), null),
       if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
     ]);
+    // Reminders the phone sets itself follow what Home just loaded.
+    state.scheduleServiceReminders(results[4] as List<ChurchService>).ignore();
+    state.scheduleTriviaReminder(results[7] as DailyQuiz?).ignore();
+    if (!state.guest) state.askNotificationsOnce().ignore();
     return _HomeData(
       verse: results[0] as DailyVerse?,
       events: results[1] as List<ChurchEvent>,
@@ -202,8 +208,11 @@ class _HomeScreenState extends State<HomeScreen> {
         null, (a, b) => a == null || b.isBefore(a) ? b : a);
     // Top card when nothing more urgent is on: the very next service, online ones included.
     final upcoming = nextService(data.services, now, grace: Duration.zero);
-    final comingUp = comingUpEvent(data.services, data.events, now);
-    final today = eventsToday(data.services, data.events, now);
+    // An event with a banner is shown by its banner, not again as "today" or "coming up".
+    final banner = bannerEvent(data.events, now);
+    final events = banner == null ? data.events : data.events.where((e) => !identical(e, banner)).toList();
+    final comingUp = comingUpEvent(data.services, events, now);
+    final today = eventsToday(data.services, events, now);
     final last = data.lastService;
     final quiz = data.quiz;
     final plan = state.plan;
@@ -235,6 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onlineStart: online?.start,
       hasNext: upcoming != null,
       comingUp: comingUp != null,
+      banner: banner == null ? BannerPhase.none : banner.isOn(now) ? BannerPhase.during : BannerPhase.before,
     ));
     // The service in the top card is left out of "This week".
     final topService = order.contains(HomeSection.live) || order.contains(HomeSection.startingSoon)
@@ -251,7 +261,15 @@ class _HomeScreenState extends State<HomeScreen> {
       if (result != null && mounted) _refresh();
     }
 
+    void watchLive() {
+      if (live == null) return;
+      playVideo(context, youtubeId: live.youtubeId, url: live.youtubeUrl, title: live.title, subtitle: live.description, isLive: true);
+    }
+
     Widget? section(HomeSection s) => switch (s) {
+          HomeSection.eventBanner => banner == null
+              ? null
+              : EventBannerCard(event: banner, now: now, live: banner.isOn(now) ? live : null, onWatch: watchLive),
           HomeSection.live => LiveVideoCard(
               stream: live!,
               startedAt: next != null && next.when.hasTime && !next.when.start.isAfter(now) ? next.when.start : null,
@@ -279,7 +297,7 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.trivia => TriviaCard(quiz: quiz!, onChanged: (_) => _refresh()),
           HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
           HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _push(const ReadingPlanScreen())),
-          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, data.events, now,
+          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, events, now,
               exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
           HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
           HomeSection.needPrayer => NeedPrayerRow(onTap: () => openPrayerRequest(context)),

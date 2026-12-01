@@ -1,12 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
 import 'app/app_state.dart';
 import 'app/config.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
+import 'notifications/device_notifications.dart';
 import 'screens/shell.dart';
 import 'screens/welcome_screen.dart';
 
@@ -19,9 +21,13 @@ Future<void> main() async {
       await FirebaseAuth.instance.useAuthEmulator(AppConfig.emulatorHost, 9099);
     }
   }
-  final state = AppState();
+  // Real notifications on phones with the live backend; the demo and web keep a stand-in.
+  final phone = !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
+  final state = AppState(notifications: AppConfig.isFirebase && phone ? DeviceNotificationService() : null);
   await state.restore();
   runApp(BethelApp(state: state));
+  state.startNotifications();
+  state.refreshAdmin();
 }
 
 class BethelApp extends StatelessWidget {

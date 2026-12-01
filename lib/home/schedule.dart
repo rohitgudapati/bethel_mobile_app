@@ -122,3 +122,18 @@ String countdown(DateTime start, DateTime now) {
   final d = (diff.inHours / 24).round();
   return d == 1 ? 'in 1 day' : 'in $d days';
 }
+
+/// Every start of [schedule] (with a clock time) from [now] through the next [days] days,
+/// for service reminders.
+List<DateTime> upcomingStarts(String schedule, DateTime now, {int days = 7}) {
+  final out = <DateTime>[];
+  var from = now;
+  final end = now.add(Duration(days: days));
+  while (out.length < days + 1) {
+    final o = nextOccurrence(schedule, from, grace: Duration.zero);
+    if (o == null || !o.hasTime || o.start.isAfter(end)) break;
+    out.add(o.start);
+    from = o.start.add(const Duration(minutes: 1));
+  }
+  return out;
+}

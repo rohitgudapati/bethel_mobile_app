@@ -2,6 +2,9 @@
 /// the signals, get the sections. Anything that doesn't apply is left out.
 ///
 /// Version 6 · Premium:
+///   Banner       an event banner (Special Meetings, Christmas…): at the very top on the event's
+///                days (it becomes the live card while the event is streaming), under the verse
+///                before them, and gone after the last day
 ///   Top card     exactly one: live stream; online meeting in its join window (Zoom); a service
 ///                starting within the hour; the online meeting later today; or the next service
 ///   Always       the daily verse (gold card)
@@ -12,6 +15,7 @@
 library;
 
 enum HomeSection {
+  eventBanner,
   live,
   joinOnline,
   startingSoon,
@@ -34,6 +38,9 @@ enum HomeSection {
   planStart,
 }
 
+/// none: no banner · before: shown under the verse until the event · during: on the event's days.
+enum BannerPhase { none, before, during }
+
 /// none: no plan · behind: earlier days unread · today: today's portion unread ·
 /// done: today's portion read · waiting: the plan starts later or has finished.
 enum PlanStatus { none, behind, today, done, waiting }
@@ -52,6 +59,7 @@ class HomeSignals {
     this.onlineStart,
     this.hasNext = false,
     this.comingUp = false,
+    this.banner = BannerPhase.none,
   });
 
   final DateTime now;
@@ -76,6 +84,9 @@ class HomeSignals {
 
   /// An event after this week's 7 days is on the calendar ("Coming up").
   final bool comingUp;
+
+  /// An event banner to show, and whether its days have come.
+  final BannerPhase banner;
 
   /// Join window: from 30 minutes before until 90 minutes after the start.
   bool get onlineNow {
@@ -122,9 +133,14 @@ List<HomeSection> orderHome(HomeSignals s) {
                   : s.hasNext
                       ? HomeSection.nextUp
                       : null;
+  final during = s.banner == BannerPhase.during;
   return [
-    if (top != null) top,
+    // On the event's days its banner leads Home. While streaming it is the live card itself;
+    // a service starting soon or an online meeting still follows it, the plain "next up" does not.
+    if (during) HomeSection.eventBanner,
+    if (top != null && !(during && (top == HomeSection.live || top == HomeSection.nextUp))) top,
     HomeSection.verse,
+    if (s.banner == BannerPhase.before) HomeSection.eventBanner,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
     if (s.replay) HomeSection.replay,

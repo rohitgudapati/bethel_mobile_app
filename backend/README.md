@@ -154,3 +154,34 @@ Setup (test mode first, then live):
 5. Stripe dashboard → Settings → Customer emails → turn on **Successful payments** (receipts).
 
 Without a publishable key (demo, web preview) the app shows a stand-in payment sheet and takes no money.
+
+## Event banners (Special Meetings, Christmas, New Year)
+
+Admins add them in the app: **More › Admin › Add a banner** (only for accounts with the `admin`
+claim: `npm run make-admin -- someone@example.com`). The image goes to Storage `banners/`, the
+event to `events/{id}`:
+
+| Field | Example |
+|---|---|
+| `title` | Special Meetings 2026 |
+| `date`, `endDate` | Dec 5, Dec 8 (timestamps) |
+| `showFrom` | Nov 21: the banner shows on Home from this day (default two weeks before) |
+| `banner`, `image` | Storage download URL |
+| `speakerTitle`, `speakers` | Man of God, [Bro. David Aravindam] |
+| `theme` | One thing I have desired of the Lord |
+| `sessions` | [{title: Session 1, start: Dec 5 7:00 PM}, …] |
+| `albumId` | id of the song book in `albums/` ("Songs for these meetings") |
+| `notify` | true: push when it appears and the evening before |
+
+Home shows it under the verse before the event, at the top on its days (the live card while
+YouTube is live), and drops it after the last day by itself.
+
+## Push notifications
+
+- Topics: `live` ("We're live", any hour), `events`, `announcements`. Prayer updates go to the
+  member's phones (`pushTokens/{uid}`) at 1, 3, 5, 10, 25… prayers.
+- An announcement: add `announcements/{id}` with `title`, `body` (admins only).
+- Quiet hours 9 PM–7 AM Central: everything but "We're live" waits until 7 AM.
+- iPhone: upload an APNs key (Apple Developer › Keys) in Firebase › Project settings › Cloud
+  Messaging, and in Xcode turn on Push Notifications and Background Modes › Remote notifications.
+- Deploy: `firebase deploy --only functions,firestore:rules,storage`.

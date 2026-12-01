@@ -22,6 +22,10 @@ dependencies:
   share_plus: ^11.0.0
   archive: ^4.0.0
   flutter_stripe: ^15.0.0
+  firebase_messaging: ^17.0.0
+  flutter_local_notifications: ^19.4.0
+  timezone: ^0.10.0
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -35,6 +39,7 @@ flutter:
     - assets/songs/
     - assets/church/
     - assets/bible/
+    - assets/events/
   fonts:
     # Redesign type: Newsreader for headings and lyrics, Instrument Sans for the interface,
     # Noto Serif Telugu for Telugu titles and lyrics. Static instances of the Google Fonts

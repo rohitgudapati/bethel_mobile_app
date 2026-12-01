@@ -1,0 +1,129 @@
+/**
+ * Push notifications (Firebase Cloud Messaging).
+ *
+ *   onLiveChanged          church/live turns live → "We're live" to topic `live` (any hour).
+ *   onAnnouncementCreated  announcements/{id} {title, body} → topic `announcements`.
+ *   onPrayedNotify         prayers on a request → its owner's phones at 1, 3, 5, 10, 25… prayers.
+ *   sendNotices            hourly: event announcements and "starts tomorrow" (events with
+ *                          notify: true), and anything held back during quiet hours.
+ *
+ * Quiet hours: nothing between 9 PM and 7 AM Central except "We're live"; the rest waits in
+ * pendingPushes. iPhones also need the APNs key uploaded in Firebase (Project settings ›
+ * Cloud Messaging); Android works without it.
+ */
+import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { getMessaging } from 'firebase-admin/messaging';
+import { logger } from 'firebase-functions';
+import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+
+import { Push, eventNoticesDue, isQuiet, livePush, prayerPush } from './notify';
+import { centralDateKey } from './quiz';
+
+/** Sends now, or (outside "urgent") holds it until quiet hours end. */
+async function queuePush(p: Push, now = new Date()) {
+  if (!p.urgent && isQuiet(now)) {
+    await getFirestore().collection('pendingPushes').add({ ...p, createdAt: FieldValue.serverTimestamp() });
+    return;
+  }
+  await sendPush(p);
+}
+
+async function sendPush(p: Push) {
+  const notification = { title: p.title, body: p.body };
+  const data = { route: p.route };
+  const apns = { payload: { aps: { sound: 'default' } } };
+  if (p.topic) {
+    await getMessaging().send({ topic: p.topic, notification, data, apns, android: { priority: 'high' } });
+    return;
+  }
+  if (!p.uid) return;
+  const ref = getFirestore().doc(`pushTokens/${p.uid}`);
+  const snap = await ref.get();
+  const tokens: string[] = snap.get('tokens') ?? [];
+  if (!tokens.length || snap.get('prayer') === false) return;
+  const res = await getMessaging().sendEachForMulticast({ tokens, notification, data, apns });
+  // Phones that uninstalled the app: forget their tokens.
+  const dead = res.responses
+    .map((r, i) => (r.error?.code === 'messaging/registration-token-not-registered' || r.error?.code === 'messaging/invalid-registration-token' ? tokens[i] : null))
+    .filter((t): t is string => !!t);
+  if (dead.length) await ref.update({ tokens: FieldValue.arrayRemove(...dead) });
+}
+
+export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
+  const p = livePush(event.data?.before?.data(), event.data?.after?.data());
+  if (p) await sendPush(p);
+});
+
+export const onAnnouncementCreated = onDocumentCreated('announcements/{id}', async (event) => {
+  const d = event.data?.data();
+  if (!d?.title) return;
+  await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
+  await event.data?.ref.update({ sentAt: FieldValue.serverTimestamp() });
+});
+
+export const onPrayedNotify = onDocumentCreated('prayerRequests/{id}/prayedBy/{uid}', async (event) => {
+  const req = await getFirestore().doc(`prayerRequests/${event.params.id}`).get();
+  const owner = req.get('uid') as string | undefined;
+  if (!owner || owner === event.params.uid) return;
+  // onPrayed adds this prayer to prayedCount at the same moment; count the prayers directly.
+  const count = (await req.ref.collection('prayedBy').count().get()).data().count;
+  const p = prayerPush(count);
+  if (p) await queuePush({ ...p, uid: owner });
+});
+
+function dayKey(v: unknown): string {
+  return v instanceof Timestamp ? centralDateKey(v.toDate()) : '';
+}
+
+export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'America/Chicago' }, async () => {
+  const db = getFirestore();
+  const now = new Date();
+  if (isQuiet(now)) return;
+
+  // Held back overnight.
+  for (const d of (await db.collection('pendingPushes').limit(200).get()).docs) {
+    try {
+      await sendPush(d.data() as Push);
+    } catch (e) {
+      logger.warn('Pending push failed', { id: d.id, error: String(e) });
+    }
+    await d.ref.delete();
+  }
+
+  // Events that asked to tell everyone.
+  const today = centralDateKey(now);
+  for (const d of (await db.collection('events').where('notify', '==', true).get()).docs) {
+    const m = d.data();
+    const firstDay = dayKey(m.date);
+    const lastDay = dayKey(m.endDate) || firstDay;
+    if (!firstDay || lastDay < today) continue;
+    const showFrom = dayKey(m.showFrom) || firstDay;
+    const sessions = (m.sessions as { start?: Timestamp }[] | undefined) ?? [];
+    const firstTime = sessions[0]?.start
+      ? new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).format(sessions[0].start.toDate())
+      : String(m.time ?? '');
+    const due = eventNoticesDue(
+      {
+        id: d.id,
+        title: String(m.title ?? 'Event'),
+        firstDay,
+        lastDay,
+        showFrom,
+        speaker: ((m.speakers as string[] | undefined) ?? []).join(', '),
+        speakerTitle: String(m.speakerTitle ?? ''),
+        firstTime,
+        notices: m.notices,
+      },
+      now,
+    );
+    for (const n of due) {
+      try {
+        await sendPush(n.push);
+        await d.ref.update({ [`notices.${n.key}`]: true });
+      } catch (e) {
+        logger.warn('Event notice failed', { id: d.id, key: n.key, error: String(e) });
+      }
+    }
+  }
+});

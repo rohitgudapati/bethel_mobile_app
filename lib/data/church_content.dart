@@ -26,6 +26,13 @@ const churchServices = <ChurchService>[
     joinUrl: 'https://zoom.us/join',
   ),
   ChurchService(
+    id: 7,
+    name: 'Sister’s Meeting',
+    schedule: 'Every Wednesday · 12:00 PM',
+    description: 'Sisters gather for prayer, worship and the Word, with time to share and encourage one another.',
+    image: 'assets/picture1.png',
+  ),
+  ChurchService(
     id: 2,
     name: 'Church Prayer Meeting',
     schedule: 'Every Friday · 7:30 PM',

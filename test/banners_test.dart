@@ -1,0 +1,118 @@
+import 'package:bethelprayerhouse/admin/banner_admin.dart';
+import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
+import 'package:bethelprayerhouse/app/theme.dart';
+import 'package:bethelprayerhouse/data/mock_repository.dart';
+import 'package:bethelprayerhouse/data/models.dart';
+import 'package:bethelprayerhouse/events/event_banner.dart';
+import 'package:bethelprayerhouse/events/event_screen.dart';
+import 'package:bethelprayerhouse/screens/more_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Event banners (Special Meetings, Christmas…), the event page, Admin and notification settings.
+void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+  tearDown(() => setTestNow(null));
+
+  void phone(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+  }
+
+  Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
+
+  ChurchEvent meetings({DateTime? showFrom}) => ChurchEvent(
+        id: 1,
+        title: 'Special Meetings 2026',
+        date: DateTime(2026, 12, 5),
+        endDate: DateTime(2026, 12, 8),
+        time: '7:00 PM',
+        venue: 'Bethel',
+        description: '',
+        image: '',
+        banner: 'assets/events/special_meetings_2026.jpg',
+        showFrom: showFrom,
+        speakers: const ['Bro. David Aravindam'],
+        speakerTitle: 'Man of God',
+      );
+
+  test('a banner shows from its show-from date (default two weeks before) until its last day ends', () {
+    final e = meetings();
+    expect(e.bannerVisible(DateTime(2026, 11, 20, 23)), isFalse);
+    expect(e.bannerVisible(DateTime(2026, 11, 21)), isTrue);
+    expect(e.bannerVisible(DateTime(2026, 12, 8, 23, 59)), isTrue);
+    expect(e.bannerVisible(DateTime(2026, 12, 9)), isFalse);
+    expect(meetings(showFrom: DateTime(2026, 12, 1)).bannerVisible(DateTime(2026, 11, 25)), isFalse);
+    expect(e.isOn(DateTime(2026, 12, 7, 10)), isTrue);
+    expect(e.days, 4);
+    expect(eventDates(e), 'Dec 5–8');
+    expect(speakerLine(e), 'Man of God · Bro. David Aravindam');
+  });
+
+  test('bannerEvent: an event under way comes before one still to come', () {
+    final christmas = ChurchEvent(
+      id: 2,
+      title: 'Christmas',
+      date: DateTime(2026, 12, 25),
+      time: '',
+      venue: '',
+      description: '',
+      image: '',
+      banner: 'x.jpg',
+      showFrom: DateTime(2026, 12, 1),
+    );
+    expect(bannerEvent([christmas, meetings()], DateTime(2026, 12, 6))?.title, 'Special Meetings 2026');
+    expect(bannerEvent([christmas, meetings()], DateTime(2026, 12, 10))?.title, 'Christmas');
+    expect(bannerEvent([meetings()], DateTime(2026, 12, 10)), isNull);
+  });
+
+  testWidgets('event page: speaker, schedule and Songs for these meetings', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 6, 10));
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..continueAsGuest();
+    late ChurchEvent e;
+    await tester.runAsync(() async => e = (await repo.events()).firstWhere((x) => x.hasBanner));
+    await tester.pumpWidget(app(state, EventScreen(event: e)));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.text('Special Meetings 2026'), findsWidgets);
+    expect(find.textContaining('Bro. David Aravindam'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Songs for these meetings'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Songs for these meetings'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Session 4'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Session 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Add a banner: the form, and it asks for an image first', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 1, 10));
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
+    await tester.pumpWidget(app(state, const AddBannerScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose the banner image'), findsOneWidget);
+    expect(find.text('Man of God'), findsOneWidget, reason: 'the speaker title starts filled in');
+    await tester.scrollUntilVisible(find.text('Publish banner'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Tell everyone'), findsOneWidget);
+    await tester.tap(find.text('Publish banner'));
+    await tester.pump();
+    expect(find.text('Choose the banner image first.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('notification settings: from Bethel and reminders on this phone', (tester) async {
+    phone(tester);
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
+    await tester.pumpWidget(app(state, const NotificationSettingsScreen()));
+    await tester.pumpAndSettle();
+    expect(find.text('FROM BETHEL'), findsOneWidget);
+    expect(find.text('REMINDERS ON THIS PHONE'), findsOneWidget);
+    expect(state.notify['trivia'], isFalse);
+    expect(tester.takeException(), isNull);
+  });
+}
