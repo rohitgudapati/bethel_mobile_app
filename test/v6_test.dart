@@ -338,6 +338,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await tester.pump(const Duration(seconds: 1)); // the demo takes a moment to delete
     await tester.pumpAndSettle();
     expect(state.user, isNull);
     expect(tester.takeException(), isNull);
