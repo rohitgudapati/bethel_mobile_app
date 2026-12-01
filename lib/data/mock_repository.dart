@@ -17,6 +17,7 @@ import 'repository.dart';
 /// always looks current. Scripture is KJV (public domain).
 class MockRepository implements BethelRepository {
   MockRepository() {
+    adminChanges.addListener(_onAdminChange);
     _wall = [
       PrayerRequest(
         id: 1,
@@ -82,7 +83,8 @@ class MockRepository implements BethelRepository {
   /// Demo: no text is sent; any 6-digit code works.
   @override
   Future<void> sendPhoneCode(String phone) {
-    if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '').length;
+    if (digits < 8 || digits > 15) {
       return Future.error('Please enter a valid phone number.');
     }
     _pendingPhone = phone;
@@ -357,7 +359,7 @@ class MockRepository implements BethelRepository {
       ChannelVideo(liveRecording: true, id: 'svc1115', title: 'Walking in the light', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 11, 15, 15), duration: '1:58:40', preacher: 'Bro. Vinod Somepalli'),
       ChannelVideo(liveRecording: true, id: 'svc1108', title: 'Peace that guards your heart', thumbnail: 'assets/church.jpg', published: DateTime(2026, 11, 8, 15), duration: '2:02:11', preacher: 'Bro. Moses Polugari'),
       ChannelVideo(liveRecording: true, id: 'svc1101', title: 'Thanksgiving service', thumbnail: 'assets/picture3.png', published: DateTime(2026, 11, 1, 15), duration: '2:20:30'),
-      ChannelVideo(liveRecording: true, id: 'svc1025', title: 'Communion Sunday', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 10, 25, 15), duration: '2:05:10'),
+      ChannelVideo(liveRecording: true, id: 'svc1025', title: 'Communion Sunday', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 10, 26, 15), duration: '2:05:10'),
     ],
     'PLtel': [
       ChannelVideo(id: 'tel1030', title: 'దేవుని ప్రేమ', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 10, 30), duration: '48:12'),
@@ -470,7 +472,9 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<ChurchEvent>> events() {
+  Future<List<ChurchEvent>> events() async {
+    // Deleted in Church admin and not put back from Recently deleted.
+    final gone = {for (final id in _deletedEvents) if (await admin.get('events', id) == null) id};
     // Regular meetings from the church website, on their next dates.
     final nextFriday = _day(((5 - _now.weekday) % 7) == 0 ? 7 : (5 - _now.weekday) % 7);
     var firstFriday = DateTime(_now.year, _now.month, 1);
@@ -551,7 +555,7 @@ class MockRepository implements BethelRepository {
     ]
         // Demo admin changes: edited built-in events are replaced, deleted ones leave,
         // and banners taken off Home stay off.
-        .where((e) => e.docId.isEmpty || !_deletedEvents.contains(e.docId))
+        .where((e) => e.docId.isEmpty || !gone.contains(e.docId))
         .where((e) => e.id >= 900 || e.docId.isEmpty || !_addedEvents.any((a) => a.docId == e.docId))
         .map((e) => _hiddenBanners.contains(e.docId) && e.docId.isNotEmpty ? e.withBannerHidden(true) : e)
         .toList()
@@ -684,11 +688,48 @@ class MockRepository implements BethelRepository {
     _bethelEnglish: ('assets/songs/bethel_english.json', 'Bethel English Songs', 200000),
   };
 
+  /// Set once an admin changes something: from then on members read the books from the demo's
+  /// admin store (seeded from the bundled files), so added, edited and deleted songs show.
+  bool _adminSongs = false;
+
+  void _onAdminChange() {
+    _adminSongs = true;
+    _bookCache.clear();
+    _recountBooks().ignore();
+  }
+
+  /// Keeps each book's song count right in Church admin (the live server does this).
+  Future<void> _recountBooks() async {
+    for (final e in _bookDocIds.entries) {
+      final n = (await admin.list('songs', where: {'bookId': e.value}, limit: 5000)).length;
+      if ((await admin.get('songBooks', e.value))?.integer('songCount') != n) await (admin as MemoryAdminStore).put('songBooks', e.value, {'songCount': n});
+    }
+  }
+
   Future<List<Song>> _bundledBook(int bookId) async {
     final cached = _bookCache[bookId];
     if (cached != null) return cached;
     final (file, title, idBase) = _bundledBooks[bookId]!;
     List<Song> songs;
+    if (_adminSongs) {
+      final docs = await admin.list('songs', where: {'bookId': _bookDocIds[bookId]}, orderBy: 'number', limit: 5000);
+      return _bookCache[bookId] = [
+        for (final d in docs)
+          Song(
+            id: idBase + d.integer('number'),
+            number: d.integer('number'),
+            title: d.str('title'),
+            altTitle: d.str('altTitle'),
+            reference: d.str('reference'),
+            artist: '',
+            lyricist: d.str('lyricist'),
+            image: 'assets/church/worship.jpg',
+            albumId: bookId,
+            albumTitle: title,
+            lyrics: {for (final e in (d.data['lyrics'] is Map ? d.data['lyrics'] as Map : const {}).entries) '${e.key}': '${e.value}'},
+          ),
+      ];
+    }
     try {
       final raw = jsonDecode(utf8.decode((await rootBundle.load(file)).buffer.asUint8List())) as List;
       const images = [
@@ -1132,13 +1173,28 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<NotificationItem>> notifications() {
-    final now = DateTime.now();
+  Future<List<NotificationItem>> notifications() async {
+    final now = appNow();
+    // Announcements sent from Church admin show here too (as they do in the live app).
+    final sent = [
+      for (final d in await admin.list('announcements'))
+        if (d.str('status') != 'scheduled' || !(d.date('sendAt')?.isAfter(now) ?? false))
+          NotificationItem(
+            id: 1000 + (d.id.hashCode & 0xffff),
+            title: d.str('title'),
+            detail: d.str('body'),
+            at: d.date('sendAt') ?? d.date('createdAt') ?? now,
+            kind: switch (d.str('route')) { 'watch' => 'sermon', 'prayer' => 'prayer', _ => 'event' },
+          ),
+    ];
+    // Church-wide sample messages, worded from today's date (nothing personal: guests see these too).
+    final friday = now.add(Duration(days: (DateTime.friday - now.weekday) % 7 == 0 ? 7 : (DateTime.friday - now.weekday) % 7));
+    final daysToFriday = DateTime(friday.year, friday.month, friday.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final when = daysToFriday == 1 ? 'is tomorrow' : 'is on Friday';
     return _delay([
-      NotificationItem(id: 1, title: 'Church Prayer Meeting is tomorrow', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
+      ...sent..sort((a, b) => b.at.compareTo(a.at)),
+      NotificationItem(id: 1, title: 'Church Prayer Meeting $when', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
       NotificationItem(id: 2, title: 'New message: Peace That Guards Your Heart', detail: 'Associate Pastor', at: now.subtract(const Duration(hours: 3)), kind: 'sermon'),
-      NotificationItem(id: 3, title: '12 people prayed for your request', detail: 'Prayer wall', at: now.subtract(const Duration(days: 2)), kind: 'prayer'),
-      NotificationItem(id: 4, title: 'Day 3 of your reading plan is ready', detail: 'Peace and Strength', at: now.subtract(const Duration(days: 2)), kind: 'reading'),
       NotificationItem(id: 5, title: 'Sunday Worship Service starts in 1 hour', detail: 'Sunday · 3:00 PM', at: now.subtract(const Duration(days: 4)), kind: 'service'),
     ]);
   }
@@ -1163,11 +1219,16 @@ class MockRepository implements BethelRepository {
   Future<String> saveEvent(String docId, Map<String, Object?> data) async {
     // "Take off Home" / "Show on Home again" only changes that one flag.
     if (data.keys.every((k) => k == 'bannerHidden')) {
-      data['bannerHidden'] == true ? _hiddenBanners.add(docId) : _hiddenBanners.remove(docId);
-      adminChanged();
+      final hide = data['bannerHidden'] == true;
+      hide ? _hiddenBanners.add(docId) : _hiddenBanners.remove(docId);
+      final title = await _eventTitle(docId);
+      // Through the admin store, so it shows in History like it does live.
+      await admin.save('events', docId, {'title': title, 'bannerHidden': hide}, summary: hide ? 'Took $title off Home' : 'Put $title back on Home');
       return docId;
     }
     final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
+    await admin.save('events', id, {'title': '${data['title'] ?? 'Event'}'},
+        summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
     _addedEvents.removeWhere((e) => e.docId == id);
     DateTime d(Object? v) => v is DateTime ? v : DateTime.now();
     _addedEvents.add(ChurchEvent(
@@ -1196,11 +1257,18 @@ class MockRepository implements BethelRepository {
     return id;
   }
 
+  Future<String> _eventTitle(String docId) async =>
+      (await admin.get('events', docId))?.str('title') ??
+      _addedEvents.where((e) => e.docId == docId).firstOrNull?.title ??
+      (docId == 'special-meetings-2026' ? 'Special Meetings 2026' : 'the banner');
+
+  /// Goes to Recently deleted (and History) like it does live; putting it back brings it back.
   @override
   Future<void> deleteEvent(String docId) async {
-    _addedEvents.removeWhere((e) => e.docId == docId);
+    final title = await _eventTitle(docId);
+    await (admin as MemoryAdminStore).put('events', docId, {'title': title});
     _deletedEvents.add(docId);
-    adminChanged();
+    await admin.remove('events', docId, summary: 'Deleted the banner $title');
   }
 
   // ------------------------------------------------------------ giving (demo)

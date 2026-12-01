@@ -38,7 +38,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final d = await AppScope.read(context).repo.profileDetails();
       if (!mounted) return;
       setState(() {
-        _email.text = d.email;
+        // Members who sign in with email see it here until they set a different one.
+        _email.text = d.email.isNotEmpty ? d.email : (AppScope.read(context).user?.email ?? '');
         _birthday = d.birthday;
         _listed = d.showOnLeaderboard;
       });

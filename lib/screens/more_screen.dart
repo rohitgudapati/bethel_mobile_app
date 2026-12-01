@@ -114,6 +114,7 @@ class _MoreScreenState extends State<MoreScreen> {
           const SizedBox(height: 16),
           // Give is the first thing in More, the same for guests and members (wireframe 10a).
           const GiveCard(),
+          if (guest) ...[const SizedBox(height: 16), const _GuestCard()],
           // Guests are usually visitors: where we are and when we meet comes first.
           if (guest) ...[
             const SizedBox(height: 28),
@@ -530,4 +531,31 @@ class _MapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MapPainter old) => old.dark != dark;
+}
+
+/// More for guests (wireframe 13c): what an account adds, and a way to sign in.
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('YOU’RE BROWSING AS A GUEST',
+            style: t.textTheme.labelSmall?.copyWith(color: const Color(0xFFD8C08E), letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text('Sign in to write notes, play trivia, send prayer requests and save songs.',
+            style: t.textTheme.bodyMedium?.copyWith(color: const Color(0xFFF5F2EB))),
+        const SizedBox(height: 12),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF5F2EB), foregroundColor: BethelColors.forest),
+          onPressed: () => AppScope.read(context).signOut(),
+          child: const Text('Sign in'),
+        ),
+      ]),
+    );
+  }
 }

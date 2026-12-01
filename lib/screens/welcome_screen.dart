@@ -11,6 +11,8 @@ import 'package:smart_auth/smart_auth.dart';
 
 import '../app/app_state.dart';
 import '../app/config.dart';
+import '../app/phone.dart';
+import '../data/countries.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
@@ -327,6 +329,9 @@ enum _CodeState { typing, checking, error }
 
 class _AuthFlowState extends State<_AuthFlow> {
   late _Step _step = widget.start;
+
+  /// The country for phone sign-in: the phone's own region until the person picks another.
+  Country _country = Phone.deviceCountry;
   final List<_Step> _history = [];
 
   final _phone = TextEditingController(text: '+1 ');
@@ -429,24 +434,31 @@ class _AuthFlowState extends State<_AuthFlow> {
 
   // ---------------------------------------------------------------- phone
 
-  /// "(630) 555-0123" → "+16305550123". Numbers typed with a country code are kept as they are.
-  String get _e164 {
-    final raw = _phone.text.trim();
-    final digits = raw.replaceAll(RegExp(r'\D'), '');
-    if (raw.startsWith('+') && !(digits.length == 11 && digits.startsWith('1')) && digits.length > 10) return '+$digits';
-    if (digits.length == 11 && digits.startsWith('1')) return '+$digits';
-    return '+1$digits';
-  }
+  /// "+<code><number>", e.g. "+919876543210".
+  String get _e164 => Phone.e164(_country, _phone.text);
 
-  /// "+16305550123" → "+1 (630) 555‑0123" (non-breaking hyphen so it never splits).
-  String get _prettyPhone {
-    final p = _e164;
-    if (p.length == 12 && p.startsWith('+1')) return '+1 (${p.substring(2, 5)}) ${p.substring(5, 8)}‑${p.substring(8)}';
-    return p;
+  /// "+91 98765 43210", "+1 (630) 555‑0123".
+  String get _prettyPhone => Phone.pretty(_country, _phone.text);
+
+  Future<void> _pickCountry() async {
+    final picked = await showModalBottomSheet<Country>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _CountrySheet(selected: _country),
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _country = picked;
+      _error = null;
+      final d = Phone.national(picked, _phone.text);
+      _phone.text = Phone.group(picked, d);
+    });
   }
 
   Future<void> _sendCode() => _run(() async {
-        if (_e164.replaceAll(RegExp(r'\D'), '').length < 11) throw 'Enter your phone number';
+        final problem = Phone.problem(_country, _phone.text);
+        if (problem != null) throw problem;
         await AppScope.read(context).repo.sendPhoneCode(_e164);
         if (!mounted) return;
         _code.clear();
@@ -529,9 +541,10 @@ class _AuthFlowState extends State<_AuthFlow> {
   // ---------------------------------------------------------------- email
 
   void _emailContinue() {
-    if (!_email.text.contains('@')) {
+    final email = _email.text.trim();
+    if (email.isEmpty || !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$').hasMatch(email)) {
       setState(() {
-        _error = 'Enter your email';
+        _error = email.isEmpty ? 'Enter your email' : 'That email doesn’t look right';
         _shake++;
       });
       return;
@@ -640,18 +653,50 @@ class _AuthFlowState extends State<_AuthFlow> {
         return _card(t, title: 'Your phone number', children: [
           _Shake(
             trigger: _shake,
-            child: TileField(
-              controller: _phone,
-              label: 'Phone number',
-              hint: 'Phone number',
-              keyboardType: TextInputType.phone,
-              autofillHints: const [AutofillHints.telephoneNumber],
-              inputFormatters: [_UsPhoneFormatter()],
-              autofocus: true,
-              errorText: _error,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _sendCode(),
-            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Semantics(
+                button: true,
+                label: 'Country: ${_country.name}, plus ${_country.dial}',
+                child: ExcludeSemantics(
+                  child: SizedBox(
+                    height: 56,
+                    child: OutlinedButton(
+                      key: const ValueKey('country-button'),
+                      onPressed: _pickCountry,
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        foregroundColor: t.colorScheme.onSurface,
+                        backgroundColor: tk.tile,
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(_country.iso, style: const TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(width: 6),
+                        Text('+${_country.dial}'),
+                        const Icon(Icons.expand_more_rounded, size: 18),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TileField(
+                  controller: _phone,
+                  label: 'Phone number',
+                  hint: Phone.group(_country, _country.example),
+                  keyboardType: TextInputType.phone,
+                  autofillHints: const [AutofillHints.telephoneNumber],
+                  inputFormatters: [CountryPhoneFormatter(() => _country, onCountry: (c) => WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() => _country = c);
+                      }))],
+                  autofocus: true,
+                  errorText: _error,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _sendCode(),
+                ),
+              ),
+            ]),
           ),
           _primary('Send code', _sendCode),
           Text('SMS rates may apply', textAlign: TextAlign.center, style: t.textTheme.bodySmall),
@@ -1114,26 +1159,69 @@ class _CheckPainter extends CustomPainter {
   bool shouldRepaint(covariant _CheckPainter old) => old.progress != progress || old.color != color;
 }
 
-/// Formats US numbers as "+1 (630) 555-0123" while typing. Numbers starting with another country code
-/// (+44 …) are left as typed. Backspace over punctuation removes the digit before it.
-class _UsPhoneFormatter extends TextInputFormatter {
-  static String _digits(String s) => s.replaceAll(RegExp(r'\D'), '');
+
+/// Pick a country for phone sign-in: common ones first, then every country A–Z, with search.
+class _CountrySheet extends StatefulWidget {
+  const _CountrySheet({required this.selected});
+
+  final Country selected;
 
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
-    final raw = newValue.text.trim();
-    if (raw.startsWith('+') && !raw.startsWith('+1')) return newValue;
-    var d = _digits(raw);
-    if (d.startsWith('1')) d = d.substring(1);
-    final deleting = newValue.text.length < oldValue.text.length;
-    if (deleting && _digits(newValue.text) == _digits(oldValue.text) && d.isNotEmpty) d = d.substring(0, d.length - 1);
-    if (d.length > 10) d = d.substring(0, 10);
-    final b = StringBuffer('+1 ');
-    if (d.isNotEmpty) b.write('(${d.substring(0, d.length < 3 ? d.length : 3)}');
-    if (d.length >= 3) b.write(') ');
-    if (d.length > 3) b.write(d.substring(3, d.length < 6 ? d.length : 6));
-    if (d.length > 6) b.write('-${d.substring(6)}');
-    final text = b.toString();
-    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  State<_CountrySheet> createState() => _CountrySheetState();
+}
+
+class _CountrySheetState extends State<_CountrySheet> {
+  String _q = '';
+
+  bool _match(Country c) {
+    final q = _q.trim().toLowerCase().replaceAll('+', '');
+    if (q.isEmpty) return true;
+    return c.name.toLowerCase().contains(q) || c.iso.toLowerCase() == q || '${c.dial}'.startsWith(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final common = Phone.common.where(_match).toList();
+    final all = countries.where(_match).toList();
+    Widget tile(Country c) => ListTile(
+          key: ValueKey('country-${c.iso}'),
+          leading: SizedBox(width: 32, child: Text(c.iso, style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700))),
+          title: Text(c.name),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text('+${c.dial}', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            if (c.iso == widget.selected.iso) ...[const SizedBox(width: 8), Icon(Icons.check_rounded, color: t.colorScheme.primary)],
+          ]),
+          onTap: () => Navigator.pop(context, c),
+        );
+    Widget label(String s) => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
+          child: Text(s, style: t.textTheme.labelSmall?.copyWith(letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+        );
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.85,
+      child: Column(children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+          child: Row(children: [Text('Your country', style: t.textTheme.titleMedium)]),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: TextField(
+            key: const ValueKey('country-search'),
+            autofocus: false,
+            onChanged: (v) => setState(() => _q = v),
+            decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Search country or code'),
+          ),
+        ),
+        Expanded(
+          child: ListView(children: [
+            if (_q.trim().isEmpty && common.isNotEmpty) ...[label('COMMON IN OUR CHURCH'), for (final c in common) tile(c), label('ALL COUNTRIES')],
+            for (final c in all) tile(c),
+            if (all.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Text('No country matches “$_q”', textAlign: TextAlign.center)),
+          ]),
+        ),
+      ]),
+    );
   }
 }

@@ -177,7 +177,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '6305550123');
     await tester.pump();
-    expect(find.text('+1 (630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
+    expect(find.text('(630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
     await tester.tap(find.text('Send code'));
     // The resend countdown ticks every second, so step the clock instead of pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 400));

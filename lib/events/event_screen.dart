@@ -41,8 +41,12 @@ class _EventScreenState extends State<EventScreen> {
     final id = widget.event.albumId;
     if (id.isEmpty) return null;
     try {
-      final all = await AppScope.read(context).repo.albums();
-      return all.where((a) => a.docId == id).firstOrNull;
+      final repo = AppScope.read(context).repo;
+      final album = (await repo.albums()).where((a) => a.docId == id).firstOrNull;
+      if (album == null) return null;
+      // Count the songs that actually open (a deleted song stays listed until it's put back or removed).
+      final songs = await repo.songsForAlbum(album.id).catchError((_) => <Song>[]);
+      return album.withSongCount(songs.length);
     } catch (_) {
       return null;
     }

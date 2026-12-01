@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'reading_plan_screen.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 /// The Bible: one chapter at a time, KJV or Telugu, optionally both verse by verse.
 /// Tap verses to highlight, copy, share or compare them.
@@ -127,7 +128,12 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
       appBar: BethelAppBar(
         automaticallyImplyLeading: !widget.asTab,
         titleSpacing: widget.asTab ? 16 : 0,
-        title: InkWell(
+        title: Semantics(
+          button: true,
+          label: 'Choose book and chapter, now ${bibleRef(s.bibleBook, s.bibleChapter)}',
+          excludeSemantics: true,
+          onTap: () => _pick(s),
+          child: InkWell(
           onTap: () => _pick(s),
           borderRadius: BorderRadius.circular(8),
           child: Padding(
@@ -141,6 +147,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               Icon(Icons.expand_more_rounded, size: 20, color: t.colorScheme.onSurfaceVariant),
             ]),
           ),
+        ),
         ),
         actions: [
           Padding(
@@ -171,7 +178,9 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingPlanScreen())),
+                onTap: () => needsSignIn(context, 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined)
+                    ? null
+                    : Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingPlanScreen())),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Row(children: [
@@ -270,10 +279,12 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
           _ActionBar(
             count: _selected.length,
             onHighlight: () {
+              if (needsSignIn(context, 'Sign in to highlight verses', icon: Icons.border_color_outlined)) return;
               s.toggleHighlights(_selected.map((n) => _key(s, n)));
               setState(_selected.clear);
             },
             onNote: () {
+              if (needsSignIn(context, 'Sign in to write notes', icon: Icons.edit_note_rounded)) return;
               final nums = _selected.toList()..sort();
               setState(_selected.clear);
               Navigator.push(context, MaterialPageRoute(builder: (_) => NoteEditScreen(passage: bibleRef(s.bibleBook, s.bibleChapter, verses: nums))));

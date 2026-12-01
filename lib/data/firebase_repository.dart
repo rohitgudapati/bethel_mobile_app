@@ -1081,6 +1081,7 @@ class FirebaseRepository implements BethelRepository {
       category: category,
       createdAt: DateTime.now(),
       isMine: true,
+      held: reason != null,
     );
   }
 

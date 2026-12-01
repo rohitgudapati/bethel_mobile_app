@@ -6,17 +6,20 @@ import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 const prayerCategories = ['Healing', 'Family', 'Work', 'Church', 'Thanksgiving', 'Other'];
 
 /// Opens the prayer request form (from Home, More or the prayer wall).
 Future<void> openPrayerRequest(BuildContext context, {bool replace = false}) {
+  if (needsSignIn(context, 'Sign in to ask for prayer', icon: Icons.volunteer_activism_outlined)) return Future.value();
   final route = MaterialPageRoute<void>(builder: (_) => const PrayerRequestScreen());
   return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
 }
 
 /// Opens the prayer wall as its own screen.
 Future<void> openPrayerWall(BuildContext context, {bool replace = false}) {
+  if (needsSignIn(context, 'Sign in to see the prayer wall', icon: Icons.volunteer_activism_outlined)) return Future.value();
   final route = MaterialPageRoute<void>(builder: (_) => const PrayerWallScreen());
   return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
 }
@@ -42,6 +45,7 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to see the prayer wall', icon: Icons.volunteer_activism_outlined);
     final t = Theme.of(context);
     // Its own messenger, so toasts from the wall show in this Scaffold and push the
     // Request prayer button up instead of covering it.
@@ -246,6 +250,9 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
   bool _showName = true;
   bool _busy = false;
   bool _sent = false;
+
+  /// Held for a quick look by an admin (a phone number or link, or approval is on).
+  bool _held = false;
   String? _requestError;
   String? _nameError;
   String? _error;
@@ -271,7 +278,7 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
     setState(() => _busy = true);
     try {
       final contact = _contact.text.trim();
-      await AppScope.read(context).repo.submitPrayer(
+      final sent = await AppScope.read(context).repo.submitPrayer(
             name: _showName ? (user?.name ?? _name.text.trim()) : 'Anonymous',
             email: user?.email ?? (contact.contains('@') ? contact : ''),
             phone: user?.phone ?? (contact.contains('@') ? '' : contact),
@@ -279,7 +286,12 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
             category: _category,
             shareOnWall: _share,
           );
-      if (mounted) setState(() => _sent = true);
+      if (mounted) {
+        setState(() {
+          _sent = true;
+          _held = sent.held;
+        });
+      }
     } catch (e) {
       if (mounted) setState(() => _error = 'Couldn’t send your request. Check your connection and try again.');
     } finally {
@@ -289,6 +301,7 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to ask for prayer', icon: Icons.volunteer_activism_outlined);
     final t = Theme.of(context);
     final user = AppScope.of(context).user;
     return Scaffold(
@@ -302,7 +315,9 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
 
   Widget _sentView(ThemeData t, UserProfile? user) {
     final who = _firstName(user?.name ?? _name.text);
-    final where = _share
+    final where = _share && _held
+        ? 'It goes on the prayer wall after a quick check by the church.'
+        : _share
         ? (!_showName || who.isEmpty ? 'It’s on the prayer wall, without your name.' : 'It’s on the wall as $who.')
         : 'It stays private with the prayer team.';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

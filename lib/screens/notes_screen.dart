@@ -7,6 +7,7 @@ import '../bible/books.dart';
 import '../notes/note.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _shortDate(DateTime d) => d.year == DateTime.now().year ? '${_mon[d.month - 1]} ${d.day}' : '${_mon[d.month - 1]} ${d.day}, ${d.year}';
@@ -52,6 +53,7 @@ class _NotesScreenState extends State<NotesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to keep notes', icon: Icons.edit_note_rounded);
     final state = AppScope.of(context);
     final t = Theme.of(context);
     final all = [...state.notes]..sort((a, b) => b.date.compareTo(a.date) != 0 ? b.date.compareTo(a.date) : b.updated.compareTo(a.updated));
@@ -431,6 +433,7 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to write notes', icon: Icons.edit_note_rounded);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     Widget chip(IconData icon, String label, bool set, VoidCallback onTap) => ActionChip(
