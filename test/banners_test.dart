@@ -154,12 +154,12 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(EventBannerCard), findsOneWidget);
-    await tester.runAsync(() => repo.saveEvent('special-meetings-2026', {'bannerHidden': true}));
+    repo.saveEvent('special-meetings-2026', {'bannerHidden': true}).ignore();
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(EventBannerCard), findsNothing);
-    await tester.runAsync(() => repo.deleteEvent('special-meetings-2026'));
-    await tester.runAsync(() => repo.saveEvent('special-meetings-2026', {'bannerHidden': false}));
+    repo.deleteEvent('special-meetings-2026').ignore();
+    repo.saveEvent('special-meetings-2026', {'bannerHidden': false}).ignore();
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(EventBannerCard), findsNothing, reason: 'deleted stays deleted');
