@@ -875,6 +875,8 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<Song> songDetail(Song song) async {
+    // Songs from a book's catalog already carry their lyrics: no extra read.
+    if (song.lyrics.isNotEmpty) return song;
     final id = _ids[song.id];
     if (id == null) return song;
     final d = await _db.doc('songs/$id').get();
