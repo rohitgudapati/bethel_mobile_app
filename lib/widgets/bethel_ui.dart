@@ -168,9 +168,6 @@ class _PressableState extends State<Pressable> {
     return Semantics(
       button: widget.onTap != null,
       label: widget.semanticLabel,
-      // With a label, the words inside aren't read a second time.
-      excludeSemantics: widget.semanticLabel != null,
-      onTap: widget.semanticLabel != null ? widget.onTap : null,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTapDown: (_) => _set(true),

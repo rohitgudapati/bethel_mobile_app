@@ -390,7 +390,8 @@ class _SignInNudge extends StatelessWidget {
         child: Row(children: [
           const RowIcon(Icons.person_outline_rounded),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Sign in to save songs and notes')),
+          // The button's label already says this; don't read it twice.
+          const Expanded(child: ExcludeSemantics(child: Text('Sign in to save songs and notes'))),
           Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
         ]),
       ),

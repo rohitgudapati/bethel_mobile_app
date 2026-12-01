@@ -268,10 +268,11 @@ class _AuthButton extends StatelessWidget {
                   icon,
                   const SizedBox(width: 10),
                   Flexible(
-                    child: Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: fg)),
+                    child: ExcludeSemantics(
+                        child: Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: fg))),
                   ),
                 ]),
         ),
