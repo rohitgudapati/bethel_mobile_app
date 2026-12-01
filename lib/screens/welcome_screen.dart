@@ -334,7 +334,7 @@ class _AuthFlowState extends State<_AuthFlow> {
   Country _country = Phone.deviceCountry;
   final List<_Step> _history = [];
 
-  final _phone = TextEditingController(text: '+1 ');
+  final _phone = TextEditingController();
   final _code = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
@@ -687,9 +687,15 @@ class _AuthFlowState extends State<_AuthFlow> {
                   hint: Phone.group(_country, _country.example),
                   keyboardType: TextInputType.phone,
                   autofillHints: const [AutofillHints.telephoneNumber],
-                  inputFormatters: [CountryPhoneFormatter(() => _country, onCountry: (c) => WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) setState(() => _country = c);
-                      }))],
+                  inputFormatters: [
+                    CountryPhoneFormatter(() => _country, onCountry: (c) {
+                      // Switch now (the next keystroke uses it) and redraw the country button after this frame.
+                      _country = c;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) setState(() {});
+                      });
+                    }),
+                  ],
                   autofocus: true,
                   errorText: _error,
                   textInputAction: TextInputAction.done,
@@ -1183,9 +1189,13 @@ class _CountrySheetState extends State<_CountrySheet> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final common = Phone.common.where(_match).toList();
-    final all = countries.where(_match).toList();
+    final q = _q.trim().toLowerCase();
+    // Names that start with what's typed come first ("ind" → India before British Indian Ocean Territory).
+    final all = countries.where(_match).toList()
+      ..sort((a, b) => (a.name.toLowerCase().startsWith(q) ? 0 : 1).compareTo(b.name.toLowerCase().startsWith(q) ? 0 : 1));
     Widget tile(Country c) => ListTile(
           key: ValueKey('country-${c.iso}'),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20),
           leading: SizedBox(width: 32, child: Text(c.iso, style: t.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700))),
           title: Text(c.name),
           trailing: Row(mainAxisSize: MainAxisSize.min, children: [

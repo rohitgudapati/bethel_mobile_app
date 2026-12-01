@@ -52,6 +52,18 @@ void main() {
     expect(india.text, '98765 43210');
   });
 
+  test('“+61 0412 345 678” typed one key at a time ends up Australian', () {
+    Country current = Phone.byIso('US');
+    final f = CountryPhoneFormatter(() => current, onCountry: (c) => current = c);
+    var v = TextEditingValue.empty;
+    for (final ch in '+61 0412 345 678'.split('')) {
+      v = f.formatEditUpdate(v, TextEditingValue(text: v.text + ch, selection: TextSelection.collapsed(offset: v.text.length + 1)));
+    }
+    expect(current.iso, 'AU');
+    expect(v.text, '412 345 678');
+    expect(Phone.e164(current, v.text), '+61412345678');
+  });
+
   test('a US number typed digit by digit', () {
     final f = CountryPhoneFormatter(() => us);
     expect(f.formatEditUpdate(TextEditingValue.empty, const TextEditingValue(text: '6305550123')).text, '(630) 555-0123');
