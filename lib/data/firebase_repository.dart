@@ -1028,7 +1028,9 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<bool> isAdmin() async {
-    final u = _auth.currentUser;
+    // Right after the app starts, Firebase may still be restoring the sign-in.
+    final u = _auth.currentUser ??
+        await _auth.authStateChanges().first.timeout(const Duration(seconds: 8), onTimeout: () => null);
     if (u == null || u.isAnonymous) return false;
     final t = await u.getIdTokenResult(true);
     return t.claims?['admin'] == true;
