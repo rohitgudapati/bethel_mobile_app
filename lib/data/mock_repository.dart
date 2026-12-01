@@ -184,6 +184,9 @@ class MockRepository implements BethelRepository {
               'order': i,
             }),
         ],
+    'songBooks': _seedSongBooks,
+    'songs': _seedSongs,
+    'albums': _seedAlbums,
     'church': () => [
           AdminDoc('info', {
             ...const ChurchSettings().toMap(),
@@ -535,17 +538,7 @@ class MockRepository implements BethelRepository {
               language: 'English',
               songCount: (await _bundledBook(_bethelEnglish)).length,
               isSongBook: true),
-        Album(
-            id: 3,
-            docId: 'special-meetings-2026',
-            title: 'Special Meetings 2026',
-            image: '',
-            artist: 'Bethel Prayer House',
-            dates: 'Dec 5–8, 2026',
-            isNew: true,
-            addedOn: DateTime(2026, 11, 20)),
-        Album(id: 1, title: 'Sunday Praise', image: 'assets/live_event.jpeg', artist: 'Bethel Worship', addedOn: DateTime(2026, 6, 1)),
-        Album(id: 2, title: 'Kids Worship', image: 'assets/ministriesimage.png', artist: 'Children\'s Ministry', addedOn: DateTime(2026, 3, 1)),
+        ...await _adminAlbums(),
       ]);
 
   static const _zion = 10;
@@ -641,15 +634,139 @@ class MockRepository implements BethelRepository {
     ]);
   }
 
+  // ---------------------------------------------------------------- demo albums
+  // Albums live in the demo's admin store, so ones an admin adds or changes in Church admin
+  // show in the Songs tab straight away (until the app restarts).
+
+  static const _bookDocIds = {_zion: 'songs-of-zion', _bethelEnglish: 'bethel-english'};
+  final Map<int, String> _albumDocIds = {};
+
+  Future<List<Album>> _adminAlbums() async {
+    final out = <Album>[];
+    for (final d in await admin.list('albums')) {
+      if (d.flag('hidden')) continue;
+      final id = d.id.hashCode & 0x7fffffff;
+      _albumDocIds[id] = d.id;
+      final start = d.date('startDate'), end = d.date('endDate') ?? start;
+      out.add(Album(
+        id: id,
+        docId: d.id,
+        title: d.str('title'),
+        image: d.str('image'),
+        artist: d.str('subtitle'),
+        songCount: d.strings('songIds').length,
+        isNew: d.data['isNew'] as bool? ?? (end != null && appNow().isBefore(end.add(const Duration(days: 7)))),
+        dates: start == null ? '' : _range(start, end ?? start),
+        addedOn: d.date('addedOn'),
+      ));
+    }
+    return out;
+  }
+
+  static const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static String _range(DateTime a, DateTime b) {
+    final m1 = _monthNames[a.month - 1], m2 = _monthNames[b.month - 1];
+    if (a.year == b.year && a.month == b.month) return a.day == b.day ? '$m1 ${a.day}, ${a.year}' : '$m1 ${a.day}–${b.day}, ${a.year}';
+    if (a.year == b.year) return '$m1 ${a.day} – $m2 ${b.day}, ${a.year}';
+    return '$m1 ${a.day}, ${a.year} – $m2 ${b.day}, ${b.year}';
+  }
+
+  /// An album's songs in order: book songs keep their usual ids (so Saved songs match);
+  /// songs that live only in the album come from the admin store.
+  Future<List<Song>> _albumSongs(String albumDocId) async {
+    final ids = (await admin.get('albums', albumDocId))?.strings('songIds') ?? const [];
+    final out = <Song>[];
+    for (final id in ids) {
+      Song? song;
+      for (final e in _bookDocIds.entries) {
+        final prefix = '${e.value}-';
+        if (id.startsWith(prefix)) {
+          final n = int.tryParse(id.substring(prefix.length));
+          song = (await _bundledBook(e.key)).where((s) => s.number == n).firstOrNull;
+        }
+      }
+      if (song == null) {
+        final d = await admin.get('songs', id);
+        if (d != null) {
+          song = Song(
+            id: id.hashCode & 0x7fffffff,
+            number: d.integer('number'),
+            title: d.str('title'),
+            altTitle: d.str('altTitle'),
+            artist: '',
+            lyricist: d.str('lyricist'),
+            reference: d.str('reference'),
+            image: 'assets/church.jpg',
+            lyrics: {
+              for (final e in (d.data['lyrics'] is Map ? d.data['lyrics'] as Map : const {}).entries) '${e.key}': '${e.value}',
+            },
+          );
+        }
+      }
+      if (song != null) out.add(song);
+    }
+    return out;
+  }
+
+  /// The demo's song books as admin documents (Church admin › Song books).
+  Future<List<AdminDoc>> _seedSongBooks() async => [
+        for (final (i, e) in _bookDocIds.entries.indexed)
+          AdminDoc(e.value, {
+            'title': _bundledBooks[e.key]!.$2,
+            'language': e.key == _zion ? 'Telugu' : 'English',
+            'order': i,
+            'songCount': (await _bundledBook(e.key)).length,
+          }),
+      ];
+
+  Future<List<AdminDoc>> _seedSongs() async => [
+        for (final e in _bookDocIds.entries)
+          for (final s in await _bundledBook(e.key))
+            AdminDoc('${e.value}-${s.number}', {
+              'bookId': e.value,
+              'number': s.number,
+              'title': s.title,
+              'altTitle': s.altTitle,
+              'lyricist': s.lyricist,
+              'reference': s.reference,
+              'lyrics': s.lyrics,
+            }),
+      ];
+
+  static List<AdminDoc> _seedAlbums() => [
+        AdminDoc('special-meetings-2026', {
+          'title': 'Special Meetings 2026',
+          'subtitle': 'Bethel Prayer House',
+          'image': '',
+          'startDate': DateTime(2026, 12, 5),
+          'endDate': DateTime(2026, 12, 8),
+          'addedOn': DateTime(2026, 11, 20),
+          'isNew': true,
+          'songIds': ['songs-of-zion-1', 'songs-of-zion-2', 'bethel-english-1', 'bethel-english-2', 'bethel-english-3'],
+        }),
+        AdminDoc('sunday-praise', {
+          'title': 'Sunday Praise',
+          'subtitle': 'Bethel Worship',
+          'image': 'assets/live_event.jpeg',
+          'addedOn': DateTime(2026, 6, 1),
+          'isNew': false,
+          'songIds': [for (var n = 1; n <= 5; n++) 'bethel-english-$n'],
+        }),
+        AdminDoc('kids-worship', {
+          'title': 'Kids Worship',
+          'subtitle': 'Children’s Ministry',
+          'image': 'assets/ministriesimage.png',
+          'addedOn': DateTime(2026, 3, 1),
+          'isNew': false,
+          'songIds': [for (var n = 6; n <= 10; n++) 'bethel-english-$n'],
+        }),
+      ];
+
   @override
   Future<List<Song>> songsForAlbum(int albumId) async {
     if (_bundledBooks.containsKey(albumId)) return _delay(await _bundledBook(albumId));
-    if (albumId == 3) {
-      // Special meetings: songs from both books, in the order they'll be sung.
-      final zion = await _zionSongs();
-      final english = await _bundledBook(_bethelEnglish);
-      return _delay([...zion.take(2), ...english.take(3)]);
-    }
+    final albumDoc = _albumDocIds[albumId];
+    if (albumDoc != null) return _delay(await _albumSongs(albumDoc));
     final list = _songs.where((s) => s.albumId == albumId).toList();
     // Albums that aren't song books reuse a few Bethel English songs in the demo.
     return _delay(list.isEmpty ? (await _bundledBook(_bethelEnglish)).take(5).toList() : list);

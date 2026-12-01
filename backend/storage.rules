@@ -20,6 +20,11 @@ service firebase.storage {
         && request.resource.size < 15 * 1024 * 1024
         && request.resource.contentType.matches('image/.*');
     }
+    // Song book catalogs, written by Cloud Functions only.
+    match /catalog/{file} {
+      allow read: if true;
+      allow write: if false;
+    }
     match /{path=**} {
       allow read, write: if false;
     }

@@ -10,6 +10,8 @@
 /// working with no server.
 library;
 
+import 'dart:async';
+
 /// One Firestore document, as plain values (timestamps come back as DateTime).
 class AdminDoc {
   const AdminDoc(this.id, this.data);
@@ -39,8 +41,10 @@ class AdminPerson {
 }
 
 abstract class AdminStore {
-  /// A collection's documents, sorted by [orderBy] when given.
-  Future<List<AdminDoc>> list(String collection, {String? orderBy, bool descending = false, int limit = 500});
+  /// A collection's documents, sorted by [orderBy] when given. [where] keeps only documents
+  /// whose fields equal the given values.
+  Future<List<AdminDoc>> list(String collection,
+      {String? orderBy, bool descending = false, int limit = 500, Map<String, Object?> where = const {}});
 
   Future<AdminDoc?> get(String collection, String id);
 
@@ -75,9 +79,9 @@ abstract class AdminStore {
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
 /// they are read.
 class MemoryAdminStore implements AdminStore {
-  MemoryAdminStore({Map<String, List<AdminDoc> Function()> seeds = const {}, this.me = 'You'}) : _seeds = seeds;
+  MemoryAdminStore({Map<String, FutureOr<List<AdminDoc>> Function()> seeds = const {}, this.me = 'You'}) : _seeds = seeds;
 
-  final Map<String, List<AdminDoc> Function()> _seeds;
+  final Map<String, FutureOr<List<AdminDoc>> Function()> _seeds;
   final String me;
   final Map<String, Map<String, Map<String, dynamic>>> _db = {};
   final List<AdminDoc> _deleted = [];
@@ -85,17 +89,24 @@ class MemoryAdminStore implements AdminStore {
   final List<AdminPerson> _admins = [];
   int _next = 1;
 
-  Map<String, Map<String, dynamic>> _col(String c) => _db.putIfAbsent(c, () {
-        final seed = _seeds[c];
-        return {for (final d in seed == null ? const <AdminDoc>[] : seed()) d.id: Map<String, dynamic>.of(d.data)};
-      });
+  Future<Map<String, Map<String, dynamic>>> _col(String c) async {
+    final have = _db[c];
+    if (have != null) return have;
+    final seed = _seeds[c];
+    final docs = seed == null ? const <AdminDoc>[] : await seed();
+    return _db.putIfAbsent(c, () => {for (final d in docs) d.id: Map<String, dynamic>.of(d.data)});
+  }
 
   void _logIt(String action, String collection, String id, String summary) =>
       _log.insert(0, AdminDoc('log${_next++}', {'action': action, 'collection': collection, 'docId': id, 'summary': summary, 'by': me, 'at': DateTime.now()}));
 
   @override
-  Future<List<AdminDoc>> list(String collection, {String? orderBy, bool descending = false, int limit = 500}) async {
-    final docs = [for (final e in _col(collection).entries) AdminDoc(e.key, Map<String, dynamic>.of(e.value))];
+  Future<List<AdminDoc>> list(String collection,
+      {String? orderBy, bool descending = false, int limit = 500, Map<String, Object?> where = const {}}) async {
+    final docs = [
+      for (final e in (await _col(collection)).entries)
+        if (where.entries.every((w) => e.value[w.key] == w.value)) AdminDoc(e.key, Map<String, dynamic>.of(e.value)),
+    ];
     if (orderBy != null) {
       docs.sort((a, b) {
         final x = a.data[orderBy], y = b.data[orderBy];
@@ -108,14 +119,14 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<AdminDoc?> get(String collection, String id) async {
-    final m = _col(collection)[id];
+    final m = (await _col(collection))[id];
     return m == null ? null : AdminDoc(id, Map<String, dynamic>.of(m));
   }
 
   @override
   Future<String> save(String collection, String id, Map<String, Object?> data, {required String summary}) async {
     final key = id.isEmpty ? '${collection}_${_next++}' : id;
-    final col = _col(collection);
+    final col = await _col(collection);
     col[key] = {...?col[key], ...data, 'updatedAt': DateTime.now()};
     _logIt(id.isEmpty ? 'add' : 'save', collection, key, summary);
     return key;
@@ -123,7 +134,7 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<void> remove(String collection, String id, {required String summary}) async {
-    final m = _col(collection).remove(id);
+    final m = (await _col(collection)).remove(id);
     if (m == null) return;
     _deleted.insert(0, AdminDoc('del${_next++}', {'collection': collection, 'docId': id, 'data': m, 'summary': summary, 'by': me, 'deletedAt': DateTime.now()}));
     _logIt('delete', collection, id, summary);
@@ -135,7 +146,7 @@ class MemoryAdminStore implements AdminStore {
   @override
   Future<void> restore(AdminDoc d) async {
     final collection = d.str('collection'), id = d.str('docId');
-    _col(collection)[id] = Map<String, dynamic>.from(d.data['data'] as Map);
+    (await _col(collection))[id] = Map<String, dynamic>.from(d.data['data'] as Map);
     _deleted.removeWhere((x) => x.id == d.id);
     _logIt('restore', collection, id, 'Put back: ${d.str('summary')}');
   }

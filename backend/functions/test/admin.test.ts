@@ -31,3 +31,14 @@ test('recently deleted lasts 30 days; scheduled announcements wait', () => {
   assert.ok(announcementDue(null, now));
   assert.ok(!announcementDue(new Date('2027-01-01T00:00:00Z'), now));
 });
+
+import { catalogEntry, shouldRebuild } from '../src/songCatalog';
+
+test('song catalog entries are short, and only admin changes rebuild', () => {
+  assert.deepEqual(catalogEntry('songs-of-zion-12', { number: 12, title: 'Grace', lyrics: { Telugu: 'te', English: 'en' }, altTitle: '' }), {
+    id: 'songs-of-zion-12', n: 12, t: 'Grace', te: 'te', en: 'en',
+  });
+  assert.equal(shouldRebuild(undefined, { title: 'x' }), false, 'a bulk import');
+  assert.equal(shouldRebuild(undefined, { title: 'x', updatedBy: 'Vijay' }), true);
+  assert.equal(shouldRebuild({ title: 'x' }, undefined), true, 'a delete');
+});

@@ -46,8 +46,12 @@ class FirebaseAdminStore implements AdminStore {
       };
 
   @override
-  Future<List<AdminDoc>> list(String collection, {String? orderBy, bool descending = false, int limit = 500}) async {
+  Future<List<AdminDoc>> list(String collection,
+      {String? orderBy, bool descending = false, int limit = 500, Map<String, Object?> where = const {}}) async {
     Query<Map<String, dynamic>> q = _db.collection(collection);
+    for (final w in where.entries) {
+      q = q.where(w.key, isEqualTo: _out(w.value));
+    }
     if (orderBy != null) q = q.orderBy(orderBy, descending: descending);
     return (await q.limit(limit).get()).docs.map(_doc).toList();
   }

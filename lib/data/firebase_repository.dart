@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -658,6 +659,10 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<Album>> albums() async {
     final books = await _db.collection('songBooks').orderBy('order').get();
+    for (final d in books.docs) {
+      final url = d.data()['catalogUrl'], v = d.data()['catalogVersion'];
+      if (url is String && url.isNotEmpty && v is num) _catalogs[d.id] = (url, v.toInt());
+    }
     final out = <Album>[
       for (final d in books.docs)
         Album(
@@ -754,8 +759,58 @@ class FirebaseRepository implements BethelRepository {
     if (_albumKeys.contains(albumId)) return _albumSongs(_doc(albumId).substring('album:'.length));
     final bookId = _doc(albumId);
     final title = await _bookTitle(bookId);
+    final fromCatalog = await _catalogSongs(bookId, title);
+    if (fromCatalog != null) return fromCatalog;
     final q = await _db.collection('songs').where('bookId', isEqualTo: bookId).orderBy('number').get();
     return q.docs.map((d) => _song(d, bookTitle: title)).toList();
+  }
+
+  /// Song books the server has packed into one file: (url, version).
+  final Map<String, (String, int)> _catalogs = {};
+  final Map<String, List<Song>> _catalogMemo = {};
+
+  /// A whole song book from its catalog file, kept on the phone until the book changes
+  /// (one small download instead of hundreds of document reads). Null to read Firestore.
+  Future<List<Song>?> _catalogSongs(String bookId, String? title) async {
+    final c = _catalogs[bookId];
+    if (c == null) return null;
+    final memoKey = '$bookId@${c.$2}';
+    final memo = _catalogMemo[memoKey];
+    if (memo != null) return memo;
+    try {
+      final url = c.$1;
+      final String body;
+      if (kIsWeb) {
+        body = (await http.get(Uri.parse(url))).body;
+      } else {
+        final file = await DefaultCacheManager().getSingleFile(url, key: 'catalog-$memoKey');
+        body = await file.readAsString();
+      }
+      final list = jsonDecode(body) as List;
+      final songs = [
+        for (final m in list.whereType<Map>())
+          Song(
+            id: _key('${m['id']}'),
+            number: (m['n'] as num?)?.toInt() ?? 0,
+            title: '${m['t'] ?? ''}',
+            altTitle: '${m['tt'] ?? ''}',
+            reference: '${m['r'] ?? ''}',
+            artist: '',
+            lyricist: '${m['a'] ?? ''}',
+            image: 'assets/church.jpg',
+            albumId: _key(bookId),
+            albumTitle: title,
+            lyrics: {
+              if (m['te'] is String) 'Telugu': m['te'] as String,
+              if (m['en'] is String) 'English': m['en'] as String,
+            },
+            chordKey: m['k'] as String?,
+          ),
+      ];
+      return _catalogMemo[memoKey] = songs;
+    } catch (_) {
+      return null; // fall back to Firestore
+    }
   }
 
   /// An album lists its songs by document id (`songIds`), in the order they're sung.

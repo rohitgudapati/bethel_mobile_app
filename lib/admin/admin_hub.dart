@@ -9,6 +9,7 @@ import 'banner_admin.dart';
 import 'church_details_admin.dart';
 import 'history_admin.dart';
 import 'services_admin.dart';
+import 'songs_admin.dart';
 
 /// More › Church admin (wireframe 12a): everything an admin can change, in one place.
 /// This library is loaded only when an admin opens it, so it costs members nothing.
@@ -41,6 +42,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
         const AdminEyebrow('Content'),
         AdminCard(children: [
           AdminRow(icon: Icons.photo_outlined, title: 'Banners and events', trailing: _count(_showing, (n) => '$n showing'), onTap: () => _go(const BannerListScreen())),
+          AdminRow(icon: Icons.library_music_outlined, title: 'Song books and albums', subtitle: 'Add songs, build meeting albums', onTap: () => _go(const SongsAdminScreen())),
           AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n every week'), onTap: () => _go(const ServicesAdminScreen()), last: true),
         ]),
         const AdminEyebrow('People'),
