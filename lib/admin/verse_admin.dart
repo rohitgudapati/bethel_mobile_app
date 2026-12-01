@@ -9,6 +9,7 @@ import '../data/daily_verses.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -51,7 +52,7 @@ class _VerseAdminScreenState extends State<VerseAdminScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Verse of the day')),
+      appBar: BethelAppBar(title: const Text('Verse of the day')),
       body: FutureBuilder<Map<String, AdminDoc>>(
         future: _picked,
         builder: (context, snap) {
@@ -130,7 +131,7 @@ class _VersePickScreenState extends State<VersePickScreen> {
     final t = Theme.of(context);
     final day = widget.day;
     return Scaffold(
-      appBar: AppBar(title: Text('${_days[day.weekday - 1]}, ${_months[day.month - 1]} ${day.day}')),
+      appBar: BethelAppBar(title: Text('${_days[day.weekday - 1]}, ${_months[day.month - 1]} ${day.day}')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
         const AdminLabel('Book'),
         DropdownButtonFormField<int>(

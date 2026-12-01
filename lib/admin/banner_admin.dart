@@ -12,6 +12,7 @@ import '../events/event_banner.dart';
 import '../home/schedule.dart';
 import '../widgets/bethel_ui.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -110,7 +111,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
     final t = Theme.of(context);
     final now = appNow();
     return Scaffold(
-      appBar: AppBar(title: const Text('Banners and events')),
+      appBar: BethelAppBar(title: const Text('Banners and events')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(),
         icon: const Icon(Icons.add_rounded),
@@ -337,7 +338,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         );
     final existingBanner = _e?.banner ?? '';
     return Scaffold(
-      appBar: AppBar(title: Text(_e == null ? 'Add a banner' : 'Edit banner')),
+      appBar: BethelAppBar(title: Text(_e == null ? 'Add a banner' : 'Edit banner')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 40), children: [
         Text('CHURCH ADMINS ONLY', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),

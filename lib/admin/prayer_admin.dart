@@ -7,6 +7,7 @@ import '../home/schedule.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _when(DateTime? d) => d == null ? '' : '${_months[d.month - 1]} ${d.day} · ${clockTime(d)}';
@@ -146,7 +147,7 @@ class _PrayerAdminScreenState extends State<PrayerAdminScreen> {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: BethelAppBar(
           title: const Text('Prayer wall'),
           bottom: const TabBar(tabs: [Tab(text: 'Needs a look'), Tab(text: 'On the wall'), Tab(text: 'Hidden')]),
         ),

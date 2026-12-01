@@ -5,6 +5,7 @@ import '../app/church_settings.dart';
 import '../widgets/common.dart';
 import 'admin_ui.dart';
 import 'schedule_text.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Church details (wireframe 12j): what used to be written in the code.
 /// Saved to Firestore `church/info`; every phone picks it up the next time the app opens.
@@ -112,7 +113,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Church details')),
+      appBar: BethelAppBar(title: const Text('Church details')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

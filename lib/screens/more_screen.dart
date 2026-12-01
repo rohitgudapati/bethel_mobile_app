@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
 import 'church_screens.dart';
 import 'events_screen.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// More tab: Give first, then the church (prayer, services, ministries…) and settings.
 /// Personal things (profile, giving history, reading plan, notes, sign out) live in You.
@@ -277,7 +278,7 @@ class NotificationSettingsScreen extends StatelessWidget {
           child: Text(s, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, letterSpacing: 1.2)),
         );
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: BethelAppBar(title: const Text('Notifications')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
         heading('FROM BETHEL'),
         for (final e in _fromBethel.entries) row(e.key, e.value),
@@ -304,7 +305,7 @@ class MinistriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ministries')),
+      appBar: BethelAppBar(title: const Text('Ministries')),
       body: AsyncView<List<Ministry>>(
         load: state.repo.ministries,
         builder: (context, list) => list.isEmpty
@@ -334,7 +335,7 @@ class BooksScreen extends StatelessWidget {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: BethelAppBar(title: const Text('Books')),
       body: AsyncView<List<Book>>(
         load: state.repo.books,
         builder: (context, books) => books.isEmpty

@@ -5,6 +5,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const prayerCategories = ['Healing', 'Family', 'Work', 'Church', 'Thanksgiving', 'Other'];
 
@@ -46,7 +47,7 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
     // Request prayer button up instead of covering it.
     return ScaffoldMessenger(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Prayer wall')),
+        appBar: BethelAppBar(title: const Text('Prayer wall')),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
             await openPrayerRequest(context);
@@ -291,7 +292,7 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
     final t = Theme.of(context);
     final user = AppScope.of(context).user;
     return Scaffold(
-      appBar: AppBar(title: Text(_sent ? '' : 'Request prayer')),
+      appBar: BethelAppBar(title: Text(_sent ? '' : 'Request prayer')),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(24, 4, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
         child: _sent ? _sentView(t, user) : _form(t, user),

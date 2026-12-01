@@ -8,6 +8,7 @@ import '../screens/songs_screen.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Song books and albums (wireframes 12b, 12c, 12d, 12d-2).
 ///
@@ -68,7 +69,7 @@ class _SongsAdminScreenState extends State<SongsAdminScreen> {
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: BethelAppBar(
             title: const Text('Song books and albums'),
             bottom: const TabBar(tabs: [Tab(text: 'Song books'), Tab(text: 'Albums')]),
           ),
@@ -163,7 +164,7 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
   Widget build(BuildContext context) {
     final q = _q.text.trim().toLowerCase();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.book.str('title')), actions: [
+      appBar: BethelAppBar(title: Text(widget.book.str('title')), actions: [
         IconButton(tooltip: 'Edit song book', onPressed: () => _go(SongBookEditScreen(existing: widget.book)), icon: const Icon(Icons.edit_outlined)),
       ]),
       body: FutureBuilder<List<AdminDoc>>(
@@ -275,7 +276,7 @@ class _SongBookEditScreenState extends State<SongBookEditScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.existing == null ? 'New song book' : 'Edit song book')),
+        appBar: BethelAppBar(title: Text(widget.existing == null ? 'New song book' : 'Edit song book')),
         body: Form(
           key: _form,
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
@@ -475,7 +476,7 @@ class _SongEditScreenState extends State<SongEditScreen> {
     final t = Theme.of(context);
     final albumOnlyExisting = _d != null && _d!.str('bookId').isEmpty;
     return Scaffold(
-      appBar: AppBar(title: Text(_d != null ? 'Edit song' : (widget.albumTitle != null ? 'New song' : 'Add a song'))),
+      appBar: BethelAppBar(title: Text(_d != null ? 'Edit song' : (widget.albumTitle != null ? 'New song' : 'Add a song'))),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
@@ -694,7 +695,7 @@ class _AlbumEditScreenState extends State<AlbumEditScreen> {
             .take(20)
             .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(_d == null ? 'New album' : 'Edit album')),
+      appBar: BethelAppBar(title: Text(_d == null ? 'New album' : 'Edit album')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

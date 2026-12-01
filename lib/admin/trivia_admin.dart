@@ -6,6 +6,7 @@ import '../bible/bible_text.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Trivia (wireframes 12i and 12i-2): reported questions, insights, and new
 /// questions. The bank is `questionBank/{id}` {q, type, choices, answer, ref, level, status,
@@ -48,7 +49,7 @@ class _TriviaAdminScreenState extends State<TriviaAdminScreen> {
   Widget build(BuildContext context) => DefaultTabController(
         length: 2,
         child: Scaffold(
-          appBar: AppBar(
+          appBar: BethelAppBar(
             title: const Text('Trivia'),
             bottom: const TabBar(tabs: [Tab(text: 'Reported'), Tab(text: 'Insights')]),
           ),
@@ -355,7 +356,7 @@ class _QuestionEditScreenState extends State<QuestionEditScreen> {
   Widget build(BuildContext context) {
     final count = _type == _Type.truefalse ? 2 : 4;
     return Scaffold(
-      appBar: AppBar(title: Text(_d == null ? 'Add a question' : 'Fix the question')),
+      appBar: BethelAppBar(title: Text(_d == null ? 'Add a question' : 'Fix the question')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

@@ -10,6 +10,7 @@ import '../plan/reading_plan.dart';
 import '../plan/reminder_planner.dart';
 import '../widgets/common.dart';
 import 'bible_reader_screen.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -74,7 +75,7 @@ class _PlanSetupState extends State<_PlanSetup> {
         if (!didPop) _back();
       },
       child: Scaffold(
-        appBar: AppBar(leading: BackButton(onPressed: _back)),
+        appBar: BethelAppBar(leading: BackButton(onPressed: _back)),
         body: Padding(
           padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + MediaQuery.paddingOf(context).bottom),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -386,7 +387,7 @@ class _PlanTodayState extends State<_PlanToday> {
                         : '${numberWord(readings.length - done)} readings left';
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         title: const Text('Reading plan'),
         actions: [
           PopupMenuButton<String>(
@@ -782,7 +783,7 @@ class _PlanOverview extends StatelessWidget {
     final plan = state.plan!;
     final today = plan.dayFor(DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: Text('${plan.length.label} plan')),
+      appBar: BethelAppBar(title: Text('${plan.length.label} plan')),
       body: ListView.builder(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
         itemCount: plan.days,

@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// You › My trivia (wireframe 12i-3): only this member sees it.
 class MyTriviaScreen extends StatefulWidget {
@@ -53,7 +54,7 @@ class _MyTriviaScreenState extends State<MyTriviaScreen> {
     final tk = BethelTokens.of(context);
     const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return Scaffold(
-      appBar: AppBar(title: const Text('My trivia')),
+      appBar: BethelAppBar(title: const Text('My trivia')),
       body: FutureBuilder<MyTriviaStats>(
         future: _stats,
         builder: (context, snap) {

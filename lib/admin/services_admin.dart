@@ -6,6 +6,7 @@ import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
 import 'schedule_text.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Services: the weekly meetings ("This week at Bethel", service pages,
 /// reminders).
@@ -28,7 +29,7 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: const Text('Services')),
+        appBar: BethelAppBar(title: const Text('Services')),
         body: FutureBuilder<List<AdminDoc>>(
           future: _services,
           builder: (context, snap) {
@@ -169,7 +170,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(_d == null ? 'Add a service' : 'Edit service')),
+      appBar: BethelAppBar(title: Text(_d == null ? 'Add a service' : 'Edit service')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

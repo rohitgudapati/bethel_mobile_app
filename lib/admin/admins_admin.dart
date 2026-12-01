@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Admins (wireframe 12l): who can change things, add by email or phone,
 /// remove. No terminal needed.
@@ -70,7 +71,7 @@ class _AdminsScreenState extends State<AdminsScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Admins')),
+      appBar: BethelAppBar(title: const Text('Admins')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
         FutureBuilder<List<AdminPerson>>(
           future: _admins,

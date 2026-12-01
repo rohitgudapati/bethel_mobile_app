@@ -11,6 +11,7 @@ import '../home/schedule.dart';
 import '../screens/songs_screen.dart';
 import '../screens/gallery_screen.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 import 'event_banner.dart';
 
 const _short = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
@@ -76,6 +77,7 @@ class _EventScreenState extends State<EventScreen> {
 
   @override
   Widget build(BuildContext context) {
+    RouteTrail.name(context, widget.event.title);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final state = AppScope.of(context);

@@ -10,6 +10,7 @@ import '../app/clock.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Ministries, elders, books and photos (wireframes 12k, 12k-4, 12k-5).
 class PagesAdminScreen extends StatelessWidget {
@@ -37,7 +38,7 @@ class _PagesAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(kToolbarHeight + kTextTabBarHeight);
 
   @override
-  Widget build(BuildContext context) => AppBar(
+  Widget build(BuildContext context) => BethelAppBar(
         title: const Text('Ministries, elders and photos'),
         bottom: const TabBar(isScrollable: true, tabs: [Tab(text: 'Ministries'), Tab(text: 'Elders'), Tab(text: 'Books'), Tab(text: 'Photos')]),
       );
@@ -216,7 +217,7 @@ class _DocEditScreenState extends State<_DocEditScreen> {
     final t = Theme.of(context);
     final k = widget.kind;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? 'Add a ${k.one}' : 'Edit ${k.one}')),
+      appBar: BethelAppBar(title: Text(widget.existing == null ? 'Add a ${k.one}' : 'Edit ${k.one}')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
@@ -540,7 +541,7 @@ class _GalleryAlbumEditScreenState extends State<GalleryAlbumEditScreen> {
     final t = Theme.of(context);
     final eventOptions = {'': 'None', for (final e in _events) e.id: e.str('title')};
     return Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? 'New album' : _title.text.isEmpty ? 'Album' : _title.text)),
+      appBar: BethelAppBar(title: Text(widget.existing == null ? 'New album' : _title.text.isEmpty ? 'Album' : _title.text)),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [

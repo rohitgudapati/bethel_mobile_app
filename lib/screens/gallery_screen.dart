@@ -5,6 +5,7 @@ import '../app/clock.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _albumLine(GalleryAlbum a) => [
@@ -28,7 +29,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Photo gallery')),
+      appBar: BethelAppBar(title: const Text('Photo gallery')),
       body: FutureBuilder<List<GalleryAlbum>>(
         future: _albums,
         builder: (context, snap) {
@@ -192,6 +193,7 @@ class YearScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    RouteTrail.name(context, '$year');
     final t = Theme.of(context);
     final photos = albums.fold<int>(0, (s, a) => s + a.photoCount);
     return Scaffold(
@@ -248,7 +250,7 @@ class _GalleryAlbumScreenState extends State<GalleryAlbumScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.album.title)),
+      appBar: BethelAppBar(title: Text(widget.album.title)),
       body: FutureBuilder<List<GalleryPhoto>>(
         future: _photos,
         builder: (context, snap) {
@@ -306,7 +308,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
     final p = widget.photos[_i];
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
+      appBar: BethelAppBar(
         backgroundColor: Colors.black,
         foregroundColor: Colors.white,
         title: Text('${_i + 1} of ${widget.photos.length}', style: const TextStyle(color: Colors.white, fontSize: 16)),

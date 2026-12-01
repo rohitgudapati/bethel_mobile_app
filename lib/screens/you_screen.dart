@@ -10,6 +10,7 @@ import '../widgets/bethel_ui.dart';
 import 'notes_screen.dart';
 import 'profile_screen.dart';
 import 'reading_plan_screen.dart';
+import '../widgets/bethel_app_bar.dart';
 
 /// You (wireframe 10b): what the profile icon opens for a signed-in member. Everything personal
 /// lives here (profile, giving, reading plan, notes, sign out); More is about the church.
@@ -58,7 +59,7 @@ class _YouScreenState extends State<YouScreen> {
     if (user == null) return const Scaffold();
     final plan = state.plan;
     return Scaffold(
-      appBar: AppBar(title: const Text('You')),
+      appBar: BethelAppBar(title: const Text('You')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
         FutureBuilder<Leaderboard?>(
           future: _board,

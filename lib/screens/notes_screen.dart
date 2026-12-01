@@ -6,6 +6,7 @@ import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../notes/note.dart';
 import '../widgets/common.dart';
+import '../widgets/bethel_app_bar.dart';
 
 const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 String _shortDate(DateTime d) => d.year == DateTime.now().year ? '${_mon[d.month - 1]} ${d.day}' : '${_mon[d.month - 1]} ${d.day}, ${d.year}';
@@ -62,7 +63,7 @@ class _NotesScreenState extends State<NotesScreen> {
       if (_filter.book != null) 'in ${_filter.book}',
     ].join(' · ');
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         title: _searching
             ? TextField(
                 controller: _search,
@@ -444,7 +445,7 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
         if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: BethelAppBar(
           leading: TextButton(
             onPressed: () async {
               if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
