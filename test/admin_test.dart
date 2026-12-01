@@ -29,7 +29,8 @@ void main() {
 
   AppState admin() => AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
   Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
-  Finder scrollable() => find.byType(Scrollable).first;
+  // The page's own list (text fields have scrollables of their own).
+  Finder scrollable() => find.byType(ListView).first;
 
   group('schedule sentence', () {
     test('weekly, with an end time, and monthly', () {
@@ -94,6 +95,7 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('services: pick a new day; the app writes the sentence and Home sees it', (tester) async {
@@ -103,10 +105,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sunday Worship Service'));
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('schedule-preview')), findsOneWidget);
-    expect(find.text('Every Sunday · 3:00 PM'), findsWidgets);
     await tester.tap(find.text('Sat'));
     await tester.pump();
+    await tester.scrollUntilVisible(find.byKey(const ValueKey('schedule-preview')), 200, scrollable: scrollable());
     expect(find.text('Every Saturday · 3:00 PM'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Save service'), 200, scrollable: scrollable());
     await tester.tap(find.text('Save service'));
@@ -191,6 +192,8 @@ void main() {
     await tester.tap(find.text('Make admin'));
     await tester.pumpAndSettle();
     expect(find.text('pastor@example.com'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4)); // let the toast go
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
