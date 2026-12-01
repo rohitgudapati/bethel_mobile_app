@@ -40,6 +40,46 @@ class _BannerListScreenState extends State<BannerListScreen> {
     if (saved == true && mounted) _reload();
   }
 
+  String _status(ChurchEvent e, DateTime now) {
+    final from = e.showFrom ?? e.firstDay.subtract(const Duration(days: 14));
+    if (e.bannerHidden) return 'Taken off Home';
+    if (e.bannerVisible(now)) return 'Showing on Home';
+    if (now.isBefore(from)) return 'Shows from ${_date(from)}';
+    return 'Ended';
+  }
+
+  /// Takes the banner off Home early (or puts it back). The event page and its songs stay.
+  Future<void> _setHidden(ChurchEvent e, bool hidden) async {
+    if (hidden &&
+        !await _confirm('Take ${e.title} off Home?', 'The banner leaves Home now for everyone. Its event page stays, and you can show it again any time.',
+            'Take off Home')) {
+      return;
+    }
+    if (!mounted) return;
+    try {
+      await AppScope.read(context).repo.saveEvent(e.docId, {'bannerHidden': hidden});
+      if (!mounted) return;
+      showToast(context, hidden ? 'Taken off Home.' : 'Showing on Home again.');
+      _reload();
+    } catch (err) {
+      if (mounted) showToast(context, '$err');
+    }
+  }
+
+  Future<bool> _confirm(String title, String message, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(action)),
+          ],
+        ),
+      ) ==
+      true;
+
   Future<void> _delete(ChurchEvent e) async {
     final yes = await showDialog<bool>(
       context: context,
@@ -99,23 +139,31 @@ class _BannerListScreenState extends State<BannerListScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     AspectRatio(aspectRatio: 16 / 9, child: BethelImage(e.banner)),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
-                      child: Row(children: [
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(e.title, style: t.textTheme.titleMedium),
-                            Text(
-                              '${eventDates(e)} · ${e.bannerVisible(now) ? 'Showing on Home' : now.isBefore(e.showFrom ?? e.firstDay.subtract(const Duration(days: 14))) ? 'Shows from ${_date(e.showFrom ?? e.firstDay.subtract(const Duration(days: 14)))}' : 'Ended'}',
-                              style: t.textTheme.bodySmall,
-                            ),
-                          ]),
-                        ),
-                        if (e.docId.isNotEmpty) ...[
-                          IconButton(tooltip: 'Edit', onPressed: () => _edit(e), icon: const Icon(Icons.edit_outlined)),
-                          IconButton(tooltip: 'Delete', onPressed: () => _delete(e), icon: const Icon(Icons.delete_outline_rounded)),
-                        ],
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(e.title, style: t.textTheme.titleMedium),
+                        Text('${eventDates(e)} · ${_status(e, now)}', style: t.textTheme.bodySmall),
                       ]),
                     ),
+                    if (e.docId.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
+                        child: Wrap(spacing: 4, children: [
+                          if (!e.lastDay.isBefore(DateTime(now.year, now.month, now.day)))
+                            TextButton.icon(
+                              onPressed: () => _setHidden(e, !e.bannerHidden),
+                              icon: Icon(e.bannerHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
+                              label: Text(e.bannerHidden ? 'Show on Home again' : 'Take off Home'),
+                            ),
+                          TextButton.icon(onPressed: () => _edit(e), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
+                          TextButton.icon(
+                            onPressed: () => _delete(e),
+                            style: TextButton.styleFrom(foregroundColor: BethelTokens.of(context).error),
+                            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                            label: const Text('Delete'),
+                          ),
+                        ]),
+                      ),
                   ]),
                 ),
               ),

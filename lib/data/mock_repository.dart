@@ -519,6 +519,7 @@ class MockRepository implements BethelRepository {
       // Special Meetings 2026: a multi-day event with a banner on Home, sessions and its song book.
       ChurchEvent(
         id: 20,
+        docId: 'special-meetings-2026',
         title: 'Special Meetings 2026',
         date: DateTime(2026, 12, 5),
         endDate: DateTime(2026, 12, 8),
@@ -547,7 +548,14 @@ class MockRepository implements BethelRepository {
         category: 'Special',
       ),
       ..._addedEvents,
-    ]..sort((a, b) => a.date.compareTo(b.date)));
+    ]
+        // Demo admin changes: edited built-in events are replaced, deleted ones leave,
+        // and banners taken off Home stay off.
+        .where((e) => e.docId.isEmpty || !_deletedEvents.contains(e.docId))
+        .where((e) => e.id >= 900 || e.docId.isEmpty || !_addedEvents.any((a) => a.docId == e.docId))
+        .map((e) => _hiddenBanners.contains(e.docId) && e.docId.isNotEmpty ? e.withBannerHidden(true) : e)
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date)));
   }
 
   @override
@@ -1148,8 +1156,16 @@ class MockRepository implements BethelRepository {
 
   final List<ChurchEvent> _addedEvents = [];
 
+  final Set<String> _deletedEvents = {};
+  final Set<String> _hiddenBanners = {};
+
   @override
   Future<String> saveEvent(String docId, Map<String, Object?> data) async {
+    // "Take off Home" / "Show on Home again" only changes that one flag.
+    if (data.keys.every((k) => k == 'bannerHidden')) {
+      data['bannerHidden'] == true ? _hiddenBanners.add(docId) : _hiddenBanners.remove(docId);
+      return docId;
+    }
     final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
     _addedEvents.removeWhere((e) => e.docId == id);
     DateTime d(Object? v) => v is DateTime ? v : DateTime.now();
@@ -1179,7 +1195,10 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<void> deleteEvent(String docId) async => _addedEvents.removeWhere((e) => e.docId == docId);
+  Future<void> deleteEvent(String docId) async {
+    _addedEvents.removeWhere((e) => e.docId == docId);
+    _deletedEvents.add(docId);
+  }
 
   // ------------------------------------------------------------ giving (demo)
   // A little history so My giving has something to show; new demo gifts are added on top.

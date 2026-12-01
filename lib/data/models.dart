@@ -94,6 +94,9 @@ class ChurchEvent {
   /// The song book (Firestore `albums` doc id) made for this event. Empty: none.
   final String albumId;
 
+  /// An admin took the banner off Home early (the event page stays).
+  final bool bannerHidden;
+
   const ChurchEvent({
     required this.id,
     required this.title,
@@ -112,7 +115,30 @@ class ChurchEvent {
     this.theme = '',
     this.sessions = const [],
     this.albumId = '',
+    this.bannerHidden = false,
   });
+
+  /// The same event with its banner taken off Home (or put back).
+  ChurchEvent withBannerHidden(bool hidden) => ChurchEvent(
+        id: id,
+        title: title,
+        date: date,
+        time: time,
+        venue: venue,
+        description: description,
+        image: image,
+        speakers: speakers,
+        category: category,
+        docId: docId,
+        endDate: endDate,
+        banner: banner,
+        showFrom: showFrom,
+        speakerTitle: speakerTitle,
+        theme: theme,
+        sessions: sessions,
+        albumId: albumId,
+        bannerHidden: hidden,
+      );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
   DateTime get lastDay {
@@ -124,7 +150,7 @@ class ChurchEvent {
 
   /// The banner shows from [showFrom] (default 14 days before) until midnight after the last day.
   bool bannerVisible(DateTime now) {
-    if (!hasBanner) return false;
+    if (!hasBanner || bannerHidden) return false;
     final from = showFrom ?? firstDay.subtract(const Duration(days: 14));
     final until = lastDay.add(const Duration(days: 1));
     return !now.isBefore(from) && now.isBefore(until);

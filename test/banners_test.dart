@@ -115,4 +115,32 @@ void main() {
     expect(state.notify['trivia'], isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Banners and events: take a banner off Home early, then show it again', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 6, 10));
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
+    await tester.pumpWidget(app(state, const BannerListScreen()));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Showing on Home'), findsOneWidget);
+    await tester.tap(find.text('Take off Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Take off Home').last);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Taken off Home'), findsWidgets);
+    late List<ChurchEvent> events;
+    await tester.runAsync(() async => events = await repo.events());
+    expect(bannerEvent(events, DateTime(2026, 12, 6, 10)), isNull, reason: 'Home no longer shows it');
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show on Home again'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async => events = await repo.events());
+    expect(bannerEvent(events, DateTime(2026, 12, 6, 10))?.title, 'Special Meetings 2026');
+    await tester.pump(const Duration(seconds: 4));
+  });
 }
