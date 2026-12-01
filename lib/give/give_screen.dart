@@ -121,8 +121,9 @@ class _GiveScreenState extends State<GiveScreen> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text('\$', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 30, color: t.colorScheme.onSurface)),
               ),
+              // Grows with the number, so the dollar sign stays next to it.
               SizedBox(
-                width: 200,
+                width: 36.0 * (_amount.text.isEmpty ? 2 : _amount.text.length) + 12,
                 child: TextField(
                     key: const Key('give-amount'),
                     controller: _amount,
@@ -220,13 +221,16 @@ class _Chip extends StatelessWidget {
           child: Container(
             height: 44,
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            alignment: Alignment.center,
-            child: Text(label,
+            // widthFactor 1: the pill is as wide as its label, not the whole row.
+            child: Center(
+              widthFactor: 1,
+              child: Text(label,
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   color: selected ? t.colorScheme.onPrimary : t.colorScheme.onSurface,
                 )),
+            ),
           ),
         ),
       ),
