@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../admin/admin_store.dart' show adminChanges;
 import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
@@ -72,6 +73,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<_HomeData> _future = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    adminChanges.addListener(_adminChanged);
+  }
+
+  @override
+  void dispose() {
+    adminChanges.removeListener(_adminChanged);
+    super.dispose();
+  }
+
+  /// An admin changed something (a banner, a service, the verse…): load Home again, quietly.
+  void _adminChanged() {
+    if (mounted) _refresh();
+  }
 
   Future<_HomeData> _load() async {
     final repo = AppScope.read(context).repo;

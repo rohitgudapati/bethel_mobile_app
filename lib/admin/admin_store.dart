@@ -12,6 +12,13 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
+/// Goes up after every admin change (save, delete, put back), so screens that show
+/// church content, like Home, load again and show the change straight away.
+final adminChanges = ValueNotifier<int>(0);
+void adminChanged() => adminChanges.value++;
+
 /// One Firestore document, as plain values (timestamps come back as DateTime).
 class AdminDoc {
   const AdminDoc(this.id, this.data);
@@ -106,8 +113,10 @@ class MemoryAdminStore implements AdminStore {
     return _db.putIfAbsent(c, () => {for (final d in docs) d.id: Map<String, dynamic>.of(d.data)});
   }
 
-  void _logIt(String action, String collection, String id, String summary) =>
-      _log.insert(0, AdminDoc('log${_next++}', {'action': action, 'collection': collection, 'docId': id, 'summary': summary, 'by': me, 'at': DateTime.now()}));
+  void _logIt(String action, String collection, String id, String summary) {
+    _log.insert(0, AdminDoc('log${_next++}', {'action': action, 'collection': collection, 'docId': id, 'summary': summary, 'by': me, 'at': DateTime.now()}));
+    adminChanged();
+  }
 
   @override
   Future<List<AdminDoc>> list(String collection,

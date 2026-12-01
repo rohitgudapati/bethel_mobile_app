@@ -943,11 +943,17 @@ class _OtpFieldState extends State<_OtpField> {
               keyboardType: TextInputType.number,
               autofillHints: const [AutofillHints.oneTimeCode],
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+              autocorrect: false,
+              enableSuggestions: false,
               showCursor: false,
               enableInteractiveSelection: false,
-              style: const TextStyle(color: Colors.transparent, fontSize: 1),
+              // Full height (not a 1px line): in a phone's browser the real text box sits right
+              // under the finger, so tapping the tiles opens the number keypad.
+              style: const TextStyle(color: Colors.transparent, fontSize: 40, height: 1.5),
               cursorColor: Colors.transparent,
               decoration: const InputDecoration(
+                isCollapsed: true,
+                contentPadding: EdgeInsets.zero,
                 filled: false,
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
