@@ -275,13 +275,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('songs 1–75'), findsOneWidget);
     expect(find.textContaining('Aadhaaram Naaku Aadhaaram').evaluate().isNotEmpty || find.textContaining('Dustula').evaluate().isNotEmpty, isTrue);
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('A–Z'));
     await tester.pumpAndSettle();
     expect(find.text('Sorted by English spelling'), findsOneWidget);
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
 
     // Version 6: the new album row sits at the end of the Songs tab.
@@ -297,7 +297,7 @@ void main() {
     expect(find.textContaining(' songs'), findsWidgets);
 
     // A number that isn't in any book says so.
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     // Back to the top of Songs, where the search field is.
     await tester.fling(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, 3000), 4000);
@@ -336,7 +336,7 @@ void main() {
       expect(state.savedSongs, hasLength(1));
 
       // Search by number across both books.
-      await tester.pageBack();
+      await goBack(tester);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '30');
       await tester.pumpAndSettle();
@@ -345,4 +345,14 @@ void main() {
     },
     skip: !File('assets/songs/bethel_english.json').existsSync(),
   );
+}
+
+/// Back: deep screens use the app's own back arrow (it also opens "Go back to" when held).
+Future<void> goBack(WidgetTester tester) async {
+  final trail = find.byKey(const ValueKey('trail-back'));
+  if (trail.evaluate().isNotEmpty) {
+    await tester.tap(trail.last);
+  } else {
+    await tester.pageBack();
+  }
 }
