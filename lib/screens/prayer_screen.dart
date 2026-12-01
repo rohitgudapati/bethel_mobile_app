@@ -69,7 +69,8 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
             future: _wall,
             builder: (context, snap) {
               final all = snap.data ?? const <PrayerRequest>[];
-              final visible = all.where((p) => !state.reportedPrayers.contains(p.id)).toList();
+              final reported = AppScope.of(context).reportedPrayers;
+              final visible = all.where((p) => !reported.contains(p.id)).toList();
               final list = _mine ? visible.where((p) => p.isMine).toList() : visible;
               return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 104), children: [
                 Wrap(spacing: 8, children: [
