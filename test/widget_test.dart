@@ -289,7 +289,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Special Meetings 2026').first);
     await tester.pumpAndSettle();
-    expect(find.text('Album · Dec 4–6, 2026'), findsOneWidget);
+    expect(find.text('Album · Dec 5–8, 2026'), findsOneWidget);
     expect(find.text('Present all'), findsOneWidget);
     // The song list comes from the bundled song books, which load asynchronously in tests.
     expect(find.textContaining(' songs'), findsWidgets);

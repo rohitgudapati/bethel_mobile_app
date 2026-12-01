@@ -153,11 +153,12 @@ class _EventScreenState extends State<EventScreen> {
               for (final s in e.sessions) _SessionRow(session: s, now: now, live: widget.live != null && identical(s, today), onWatch: widget.onWatch),
             ],
             const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-              decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
+            Material(
+              color: tk.card,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: tk.hairline)),
+              clipBehavior: Clip.antiAlias,
               child: SwitchListTile(
-                contentPadding: EdgeInsets.zero,
+                contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
                 title: Text(e.sessions.isEmpty ? 'Remind me' : 'Remind me before each session', style: t.textTheme.titleSmall),
                 subtitle: const Text('30 minutes before'),
                 value: remind,

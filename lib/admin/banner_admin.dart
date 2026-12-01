@@ -407,11 +407,12 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
           child: Text('Usually two weeks before. It disappears by itself after ${_date(_to)}.', style: t.textTheme.bodySmall),
         ),
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-          decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
+        Material(
+          color: tk.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: tk.hairline)),
+          clipBehavior: Clip.antiAlias,
           child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
+            contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
             title: Text('Tell everyone', style: t.textTheme.titleSmall),
             subtitle: const Text('When it appears, and the evening before it starts'),
             value: _notify,
