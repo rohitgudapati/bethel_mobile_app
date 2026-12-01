@@ -236,7 +236,7 @@ class MockRepository implements BethelRepository {
             ('church-family-2026', 'assets/church/building.jpg'),
             ('church-family-2026', 'assets/church/worship.jpg'),
             ('kids-camp-2026', 'assets/ministriesimage.png'),
-            ('kids-camp-2026', 'assets/picture2.png'),
+            ('kids-camp-2026', 'assets/church/worship.jpg'),
             ('moments-2026', 'assets/pray.png'),
             ('moments-2026', 'assets/church.jpg'),
             ('worship-night-2025', 'assets/live_event.jpeg'),
