@@ -30,6 +30,8 @@ void main() {
   AppState admin() => AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
   Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
   // The page's own list (text fields have scrollables of their own).
+  Finder scrollable() => find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
+
   /// Scrolls until [f] is on screen (not just built), ready to tap.
   Future<void> reveal(WidgetTester tester, Finder f, {double delta = 200}) async {
     await tester.scrollUntilVisible(f, delta, scrollable: scrollable());
@@ -37,7 +39,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder scrollable() => find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
 
   group('schedule sentence', () {
     test('weekly, with an end time, and monthly', () {
