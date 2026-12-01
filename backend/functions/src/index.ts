@@ -321,7 +321,17 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   };
   writer.delete(db.collection('users').doc(uid));
   writer.delete(db.collection('quizStreaks').doc(uid));
-  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts'].map(byUid));
+  writer.delete(db.collection('pushTokens').doc(uid));
+  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'serviceRequests'].map(byUid));
+  // Monthly gifts stop (never charge a deleted account). Past gifts stay for the church's tax records.
+  const monthly = await db.collection('monthlyGifts').where('uid', '==', uid).get();
+  monthly.forEach((d) => {
+    if (d.get('status') !== 'canceled') writer.update(d.ref, { status: 'canceled', canceledAt: FieldValue.serverTimestamp(), canceledReason: 'account deleted' });
+  });
+  // Event RSVPs and video comments by this member.
+  for (const event of await db.collection('events').listDocuments()) writer.delete(event.collection('rsvps').doc(uid));
+  const comments = await db.collectionGroup('comments').where('uid', '==', uid).get();
+  comments.forEach((d) => writer.delete(d.ref));
   // One leaderboard per week: remove this member's row from each.
   for (const week of await db.collection('leaderboards').listDocuments()) writer.delete(week.collection('scores').doc(uid));
   await writer.close();

@@ -113,6 +113,13 @@ class _YouScreenState extends State<YouScreen> {
           showChevron: false,
           onTap: _signOut,
         ),
+        HairlineRow(
+          leading: RowIcon(Icons.person_remove_outlined, color: tk.error),
+          title: 'Delete my account',
+          titleStyle: t.textTheme.titleSmall?.copyWith(color: tk.error),
+          showChevron: false,
+          onTap: () => confirmDeleteAccount(context),
+        ),
       ]),
     );
   }

@@ -91,37 +91,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _delete() async {
-    final tk = BethelTokens.of(context);
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Delete your account?'),
-        content: const Text(
-            'This removes your profile, your trivia scores and your prayer requests. It can’t be undone.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: tk.error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete account'),
-          ),
-        ],
-      ),
-    );
-    if (yes != true || !mounted) return;
-    final state = AppScope.read(context);
     setState(() => _saving = true);
-    try {
-      await state.repo.deleteAccount();
-      if (!mounted) return;
-      Navigator.of(context).popUntil((r) => r.isFirst);
-      state.signOut();
-    } catch (e) {
-      if (mounted) {
-        setState(() => _saving = false);
-        showBethelToast(context, e is String ? e : 'Couldn’t delete your account. Please try again.', icon: Icons.error_outline_rounded);
-      }
-    }
+    final deleted = await confirmDeleteAccount(context);
+    if (!deleted && mounted) setState(() => _saving = false);
   }
 
   @override
@@ -357,5 +329,45 @@ class ProfileCard extends StatelessWidget {
         ),
       ]),
     );
+  }
+}
+
+/// "Delete my account" (You page and Edit profile): asks twice, then deletes the sign-in. The
+/// server then removes the member's profile, trivia, prayer requests and phones, and stops any
+/// monthly gift. Returns true when the account is gone.
+Future<bool> confirmDeleteAccount(BuildContext context) async {
+  final tk = BethelTokens.of(context);
+  final yes = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Delete your account?'),
+      content: const Text(
+          'This removes your profile, trivia points and streaks, prayer requests, saved songs and notes, and stops any monthly gift. '
+          'Past gifts stay in the church’s records for tax receipts.\n\nThis can’t be undone.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep my account')),
+        TextButton(
+          style: TextButton.styleFrom(foregroundColor: tk.error),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Delete account'),
+        ),
+      ],
+    ),
+  );
+  if (yes != true || !context.mounted) return false;
+  final state = AppScope.read(context);
+  try {
+    await state.repo.deleteAccount();
+    if (!context.mounted) return true;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    state.forgetPersonalData();
+    state.signOut();
+    showBethelToast(context, 'Your account was deleted.');
+    return true;
+  } catch (e) {
+    if (context.mounted) {
+      showBethelToast(context, e is String ? e : 'Couldn’t delete your account. Please try again.', icon: Icons.error_outline_rounded);
+    }
+    return false;
   }
 }
