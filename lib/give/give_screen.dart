@@ -70,6 +70,8 @@ class _GiveScreenState extends State<GiveScreen> {
     try {
       final checkout = await state.repo.startGift(amountCents: cents, fund: _fund, monthly: _monthly);
       if (!mounted) return;
+      // The spinner is only for starting the gift; the payment sheet takes over from here.
+      setState(() => _busy = false);
       final outcome = await presentPayment(context, checkout, amountCents: cents, fund: _fund, monthly: _monthly);
       if (outcome != PayOutcome.paid || !mounted) return;
       await state.repo.giftCompleted(checkout, amountCents: cents, fund: _fund, monthly: _monthly);
