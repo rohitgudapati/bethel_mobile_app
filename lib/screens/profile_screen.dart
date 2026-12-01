@@ -90,11 +90,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
-  Future<void> _delete() async {
-    setState(() => _saving = true);
-    final deleted = await confirmDeleteAccount(context);
-    if (!deleted && mounted) setState(() => _saving = false);
-  }
+  Future<void> _delete() => confirmDeleteAccount(context);
 
   @override
   Widget build(BuildContext context) {
