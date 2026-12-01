@@ -68,7 +68,7 @@ void main() {
     final o = order(HomeSignals(now: sun(19), guest: true, triviaTotal: 5));
     expect(o, isNot(contains(HomeSection.finalDay)));
     expect(o, contains(HomeSection.trivia));
-    expect(o, contains(HomeSection.leaderboard));
+    expect(o, isNot(contains(HomeSection.leaderboard)), reason: 'guests can’t play, so no board');
     expect(o.last, HomeSection.planStart);
   });
 

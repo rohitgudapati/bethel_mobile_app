@@ -1,3 +1,4 @@
+import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/prayer_admin.dart';
 import 'package:bethelprayerhouse/admin/trivia_admin.dart';
@@ -110,7 +111,7 @@ void main() {
     final now = DateTime.now();
     late AdminDoc? doc;
     await tester.runAsync(() async => doc = await state.repo.admin.get('verses', verseDocId(now)));
-    expect(doc?.str('reference'), 'Psalms 23:1');
+    expect(doc?.str('reference'), builtInVerse(now).reference, reason: 'the picker starts at the verse already set for that day');
     expect(doc?.date('date'), DateTime(now.year, now.month, now.day));
   });
 
