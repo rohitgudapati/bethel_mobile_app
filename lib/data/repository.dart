@@ -1,3 +1,4 @@
+import '../admin/admin_store.dart';
 import 'models.dart';
 
 /// Everything the UI needs from the backend.
@@ -34,6 +35,12 @@ abstract class BethelRepository {
   Future<void> deleteAccount();
 
   Future<ChurchInfo> churchInfo();
+
+  /// Church details admins edit (Firestore `church/info`): see ChurchSettings.fromMap.
+  Future<Map<String, dynamic>> churchSettings();
+
+  /// Church admin: reads and writes with history and undo. Only admins can write.
+  AdminStore get admin;
 
   // Verse of the day
   Future<DailyVerse> todayVerse();

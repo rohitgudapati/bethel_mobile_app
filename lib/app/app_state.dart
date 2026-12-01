@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../data/api_repository.dart';
@@ -15,6 +17,7 @@ import '../plan/reminder_planner.dart';
 import '../home/schedule.dart';
 import 'config.dart';
 import 'launch.dart';
+import 'church_settings.dart';
 import 'local_store.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
@@ -39,6 +42,9 @@ class AppState extends ChangeNotifier {
   /// Loads what was saved on this phone. Call once before the app starts.
   Future<void> restore([LocalStore? store]) async {
     _store = store ?? await LocalStore.open();
+    // Church details as last seen on this phone: no waiting for the network at startup.
+    final church = _store.read('church');
+    if (church is Map) ChurchSettings.current = ChurchSettings.fromMap(church);
     final b = _store.read('bible');
     if (b is Map) {
       bibleVersion = BibleVersion.fromName(b['version'] as String?);
@@ -392,6 +398,21 @@ class AppState extends ChangeNotifier {
   }
 
   // ------------------------------------------------------------ Admin
+  /// Fetches the latest church details (address, links, Give funds, service time) in the
+  /// background and keeps a copy on the phone for the next start.
+  Future<void> refreshChurch() async {
+    try {
+      final m = await repo.churchSettings();
+      final next = ChurchSettings.fromMap(m);
+      if (jsonEncode(next.toMap()) == jsonEncode(ChurchSettings.current.toMap())) return;
+      ChurchSettings.current = next;
+      _store.write('church', next.toMap());
+      notifyListeners();
+    } catch (_) {
+      // Offline: keep what we have.
+    }
+  }
+
   /// Church admins (custom claim `admin`, set with `npm run make-admin`) see the Admin section.
   bool isAdmin = false;
 

@@ -7,7 +7,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "tsc -p tsconfig.test.json && node --test lib-test-build/test/unit.test.js lib-test-build/test/questions.test.js lib-test-build/test/notify.test.js",
+    "test": "tsc -p tsconfig.test.json && node --test lib-test-build/test/unit.test.js lib-test-build/test/questions.test.js lib-test-build/test/notify.test.js lib-test-build/test/admin.test.js",
     "check-questions": "npm run build && node lib/tools/checkQuestions.js",
     "import-questions": "npm run build && node lib/tools/importQuestions.js",
     "test:emulator": "tsc -p tsconfig.test.json && firebase emulators:exec --only firestore,auth --project demo-bethel \"node --test --test-concurrency=1 'lib-test-build/test/*.test.js'\"",

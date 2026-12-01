@@ -15,6 +15,7 @@ import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
 export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices } from './notifyFunctions';
+export { listAdmins, purgeDeleted, setAdmin } from './adminFunctions';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 5 });

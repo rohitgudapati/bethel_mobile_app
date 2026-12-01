@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../admin/admin_store.dart';
+import '../app/church_settings.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/launch.dart';
@@ -162,13 +164,37 @@ class MockRepository implements BethelRepository {
       _delay([for (var i = 0; i < 14; i++) builtInVerse(_day(-i))]);
 
   @override
-  Future<ChurchInfo> churchInfo() => _delay(const ChurchInfo(
-        name: AppConfig.churchName,
-        address: AppConfig.churchAddress,
-        country: 'United States',
-        phone: '(818) 610-9650 · (630) 854-7335',
-        email: 'info@bethelph.com',
-      ));
+  Future<ChurchInfo> churchInfo() async {
+    final c = ChurchSettings.fromMap(await churchSettings());
+    return _delay(ChurchInfo(name: c.name, address: c.address, country: 'United States', phone: c.phone, email: c.email));
+  }
+
+  /// The demo's Church admin: changes stay on this phone until the app restarts.
+  @override
+  late final AdminStore admin = MemoryAdminStore(me: 'You (demo)', seeds: {
+    'services': () => [
+          for (final (i, s) in churchServices.indexed)
+            AdminDoc('service-${s.id}', {
+              'name': s.name,
+              'description': s.description,
+              'schedule': s.schedule,
+              'image': s.image,
+              'icon': s.icon.name,
+              'joinUrl': s.joinUrl,
+              'order': i,
+            }),
+        ],
+    'church': () => [
+          AdminDoc('info', {
+            ...const ChurchSettings().toMap(),
+            'phone': '(818) 610-9650 · (630) 854-7335',
+            'email': 'info@bethelph.com',
+          }),
+        ],
+  });
+
+  @override
+  Future<Map<String, dynamic>> churchSettings() async => (await admin.get('church', 'info'))?.data ?? const {};
 
   final Map<int, List<SermonComment>> _comments = {
     1: [
@@ -236,7 +262,19 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<ChurchService>> services() => _delay(churchServices);
+  Future<List<ChurchService>> services() async => _delay([
+        for (final d in await admin.list('services', orderBy: 'order'))
+          if (!d.flag('paused'))
+            ChurchService(
+              id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
+              name: d.str('name'),
+              description: d.str('description'),
+              schedule: d.str('schedule'),
+              image: d.str('image', 'assets/church.jpg'),
+              icon: IconDataRef.values.firstWhere((i) => i.name == d.str('icon'), orElse: () => IconDataRef.prayer),
+              joinUrl: d.str('joinUrl'),
+            ),
+      ]);
 
   @override
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note}) =>
@@ -455,7 +493,7 @@ class MockRepository implements BethelRepository {
   /// YouTube check. Otherwise nothing is streaming and the app shows the next service.
   Future<List<LiveStream>> liveStreams() {
     final now = appNow();
-    final start = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour);
+    final start = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour, AppConfig.sundayServiceMinute);
     final duringService = now.weekday == DateTime.sunday &&
         !now.isBefore(start) &&
         now.isBefore(start.add(const Duration(hours: 2, minutes: 30)));

@@ -4,6 +4,8 @@
 /// network URL (e.g. the API's S3 `presignedUrl`). Use `BethelImage` to show them.
 library;
 
+import '../app/church_settings.dart';
+
 class DailyVerse {
   final int id;
   final DateTime date;
@@ -594,7 +596,8 @@ class Leaderboard {
 // ------------------------------------------------------------------ giving
 
 /// The funds a member can give to (same list as the server's `FUNDS`).
-const giftFunds = ['Tithe', 'Offering', 'Missions', 'Building fund'];
+/// Funds on the Give screen: admins change them in Church admin › Church details.
+List<String> get giftFunds => ChurchSettings.current.giveFunds;
 
 /// "$100" or "$12.50".
 String formatDollars(int cents) {

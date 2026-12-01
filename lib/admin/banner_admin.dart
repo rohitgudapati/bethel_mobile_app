@@ -45,7 +45,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Delete ${e.title}?'),
-        content: const Text('Its banner and event page leave the app for everyone. This can’t be undone.'),
+        content: const Text('Its banner and event page leave the app for everyone. You can put it back from Recently deleted for 30 days.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep it')),
           TextButton(

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../admin/admin_store.dart';
 import '../app/config.dart';
 import 'church_content.dart';
 import 'mock_repository.dart';
@@ -464,6 +465,12 @@ class ApiRepository implements BethelRepository {
 
   @override
   Future<bool> isAdmin() async => false;
+
+  @override
+  late final AdminStore admin = UnsupportedAdminStore();
+
+  @override
+  Future<Map<String, dynamic>> churchSettings() async => const {};
 
   @override
   Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => throw 'Not available on this server.';

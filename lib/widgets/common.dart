@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/theme.dart';
 import 'bethel_ui.dart';
+import 'motion.dart';
 
 export 'bethel_ui.dart';
 
@@ -35,8 +37,7 @@ class BethelImage extends StatelessWidget {
     final Widget img = source.isEmpty
         ? placeholder
         : source.startsWith('http')
-            ? Image.network(source,
-                fit: fit, width: width, height: height, alignment: alignment, errorBuilder: (_, __, ___) => placeholder)
+            ? _network(context, placeholder)
             : Image.asset(source,
                 fit: fit,
                 width: width,
@@ -44,6 +45,29 @@ class BethelImage extends StatelessWidget {
                 alignment: alignment,
                 errorBuilder: (_, __, ___) => placeholder);
     return radius == 0 ? img : ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
+  }
+
+  /// Network pictures are kept on the phone (no download on the next visit) and decoded no
+  /// larger than they're shown, which keeps scrolling smooth and memory low.
+  Widget _network(BuildContext context, Widget placeholder) {
+    final mq = MediaQuery.maybeOf(context);
+    final screen = mq?.size.width ?? 400;
+    final px = ((width != null && width!.isFinite ? width!.clamp(1, screen) : screen) * (mq?.devicePixelRatio ?? 2)).round();
+    if (!Motion.loops) {
+      // Under `flutter test` there's no disk cache.
+      return Image.network(source, fit: fit, width: width, height: height, alignment: alignment, cacheWidth: px, errorBuilder: (_, __, ___) => placeholder);
+    }
+    return CachedNetworkImage(
+      imageUrl: source,
+      fit: fit,
+      width: width,
+      height: height,
+      alignment: alignment,
+      memCacheWidth: px,
+      fadeInDuration: const Duration(milliseconds: 180),
+      placeholder: (_, __) => placeholder,
+      errorWidget: (_, __, ___) => placeholder,
+    );
   }
 }
 

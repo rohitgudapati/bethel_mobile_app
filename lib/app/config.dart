@@ -1,3 +1,5 @@
+import 'church_settings.dart';
+
 /// App-wide configuration.
 ///
 /// Pass values at build time, for example:
@@ -25,26 +27,28 @@ class AppConfig {
   /// Church id used by album/song endpoints (`GetAlbumsByChurchId?id=`).
   static const int churchId = int.fromEnvironment('CHURCH_ID', defaultValue: 1);
 
-  /// The church's YouTube channel.
-  static const String youtubeChannelUrl =
-      String.fromEnvironment('YOUTUBE_URL', defaultValue: 'https://www.youtube.com/@bethelprayerhousenaperville');
+  // Church details below come from Church admin › Church details (Firestore church/info),
+  // with the values that used to be written here as defaults. See church_settings.dart.
+  static ChurchSettings get _c => ChurchSettings.current;
 
-  /// The church's other pages, shown under "Follow us" on Home (from bethelprayerhouse.org).
-  static const String facebookUrl =
-      String.fromEnvironment('FACEBOOK_URL', defaultValue: 'https://www.facebook.com/BethelPrayerHouse');
-  static const String instagramUrl =
-      String.fromEnvironment('INSTAGRAM_URL', defaultValue: 'https://www.instagram.com/BethelPrayerHouse');
-  static const String websiteUrl = String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://bethelprayerhouse.org');
+  /// The church's YouTube channel.
+  static String get youtubeChannelUrl => _c.youtubeUrl;
+
+  /// The church's other pages, shown under "Follow us" on Home.
+  static String get facebookUrl => _c.facebookUrl;
+  static String get instagramUrl => _c.instagramUrl;
+  static String get websiteUrl => _c.websiteUrl;
 
   /// Opens whatever the channel is streaming now (or its next scheduled stream).
   static String get youtubeLiveUrl => '$youtubeChannelUrl/live';
 
-  /// Sunday worship starts at 3:00 PM.
-  static const int sundayServiceHour = 15;
+  /// Sunday worship start (3:00 PM unless an admin changes it).
+  static int get sundayServiceHour => _c.sundayHour;
+  static int get sundayServiceMinute => _c.sundayMinute;
 
-  static const String churchName = 'Bethel Prayer House';
-  static const String churchCity = 'Naperville, IL';
-  static const String churchAddress = '7S201 South River Rd, Naperville, IL 60540';
+  static String get churchName => _c.name;
+  static String get churchCity => _c.city;
+  static String get churchAddress => _c.address;
 
   /// Google Maps Static API key for the map on Home (`--dart-define=MAPS_API_KEY=...`).
   /// Without it, Home shows a photo of the church instead of the map.
@@ -55,8 +59,8 @@ class AppConfig {
       'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('$churchName, $churchAddress')}';
 
   /// Privacy policy and terms pages linked from the welcome screen. Empty shows "Link not available yet".
-  static const String privacyUrl = String.fromEnvironment('PRIVACY_URL', defaultValue: '');
-  static const String termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: '');
+  static String get privacyUrl => _c.privacyUrl;
+  static String get termsUrl => _c.termsUrl;
 
   static bool get isFirebase => backend == 'firebase';
   static bool get isDemo => !isFirebase && apiBaseUrl.isEmpty;

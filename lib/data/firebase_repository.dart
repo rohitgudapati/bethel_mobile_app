@@ -7,6 +7,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../admin/admin_store.dart';
+import '../admin/firebase_admin_store.dart';
 import '../app/config.dart';
 import 'daily_verses.dart';
 import 'models.dart';
@@ -267,6 +269,12 @@ class FirebaseRepository implements BethelRepository {
       };
 
   // ------------------------------------------------------------------ church
+
+  @override
+  Future<Map<String, dynamic>> churchSettings() async => (await _db.doc('church/info').get()).data() ?? const {};
+
+  @override
+  late final AdminStore admin = FirebaseAdminStore(_db, _auth, uploadFile: uploadFile, call: _callable);
 
   @override
   Future<ChurchInfo> churchInfo() async {
@@ -564,7 +572,8 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async {
     final q = await _db.collection('services').orderBy('order').get();
-    return q.docs.map((d) {
+    // Paused services (e.g. over the summer) stay in Church admin but leave the app.
+    return q.docs.where((d) => d.data()['paused'] != true).map((d) {
       final m = d.data();
       return ChurchService(
         id: _key(d.id),
@@ -1039,16 +1048,24 @@ class FirebaseRepository implements BethelRepository {
   /// Uploads to Firebase Storage over its REST API (as the signed-in admin; storage.rules
   /// allow admins to write `banners/`), and returns the image's download URL.
   @override
-  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async {
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) => uploadFile('banners', bytes, fileName);
+
+  /// Uploads an image to Firebase Storage over its REST API, as the signed-in admin
+  /// (storage.rules allow admins to write `banners/` and `admin/`), and returns its URL.
+  Future<String> uploadFile(String folder, List<int> bytes, String fileName) async {
     final u = _auth.currentUser;
     if (u == null) throw 'Sign in first.';
     final bucket = Firebase.app().options.storageBucket;
     if (bucket == null || bucket.isEmpty) throw 'Firebase Storage is not set up yet.';
     final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-    final name = 'banners/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final base = folder == 'banners' ? 'banners' : 'admin/$folder';
+    final name = '$base/${DateTime.now().millisecondsSinceEpoch}.$ext';
     final res = await http.post(
       Uri.https('firebasestorage.googleapis.com', '/v0/b/$bucket/o', {'name': name}),
-      headers: {'Authorization': 'Firebase ${await u.getIdToken()}', 'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg'},
+      headers: {
+        'Authorization': 'Firebase ${await u.getIdToken()}',
+        'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg',
+      },
       body: bytes,
     );
     if (res.statusCode != 200) throw 'The image could not be uploaded (${res.statusCode}).';
@@ -1057,23 +1074,15 @@ class FirebaseRepository implements BethelRepository {
     return 'https://firebasestorage.googleapis.com/v0/b/$bucket/o/${Uri.encodeComponent(name)}?alt=media&token=$token';
   }
 
-  static Object? _toFirestore(Object? v) => switch (v) {
-        DateTime d => Timestamp.fromDate(d),
-        List l => [for (final x in l) _toFirestore(x)],
-        Map m => {for (final e in m.entries) '${e.key}': _toFirestore(e.value)},
-        _ => v,
-      };
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) =>
+      admin.save('events', docId, data, summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
 
   @override
-  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
-    final body = {for (final e in data.entries) e.key: _toFirestore(e.value), 'updatedAt': FieldValue.serverTimestamp()};
-    if (docId.isEmpty) return (await _db.collection('events').add(body)).id;
-    await _db.doc('events/$docId').set(body, SetOptions(merge: true));
-    return docId;
+  Future<void> deleteEvent(String docId) async {
+    final title = (await admin.get('events', docId))?.str('title') ?? 'an event';
+    await admin.remove('events', docId, summary: 'Deleted the banner $title');
   }
-
-  @override
-  Future<void> deleteEvent(String docId) => _db.doc('events/$docId').delete();
 
   // ------------------------------------------------------------ giving
 

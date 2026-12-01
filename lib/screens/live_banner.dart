@@ -8,12 +8,13 @@ import '../widgets/common.dart';
 import 'events_screen.dart';
 import 'video_screen.dart';
 
-/// The Sunday service: every Sunday at 3:00 PM (Central time).
+/// The Sunday service: every Sunday at 3:00 PM (Central time) unless an admin changed the time.
 DateTime nextSundayService([DateTime? from]) {
   final now = from ?? DateTime.now();
-  var d = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour);
+  final h = AppConfig.sundayServiceHour, m = AppConfig.sundayServiceMinute;
+  var d = DateTime(now.year, now.month, now.day, h, m);
   while (d.weekday != DateTime.sunday || !d.isAfter(now.subtract(const Duration(hours: 2)))) {
-    d = DateTime(d.year, d.month, d.day + 1, AppConfig.sundayServiceHour);
+    d = DateTime(d.year, d.month, d.day + 1, h, m);
   }
   return d;
 }

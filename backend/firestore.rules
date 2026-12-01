@@ -223,5 +223,23 @@ service cloud.firestore {
       allow create, update: if admin();
       allow delete: if admin();
     }
+    // The in-app notifications list (announcements are copied here when sent).
+    match /notifications/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // ---------------------------------------------------------- church admin
+    // History: one line per admin change, written in the same batch as the change.
+    match /adminLog/{id} {
+      allow read: if admin();
+      allow create: if admin() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    // Recently deleted: kept 30 days (purgeDeleted), then gone for good.
+    match /deleted/{id} {
+      allow read, create, delete: if admin();
+      allow update: if false;
+    }
   }
 }
