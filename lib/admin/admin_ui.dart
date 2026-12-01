@@ -79,7 +79,7 @@ class AdminField extends StatelessWidget {
         TextFormField(
           controller: controller,
           maxLines: maxLines,
-          minLines: maxLines > 1 ? 3 : 1,
+          minLines: maxLines > 3 ? 3 : maxLines,
           maxLength: maxLength,
           keyboardType: keyboardType ?? (maxLines > 1 ? TextInputType.multiline : null),
           textCapitalization: capitalization,

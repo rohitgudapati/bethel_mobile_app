@@ -185,7 +185,7 @@ void main() {
     await tester.tap(find.text('Send to everyone'));
     await tester.pumpAndSettle();
     expect(find.text('Send to everyone now?'), findsOneWidget);
-    await tester.tap(find.text('Send'));
+    await tester.tap(find.widgetWithText(TextButton, 'Send'));
     await tester.pumpAndSettle();
     expect(find.text('Church picnic moved to 3 PM'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
