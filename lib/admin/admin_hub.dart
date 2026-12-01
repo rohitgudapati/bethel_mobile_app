@@ -8,6 +8,7 @@ import 'announcements_admin.dart';
 import 'banner_admin.dart';
 import 'church_details_admin.dart';
 import 'history_admin.dart';
+import 'pages_admin.dart';
 import 'prayer_admin.dart';
 import 'services_admin.dart';
 import 'songs_admin.dart';
@@ -79,6 +80,12 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
             title: 'Church details',
             subtitle: 'Address, links, Give funds, service time',
             onTap: () => _go(const ChurchDetailsScreen()),
+          ),
+          AdminRow(
+            icon: Icons.photo_library_outlined,
+            title: 'Ministries, elders and photos',
+            subtitle: 'Pages, books and the photo gallery',
+            onTap: () => _go(const PagesAdminScreen()),
             last: true,
           ),
         ]),

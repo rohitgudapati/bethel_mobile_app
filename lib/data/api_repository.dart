@@ -304,6 +304,16 @@ class ApiRepository implements BethelRepository {
   Future<List<Elder>> elders() async => churchElders;
 
   @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final pics = await pictures();
+    return pics.isEmpty ? const [] : [GalleryAlbum(id: 'legacy', title: 'Photos', date: DateTime.now(), cover: pics.first.image, photoCount: pics.length)];
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async =>
+      [for (final p in await pictures()) GalleryPhoto(id: '${p.id}', url: p.image, caption: p.caption)];
+
+  @override
   Future<List<Book>> books() async {
     final json = await _get('BookApi/GetBooksListForMobiles', {'page': 1, 'pageSize': 20});
     return _list(json)

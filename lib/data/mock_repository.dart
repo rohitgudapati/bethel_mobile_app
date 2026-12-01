@@ -209,6 +209,41 @@ class MockRepository implements BethelRepository {
             'reportedReason': '“The answer looks wrong” · 2 reports',
           }),
         ],
+    'ministries': () => [
+          for (final (i, m) in churchMinistries.indexed)
+            AdminDoc('ministry-${m.id}', {'name': m.name, 'info': m.info, 'image': m.image, 'meets': m.meets, 'order': i}),
+        ],
+    'elders': () => [
+          for (final (i, e) in churchElders.indexed)
+            AdminDoc('elder-${e.id}', {'name': e.name, 'role': e.role, 'bio': e.bio, 'image': e.image, 'phone': e.phone, 'order': i}),
+        ],
+    'books': () => [
+          for (final (i, b) in _demoBooks.indexed)
+            AdminDoc('book-${b.id}', {'title': b.title, 'author': b.author, 'image': b.image, 'description': b.description, 'order': i}),
+        ],
+    'galleryAlbums': () => [
+          AdminDoc('church-family-2026', {'title': 'Church family photo', 'date': DateTime(2026, 9, 13), 'cover': 'assets/picture1.png', 'photoCount': 3}),
+          AdminDoc('kids-camp-2026', {'title': 'Kids camp', 'date': DateTime(2026, 7, 18), 'cover': 'assets/ministriesimage.png', 'photoCount': 2}),
+          AdminDoc('moments-2026', {'title': 'Moments 2026', 'date': DateTime(2026, 1, 1), 'cover': 'assets/pray.png', 'photoCount': 2, 'auto': true}),
+          AdminDoc('worship-night-2025', {'title': 'Night of worship', 'date': DateTime(2025, 5, 10), 'cover': 'assets/live_event.jpeg', 'photoCount': 2}),
+          AdminDoc('christmas-2025', {'title': 'Christmas Service', 'date': DateTime(2025, 12, 24), 'cover': 'assets/church/sanctuary.jpg', 'photoCount': 2}),
+        ],
+    'galleryPhotos': () => [
+          for (final (i, (album, img)) in [
+            ('church-family-2026', 'assets/picture1.png'),
+            ('church-family-2026', 'assets/church/building.jpg'),
+            ('church-family-2026', 'assets/church/worship.jpg'),
+            ('kids-camp-2026', 'assets/ministriesimage.png'),
+            ('kids-camp-2026', 'assets/picture2.png'),
+            ('moments-2026', 'assets/pray.png'),
+            ('moments-2026', 'assets/church.jpg'),
+            ('worship-night-2025', 'assets/live_event.jpeg'),
+            ('worship-night-2025', 'assets/church/worship.jpg'),
+            ('christmas-2025', 'assets/church/sanctuary.jpg'),
+            ('christmas-2025', 'assets/church/building.jpg'),
+          ].indexed)
+            AdminDoc('photo-$i', {'albumId': album, 'url': img, 'order': i}),
+        ],
     'songBooks': _seedSongBooks,
     'songs': _seedSongs,
     'albums': _seedAlbums,
@@ -539,10 +574,47 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<List<Ministry>> ministries() => _delay(churchMinistries);
+  Future<List<Ministry>> ministries() async => _delay([
+        for (final d in await admin.list('ministries', orderBy: 'order'))
+          Ministry(id: d.id.hashCode & 0x7fffffff, name: d.str('name'), info: d.str('info'), image: d.str('image', 'assets/ministriesimage.png'), meets: d.str('meets')),
+      ]);
 
   @override
-  Future<List<Elder>> elders() => _delay(churchElders);
+  Future<List<Elder>> elders() async => _delay([
+        for (final d in await admin.list('elders', orderBy: 'order'))
+          Elder(
+            id: d.id.hashCode & 0x7fffffff,
+            name: d.str('name'),
+            role: d.str('role', 'Elder'),
+            bio: d.str('bio'),
+            image: d.str('image', 'assets/church/logo.png'),
+            phone: d.str('phone'),
+          ),
+      ]);
+
+  @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final docs = await admin.list('galleryAlbums', orderBy: 'date', descending: true);
+    return _delay([
+      for (final d in docs)
+        if (!d.flag('hidden'))
+          GalleryAlbum(
+            id: d.id,
+            title: d.str('title'),
+            date: d.date('date') ?? DateTime.now(),
+            cover: d.str('cover'),
+            eventId: d.str('eventId'),
+            photoCount: d.integer('photoCount'),
+            auto: d.flag('auto'),
+          ),
+    ]);
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async => _delay([
+        for (final d in await admin.list('galleryPhotos', where: {'albumId': albumId}, orderBy: 'order'))
+          GalleryPhoto(id: d.id, url: d.str('url'), thumb: d.str('thumb'), caption: d.str('caption')),
+      ]);
 
   @override
   Future<List<Album>> albums() async => _delay([
@@ -805,7 +877,12 @@ class MockRepository implements BethelRepository {
       ].firstWhere((s) => s.id == song.id, orElse: () => song));
 
   @override
-  Future<List<Book>> books() => _delay(const [
+  Future<List<Book>> books() async => _delay([
+        for (final d in await admin.list('books', orderBy: 'order'))
+          Book(id: d.id.hashCode & 0x7fffffff, title: d.str('title'), author: d.str('author'), image: d.str('image', 'assets/bookimage3.png'), description: d.str('description')),
+      ]);
+
+  static const _demoBooks = [
         Book(
             id: 1,
             title: 'Uncle John',
@@ -818,7 +895,7 @@ class MockRepository implements BethelRepository {
             author: 'F. E. Henderson',
             image: 'assets/bookimage2.png',
             description: 'A biography from the church library.'),
-      ]);
+      ];
 
   @override
   Future<List<GalleryPicture>> pictures() => _delay(const [

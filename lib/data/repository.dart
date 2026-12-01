@@ -81,6 +81,12 @@ abstract class BethelRepository {
   Future<List<Book>> books();
   Future<List<GalleryPicture>> pictures();
 
+  /// Gallery albums, newest first.
+  Future<List<GalleryAlbum>> galleryAlbums();
+
+  /// An album's photos, in order.
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId);
+
   // Songs & song books
   /// Song books and albums. Song books (`isSongBook`) come first.
   Future<List<Album>> albums();

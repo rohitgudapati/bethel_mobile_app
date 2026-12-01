@@ -647,6 +647,41 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final q = await _db.collection('galleryAlbums').orderBy('date', descending: true).limit(300).get();
+    if (q.docs.isEmpty) {
+      // Before albums: the old flat pictures, as one album.
+      final pics = await pictures();
+      if (pics.isEmpty) return const [];
+      return [GalleryAlbum(id: 'legacy', title: 'Photos', date: DateTime.now(), cover: pics.first.image, photoCount: pics.length)];
+    }
+    return [
+      for (final d in q.docs)
+        if (d.data()['hidden'] != true)
+          GalleryAlbum(
+            id: d.id,
+            title: _s(d.data(), 'title'),
+            date: _date(d.data()['date']),
+            cover: _s(d.data(), 'cover'),
+            eventId: _s(d.data(), 'eventId'),
+            photoCount: (d.data()['photoCount'] as num?)?.toInt() ?? 0,
+            auto: d.data()['auto'] == true,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async {
+    if (albumId == 'legacy') {
+      return [for (final p in await pictures()) GalleryPhoto(id: '${p.id}', url: p.image, caption: p.caption)];
+    }
+    final q = await _db.collection('galleryPhotos').where('albumId', isEqualTo: albumId).orderBy('order').get();
+    return [
+      for (final d in q.docs) GalleryPhoto(id: d.id, url: _s(d.data(), 'url'), thumb: _s(d.data(), 'thumb'), caption: _s(d.data(), 'caption')),
+    ];
+  }
+
+  @override
   Future<List<GalleryPicture>> pictures() async {
     final q = await _db.collection('pictures').orderBy('order').get();
     return q.docs

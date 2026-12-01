@@ -8,6 +8,7 @@ import '../data/church_content.dart';
 import '../data/models.dart';
 import '../admin/admin_hub.dart' deferred as admin_hub;
 import '../give/give_card.dart';
+import 'gallery_screen.dart';
 import '../widgets/common.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
 import 'church_screens.dart';
@@ -323,41 +324,6 @@ class MinistriesScreen extends StatelessWidget {
   }
 }
 
-class GalleryScreen extends StatelessWidget {
-  const GalleryScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Gallery')),
-      body: AsyncView<List<GalleryPicture>>(
-        load: state.repo.pictures,
-        builder: (context, pics) => pics.isEmpty
-            ? const BethelEmptyState(icon: Icons.photo_library_outlined, title: 'No photos yet', message: 'Photos from church life appear here')
-            : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12),
-                itemCount: pics.length,
-                itemBuilder: (_, i) => Pressable(
-                  semanticLabel: pics[i].caption,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        backgroundColor: Colors.black,
-                        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(pics[i].caption)),
-                        body: Center(child: InteractiveViewer(child: BethelImage(pics[i].image, fit: BoxFit.contain))),
-                      ),
-                    ),
-                  ),
-                  child: BethelImage(pics[i].image, radius: 12),
-                ),
-              ),
-      ),
-    );
-  }
-}
 
 class BooksScreen extends StatelessWidget {
   const BooksScreen({super.key});

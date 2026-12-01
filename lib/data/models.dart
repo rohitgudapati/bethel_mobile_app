@@ -439,6 +439,43 @@ class Book {
   const Book({required this.id, required this.title, required this.author, required this.image, this.description = ''});
 }
 
+/// A photo album in the gallery. Its year (from [date]) decides which year folder it's in, so
+/// Christmas photos added in January still land in the old year.
+class GalleryAlbum {
+  const GalleryAlbum({
+    required this.id,
+    required this.title,
+    required this.date,
+    this.cover = '',
+    this.eventId = '',
+    this.photoCount = 0,
+    this.auto = false,
+  });
+  final String id;
+  final String title;
+  final DateTime date;
+  final String cover;
+
+  /// The event (banner) these photos are from: its page shows "Photos from these meetings".
+  final String eventId;
+  final int photoCount;
+
+  /// "Moments <year>": made automatically for photos added without an album.
+  final bool auto;
+  int get year => date.year;
+}
+
+class GalleryPhoto {
+  const GalleryPhoto({required this.id, required this.url, this.thumb = '', this.caption = ''});
+  final String id;
+  final String url;
+
+  /// A small copy for grids (falls back to [url]).
+  final String thumb;
+  final String caption;
+  String get small => thumb.isEmpty ? url : thumb;
+}
+
 class GalleryPicture {
   final int id;
   final String image;

@@ -27,6 +27,8 @@ service cloud.firestore {
     match /albums/{id}           { allow read: if true; allow write: if admin(); }
     match /books/{id}            { allow read: if true; allow write: if admin(); }
     match /pictures/{id}         { allow read: if true; allow write: if admin(); }
+    match /galleryAlbums/{id}    { allow read: if true; allow write: if admin(); }
+    match /galleryPhotos/{id}    { allow read: if true; allow write: if admin(); }
     match /readingPlan/{id}      { allow read: if true; allow write: if admin(); }
 
     // YouTube videos are written by the sync function. Admins may hide a video,

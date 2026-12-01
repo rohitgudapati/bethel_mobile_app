@@ -52,6 +52,9 @@ abstract class AdminStore {
   /// line, e.g. "Changed Sister’s Meeting".
   Future<String> save(String collection, String id, Map<String, Object?> data, {required String summary});
 
+  /// Adds many documents at once (a batch of photos) with one history line.
+  Future<void> addAll(String collection, List<Map<String, Object?>> docs, {required String summary});
+
   /// Moves a document to Recently deleted.
   Future<void> remove(String collection, String id, {required String summary});
 
@@ -136,6 +139,15 @@ class MemoryAdminStore implements AdminStore {
     col[key] = {...?col[key], ...data, 'updatedAt': DateTime.now()};
     _logIt(id.isEmpty ? 'add' : 'save', collection, key, summary);
     return key;
+  }
+
+  @override
+  Future<void> addAll(String collection, List<Map<String, Object?>> docs, {required String summary}) async {
+    final col = await _col(collection);
+    for (final d in docs) {
+      col['${collection}_${_next++}'] = {...d, 'updatedAt': DateTime.now()};
+    }
+    _logIt('add', collection, '', summary);
   }
 
   /// Writes without a history line: what members do in the demo (prayer requests…).

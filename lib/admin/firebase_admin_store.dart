@@ -74,6 +74,18 @@ class FirebaseAdminStore implements AdminStore {
   }
 
   @override
+  Future<void> addAll(String collection, List<Map<String, Object?>> docs, {required String summary}) async {
+    for (var i = 0; i < docs.length; i += 400) {
+      final batch = _db.batch();
+      for (final d in docs.skip(i).take(400)) {
+        batch.set(_db.collection(collection).doc(), {...(_out(d) as Map<String, Object?>), 'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': _me});
+      }
+      if (i == 0) batch.set(_db.collection('adminLog').doc(), _logEntry('add', collection, '', summary));
+      await batch.commit();
+    }
+  }
+
+  @override
   Future<void> remove(String collection, String id, {required String summary}) async {
     final ref = _db.doc('$collection/$id');
     final snap = await ref.get();
