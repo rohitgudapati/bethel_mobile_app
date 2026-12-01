@@ -185,6 +185,8 @@ void main() {
     expect(find.text('Enter the code'), findsOneWidget, reason: 'its own step');
     expect(find.text('+1 (630) 555‑0123'), findsOneWidget);
     expect(find.text('Resend in 0:42'), findsOneWidget);
+    expect(tester.getSize(find.byType(EditableText)).height, greaterThanOrEqualTo(44),
+        reason: 'the real text box covers the tiles, so a tap in a phone browser opens the keypad');
 
     // A paste with letters and extra digits is trimmed to six digits, which submits by itself.
     await tester.enterText(find.byType(TextField), '12a3456789');

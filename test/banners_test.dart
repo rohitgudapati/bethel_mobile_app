@@ -6,6 +6,7 @@ import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/events/event_banner.dart';
 import 'package:bethelprayerhouse/events/event_screen.dart';
+import 'package:bethelprayerhouse/screens/home_screen.dart';
 import 'package:bethelprayerhouse/screens/more_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -142,5 +143,25 @@ void main() {
     await tester.runAsync(() async => events = await repo.events());
     expect(bannerEvent(events, DateTime(2026, 12, 6, 10))?.title, 'Special Meetings 2026');
     await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('Home drops a banner as soon as an admin takes it off, with no pull to refresh', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 6, 10));
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
+    await tester.pumpWidget(app(state, const Scaffold(body: HomeScreen())));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(EventBannerCard), findsOneWidget);
+    await tester.runAsync(() => repo.saveEvent('special-meetings-2026', {'bannerHidden': true}));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(EventBannerCard), findsNothing);
+    await tester.runAsync(() => repo.deleteEvent('special-meetings-2026'));
+    await tester.runAsync(() => repo.saveEvent('special-meetings-2026', {'bannerHidden': false}));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(EventBannerCard), findsNothing, reason: 'deleted stays deleted');
   });
 }

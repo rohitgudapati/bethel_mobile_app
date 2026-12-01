@@ -70,6 +70,7 @@ class FirebaseAdminStore implements AdminStore {
           SetOptions(merge: true))
       ..set(_db.collection('adminLog').doc(), _logEntry(id.isEmpty ? 'add' : 'save', collection, ref.id, summary));
     await batch.commit();
+    adminChanged();
     return ref.id;
   }
 
@@ -83,6 +84,7 @@ class FirebaseAdminStore implements AdminStore {
       if (i == 0) batch.set(_db.collection('adminLog').doc(), _logEntry('add', collection, '', summary));
       await batch.commit();
     }
+    adminChanged();
   }
 
   @override
@@ -102,6 +104,7 @@ class FirebaseAdminStore implements AdminStore {
       ..delete(ref)
       ..set(_db.collection('adminLog').doc(), _logEntry('delete', collection, id, summary));
     await batch.commit();
+    adminChanged();
   }
 
   @override
@@ -119,6 +122,7 @@ class FirebaseAdminStore implements AdminStore {
       ..delete(_db.doc('deleted/${d.id}'))
       ..set(_db.collection('adminLog').doc(), _logEntry('restore', collection, id, 'Put back: ${d.str('summary')}'));
     await batch.commit();
+    adminChanged();
   }
 
   @override

@@ -1164,6 +1164,7 @@ class MockRepository implements BethelRepository {
     // "Take off Home" / "Show on Home again" only changes that one flag.
     if (data.keys.every((k) => k == 'bannerHidden')) {
       data['bannerHidden'] == true ? _hiddenBanners.add(docId) : _hiddenBanners.remove(docId);
+      adminChanged();
       return docId;
     }
     final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
@@ -1191,6 +1192,7 @@ class MockRepository implements BethelRepository {
           if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),
       ],
     ));
+    adminChanged();
     return id;
   }
 
@@ -1198,6 +1200,7 @@ class MockRepository implements BethelRepository {
   Future<void> deleteEvent(String docId) async {
     _addedEvents.removeWhere((e) => e.docId == docId);
     _deletedEvents.add(docId);
+    adminChanged();
   }
 
   // ------------------------------------------------------------ giving (demo)
