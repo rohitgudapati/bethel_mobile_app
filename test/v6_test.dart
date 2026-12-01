@@ -15,6 +15,7 @@ import 'package:bethelprayerhouse/screens/songs_screen.dart';
 import 'package:bethelprayerhouse/songs/catalog.dart';
 import 'package:bethelprayerhouse/songs/topics.dart';
 import 'package:bethelprayerhouse/widgets/bethel_ui.dart';
+import 'package:bethelprayerhouse/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -329,9 +330,10 @@ void main() {
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
     // The You page behind it has the same button; this is Edit profile's (the top route).
-    final button = find.text('Delete my account').last;
+    final edit = find.byType(EditProfileScreen);
+    final button = find.descendant(of: edit, matching: find.text('Delete my account'));
     await tester.scrollUntilVisible(button, 200,
-        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
+        scrollable: find.descendant(of: edit, matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
