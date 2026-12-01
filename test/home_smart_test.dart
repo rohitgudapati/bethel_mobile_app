@@ -1,6 +1,7 @@
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
+import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => setTestNow(null));
 
-  Future<List<String>> homeOrder(WidgetTester tester, DateTime now) async {
+  Future<List<String>> homeOrder(WidgetTester tester, DateTime now, {bool member = false}) async {
     setTestNow(now);
     tester.view.physicalSize = const Size(1170, 2532 * 6); // tall, so every section is built
     tester.view.devicePixelRatio = 3;
@@ -19,7 +20,9 @@ void main() {
     final errors = <String>[];
     final previous = FlutterError.onError;
     FlutterError.onError = (d) => errors.add(d.toString());
-    final state = AppState(repository: MockRepository())..continueAsGuest();
+    // Guests don't see the leaderboard or last week's winners; members do.
+    final state = AppState(repository: MockRepository());
+    member ? state.signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com')) : state.continueAsGuest();
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
     // Home's data arrives after a short (fake) delay.
@@ -85,12 +88,12 @@ void main() {
   });
 
   testWidgets('Monday morning: Sunday’s replay is still up, then last week’s winners', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 14, 8));
+    final o = await homeOrder(tester, DateTime(2026, 12, 14, 8), member: true);
     expect(o.take(4), ['nextUp', 'verse', 'replay', 'lastWeekWinners']);
   });
 
   testWidgets('Monday evening: last week’s winners right under the verse; no weekly board below', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 14, 18));
+    final o = await homeOrder(tester, DateTime(2026, 12, 14, 18), member: true);
     expect(o.take(3), ['nextUp', 'verse', 'lastWeekWinners']);
     expect(o, isNot(contains('leaderboard')));
   });
@@ -103,7 +106,7 @@ void main() {
   });
 
   testWidgets('ordinary weekday: verse, trivia, then browsing', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 9, 8));
+    final o = await homeOrder(tester, DateTime(2026, 12, 9, 8), member: true);
     expect(o.take(2), ['onlineToday', 'verse'], reason: 'Wednesday: tonight’s Bible study is the top card');
     expect(o.indexOf('trivia'), lessThan(o.indexOf('thisWeek')));
     expect(o.indexOf('comingUp'), lessThan(o.indexOf('playlists')), reason: 'Christmas (sample) is after this week');
