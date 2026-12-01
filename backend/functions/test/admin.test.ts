@@ -41,4 +41,12 @@ test('song catalog entries are short, and only admin changes rebuild', () => {
   assert.equal(shouldRebuild(undefined, { title: 'x' }), false, 'a bulk import');
   assert.equal(shouldRebuild(undefined, { title: 'x', updatedBy: 'Vijay' }), true);
   assert.equal(shouldRebuild({ title: 'x' }, undefined), true, 'a delete');
+import { fundsFrom, validateGift } from '../src/giving';
+
+test('Give accepts the funds admins set', () => {
+  const funds = fundsFrom({ giveFunds: ['Tithe', 'Youth camp', ''] });
+  assert.deepEqual(funds, ['Tithe', 'Youth camp']);
+  assert.equal(validateGift({ amountCents: 2000, fund: 'Youth camp' }, funds).fund, 'Youth camp');
+  assert.throws(() => validateGift({ amountCents: 2000, fund: 'Missions' }, funds), /fund/);
+  assert.deepEqual(fundsFrom(undefined), ['Tithe', 'Offering', 'Missions', 'Building fund']);
 });
