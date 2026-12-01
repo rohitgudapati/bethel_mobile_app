@@ -1,0 +1,128 @@
+00:00 +0: loading /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart
+00:00 +0: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/schedule_test.dart: weekly services with a time
+00:00 +1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+00:00 +2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+00:00 +3: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+00:00 +4: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+00:00 +5: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+00:00 +6: loading /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_order_test.dart
+00:00 +6: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: My trivia: streaks, the last seven days and parts of the Bible
+00:00 +7: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +8: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +9: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +10: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +11: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +12: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +13: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +14: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +15: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +16: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +17: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +18: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +19: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +20: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +21: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +22: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +23: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +24: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +25: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +26: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:00 +27: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +28: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +29: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +30: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +31: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +32: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +33: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +34: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +35: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +36: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +37: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +38: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +39: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +40: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+00:02 +41: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/plan_test.dart: set up a 3-month plan starting today, then finish the day
+00:03 +42: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+00:03 +43: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+00:05 +44: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: trivia: a reported question can be retired
+00:06 +45: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: trivia: a new question needs a real verse
+00:07 +46: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: My trivia shows the member’s own numbers
+00:09 +47: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +48: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +49: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +50: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +51: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +52: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +53: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +54: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:10 +55: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+00:11 +56: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+00:11 +57: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+00:12 +58: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+00:12 +59: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book: search by number, open lyrics, save
+00:12 +60: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book: search by number, open lyrics, save
+00:12 +61: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:12 +61 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:13 +62 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:13 +63 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:13 +64 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:13 +65 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+00:13 +66 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:13 +67 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:13 +68 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+00:13 +69 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Profile icon opens You: profile card, then Edit profile saves the name and leaderboard choice
+00:13 +69 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Profile icon opens You: profile card, then Edit profile saves the name and leaderboard choice
+00:13 +70 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Edit profile: Delete my account asks first, then signs out
+00:14 +71 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Give: More card, amount, demo payment, thank you, then My giving
+00:15 +72 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Give: More card, amount, demo payment, thank you, then My giving
+00:15 +73 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:15 +74 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:15 +75 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:15 +76 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+00:16 +77 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: event page: speaker, schedule and Songs for these meetings
+00:16 +78 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: event page: speaker, schedule and Songs for these meetings
+00:16 +79 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: event page: speaker, schedule and Songs for these meetings
+00:17 +80 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: Add a banner: the form, and it asks for an image first
+00:17 +81 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: notification settings: from Bethel and reminders on this phone
+00:17 +82 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +83 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +84 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +85 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +86 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +87 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:18 +88 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: the hub lists every admin area
+00:18 +89 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 2:40 PM: starting soon above the verse
+00:18 +90 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +91 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +92 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +93 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +94 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +95 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+00:19 +96 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 7 PM: replay right under the verse
+00:20 +97 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: an online service needs its Zoom link
+00:20 +98 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: an online service needs its Zoom link
+00:20 +99 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Monday morning: Sunday’s replay is still up, then last week’s winners
+00:20 +100 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: removing a Give fund reaches the Give screen
+00:20 +101 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: removing a Give fund reaches the Give screen
+00:20 +102 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: removing a Give fund reaches the Give screen
+00:20 +103 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: ordinary weekday: verse, trivia, then browsing
+00:20 +104 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: a link must start with https://
+00:20 +105 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Wednesday 7:15 PM: “Join on Zoom” for Bible study comes first
+00:20 +106 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: announcements: preview, confirm, then it is listed
+00:20 +107 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: announcements: preview, confirm, then it is listed
+00:21 +108 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: announcements: preview, confirm, then it is listed
+00:21 +109 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: admins: add someone, then remove them
+00:21 +110 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: song books and albums are listed
+00:22 +111 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: song books and albums are listed
+00:22 +112 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: song books and albums are listed
+00:23 +113 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: write a note with a speaker and passage, then filter by speaker
+00:23 +114 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:23 +115 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:23 +116 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:24 +117 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:24 +118 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:24 +119 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:24 +120 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:24 +121 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:28 +122 ~2: All tests passed!
+exit code: 0
