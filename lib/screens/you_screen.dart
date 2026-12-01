@@ -70,7 +70,9 @@ class _YouScreenState extends State<YouScreen> {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
               if (!mounted) return;
               final b = _loadBoard();
-              setState(() => _board = b);
+              setState(() {
+                _board = b;
+              });
             },
           ),
         ),

@@ -121,10 +121,9 @@ class _GiveScreenState extends State<GiveScreen> {
                 padding: const EdgeInsets.only(top: 12),
                 child: Text('\$', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 30, color: t.colorScheme.onSurface)),
               ),
-              IntrinsicWidth(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 60, maxWidth: 240),
-                  child: TextField(
+              SizedBox(
+                width: 200,
+                child: TextField(
                     key: const Key('give-amount'),
                     controller: _amount,
                     focusNode: _focus,
@@ -144,7 +143,6 @@ class _GiveScreenState extends State<GiveScreen> {
                     ),
                   ),
                 ),
-              ),
             ]),
             const SizedBox(height: 14),
             Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
