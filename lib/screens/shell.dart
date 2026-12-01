@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/motion.dart';
 import '../app/app_state.dart';
 import '../app/launch.dart';
 import '../app/theme.dart';
@@ -81,9 +82,9 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(index: _index, children: [
+      body: TabFade(index: _index, child: IndexedStack(index: _index, children: [
         for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _tabs[i] : const SizedBox.shrink(),
-      ]),
+      ])),
       // Flat tab bar with a hairline on top; Forest (Sage in dark mode) marks the selected tab.
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(border: Border(top: BorderSide(color: BethelTokens.of(context).hairline))),

@@ -33,4 +33,8 @@ class LaunchOptions {
 
   /// `now=2026-12-06T15:10` moves the demo's clock (see clock.dart).
   static String? get now => _params['now'];
+
+  /// `slow=5` plays every animation five times slower (for recording the demo on a slow
+  /// computer, then speeding the video back up).
+  static double get slow => double.tryParse(_params['slow'] ?? '') ?? 1;
 }

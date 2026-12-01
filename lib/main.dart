@@ -3,9 +3,11 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart' show timeDilation;
 
 import 'app/app_state.dart';
 import 'app/config.dart';
+import 'app/launch.dart';
 import 'app/theme.dart';
 import 'firebase_options.dart';
 import 'notifications/device_notifications.dart';
@@ -25,6 +27,7 @@ Future<void> main() async {
   final phone = !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
   final state = AppState(notifications: AppConfig.isFirebase && phone ? DeviceNotificationService() : null);
   await state.restore();
+  if (LaunchOptions.slow > 1) timeDilation = LaunchOptions.slow;
   runApp(BethelApp(state: state));
   state.startNotifications();
   state.refreshAdmin();

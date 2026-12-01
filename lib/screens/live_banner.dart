@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import 'events_screen.dart';
 import 'video_screen.dart';
@@ -118,10 +119,7 @@ class _Hero extends StatelessWidget {
                 left: 20,
                 top: 20,
                 child: Row(children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle),
-                    child: SizedBox(width: 8, height: 8),
-                  ),
+                  PulseDot(),
                   SizedBox(width: 8),
                   Text('Live now',
                       style: TextStyle(color: BethelColors.ivory, fontSize: BethelType.caption, fontWeight: FontWeight.w500)),

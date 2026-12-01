@@ -83,7 +83,9 @@ class _EventScreenState extends State<EventScreen> {
           expandedHeight: MediaQuery.sizeOf(context).width * 9 / 16,
           backgroundColor: BethelColors.forestDeep,
           foregroundColor: Colors.white,
-          flexibleSpace: FlexibleSpaceBar(background: BethelImage(e.banner.isNotEmpty ? e.banner : e.image)),
+          flexibleSpace: FlexibleSpaceBar(
+            background: Hero(tag: 'event-banner-${e.id}', child: BethelImage(e.banner.isNotEmpty ? e.banner : e.image)),
+          ),
         ),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
