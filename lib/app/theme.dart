@@ -242,6 +242,16 @@ class BethelTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: b,
+      // Swipe from the left edge to go back, on every phone (iPhone's own gesture, now on
+      // Android too), with the iPhone slide between screens.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+      }),
       colorScheme: scheme,
       fontFamily: BethelFonts.sans,
       // Telugu in any text falls back to the Telugu serif.

@@ -5,6 +5,7 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 
@@ -325,8 +326,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
     );
   }
 
-  Widget _rightIcon(ThemeData t) => Icon(Icons.check_circle_rounded, color: t.colorScheme.primary, semanticLabel: 'Right answer');
-  Widget _wrongIcon() => Icon(Icons.cancel_outlined, color: BethelTokens.of(context).brassText, semanticLabel: 'Your answer');
+  Widget _rightIcon(ThemeData t) => PopIn(child: Icon(Icons.check_circle_rounded, color: t.colorScheme.primary, semanticLabel: 'Right answer'));
+  Widget _wrongIcon() => PopIn(child: Icon(Icons.cancel_outlined, color: BethelTokens.of(context).brassText, semanticLabel: 'Your answer'));
   Widget get _spinner => const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
 
   List<Widget> _oneAnswer(ThemeData t, QuizItem item, QuizAnswer? a) => [
@@ -335,12 +336,15 @@ class _TriviaScreenState extends State<TriviaScreen> {
             final mine = a?.choice == i || _checking == i;
             final right = a?.answer == i;
             final wrong = a != null && mine && !right;
-            return _choiceTile(
-              t,
-              text: item.choices[i],
-              onTap: a != null || _checking != null ? null : () => _answer(i),
-              look: _look(t, mine: mine, right: right, wrong: wrong),
-              trailing: _checking == i ? _spinner : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null)),
+            return Shake(
+              active: wrong,
+              child: _choiceTile(
+                t,
+                text: item.choices[i],
+                onTap: a != null || _checking != null ? null : () => _answer(i),
+                look: _look(t, mine: mine, right: right, wrong: wrong),
+                trailing: _checking == i ? _spinner : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null)),
+              ),
             );
           }(),
       ];

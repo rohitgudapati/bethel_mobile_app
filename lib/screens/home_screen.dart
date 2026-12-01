@@ -6,6 +6,7 @@ import '../app/theme.dart';
 import '../data/models.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
@@ -319,13 +320,22 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
         };
 
+    // Cards you tap as a whole sink a little under the finger.
+    const pressable = {
+      HomeSection.eventBanner, HomeSection.live, HomeSection.startingSoon, HomeSection.nextUp, HomeSection.onlineToday,
+      HomeSection.eventToday, HomeSection.replay, HomeSection.comingUp, HomeSection.needPrayer, HomeSection.planStart,
+    };
     final out = <Widget>[];
+    var n = 0;
     for (final s in order) {
       final w = section(s);
       if (w == null) continue;
       out
         ..add(SizedBox(height: out.isEmpty ? 24 : 32))
-        ..add(KeyedSubtree(key: ValueKey('home-${s.name}'), child: w));
+        ..add(KeyedSubtree(
+          key: ValueKey('home-${s.name}'),
+          child: EnterFade(index: n++, child: pressable.contains(s) ? PressScale(child: w) : w),
+        ));
     }
     return out;
   }
@@ -559,7 +569,9 @@ class _VerseCardState extends State<VerseCard> {
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: ExcludeSemantics(
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 18, color: BethelColors.verseInk),
+                            PopSwitch(
+                                child: Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                    key: ValueKey(liked), size: 18, color: BethelColors.verseInk)),
                             if (likes > 0) ...[
                               const SizedBox(width: 6),
                               Text('$likes',
