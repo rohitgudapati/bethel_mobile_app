@@ -49,3 +49,6 @@ assets/songs/*.json
 # Download them as described in assets/fonts/Switzer/README.md.
 assets/fonts/Switzer/*.ttf
 assets/fonts/Switzer/LICENSE.txt
+
+# Web build copied for the preview link (tools/update-preview.sh)
+backend/hosting-public/
