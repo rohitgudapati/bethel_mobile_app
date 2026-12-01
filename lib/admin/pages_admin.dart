@@ -226,7 +226,9 @@ class _DocEditScreenState extends State<_DocEditScreen> {
               child: SizedBox(width: 80, height: 80, child: BethelImage(_image.isEmpty ? k.placeholder : _image)),
             ),
             const SizedBox(width: 14),
-            TextButton.icon(onPressed: _busy ? null : _pick, icon: const Icon(Icons.photo_outlined), label: Text(_image.isEmpty ? 'Choose a photo' : 'Change photo')),
+            Flexible(
+              child: TextButton.icon(onPressed: _busy ? null : _pick, icon: const Icon(Icons.photo_outlined), label: Text(_image.isEmpty ? 'Choose a photo' : 'Change photo')),
+            ),
           ]),
           for (final (key, label, lines) in k.fields)
             AdminField(

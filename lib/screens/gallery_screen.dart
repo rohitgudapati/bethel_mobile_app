@@ -87,7 +87,7 @@ class _AlbumGrid extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 16,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.78,
+        childAspectRatio: 0.68,
         children: [for (final a in albums) AlbumCard(album: a)],
       );
 }
@@ -222,7 +222,7 @@ class YearScreen extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.78,
+            childAspectRatio: 0.68,
             children: [for (final a in albums) AlbumCard(album: a)],
           ),
         ),
