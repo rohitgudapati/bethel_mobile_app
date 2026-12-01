@@ -478,6 +478,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// After "Delete my account": also forget what this person kept on the phone.
+  void forgetPersonalData() {
+    notes.clear();
+    _saveNotes();
+    savedSongs.clear();
+    recentSongs.clear();
+    prayedFor.clear();
+    reportedPrayers.clear();
+    _store.write('reportedPrayers', const []);
+    notifyListeners();
+  }
+
   void signOut() {
     user = null;
     guest = false;

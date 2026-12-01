@@ -15,6 +15,7 @@ import 'package:bethelprayerhouse/screens/songs_screen.dart';
 import 'package:bethelprayerhouse/songs/catalog.dart';
 import 'package:bethelprayerhouse/songs/topics.dart';
 import 'package:bethelprayerhouse/widgets/bethel_ui.dart';
+import 'package:bethelprayerhouse/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -328,15 +329,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Delete my account'), 200,
-        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.tap(find.text('Delete my account'));
+    // The You page behind it has the same button; this is Edit profile's (the top route).
+    final edit = find.byType(EditProfileScreen);
+    final button = find.descendant(of: edit, matching: find.text('Delete my account'));
+    await tester.scrollUntilVisible(button, 200,
+        scrollable: find.descendant(of: edit, matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);
+    await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
-    await tester.tap(find.text('Delete account'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await tester.pump(const Duration(seconds: 1)); // the demo takes a moment to delete
     await tester.pumpAndSettle();
     expect(state.user, isNull);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('Give: More card, amount, demo payment, thank you, then My giving', (tester) async {
