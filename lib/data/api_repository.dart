@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../admin/admin_store.dart';
 import '../app/config.dart';
 import 'church_content.dart';
 import 'mock_repository.dart';
@@ -303,6 +304,16 @@ class ApiRepository implements BethelRepository {
   Future<List<Elder>> elders() async => churchElders;
 
   @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final pics = await pictures();
+    return pics.isEmpty ? const [] : [GalleryAlbum(id: 'legacy', title: 'Photos', date: DateTime.now(), cover: pics.first.image, photoCount: pics.length)];
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async =>
+      [for (final p in await pictures()) GalleryPhoto(id: '${p.id}', url: p.image, caption: p.caption)];
+
+  @override
   Future<List<Book>> books() async {
     final json = await _get('BookApi/GetBooksListForMobiles', {'page': 1, 'pageSize': 20});
     return _list(json)
@@ -453,6 +464,12 @@ class ApiRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {}
 
   @override
+  Future<void> reportPrayer(int prayerId) async {}
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async => const MyTriviaStats();
+
+  @override
   Future<List<BiblePassage>> readingPlan() => _fallback.readingPlan();
 
   // The .NET API has no notifications endpoint yet.
@@ -464,6 +481,12 @@ class ApiRepository implements BethelRepository {
 
   @override
   Future<bool> isAdmin() async => false;
+
+  @override
+  late final AdminStore admin = UnsupportedAdminStore();
+
+  @override
+  Future<Map<String, dynamic>> churchSettings() async => const {};
 
   @override
   Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => throw 'Not available on this server.';

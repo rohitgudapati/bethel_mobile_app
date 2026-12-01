@@ -1,3 +1,4 @@
+import '../app/church_settings.dart';
 import 'models.dart';
 
 /// Content from bethelprayerhouse.org, used by the demo build.
@@ -106,6 +107,5 @@ const churchElders = <Elder>[
   ),
 ];
 
-const eldersIntro = 'Bethel Prayer House is lovingly guided by elders who serve with wisdom and humility. These '
-    'dedicated leaders are called to shepherd the congregation, embodying servant leadership as they teach God\'s Word '
-    'and provide spiritual care for our church family.';
+/// The elders page intro: admins change it in Church admin › Church details.
+String get eldersIntro => ChurchSettings.current.eldersIntro;

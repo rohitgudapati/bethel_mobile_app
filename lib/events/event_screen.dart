@@ -9,6 +9,7 @@ import '../app/theme.dart';
 import '../data/models.dart';
 import '../home/schedule.dart';
 import '../screens/songs_screen.dart';
+import '../screens/gallery_screen.dart';
 import '../widgets/common.dart';
 import 'event_banner.dart';
 
@@ -29,6 +30,11 @@ class EventScreen extends StatefulWidget {
 
 class _EventScreenState extends State<EventScreen> {
   late final Future<Album?> _album = _findAlbum();
+
+  /// A gallery album linked to this event ("Photos from these meetings").
+  late final Future<GalleryAlbum?> _photos = widget.event.docId.isEmpty
+      ? Future.value(null)
+      : AppScope.read(context).repo.galleryAlbums().then((l) => l.where((a) => a.eventId == widget.event.docId).firstOrNull, onError: (_) => null);
 
   Future<Album?> _findAlbum() async {
     final id = widget.event.albumId;
@@ -144,6 +150,38 @@ class _EventScreenState extends State<EventScreen> {
                   child: _SongsCard(
                     album: album,
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AlbumScreen(album: album))),
+                  ),
+                );
+              },
+            ),
+            FutureBuilder<GalleryAlbum?>(
+              future: _photos,
+              builder: (context, snap) {
+                final g = snap.data;
+                if (g == null) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Material(
+                    color: tk.card,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: tk.hairline)),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GalleryAlbumScreen(album: g))),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Row(children: [
+                          BethelImage(g.cover, width: 56, height: 56, radius: 12),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text('Photos from these meetings', style: t.textTheme.titleSmall),
+                              Text('${g.photoCount} photos', style: t.textTheme.bodySmall),
+                            ]),
+                          ),
+                          const Icon(Icons.chevron_right_rounded),
+                        ]),
+                      ),
+                    ),
                   ),
                 );
               },

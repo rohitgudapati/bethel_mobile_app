@@ -13,7 +13,7 @@ String calendarUrl({
   required DateTime start,
   Duration length = const Duration(hours: 2),
   String details = '',
-  String location = AppConfig.churchAddress,
+  String? location,
   bool allDay = false,
 }) {
   String two(int n) => n.toString().padLeft(2, '0');
@@ -29,7 +29,7 @@ String calendarUrl({
     'dates': dates,
     'ctz': 'America/Chicago',
     if (details.isNotEmpty) 'details': details,
-    if (location.isNotEmpty) 'location': location,
+    if ((location ?? AppConfig.churchAddress).isNotEmpty) 'location': location ?? AppConfig.churchAddress,
   }).toString();
 }
 
@@ -40,7 +40,7 @@ Future<void> addToCalendar(
   bool hasTime = true,
   Duration length = const Duration(hours: 2),
   String details = '',
-  String location = AppConfig.churchAddress,
+  String? location,
 }) =>
     openLink(
       context,

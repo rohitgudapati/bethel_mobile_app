@@ -1,3 +1,4 @@
+import '../admin/admin_store.dart';
 import 'models.dart';
 
 /// Everything the UI needs from the backend.
@@ -34,6 +35,12 @@ abstract class BethelRepository {
   Future<void> deleteAccount();
 
   Future<ChurchInfo> churchInfo();
+
+  /// Church details admins edit (Firestore `church/info`): see ChurchSettings.fromMap.
+  Future<Map<String, dynamic>> churchSettings();
+
+  /// Church admin: reads and writes with history and undo. Only admins can write.
+  AdminStore get admin;
 
   // Verse of the day
   Future<DailyVerse> todayVerse();
@@ -73,6 +80,12 @@ abstract class BethelRepository {
   Future<List<Elder>> elders();
   Future<List<Book>> books();
   Future<List<GalleryPicture>> pictures();
+
+  /// Gallery albums, newest first.
+  Future<List<GalleryAlbum>> galleryAlbums();
+
+  /// An album's photos, in order.
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId);
 
   // Songs & song books
   /// Song books and albums. Song books (`isSongBook`) come first.
@@ -114,6 +127,12 @@ abstract class BethelRepository {
     required bool shareOnWall,
   });
   Future<void> prayFor(int prayerId);
+
+  /// "Report": at two reports from different members the request hides until an admin looks.
+  Future<void> reportPrayer(int prayerId);
+
+  /// This member's trivia numbers for My trivia.
+  Future<MyTriviaStats> myTriviaStats();
 
   Future<List<BiblePassage>> readingPlan();
 

@@ -27,6 +27,8 @@ service cloud.firestore {
     match /albums/{id}           { allow read: if true; allow write: if admin(); }
     match /books/{id}            { allow read: if true; allow write: if admin(); }
     match /pictures/{id}         { allow read: if true; allow write: if admin(); }
+    match /galleryAlbums/{id}    { allow read: if true; allow write: if admin(); }
+    match /galleryPhotos/{id}    { allow read: if true; allow write: if admin(); }
     match /readingPlan/{id}      { allow read: if true; allow write: if admin(); }
 
     // YouTube videos are written by the sync function. Admins may hide a video,
@@ -73,7 +75,10 @@ service cloud.firestore {
       allow read: if resource.data.public == true || admin()
         || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'public', 'createdAt', 'prayedCount'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'public', 'createdAt', 'prayedCount', 'held', 'heldReason', 'needsReview'])
+        // A request held for a quick look can't also be on the wall.
+        && (!('held' in request.resource.data) || (request.resource.data.held == true && request.resource.data.public == false
+              && str(request.resource.data.heldReason, 60) && request.resource.data.needsReview == true))
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.name, 60)
         && str(request.resource.data.request, 2000) && request.resource.data.request.size() >= 5
@@ -88,6 +93,12 @@ service cloud.firestore {
       match /prayedBy/{uid} {
         allow read: if signedIn() && uid == request.auth.uid;
         allow create: if signedIn() && uid == request.auth.uid;
+      }
+      // "Report": one per person; at two the request hides until an admin looks (onPrayerReported).
+      match /reports/{uid} {
+        allow read: if admin();
+        allow create: if signedIn() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
       }
     }
 
@@ -122,7 +133,13 @@ service cloud.firestore {
     // The question bank and the day's answers: only the server (admins may read the bank).
     match /questionBank/{id} {
       allow read: if admin();
-      allow write: if false;
+      // Church admin › Trivia: add, fix, retire. Only the server marks a question used.
+      allow create, update: if admin()
+        && request.resource.data.q is string && request.resource.data.q.size() > 0
+        && request.resource.data.choices is list && request.resource.data.choices.size() >= 2
+        && request.resource.data.answer is int
+        && request.resource.data.status in ['ready', 'reported', 'retired'];
+      allow delete: if admin();
     }
     match /quizKeys/{date} {
       allow read, write: if false;
@@ -153,7 +170,7 @@ service cloud.firestore {
     // "Report this question": one report per member per question, only after answering it.
     // onQuizReport counts them; at 3 the question is taken out of use and the admins are told.
     match /quizReports/{id} {
-      allow read: if false;
+      allow read: if admin();
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'reason'])
         && request.resource.data.uid == request.auth.uid
@@ -222,6 +239,29 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if admin();
       allow delete: if admin();
+    }
+    // The in-app notifications list (announcements are copied here when sent).
+    match /notifications/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // ---------------------------------------------------------- church admin
+    // History: one line per admin change, written in the same batch as the change.
+    match /adminLog/{id} {
+      allow read: if admin();
+      allow create: if admin() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    // Insights worked out on the server (triviaInsights).
+    match /adminStats/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    // Recently deleted: kept 30 days (purgeDeleted), then gone for good.
+    match /deleted/{id} {
+      allow read, create, delete: if admin();
+      allow update: if false;
     }
   }
 }

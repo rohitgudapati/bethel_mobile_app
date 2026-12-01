@@ -185,3 +185,31 @@ YouTube is live), and drops it after the last day by itself.
 - iPhone: upload an APNs key (Apple Developer › Keys) in Firebase › Project settings › Cloud
   Messaging, and in Xcode turn on Push Notifications and Background Modes › Remote notifications.
 - Deploy: `firebase deploy --only functions,firestore:rules,storage`.
+
+## Church admin (run the church from the app)
+
+Admins open **More › Admin › Church admin**. Everything there writes to Firestore with a
+history line (`adminLog`), and deletes go to Recently deleted (`deleted`, kept 30 days):
+
+| Area | Firestore |
+|---|---|
+| Banners and events | `events` |
+| Song books, songs, albums | `songBooks`, `songs` (`<bookId>-<number>`), `albums` |
+| Services | `services` (the app writes `schedule` from day/time pickers) |
+| Verse of the day | `verses/day-YYYY-MM-DD` {date, reference} |
+| Trivia | `questionBank` (fix, retire, add); insights from `triviaInsights` |
+| Prayer wall | `prayerRequests` (`held`, `hidden`, `needsReview`); `church/info.prayerApproval` |
+| Announcements | `announcements` (now, or `sendAt` + `status: scheduled`) |
+| Admins | callables `listAdmins`, `setAdmin` (email or phone) |
+| Church details | `church/info` (address, links, Give funds, Sunday time, elders intro) |
+| Ministries, elders, books | `ministries`, `elders`, `books` |
+| Photo gallery | `galleryAlbums` {title, date, cover, eventId, photoCount, auto}, `galleryPhotos` {albumId, url, thumb, order} |
+
+After deploying this version once:
+
+1. `firebase deploy --only functions,firestore:rules,firestore:indexes,storage`
+2. `GOOGLE_CLOUD_PROJECT=bethel-prayer-house-eb47e npm run build-catalogs` (song book files, once)
+3. From then on, nobody needs the code: admins change content in the app.
+
+`npm run seed -- --production` now refuses once admins have edited content (it would overwrite
+their work); pass `--force` only if you really mean to.

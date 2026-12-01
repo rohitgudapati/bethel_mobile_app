@@ -6,8 +6,9 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
 import '../data/models.dart';
-import '../admin/banner_admin.dart';
+import '../admin/admin_hub.dart' deferred as admin_hub;
 import '../give/give_card.dart';
+import 'gallery_screen.dart';
 import '../widgets/common.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
 import 'church_screens.dart';
@@ -124,7 +125,7 @@ class _MoreScreenState extends State<MoreScreen> {
           ],
           if (guest && elders.isNotEmpty) ...[
             const SizedBox(height: 32),
-            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, EldersScreen(intro: eldersIntro))),
             const SizedBox(height: 16),
             EldersRow(elders: elders.take(2).toList()),
           ],
@@ -140,7 +141,7 @@ class _MoreScreenState extends State<MoreScreen> {
           _V6Row(icon: Icons.event_outlined, title: 'Events', onTap: () => _push(context, const EventsScreen())),
           _V6Row(icon: Icons.groups_outlined, title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
           if (!guest && elders.isNotEmpty)
-            _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, EldersScreen(intro: eldersIntro))),
           _V6Row(icon: Icons.photo_library_outlined, title: 'Photo gallery', onTap: () => _push(context, const GalleryScreen())),
           _V6Row(icon: Icons.auto_stories_outlined, title: 'Books', onTap: () => _push(context, const BooksScreen())),
           if (!guest) ...[
@@ -170,16 +171,14 @@ class _MoreScreenState extends State<MoreScreen> {
             const V6SectionTitle('Admin'),
             const SizedBox(height: 4),
             _V6Row(
-              icon: Icons.add_photo_alternate_outlined,
-              title: 'Add a banner',
-              subtitle: 'Special Meetings, Christmas, New Year…',
-              onTap: () => _push(context, const AddBannerScreen()),
-            ),
-            _V6Row(
-              icon: Icons.photo_library_outlined,
-              title: 'Banners and events',
-              subtitle: 'What’s showing on Home, edit or delete',
-              onTap: () => _push(context, const BannerListScreen()),
+              icon: Icons.admin_panel_settings_outlined,
+              title: 'Church admin',
+              subtitle: 'Songs, services, prayer wall, gallery, admins and more',
+              onTap: () async {
+                // Loaded only when an admin opens it, so members never pay for it.
+                await admin_hub.loadLibrary();
+                if (context.mounted) _push(context, admin_hub.AdminHubScreen());
+              },
             ),
           ],
           const SizedBox(height: 24),
@@ -325,41 +324,6 @@ class MinistriesScreen extends StatelessWidget {
   }
 }
 
-class GalleryScreen extends StatelessWidget {
-  const GalleryScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Gallery')),
-      body: AsyncView<List<GalleryPicture>>(
-        load: state.repo.pictures,
-        builder: (context, pics) => pics.isEmpty
-            ? const BethelEmptyState(icon: Icons.photo_library_outlined, title: 'No photos yet', message: 'Photos from church life appear here')
-            : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12),
-                itemCount: pics.length,
-                itemBuilder: (_, i) => Pressable(
-                  semanticLabel: pics[i].caption,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        backgroundColor: Colors.black,
-                        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(pics[i].caption)),
-                        body: Center(child: InteractiveViewer(child: BethelImage(pics[i].image, fit: BoxFit.contain))),
-                      ),
-                    ),
-                  ),
-                  child: BethelImage(pics[i].image, radius: 12),
-                ),
-              ),
-      ),
-    );
-  }
-}
 
 class BooksScreen extends StatelessWidget {
   const BooksScreen({super.key});

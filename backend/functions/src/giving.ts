@@ -6,8 +6,15 @@
  * (the 29th–31st become the 28th), so Stripe's extra Billing fee never applies.
  */
 
+/** The funds when admins haven't set their own (Church admin › Church details › Give funds). */
 export const FUNDS = ['Tithe', 'Offering', 'Missions', 'Building fund'] as const;
-export type Fund = (typeof FUNDS)[number];
+export type Fund = string;
+
+/** Funds from church/info.giveFunds, else the defaults. */
+export function fundsFrom(info: Record<string, unknown> | undefined): string[] {
+  const list = Array.isArray(info?.giveFunds) ? (info!.giveFunds as unknown[]).filter((f): f is string => typeof f === 'string' && f.trim().length > 0) : [];
+  return list.length ? list : [...FUNDS];
+}
 
 /** $1 to $10,000 per gift. */
 export const MIN_CENTS = 100;
@@ -22,15 +29,15 @@ export interface GiftRequest {
   monthly: boolean;
 }
 
-/** Checks what the app sent. Throws a short, readable message when something is wrong. */
-export function validateGift(data: unknown): GiftRequest {
+/** Checks what the app sent against the church's funds. Throws a short, readable message when something is wrong. */
+export function validateGift(data: unknown, funds: readonly string[] = FUNDS): GiftRequest {
   const d = (data ?? {}) as Record<string, unknown>;
   const amount = d.amountCents;
   if (typeof amount !== 'number' || !Number.isInteger(amount)) throw 'Amount must be a whole number of cents.';
   if (amount < MIN_CENTS) throw 'The smallest gift is $1.';
   if (amount > MAX_CENTS) throw 'The largest gift in the app is $10,000. Please contact the church office for more.';
-  if (typeof d.fund !== 'string' || !(FUNDS as readonly string[]).includes(d.fund)) throw 'Please choose a fund.';
-  return { amountCents: amount, fund: d.fund as Fund, monthly: d.monthly === true };
+  if (typeof d.fund !== 'string' || !funds.includes(d.fund)) throw 'Please choose a fund.';
+  return { amountCents: amount, fund: d.fund, monthly: d.monthly === true };
 }
 
 /** The day of the month a monthly gift repeats on: the day it started, at most the 28th. */

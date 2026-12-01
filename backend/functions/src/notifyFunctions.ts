@@ -17,6 +17,7 @@ import { logger } from 'firebase-functions';
 import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
+import { announcementDue } from './admin';
 import { Push, eventNoticesDue, isQuiet, livePush, prayerPush } from './notify';
 import { centralDateKey } from './quiz';
 
@@ -55,11 +56,24 @@ export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
   if (p) await sendPush(p);
 });
 
+/** Sends an announcement now and copies it to the in-app notifications list. */
+async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: FirebaseFirestore.DocumentData) {
+  await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
+  await getFirestore().collection('notifications').add({
+    title: String(d.title),
+    detail: String(d.body ?? ''),
+    kind: 'announcement',
+    at: FieldValue.serverTimestamp(),
+  });
+  await ref.update({ sentAt: FieldValue.serverTimestamp(), status: 'sent' });
+}
+
 export const onAnnouncementCreated = onDocumentCreated('announcements/{id}', async (event) => {
   const d = event.data?.data();
-  if (!d?.title) return;
-  await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
-  await event.data?.ref.update({ sentAt: FieldValue.serverTimestamp() });
+  if (!d?.title || !event.data) return;
+  const sendAt = d.sendAt instanceof Timestamp ? d.sendAt.toDate() : null;
+  if (!announcementDue(sendAt, new Date())) return; // sendNotices sends it when its time comes
+  await sendAnnouncement(event.data.ref, d);
 });
 
 export const onPrayedNotify = onDocumentCreated('prayerRequests/{id}/prayedBy/{uid}', async (event) => {
@@ -89,6 +103,18 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
       logger.warn('Pending push failed', { id: d.id, error: String(e) });
     }
     await d.ref.delete();
+  }
+
+  // Announcements scheduled for later.
+  for (const d of (await db.collection('announcements').where('status', '==', 'scheduled').get()).docs) {
+    const sendAt = d.get('sendAt');
+    if (sendAt instanceof Timestamp && announcementDue(sendAt.toDate(), now)) {
+      try {
+        await sendAnnouncement(d.ref, d.data());
+      } catch (e) {
+        logger.warn('Scheduled announcement failed', { id: d.id, error: String(e) });
+      }
+    }
   }
 
   // Events that asked to tell everyone.

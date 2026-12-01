@@ -21,7 +21,7 @@ import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import Stripe from 'stripe';
 
-import { MAX_MONTHLY_FAILURES, methodLabel, monthlyDay, nextMonthlyDate, resumeDate, validateGift } from './giving';
+import { MAX_MONTHLY_FAILURES, fundsFrom, methodLabel, monthlyDay, nextMonthlyDate, resumeDate, validateGift } from './giving';
 import { centralDateKey } from './quiz';
 
 const stripeSecret = defineSecret('STRIPE_SECRET_KEY');
@@ -55,7 +55,8 @@ async function customerFor(uid: string): Promise<{ id: string; email?: string }>
 export const createGift = onCall({ secrets: [stripeSecret] }, async (req) => {
   let gift;
   try {
-    gift = validateGift(req.data);
+    const funds = fundsFrom((await getFirestore().doc('church/info').get()).data());
+    gift = validateGift(req.data, funds);
   } catch (e) {
     throw new HttpsError('invalid-argument', String(e));
   }
@@ -222,7 +223,8 @@ export const manageMonthlyGift = onCall(async (req) => {
     case 'amount': {
       let v;
       try {
-        v = validateGift({ amountCents, fund: g.fund, monthly: true });
+        // A monthly gift keeps its fund even if admins later rename or remove it.
+        v = validateGift({ amountCents, fund: g.fund, monthly: true }, [String(g.fund)]);
       } catch (e) {
         throw new HttpsError('invalid-argument', String(e));
       }

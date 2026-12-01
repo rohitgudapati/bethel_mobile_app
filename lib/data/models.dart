@@ -4,6 +4,8 @@
 /// network URL (e.g. the API's S3 `presignedUrl`). Use `BethelImage` to show them.
 library;
 
+import '../app/church_settings.dart';
+
 class DailyVerse {
   final int id;
   final DateTime date;
@@ -364,6 +366,9 @@ class PrayerRequest {
   final DateTime createdAt;
   final int prayedCount;
   final bool isMine;
+
+  /// Waiting for an admin's quick look before it goes on the wall (only its owner sees it).
+  final bool held;
   const PrayerRequest({
     required this.id,
     required this.name,
@@ -372,6 +377,7 @@ class PrayerRequest {
     required this.createdAt,
     this.prayedCount = 0,
     this.isMine = false,
+    this.held = false,
   });
 
   PrayerRequest copyWith({int? prayedCount}) => PrayerRequest(
@@ -382,7 +388,46 @@ class PrayerRequest {
         createdAt: createdAt,
         prayedCount: prayedCount ?? this.prayedCount,
         isMine: isMine,
+        held: held,
       );
+}
+
+/// Church admin › Trivia › Insights, and a member's own "My trivia" page.
+class TriviaPart {
+  const TriviaPart(this.name, this.right, this.answered);
+  final String name;
+  final int right;
+  final int answered;
+  int get percent => answered == 0 ? 0 : (100 * right / answered).round();
+}
+
+/// A member's own trivia numbers (only they see them).
+class MyTriviaStats {
+  const MyTriviaStats({
+    this.points = 0,
+    this.answered = 0,
+    this.right = 0,
+    this.streak = 0,
+    this.bestStreak = 0,
+    this.weekRank,
+    this.weekPoints = 0,
+    this.lastDays = const [],
+    this.parts = const [],
+  });
+  final int points;
+  final int answered;
+  final int right;
+  final int streak;
+  final int bestStreak;
+  final int? weekRank;
+  final int weekPoints;
+
+  /// The last 7 days, oldest first: true when all of the day's questions were answered.
+  final List<bool> lastDays;
+
+  /// Parts of the Bible, strongest first (only parts with a few answers).
+  final List<TriviaPart> parts;
+  int get percent => answered == 0 ? 0 : (100 * right / answered).round();
 }
 
 class Book {
@@ -392,6 +437,43 @@ class Book {
   final String image;
   final String description;
   const Book({required this.id, required this.title, required this.author, required this.image, this.description = ''});
+}
+
+/// A photo album in the gallery. Its year (from [date]) decides which year folder it's in, so
+/// Christmas photos added in January still land in the old year.
+class GalleryAlbum {
+  const GalleryAlbum({
+    required this.id,
+    required this.title,
+    required this.date,
+    this.cover = '',
+    this.eventId = '',
+    this.photoCount = 0,
+    this.auto = false,
+  });
+  final String id;
+  final String title;
+  final DateTime date;
+  final String cover;
+
+  /// The event (banner) these photos are from: its page shows "Photos from these meetings".
+  final String eventId;
+  final int photoCount;
+
+  /// "Moments <year>": made automatically for photos added without an album.
+  final bool auto;
+  int get year => date.year;
+}
+
+class GalleryPhoto {
+  const GalleryPhoto({required this.id, required this.url, this.thumb = '', this.caption = ''});
+  final String id;
+  final String url;
+
+  /// A small copy for grids (falls back to [url]).
+  final String thumb;
+  final String caption;
+  String get small => thumb.isEmpty ? url : thumb;
 }
 
 class GalleryPicture {
@@ -594,7 +676,8 @@ class Leaderboard {
 // ------------------------------------------------------------------ giving
 
 /// The funds a member can give to (same list as the server's `FUNDS`).
-const giftFunds = ['Tithe', 'Offering', 'Missions', 'Building fund'];
+/// Funds on the Give screen: admins change them in Church admin › Church details.
+List<String> get giftFunds => ChurchSettings.current.giveFunds;
 
 /// "$100" or "$12.50".
 String formatDollars(int cents) {

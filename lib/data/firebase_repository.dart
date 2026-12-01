@@ -4,10 +4,16 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import '../admin/admin_store.dart';
+import '../admin/firebase_admin_store.dart';
+import '../app/church_settings.dart';
 import '../app/config.dart';
+import '../prayer/prayer_safety.dart';
+import 'trivia_stats.dart';
 import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
@@ -267,6 +273,12 @@ class FirebaseRepository implements BethelRepository {
       };
 
   // ------------------------------------------------------------------ church
+
+  @override
+  Future<Map<String, dynamic>> churchSettings() async => (await _db.doc('church/info').get()).data() ?? const {};
+
+  @override
+  late final AdminStore admin = FirebaseAdminStore(_db, _auth, uploadFile: uploadFile, call: _callable);
 
   @override
   Future<ChurchInfo> churchInfo() async {
@@ -564,7 +576,8 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async {
     final q = await _db.collection('services').orderBy('order').get();
-    return q.docs.map((d) {
+    // Paused services (e.g. over the summer) stay in Church admin but leave the app.
+    return q.docs.where((d) => d.data()['paused'] != true).map((d) {
       final m = d.data();
       return ChurchService(
         id: _key(d.id),
@@ -634,6 +647,41 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final q = await _db.collection('galleryAlbums').orderBy('date', descending: true).limit(300).get();
+    if (q.docs.isEmpty) {
+      // Before albums: the old flat pictures, as one album.
+      final pics = await pictures();
+      if (pics.isEmpty) return const [];
+      return [GalleryAlbum(id: 'legacy', title: 'Photos', date: DateTime.now(), cover: pics.first.image, photoCount: pics.length)];
+    }
+    return [
+      for (final d in q.docs)
+        if (d.data()['hidden'] != true)
+          GalleryAlbum(
+            id: d.id,
+            title: _s(d.data(), 'title'),
+            date: _date(d.data()['date']),
+            cover: _s(d.data(), 'cover'),
+            eventId: _s(d.data(), 'eventId'),
+            photoCount: (d.data()['photoCount'] as num?)?.toInt() ?? 0,
+            auto: d.data()['auto'] == true,
+          ),
+    ];
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async {
+    if (albumId == 'legacy') {
+      return [for (final p in await pictures()) GalleryPhoto(id: '${p.id}', url: p.image, caption: p.caption)];
+    }
+    final q = await _db.collection('galleryPhotos').where('albumId', isEqualTo: albumId).orderBy('order').get();
+    return [
+      for (final d in q.docs) GalleryPhoto(id: d.id, url: _s(d.data(), 'url'), thumb: _s(d.data(), 'thumb'), caption: _s(d.data(), 'caption')),
+    ];
+  }
+
+  @override
   Future<List<GalleryPicture>> pictures() async {
     final q = await _db.collection('pictures').orderBy('order').get();
     return q.docs
@@ -649,6 +697,10 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<Album>> albums() async {
     final books = await _db.collection('songBooks').orderBy('order').get();
+    for (final d in books.docs) {
+      final url = d.data()['catalogUrl'], v = d.data()['catalogVersion'];
+      if (url is String && url.isNotEmpty && v is num) _catalogs[d.id] = (url, v.toInt());
+    }
     final out = <Album>[
       for (final d in books.docs)
         Album(
@@ -745,8 +797,60 @@ class FirebaseRepository implements BethelRepository {
     if (_albumKeys.contains(albumId)) return _albumSongs(_doc(albumId).substring('album:'.length));
     final bookId = _doc(albumId);
     final title = await _bookTitle(bookId);
+    final fromCatalog = await _catalogSongs(bookId, title);
+    if (fromCatalog != null) return fromCatalog;
     final q = await _db.collection('songs').where('bookId', isEqualTo: bookId).orderBy('number').get();
     return q.docs.map((d) => _song(d, bookTitle: title)).toList();
+  }
+
+  /// Song books the server has packed into one file: (url, version).
+  final Map<String, (String, int)> _catalogs = {};
+  final Map<String, List<Song>> _catalogMemo = {};
+
+  /// A whole song book from its catalog file, kept on the phone until the book changes
+  /// (one small download instead of hundreds of document reads). Null to read Firestore.
+  Future<List<Song>?> _catalogSongs(String bookId, String? title) async {
+    final c = _catalogs[bookId];
+    if (c == null) return null;
+    final memoKey = '$bookId@${c.$2}';
+    final memo = _catalogMemo[memoKey];
+    if (memo != null) return memo;
+    try {
+      final url = c.$1;
+      final String body;
+      if (kIsWeb) {
+        body = (await http.get(Uri.parse(url))).body;
+      } else {
+        final file = await DefaultCacheManager().getSingleFile(url, key: 'catalog-$memoKey');
+        body = await file.readAsString();
+      }
+      final list = jsonDecode(body) as List;
+      final songs = [
+        for (final m in list.whereType<Map>())
+          Song(
+            id: _key('${m['id']}'),
+            number: (m['n'] as num?)?.toInt() ?? 0,
+            title: '${m['t'] ?? ''}',
+            altTitle: '${m['tt'] ?? ''}',
+            reference: '${m['r'] ?? ''}',
+            artist: '',
+            lyricist: '${m['a'] ?? ''}',
+            image: 'assets/church.jpg',
+            albumId: _key(bookId),
+            albumTitle: title,
+            lyrics: {
+              if (m['te'] is String) 'Telugu': m['te'] as String,
+              if (m['en'] is String) 'English': m['en'] as String,
+            },
+            chordKey: m['k'] as String?,
+            chords: m['c'] as String?,
+            audioUrl: m['au'] as String?,
+          ),
+      ];
+      return _catalogMemo[memoKey] = songs;
+    } catch (_) {
+      return null; // fall back to Firestore
+    }
   }
 
   /// An album lists its songs by document id (`songIds`), in the order they're sung.
@@ -773,6 +877,8 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<Song> songDetail(Song song) async {
+    // Songs from a book's catalog already carry their lyrics: no extra read.
+    if (song.lyrics.isNotEmpty) return song;
     final id = _ids[song.id];
     if (id == null) return song;
     final d = await _db.doc('songs/$id').get();
@@ -791,6 +897,7 @@ class FirebaseRepository implements BethelRepository {
       createdAt: _date(m['createdAt']),
       prayedCount: (m['prayedCount'] as num?)?.toInt() ?? 0,
       isMine: myUid != null && m['uid'] == myUid,
+      held: m['held'] == true && m['public'] != true,
     );
   }
 
@@ -945,14 +1052,18 @@ class FirebaseRepository implements BethelRepository {
     final uid = await _uid();
     final first = name.trim().split(RegExp(r'\s+')).first;
     final ref = _db.collection('prayerRequests').doc();
+    // Risky requests (links, phone numbers…), or all of them when admins turned approval on,
+    // wait for a quick look instead of going straight on the wall.
+    final reason = !shareOnWall ? null : (ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request));
     await ref.set({
       'uid': uid,
       'name': shareOnWall && first.isNotEmpty ? first : 'Anonymous',
       'request': request.trim(),
       'category': category,
-      'public': shareOnWall,
+      'public': shareOnWall && reason == null,
       'createdAt': FieldValue.serverTimestamp(),
       'prayedCount': 0,
+      if (reason != null) ...{'held': true, 'heldReason': reason, 'needsReview': true},
     });
     if (email.trim().isNotEmpty || phone.trim().isNotEmpty) {
       await _db.doc('prayerContacts/${ref.id}').set({
@@ -976,6 +1087,33 @@ class FirebaseRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> reportPrayer(int prayerId) async {
+    final uid = await _uid();
+    await _db.doc('prayerRequests/${_doc(prayerId)}/reports/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async {
+    final u = _auth.currentUser;
+    if (u == null) return const MyTriviaStats();
+    final progress = (await _db.collection('quizProgress').where('uid', isEqualTo: u.uid).get()).docs.map((d) => d.data()).toList();
+    final answers = (await _db.collection('quizAnswers').where('uid', isEqualTo: u.uid).limit(1000).get()).docs.map((d) => d.data()).toList();
+    final streak = ((await _db.doc('quizStreaks/${u.uid}').get()).data()?['streak'] as num?)?.toInt() ?? 0;
+    Leaderboard? board;
+    try {
+      board = await leaderboard(limit: 3);
+    } catch (_) {}
+    return buildTriviaStats(
+      progress: progress,
+      answers: answers,
+      streak: streak,
+      today: centralToday(),
+      weekRank: board?.myRank,
+      weekPoints: board?.me?.points ?? 0,
+    );
   }
 
   @override
@@ -1039,16 +1177,24 @@ class FirebaseRepository implements BethelRepository {
   /// Uploads to Firebase Storage over its REST API (as the signed-in admin; storage.rules
   /// allow admins to write `banners/`), and returns the image's download URL.
   @override
-  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async {
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) => uploadFile('banners', bytes, fileName);
+
+  /// Uploads an image to Firebase Storage over its REST API, as the signed-in admin
+  /// (storage.rules allow admins to write `banners/` and `admin/`), and returns its URL.
+  Future<String> uploadFile(String folder, List<int> bytes, String fileName) async {
     final u = _auth.currentUser;
     if (u == null) throw 'Sign in first.';
     final bucket = Firebase.app().options.storageBucket;
     if (bucket == null || bucket.isEmpty) throw 'Firebase Storage is not set up yet.';
     final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-    final name = 'banners/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final base = folder == 'banners' ? 'banners' : 'admin/$folder';
+    final name = '$base/${DateTime.now().millisecondsSinceEpoch}.$ext';
     final res = await http.post(
       Uri.https('firebasestorage.googleapis.com', '/v0/b/$bucket/o', {'name': name}),
-      headers: {'Authorization': 'Firebase ${await u.getIdToken()}', 'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg'},
+      headers: {
+        'Authorization': 'Firebase ${await u.getIdToken()}',
+        'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg',
+      },
       body: bytes,
     );
     if (res.statusCode != 200) throw 'The image could not be uploaded (${res.statusCode}).';
@@ -1057,23 +1203,15 @@ class FirebaseRepository implements BethelRepository {
     return 'https://firebasestorage.googleapis.com/v0/b/$bucket/o/${Uri.encodeComponent(name)}?alt=media&token=$token';
   }
 
-  static Object? _toFirestore(Object? v) => switch (v) {
-        DateTime d => Timestamp.fromDate(d),
-        List l => [for (final x in l) _toFirestore(x)],
-        Map m => {for (final e in m.entries) '${e.key}': _toFirestore(e.value)},
-        _ => v,
-      };
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) =>
+      admin.save('events', docId, data, summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
 
   @override
-  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
-    final body = {for (final e in data.entries) e.key: _toFirestore(e.value), 'updatedAt': FieldValue.serverTimestamp()};
-    if (docId.isEmpty) return (await _db.collection('events').add(body)).id;
-    await _db.doc('events/$docId').set(body, SetOptions(merge: true));
-    return docId;
+  Future<void> deleteEvent(String docId) async {
+    final title = (await admin.get('events', docId))?.str('title') ?? 'an event';
+    await admin.remove('events', docId, summary: 'Deleted the banner $title');
   }
-
-  @override
-  Future<void> deleteEvent(String docId) => _db.doc('events/$docId').delete();
 
   // ------------------------------------------------------------ giving
 

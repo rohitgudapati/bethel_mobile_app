@@ -1,0 +1,100 @@
+import 'package:flutter/material.dart';
+
+import '../app/app_state.dart';
+import '../app/clock.dart';
+import 'admin_ui.dart';
+import 'admins_admin.dart';
+import 'announcements_admin.dart';
+import 'banner_admin.dart';
+import 'church_details_admin.dart';
+import 'history_admin.dart';
+import 'pages_admin.dart';
+import 'prayer_admin.dart';
+import 'services_admin.dart';
+import 'songs_admin.dart';
+import 'trivia_admin.dart';
+import 'verse_admin.dart';
+
+/// More › Church admin (wireframe 12a): everything an admin can change, in one place.
+/// This library is loaded only when an admin opens it, so it costs members nothing.
+class AdminHubScreen extends StatefulWidget {
+  const AdminHubScreen({super.key});
+
+  @override
+  State<AdminHubScreen> createState() => _AdminHubScreenState();
+}
+
+class _AdminHubScreenState extends State<AdminHubScreen> {
+  // Small counts for the subtitles, loaded in parallel; the screen never waits for them.
+  late final Future<int> _showing = AppScope.read(context).repo.events().then((l) => l.where((e) => e.bannerVisible(appNow())).length, onError: (_) => -1);
+  late final Future<int> _services = AppScope.read(context).repo.admin.list('services').then((l) => l.where((d) => !d.flag('paused')).length, onError: (_) => -1);
+
+  late final Future<int> _reported = AppScope.read(context).repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
+  late final Future<int> _waiting = AppScope.read(context).repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+
+  void _go(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+  Widget _count(Future<int> f, String Function(int) text) => FutureBuilder<int>(
+        future: f,
+        builder: (context, s) => Text(s.hasData && s.data! >= 0 ? text(s.data!) : ' ', style: Theme.of(context).textTheme.bodySmall),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: const Text('Church admin')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
+        Text('Only admins see this. Changes show in the app within seconds, with no new release.', style: t.textTheme.bodySmall),
+        const AdminEyebrow('Content'),
+        AdminCard(children: [
+          AdminRow(icon: Icons.photo_outlined, title: 'Banners and events', trailing: _count(_showing, (n) => '$n showing'), onTap: () => _go(const BannerListScreen())),
+          AdminRow(icon: Icons.library_music_outlined, title: 'Song books and albums', subtitle: 'Add songs, build meeting albums', onTap: () => _go(const SongsAdminScreen())),
+          AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n every week'), onTap: () => _go(const ServicesAdminScreen())),
+          AdminRow(icon: Icons.menu_book_outlined, title: 'Verse of the day', subtitle: 'Pick the verse for any day', onTap: () => _go(const VerseAdminScreen())),
+          AdminRow(
+            icon: Icons.quiz_outlined,
+            title: 'Trivia',
+            trailing: _count(_reported, (n) => n == 0 ? '' : '$n reported'),
+            subtitle: 'Reported questions, insights, new questions',
+            onTap: () => _go(const TriviaAdminScreen()),
+            last: true,
+          ),
+        ]),
+        const AdminEyebrow('People'),
+        AdminCard(children: [
+          AdminRow(
+            icon: Icons.volunteer_activism_outlined,
+            title: 'Prayer wall',
+            trailing: _count(_waiting, (n) => n == 0 ? '' : '$n waiting'),
+            subtitle: 'Approve or hide requests',
+            onTap: () => _go(const PrayerAdminScreen()),
+          ),
+          AdminRow(icon: Icons.campaign_outlined, title: 'Announcements', subtitle: 'Send a notification to everyone', onTap: () => _go(const AnnouncementsScreen())),
+          AdminRow(icon: Icons.admin_panel_settings_outlined, title: 'Admins', subtitle: 'Who can change things', onTap: () => _go(const AdminsScreen()), last: true),
+        ]),
+        const AdminEyebrow('Church'),
+        AdminCard(children: [
+          AdminRow(
+            icon: Icons.church_outlined,
+            title: 'Church details',
+            subtitle: 'Address, links, Give funds, service time',
+            onTap: () => _go(const ChurchDetailsScreen()),
+          ),
+          AdminRow(
+            icon: Icons.photo_library_outlined,
+            title: 'Ministries, elders and photos',
+            subtitle: 'Pages, books and the photo gallery',
+            onTap: () => _go(const PagesAdminScreen()),
+            last: true,
+          ),
+        ]),
+        const SizedBox(height: 16),
+        AdminCard(children: [
+          AdminRow(icon: Icons.history_rounded, title: 'History', subtitle: 'Every change, who made it, when', onTap: () => _go(const HistoryScreen())),
+          AdminRow(icon: Icons.delete_outline_rounded, title: 'Recently deleted', subtitle: 'Put anything back for 30 days', onTap: () => _go(const DeletedScreen()), last: true),
+        ]),
+      ]),
+    );
+  }
+}

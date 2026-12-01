@@ -31,6 +31,7 @@ Future<void> main() async {
   runApp(BethelApp(state: state));
   state.startNotifications();
   state.refreshAdmin();
+  state.refreshChurch();
 }
 
 class BethelApp extends StatelessWidget {

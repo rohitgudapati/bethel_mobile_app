@@ -1,0 +1,208 @@
+import 'package:flutter/material.dart';
+
+import '../app/app_state.dart';
+import '../app/clock.dart';
+import '../app/config.dart';
+import '../app/theme.dart';
+import '../home/schedule.dart';
+import '../widgets/common.dart';
+import 'admin_store.dart';
+import 'admin_ui.dart';
+
+const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+String _when(DateTime d) => '${_days[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day} · ${clockTime(d)}';
+
+/// Church admin › Announcements: what was sent, and a button to write a new one.
+class AnnouncementsScreen extends StatefulWidget {
+  const AnnouncementsScreen({super.key});
+
+  @override
+  State<AnnouncementsScreen> createState() => _AnnouncementsScreenState();
+}
+
+class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
+  late Future<List<AdminDoc>> _sent = _load();
+
+  Future<List<AdminDoc>> _load() => AppScope.read(context).repo.admin.list('announcements', orderBy: 'createdAt', descending: true, limit: 30);
+
+  Future<void> _new() async {
+    final sent = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NewAnnouncementScreen()));
+    if (sent == true && mounted) setState(() { _sent = _load(); });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: const Text('Announcements')),
+        floatingActionButton: FloatingActionButton.extended(onPressed: _new, icon: const Icon(Icons.edit_outlined), label: const Text('New announcement')),
+        body: FutureBuilder<List<AdminDoc>>(
+          future: _sent,
+          builder: (context, snap) {
+            if (snap.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(adminError(snap.error!))));
+            if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+            if (snap.data!.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.all(32),
+                child: Text('Nothing sent yet. An announcement reaches every phone with announcements turned on.', textAlign: TextAlign.center),
+              );
+            }
+            return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
+              AdminCard(children: [
+                for (final (i, d) in snap.data!.indexed)
+                  AdminRow(
+                    title: d.str('title'),
+                    subtitle: [
+                      if (d.str('status') == 'scheduled' && d.date('sendAt') != null) 'Scheduled for ${_when(d.date('sendAt')!)}'
+                      else if (d.date('createdAt') != null) 'Sent ${_when(d.date('createdAt')!)}',
+                      if (d.str('updatedBy').isNotEmpty) 'by ${d.str('updatedBy')}',
+                    ].join(' '),
+                    last: i == snap.data!.length - 1,
+                  ),
+              ]),
+            ]);
+          },
+        ),
+      );
+}
+
+/// Wireframe 12f: write, see exactly how it looks on a phone, confirm, send.
+class NewAnnouncementScreen extends StatefulWidget {
+  const NewAnnouncementScreen({super.key});
+
+  @override
+  State<NewAnnouncementScreen> createState() => _NewAnnouncementScreenState();
+}
+
+class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
+  final _form = GlobalKey<FormState>();
+  final _title = TextEditingController();
+  final _body = TextEditingController();
+  String _route = 'home';
+  DateTime? _sendAt;
+  bool _busy = false;
+
+  static const _routes = {'home': 'Home', 'watch': 'Watch', 'prayer': 'Prayer wall'};
+
+  @override
+  void initState() {
+    super.initState();
+    _title.addListener(() => setState(() {}));
+    _body.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickTime() async {
+    final now = appNow();
+    final d = await showDatePicker(context: context, initialDate: now, firstDate: now, lastDate: now.add(const Duration(days: 60)));
+    if (d == null || !mounted) return;
+    final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(now.add(const Duration(hours: 1))));
+    if (t == null) return;
+    final at = DateTime(d.year, d.month, d.day, t.hour, t.minute);
+    if (!at.isAfter(now)) {
+      if (mounted) showToast(context, 'Pick a time later than now.');
+      return;
+    }
+    setState(() => _sendAt = at);
+  }
+
+  Future<void> _send() async {
+    if (!_form.currentState!.validate()) return;
+    final later = _sendAt != null;
+    final ok = await adminConfirm(
+      context,
+      title: later ? 'Schedule this announcement?' : 'Send to everyone now?',
+      message: later
+          ? 'It goes to every phone with announcements turned on at ${_when(_sendAt!)}. You can’t change it after it’s sent.'
+          : 'It goes to every phone with announcements turned on. You can’t take it back.',
+      action: later ? 'Schedule' : 'Send',
+    );
+    if (!ok || !mounted) return;
+    setState(() => _busy = true);
+    final title = _title.text.trim();
+    try {
+      await AppScope.read(context).repo.admin.save(
+        'announcements',
+        '',
+        {
+          'title': title,
+          'body': _body.text.trim(),
+          'route': _route,
+          'createdAt': appNow(),
+          'status': later ? 'scheduled' : 'queued',
+          if (later) 'sendAt': _sendAt,
+        },
+        summary: later ? 'Scheduled the announcement “$title”' : 'Sent the announcement “$title”',
+      );
+      if (!mounted) return;
+      showToast(context, later ? 'Scheduled.' : 'Sent.');
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final title = _title.text.trim(), body = _body.text.trim();
+    return Scaffold(
+      appBar: AppBar(title: const Text('New announcement')),
+      body: Form(
+        key: _form,
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
+          AdminField(label: 'Title', controller: _title, maxLength: 65, hint: 'Short and clear', validator: (v) => requiredText(v, 'A title')),
+          AdminField(label: 'Message', controller: _body, maxLines: 4, maxLength: 180, hint: 'One or two sentences', validator: (v) => requiredText(v, 'A message')),
+          AdminChoice<String>(label: 'When they tap it, open', options: _routes, value: _route, onChanged: (v) => setState(() => _route = v)),
+          AdminChoice<bool>(
+            label: 'Send',
+            options: const {false: 'Now', true: 'At a time…'},
+            value: _sendAt != null,
+            onChanged: (later) => later ? _pickTime() : setState(() => _sendAt = null),
+          ),
+          if (_sendAt != null) AdminHint('Sends ${_when(_sendAt!)} (within the hour).'),
+          const AdminEyebrow('Preview'),
+          Container(
+            key: const ValueKey('announcement-preview'),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(20)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: t.colorScheme.onPrimary, borderRadius: BorderRadius.circular(9)),
+                child: Text('B', style: TextStyle(fontSize: 20, color: t.colorScheme.primary, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DefaultTextStyle(
+                  style: TextStyle(color: t.colorScheme.onPrimary),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(children: [
+                      Expanded(child: Text(AppConfig.churchName.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: .4))),
+                      const Text('now', style: TextStyle(fontSize: 12)),
+                    ]),
+                    Text(title.isEmpty ? 'Your title' : title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(body.isEmpty ? 'Your message' : body, style: const TextStyle(fontSize: 14)),
+                  ]),
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 8),
+          Text('Goes to everyone who has announcements on. Between 9 PM and 7 AM it waits until 7 AM. It also appears in the app’s notifications list.',
+              style: t.textTheme.bodySmall?.copyWith(color: BethelTokens.of(context).brassText)),
+          AdminSaveButton(label: _sendAt == null ? 'Send to everyone' : 'Schedule', busy: _busy, onPressed: _send),
+        ]),
+      ),
+    );
+  }
+}
