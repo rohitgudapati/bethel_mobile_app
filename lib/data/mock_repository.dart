@@ -709,8 +709,7 @@ class MockRepository implements BethelRepository {
   Future<List<Song>> _bundledBook(int bookId) async {
     final cached = _bookCache[bookId];
     if (cached != null) return cached;
-    final (file, title, idBase) = _bundledBooks[bookId]!;
-    List<Song> songs;
+    final (_, title, idBase) = _bundledBooks[bookId]!;
     if (_adminSongs) {
       final docs = await admin.list('songs', where: {'bookId': _bookDocIds[bookId]}, orderBy: 'number', limit: 5000);
       return _bookCache[bookId] = [
@@ -730,6 +729,17 @@ class MockRepository implements BethelRepository {
           ),
       ];
     }
+    return _bookCache[bookId] = await _fileBook(bookId);
+  }
+
+  final Map<int, List<Song>> _fileCache = {};
+
+  /// A book exactly as bundled in assets/songs/ (what the demo's admin store is seeded from).
+  Future<List<Song>> _fileBook(int bookId) async {
+    final cached = _fileCache[bookId];
+    if (cached != null) return cached;
+    final (file, title, idBase) = _bundledBooks[bookId]!;
+    List<Song> songs;
     try {
       final raw = jsonDecode(utf8.decode((await rootBundle.load(file)).buffer.asUint8List())) as List;
       const images = [
@@ -761,7 +771,7 @@ class MockRepository implements BethelRepository {
     } catch (_) {
       songs = _songs.where((s) => s.albumId == bookId).toList();
     }
-    return _bookCache[bookId] = songs;
+    return _fileCache[bookId] = songs;
   }
 
   Future<List<Song>> _zionSongs() => _bundledBook(_zion);
@@ -861,13 +871,13 @@ class MockRepository implements BethelRepository {
             'title': _bundledBooks[e.key]!.$2,
             'language': e.key == _zion ? 'Telugu' : 'English',
             'order': i,
-            'songCount': (await _bundledBook(e.key)).length,
+            'songCount': (await _fileBook(e.key)).length,
           }),
       ];
 
   Future<List<AdminDoc>> _seedSongs() async => [
         for (final e in _bookDocIds.entries)
-          for (final s in await _bundledBook(e.key))
+          for (final s in await _fileBook(e.key))
             AdminDoc('${e.value}-${s.number}', {
               'bookId': e.value,
               'number': s.number,
