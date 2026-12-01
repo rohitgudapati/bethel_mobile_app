@@ -843,6 +843,8 @@ class FirebaseRepository implements BethelRepository {
               if (m['en'] is String) 'English': m['en'] as String,
             },
             chordKey: m['k'] as String?,
+            chords: m['c'] as String?,
+            audioUrl: m['au'] as String?,
           ),
       ];
       return _catalogMemo[memoKey] = songs;

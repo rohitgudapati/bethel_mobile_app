@@ -28,6 +28,8 @@ export function catalogEntry(id: string, m: FirebaseFirestore.DocumentData) {
   if (lyrics.Telugu) e.te = lyrics.Telugu;
   if (lyrics.English) e.en = lyrics.English;
   if (m.chordKey) e.k = m.chordKey;
+  if (m.chords) e.c = m.chords;
+  if (m.audioUrl) e.au = m.audioUrl;
   return e;
 }
 
