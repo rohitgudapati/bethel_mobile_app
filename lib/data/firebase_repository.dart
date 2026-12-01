@@ -566,6 +566,7 @@ class FirebaseRepository implements BethelRepository {
       speakerTitle: _s(m, 'speakerTitle'),
       theme: _s(m, 'theme'),
       albumId: _s(m, 'albumId'),
+      bannerHidden: m['bannerHidden'] == true,
       sessions: [
         for (final x in (m['sessions'] as List? ?? const []))
           if (x is Map && x['start'] != null) EventSession(title: '${x['title'] ?? ''}', start: _date(x['start'])),
@@ -1204,8 +1205,13 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
-  Future<String> saveEvent(String docId, Map<String, Object?> data) =>
-      admin.save('events', docId, data, summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
+  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
+    if (data.keys.every((k) => k == 'bannerHidden')) {
+      final title = (await admin.get('events', docId))?.str('title') ?? 'a banner';
+      return admin.save('events', docId, data, summary: data['bannerHidden'] == true ? 'Took $title off Home' : 'Put $title back on Home');
+    }
+    return admin.save('events', docId, data, summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
+  }
 
   @override
   Future<void> deleteEvent(String docId) async {
