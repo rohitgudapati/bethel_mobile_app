@@ -52,6 +52,13 @@ class Sermon {
   });
 }
 
+/// One session of a multi-day event, e.g. "Session 2" on Dec 6 at 7:00 PM.
+class EventSession {
+  const EventSession({required this.title, required this.start});
+  final String title;
+  final DateTime start;
+}
+
 class ChurchEvent {
   final int id;
   final String title;
@@ -62,6 +69,29 @@ class ChurchEvent {
   final String image;
   final List<String> speakers;
   final String category;
+
+  /// Firestore document id (for admins editing the event). Empty in the demo.
+  final String docId;
+
+  /// Last day of a multi-day event (inclusive). Null: a one-day event.
+  final DateTime? endDate;
+
+  /// Banner image (Firebase Storage URL or bundled asset). Empty: no banner on Home.
+  final String banner;
+
+  /// When the banner starts showing on Home. Null: 14 days before [date].
+  final DateTime? showFrom;
+
+  /// How the speaker is introduced, e.g. "Man of God", "Guest speaker".
+  final String speakerTitle;
+
+  /// e.g. "One thing I have desired of the Lord".
+  final String theme;
+  final List<EventSession> sessions;
+
+  /// The song book (Firestore `albums` doc id) made for this event. Empty: none.
+  final String albumId;
+
   const ChurchEvent({
     required this.id,
     required this.title,
@@ -72,7 +102,47 @@ class ChurchEvent {
     required this.image,
     this.speakers = const [],
     this.category = 'Event',
+    this.docId = '',
+    this.endDate,
+    this.banner = '',
+    this.showFrom,
+    this.speakerTitle = '',
+    this.theme = '',
+    this.sessions = const [],
+    this.albumId = '',
   });
+
+  DateTime get firstDay => DateTime(date.year, date.month, date.day);
+  DateTime get lastDay {
+    final e = endDate ?? date;
+    return DateTime(e.year, e.month, e.day);
+  }
+
+  bool get hasBanner => banner.isNotEmpty;
+
+  /// The banner shows from [showFrom] (default 14 days before) until midnight after the last day.
+  bool bannerVisible(DateTime now) {
+    if (!hasBanner) return false;
+    final from = showFrom ?? firstDay.subtract(const Duration(days: 14));
+    final until = lastDay.add(const Duration(days: 1));
+    return !now.isBefore(from) && now.isBefore(until);
+  }
+
+  /// Today is one of the event's days.
+  bool isOn(DateTime now) {
+    final d = DateTime(now.year, now.month, now.day);
+    return !d.isBefore(firstDay) && !d.isAfter(lastDay);
+  }
+
+  /// Today's session, if there is one.
+  EventSession? sessionOn(DateTime now) {
+    for (final s in sessions) {
+      if (s.start.year == now.year && s.start.month == now.month && s.start.day == now.day) return s;
+    }
+    return null;
+  }
+
+  int get days => lastDay.difference(firstDay).inDays + 1;
 }
 
 class LiveStream {
@@ -108,6 +178,9 @@ class Ministry {
 /// A song book or album (the API's `Album`), e.g. "Songs of Zion".
 class Album {
   final int id;
+
+  /// Firestore `albums` doc id, so an event can link to its song book. Empty for song books.
+  final String docId;
   final String title;
   final String image;
   final String artist;
@@ -123,6 +196,7 @@ class Album {
   final DateTime? addedOn;
   const Album({
     required this.id,
+    this.docId = '',
     required this.title,
     required this.image,
     this.artist = '',

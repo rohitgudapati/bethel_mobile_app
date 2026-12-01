@@ -415,18 +415,25 @@ class MockRepository implements BethelRepository {
         image: 'assets/church/building.jpg',
         category: 'Prayer',
       ),
-      for (var n = 1; n <= 3; n++)
-        ChurchEvent(
-          id: 20 + n,
-          title: 'Special Meetings · Night $n',
-          date: DateTime(2026, 12, 3 + n),
-          time: '7:00 PM',
-          venue: AppConfig.churchName,
-          description: 'Three nights of worship and the Word. Everyone is welcome.',
-          image: 'assets/church/building.jpg',
-          speakers: const ['Bro. Samuel Raju'],
-          category: 'Special',
-        ),
+      // Special Meetings 2026: a multi-day event with a banner on Home, sessions and its song book.
+      ChurchEvent(
+        id: 20,
+        title: 'Special Meetings 2026',
+        date: DateTime(2026, 12, 5),
+        endDate: DateTime(2026, 12, 8),
+        time: '7:00 PM',
+        venue: AppConfig.churchName,
+        description: 'Four sessions of worship and the Word. Everyone is welcome.',
+        image: 'assets/events/special_meetings_2026.jpg',
+        banner: 'assets/events/special_meetings_2026.jpg',
+        showFrom: DateTime(2026, 11, 21),
+        speakers: const ['Bro. David Aravindam'],
+        speakerTitle: 'Man of God',
+        theme: 'One thing I have desired of the Lord',
+        category: 'Special',
+        albumId: 'special-meetings-2026',
+        sessions: [for (var n = 1; n <= 4; n++) EventSession(title: 'Session $n', start: DateTime(2026, 12, 4 + n, 19))],
+      ),
       // Sample only (not real data): something for "Coming up" after this week.
       ChurchEvent(
         id: 30,
@@ -438,6 +445,7 @@ class MockRepository implements BethelRepository {
         image: 'assets/church/building.jpg',
         category: 'Special',
       ),
+      ..._addedEvents,
     ]..sort((a, b) => a.date.compareTo(b.date)));
   }
 
@@ -491,10 +499,11 @@ class MockRepository implements BethelRepository {
               isSongBook: true),
         Album(
             id: 3,
+            docId: 'special-meetings-2026',
             title: 'Special Meetings 2026',
             image: '',
             artist: 'Bethel Prayer House',
-            dates: 'Dec 4–6, 2026',
+            dates: 'Dec 5–8, 2026',
             isNew: true,
             addedOn: DateTime(2026, 11, 20)),
         Album(id: 1, title: 'Sunday Praise', image: 'assets/live_event.jpeg', artist: 'Bethel Worship', addedOn: DateTime(2026, 6, 1)),
@@ -808,6 +817,52 @@ class MockRepository implements BethelRepository {
       NotificationItem(id: 5, title: 'Sunday Worship Service starts in 1 hour', detail: 'Sunday · 3:00 PM', at: now.subtract(const Duration(days: 4)), kind: 'service'),
     ]);
   }
+
+  // ------------------------------------------------------------ notifications and admin (demo)
+  @override
+  Future<void> savePushToken(String token, {bool prayer = true}) async {}
+
+  /// In the demo every signed-in member is an admin, so the Admin section can be tried.
+  @override
+  Future<bool> isAdmin() async => true;
+
+  @override
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => 'assets/events/special_meetings_2026.jpg';
+
+  final List<ChurchEvent> _addedEvents = [];
+
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
+    final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
+    _addedEvents.removeWhere((e) => e.docId == id);
+    DateTime d(Object? v) => v is DateTime ? v : DateTime.now();
+    _addedEvents.add(ChurchEvent(
+      id: 900 + _addedEvents.length,
+      docId: id,
+      title: '${data['title'] ?? 'Event'}',
+      date: d(data['date']),
+      endDate: data['endDate'] as DateTime?,
+      showFrom: data['showFrom'] as DateTime?,
+      time: '${data['time'] ?? ''}',
+      venue: AppConfig.churchName,
+      description: '${data['description'] ?? ''}',
+      image: '${data['banner'] ?? ''}',
+      banner: '${data['banner'] ?? ''}',
+      speakers: [for (final x in (data['speakers'] as List? ?? const [])) '$x'],
+      speakerTitle: '${data['speakerTitle'] ?? ''}',
+      theme: '${data['theme'] ?? ''}',
+      albumId: '${data['albumId'] ?? ''}',
+      category: 'Special',
+      sessions: [
+        for (final x in (data['sessions'] as List? ?? const []))
+          if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),
+      ],
+    ));
+    return id;
+  }
+
+  @override
+  Future<void> deleteEvent(String docId) async => _addedEvents.removeWhere((e) => e.docId == docId);
 
   // ------------------------------------------------------------ giving (demo)
   // A little history so My giving has something to show; new demo gifts are added on top.

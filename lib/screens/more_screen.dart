@@ -6,6 +6,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
 import '../data/models.dart';
+import '../admin/banner_admin.dart';
 import '../give/give_card.dart';
 import '../widgets/common.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
@@ -156,6 +157,24 @@ class _MoreScreenState extends State<MoreScreen> {
             subtitle: 'Light, dark or system · $mode',
             onTap: () => _appearance(context),
           ),
+          // Church admins only (custom claim `admin`). Firestore and Storage rules check it too.
+          if (state.isAdmin && !guest) ...[
+            const SizedBox(height: 32),
+            const V6SectionTitle('Admin'),
+            const SizedBox(height: 4),
+            _V6Row(
+              icon: Icons.add_photo_alternate_outlined,
+              title: 'Add a banner',
+              subtitle: 'Special Meetings, Christmas, New Year…',
+              onTap: () => _push(context, const AddBannerScreen()),
+            ),
+            _V6Row(
+              icon: Icons.photo_library_outlined,
+              title: 'Banners and events',
+              subtitle: 'What’s showing on Home, edit or delete',
+              onTap: () => _push(context, const BannerListScreen()),
+            ),
+          ],
           const SizedBox(height: 24),
           Center(child: Text(AppConfig.isDemo ? 'Version 2.0 · Demo data' : 'Version 2.0', style: t.textTheme.bodySmall)),
         ]);
@@ -203,14 +222,20 @@ class _V6Row extends StatelessWidget {
   }
 }
 
+/// Settings › Notifications (wireframe 11d). Pushes from the church, and reminders this phone
+/// sets itself. The reading plan has its own reminder settings on its screen.
 class NotificationSettingsScreen extends StatelessWidget {
   const NotificationSettingsScreen({super.key});
 
-  static const _details = {
-    'Service reminders': 'An hour before Sunday worship and prayer meetings',
-    'New messages': 'When a sermon or testimony is posted',
-    'Prayer updates': 'When someone prays for your request',
-    'Events': 'New events and changes to ones you’re going to',
+  static const _fromBethel = {
+    'live': ('We’re live', 'When a service starts on YouTube'),
+    'events': ('Special events', 'When a new event is announced, and on its days'),
+    'announcements': ('Announcements', 'Short news from the church'),
+    'prayer': ('Prayer', 'When people pray for your request'),
+  };
+  static const _onPhone = {
+    'services': ('Services', '30 minutes before each service'),
+    'trivia': ('Trivia streak', 'At 7:00 PM if you haven’t played yet'),
   };
 
   @override
@@ -218,29 +243,49 @@ class NotificationSettingsScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
+    Widget row(String key, (String, String) label) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+          child: MergeSemantics(
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label.$1, style: t.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(label.$2, style: t.textTheme.bodySmall),
+                ]),
+              ),
+              const SizedBox(width: 16),
+              Switch(
+                value: state.notify[key] ?? false,
+                onChanged: (v) {
+                  state.setNotify(key, v);
+                  if (v) state.askNotificationsOnce();
+                },
+              ),
+            ]),
+          ),
+        );
+    Widget heading(String s) => Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 4),
+          child: Text(s, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, letterSpacing: 1.2)),
+        );
     return Scaffold(
       appBar: AppBar(title: const Text('Notifications')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        for (final e in _details.entries)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
-            child: MergeSemantics(
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.key, style: t.textTheme.titleSmall),
-                    const SizedBox(height: 2),
-                    Text(e.value, style: t.textTheme.bodySmall),
-                  ]),
-                ),
-                const SizedBox(width: 16),
-                Switch(value: state.notificationPrefs[e.key] ?? false, onChanged: (v) => state.setNotificationPref(e.key, v)),
-              ]),
-            ),
-          ),
-        const SizedBox(height: 16),
-        Text('If these are on but nothing arrives, allow notifications for Bethel in iPhone Settings.', style: t.textTheme.bodySmall),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+        heading('FROM BETHEL'),
+        for (final e in _fromBethel.entries) row(e.key, e.value),
+        heading('REMINDERS ON THIS PHONE'),
+        for (final e in _onPhone.entries) row(e.key, e.value),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(16)),
+          child: Text('Quiet hours: Bethel sends nothing between 9:00 PM and 7:00 AM, except when a service is live.',
+              style: t.textTheme.bodySmall),
+        ),
+        const SizedBox(height: 12),
+        Text('If these are on but nothing arrives, allow notifications for Bethel in your phone’s Settings.', style: t.textTheme.bodySmall),
       ]),
     );
   }

@@ -120,6 +120,23 @@ abstract class BethelRepository {
   /// Newest first. Read state is kept on the device.
   Future<List<NotificationItem>> notifications();
 
+  // Notifications and admin
+
+  /// Saves this phone's push token so the church can send it prayer updates.
+  Future<void> savePushToken(String token, {bool prayer = true});
+
+  /// Whether the signed-in member is a church admin (custom claim `admin`).
+  Future<bool> isAdmin();
+
+  /// Uploads a banner image and returns its URL (Firebase Storage `banners/`).
+  Future<String> uploadBanner(List<int> bytes, {required String fileName});
+
+  /// Creates (empty [docId]) or replaces an event. [data] uses the `events` fields.
+  Future<String> saveEvent(String docId, Map<String, Object?> data);
+
+  /// Removes an event and its banner from the app.
+  Future<void> deleteEvent(String docId);
+
   // Giving (Stripe). Card details never pass through here: Stripe's sheet sends them to Stripe.
 
   /// Starts a gift on the server. Guests can give once; monthly needs an account.

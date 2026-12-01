@@ -30,6 +30,13 @@ abstract class NotificationService {
 
   /// The push token for this phone, once Firebase Cloud Messaging is set up.
   Future<String?> pushToken() async => null;
+
+  /// Starts listening for pushes. [onOpen] gets a notification's route when it is tapped.
+  Future<void> init({void Function(String route)? onOpen}) async {}
+
+  /// Subscribes this phone to a push topic from the church (`live`, `events`,
+  /// `announcements`), or unsubscribes it.
+  Future<void> setTopic(String topic, bool on) async {}
 }
 
 /// Keeps the planned notifications in memory and shows none. Used until the notification
@@ -48,6 +55,15 @@ class RecordingNotificationService implements NotificationService {
 
   @override
   Future<String?> pushToken() async => null;
+
+  /// Topics this phone is subscribed to.
+  final Set<String> topics = {};
+
+  @override
+  Future<void> init({void Function(String route)? onOpen}) async {}
+
+  @override
+  Future<void> setTopic(String topic, bool on) async => on ? topics.add(topic) : topics.remove(topic);
 
   List<PlannedNotification> get all => [for (final g in groups.values) ...g]..sort((a, b) => a.when.compareTo(b.when));
 }

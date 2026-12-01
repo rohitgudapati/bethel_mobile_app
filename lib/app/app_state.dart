@@ -12,6 +12,7 @@ import '../notifications/notification_service.dart';
 import '../plan/plan_messages.dart';
 import '../plan/reading_plan.dart';
 import '../plan/reminder_planner.dart';
+import '../home/schedule.dart';
 import 'config.dart';
 import 'launch.dart';
 import 'local_store.dart';
@@ -64,6 +65,15 @@ class AppState extends ChangeNotifier {
         factChoice = null;
       }
     }
+    final nf = _store.read('notify');
+    if (nf is Map) {
+      for (final k in notify.keys.toList()) {
+        if (nf[k] is bool) notify[k] = nf[k] as bool;
+      }
+    }
+    final er = _store.read('eventReminders');
+    if (er is List) eventReminders.addAll(er.whereType<String>());
+    askedNotifications = _store.read('askedNotifications') == true;
     await rescheduleReminders();
     notifyListeners();
   }
@@ -246,17 +256,153 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// Which notifications the member wants. Kept on this phone while the app runs.
-  final Map<String, bool> notificationPrefs = {
-    'Service reminders': true,
-    'New messages': true,
-    'Prayer updates': true,
-    'Events': false,
+  // ------------------------------------------------------------ Notifications
+  /// What the member wants (Settings › Notifications, wireframe 11d). Saved on this phone.
+  /// `live`, `events` and `announcements` are push topics from the church; `prayer` is sent to
+  /// this member's phones; `services` and `trivia` are reminders the phone schedules itself.
+  final Map<String, bool> notify = {
+    'live': true,
+    'events': true,
+    'announcements': true,
+    'prayer': true,
+    'services': true,
+    'trivia': false,
   };
+  static const pushTopics = ['live', 'events', 'announcements'];
 
-  void setNotificationPref(String key, bool on) {
-    notificationPrefs[key] = on;
+  /// Events (by key) whose sessions this member asked to be reminded about.
+  final Set<String> eventReminders = {};
+  bool askedNotifications = false;
+
+  /// A notification the member tapped, waiting for the app to open its screen.
+  final ValueNotifier<String?> openRoute = ValueNotifier(null);
+
+  List<ChurchService> _services = const [];
+  DailyQuiz? _quiz;
+
+  static String eventKey(ChurchEvent e) => e.docId.isNotEmpty ? e.docId : '${e.id}';
+
+  /// Starts notifications on this phone: tapped notifications open their screen, and the
+  /// church's topics follow the member's settings.
+  Future<void> startNotifications() async {
+    try {
+      await notifications.init(onOpen: (route) => openRoute.value = route);
+      await syncPush();
+    } catch (_) {
+      // Notifications must never stop the app from opening.
+    }
+  }
+
+  /// Asks for permission once, the first time it's useful (Home, or a Remind me tap).
+  Future<void> askNotificationsOnce() async {
+    if (askedNotifications) return;
+    askedNotifications = true;
+    _store.write('askedNotifications', true);
+    try {
+      if (await notifications.requestPermission()) await syncPush();
+    } catch (_) {}
+  }
+
+  /// Topics on or off as set, and this phone's push token saved for prayer updates.
+  Future<void> syncPush() async {
+    for (final t in pushTopics) {
+      await notifications.setTopic(t, notify[t] ?? false);
+    }
+    final token = await notifications.pushToken();
+    if (token != null && user != null) {
+      try {
+        await repo.savePushToken(token, prayer: notify['prayer'] ?? true);
+      } catch (_) {}
+    }
+  }
+
+  void setNotify(String key, bool on) {
+    notify[key] = on;
+    _store.write('notify', notify);
     notifyListeners();
+    if (pushTopics.contains(key)) notifications.setTopic(key, on).ignore();
+    if (key == 'prayer') syncPush().ignore();
+    if (key == 'services') scheduleServiceReminders(_services).ignore();
+    if (key == 'trivia') scheduleTriviaReminder(_quiz).ignore();
+  }
+
+  /// 30 minutes before each service in the next week (Home calls this with the services).
+  Future<void> scheduleServiceReminders(List<ChurchService> services, {DateTime? now}) async {
+    _services = services;
+    final at = now ?? DateTime.now();
+    final items = <PlannedNotification>[];
+    if (notify['services'] ?? false) {
+      for (final s in services) {
+        for (final start in upcomingStarts(s.schedule, at, days: 7)) {
+          items.add(PlannedNotification(
+            id: items.length,
+            when: start.subtract(const Duration(minutes: 30)),
+            title: '${s.name} in 30 minutes',
+            body: s.isOnline ? 'Tap to join on Zoom.' : 'See you at Bethel.',
+            route: s.isOnline ? 'services' : 'home',
+          ));
+        }
+      }
+    }
+    try {
+      await notifications.replaceGroup('services', items);
+    } catch (_) {}
+  }
+
+  /// 7 PM today, only while today's trivia isn't finished.
+  Future<void> scheduleTriviaReminder(DailyQuiz? quiz, {DateTime? now}) async {
+    _quiz = quiz;
+    final at = now ?? DateTime.now();
+    final seven = DateTime(at.year, at.month, at.day, 19);
+    final want = (notify['trivia'] ?? false) && quiz != null && !quiz.finished && at.isBefore(seven);
+    try {
+      await notifications.replaceGroup('trivia', [
+        if (want)
+          PlannedNotification(id: 0, when: seven, title: 'Your streak ends at midnight', body: 'Today’s 5 trivia questions are waiting.', route: 'trivia'),
+      ]);
+    } catch (_) {}
+  }
+
+  /// Remind me (banner and event page): 30 minutes before each session of the event.
+  Future<void> setEventReminder(ChurchEvent e, bool on) async {
+    final key = eventKey(e);
+    on ? eventReminders.add(key) : eventReminders.remove(key);
+    _store.write('eventReminders', eventReminders.toList());
+    notifyListeners();
+    if (on) await askNotificationsOnce();
+    final sessions = e.sessions.isNotEmpty ? e.sessions : [EventSession(title: e.title, start: e.date)];
+    try {
+      await notifications.replaceGroup('event:$key', [
+        if (on)
+          for (var i = 0; i < sessions.length; i++)
+            PlannedNotification(
+              id: i,
+              when: sessions[i].start.subtract(const Duration(minutes: 30)),
+              title: '${e.title}: ${sessions[i].title} at ${_clock(sessions[i].start)}',
+              body: e.speakers.isEmpty ? 'Starting in 30 minutes.' : 'Starting in 30 minutes with ${e.speakers.first}.',
+              route: 'event:$key',
+            ),
+      ]);
+    } catch (_) {}
+  }
+
+  static String _clock(DateTime d) {
+    final h = d.hour % 12 == 0 ? 12 : d.hour % 12;
+    return '$h:${d.minute.toString().padLeft(2, '0')} ${d.hour < 12 ? 'AM' : 'PM'}';
+  }
+
+  // ------------------------------------------------------------ Admin
+  /// Church admins (custom claim `admin`, set with `npm run make-admin`) see the Admin section.
+  bool isAdmin = false;
+
+  Future<void> refreshAdmin() async {
+    final was = isAdmin;
+    try {
+      isAdmin = user != null && await repo.isAdmin();
+    } catch (_) {
+      isAdmin = false;
+    }
+    if (was != isAdmin) notifyListeners();
   }
 
   // ------------------------------------------------------------ Notes
@@ -300,6 +446,8 @@ class AppState extends ChangeNotifier {
     user = profile;
     guest = false;
     notifyListeners();
+    refreshAdmin();
+    syncPush().ignore();
   }
 
   void continueAsGuest() {
@@ -310,6 +458,7 @@ class AppState extends ChangeNotifier {
   void signOut() {
     user = null;
     guest = false;
+    isAdmin = false;
     notifyListeners();
   }
 

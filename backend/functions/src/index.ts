@@ -14,6 +14,7 @@ import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
+export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices } from './notifyFunctions';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 5 });

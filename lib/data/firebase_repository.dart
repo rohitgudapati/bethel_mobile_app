@@ -527,26 +527,38 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<ChurchEvent>> events() async {
     final today = DateTime.now();
-    final q = await _db
-        .collection('events')
-        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(DateTime(today.year, today.month, today.day)))
-        .orderBy('date')
-        .limit(50)
-        .get();
-    return q.docs.map((d) {
-      final m = d.data();
-      return ChurchEvent(
-        id: _key(d.id),
-        title: _s(m, 'title', 'Event'),
-        date: _date(m['date']),
-        time: _s(m, 'time'),
-        venue: _s(m, 'venue'),
-        description: _s(m, 'description'),
-        image: _s(m, 'image', 'assets/church.jpg'),
-        speakers: List<String>.from(m['speakers'] as List? ?? const []),
-        category: _s(m, 'category', 'Event'),
-      );
-    }).toList();
+    // A month back, so a multi-day event that started earlier is still found while it runs.
+    final from = DateTime(today.year, today.month, today.day).subtract(const Duration(days: 31));
+    final q = await _db.collection('events').where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from)).orderBy('date').limit(80).get();
+    final midnight = DateTime(today.year, today.month, today.day);
+    return q.docs.map((d) => eventFromDoc(d.id, d.data())).where((e) => !e.lastDay.isBefore(midnight)).toList();
+  }
+
+  /// One `events` document. Banner fields are optional; see backend/README.md › Event banners.
+  ChurchEvent eventFromDoc(String id, Map<String, dynamic> m) {
+    DateTime? opt(String k) => m[k] == null ? null : _date(m[k]);
+    return ChurchEvent(
+      id: _key(id),
+      docId: id,
+      title: _s(m, 'title', 'Event'),
+      date: _date(m['date']),
+      time: _s(m, 'time'),
+      venue: _s(m, 'venue'),
+      description: _s(m, 'description'),
+      image: _s(m, 'image', _s(m, 'banner', 'assets/church.jpg')),
+      speakers: List<String>.from(m['speakers'] as List? ?? const []),
+      category: _s(m, 'category', 'Event'),
+      endDate: opt('endDate'),
+      banner: _s(m, 'banner'),
+      showFrom: opt('showFrom'),
+      speakerTitle: _s(m, 'speakerTitle'),
+      theme: _s(m, 'theme'),
+      albumId: _s(m, 'albumId'),
+      sessions: [
+        for (final x in (m['sessions'] as List? ?? const []))
+          if (x is Map && x['start'] != null) EventSession(title: '${x['title'] ?? ''}', start: _date(x['start'])),
+      ]..sort((a, b) => a.start.compareTo(b.start)),
+    );
   }
 
   @override
@@ -662,6 +674,7 @@ class FirebaseRepository implements BethelRepository {
         _albumKeys.add(key);
         out.add(Album(
           id: key,
+          docId: d.id,
           title: _s(m, 'title'),
           image: _s(m, 'image', 'assets/church.jpg'),
           artist: _s(m, 'subtitle'),
@@ -998,6 +1011,67 @@ class FirebaseRepository implements BethelRepository {
       return const [];
     }
   }
+
+  // ------------------------------------------------------------ notifications and admin
+
+  /// `pushTokens/{uid}`: this member's phones, for prayer updates. Owner-only (rules).
+  @override
+  Future<void> savePushToken(String token, {bool prayer = true}) async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) return;
+    await _db.doc('pushTokens/${u.uid}').set({
+      'tokens': FieldValue.arrayUnion([token]),
+      'prayer': prayer,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<bool> isAdmin() async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) return false;
+    final t = await u.getIdTokenResult(true);
+    return t.claims?['admin'] == true;
+  }
+
+  /// Uploads to Firebase Storage over its REST API (as the signed-in admin; storage.rules
+  /// allow admins to write `banners/`), and returns the image's download URL.
+  @override
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Sign in first.';
+    final bucket = Firebase.app().options.storageBucket;
+    if (bucket == null || bucket.isEmpty) throw 'Firebase Storage is not set up yet.';
+    final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
+    final name = 'banners/${DateTime.now().millisecondsSinceEpoch}.$ext';
+    final res = await http.post(
+      Uri.https('firebasestorage.googleapis.com', '/v0/b/$bucket/o', {'name': name}),
+      headers: {'Authorization': 'Firebase ${await u.getIdToken()}', 'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg'},
+      body: bytes,
+    );
+    if (res.statusCode != 200) throw 'The image could not be uploaded (${res.statusCode}).';
+    final m = jsonDecode(res.body) as Map<String, dynamic>;
+    final token = '${m['downloadTokens'] ?? ''}'.split(',').first;
+    return 'https://firebasestorage.googleapis.com/v0/b/$bucket/o/${Uri.encodeComponent(name)}?alt=media&token=$token';
+  }
+
+  static Object? _toFirestore(Object? v) => switch (v) {
+        DateTime d => Timestamp.fromDate(d),
+        List l => [for (final x in l) _toFirestore(x)],
+        Map m => {for (final e in m.entries) '${e.key}': _toFirestore(e.value)},
+        _ => v,
+      };
+
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
+    final body = {for (final e in data.entries) e.key: _toFirestore(e.value), 'updatedAt': FieldValue.serverTimestamp()};
+    if (docId.isEmpty) return (await _db.collection('events').add(body)).id;
+    await _db.doc('events/$docId').set(body, SetOptions(merge: true));
+    return docId;
+  }
+
+  @override
+  Future<void> deleteEvent(String docId) => _db.doc('events/$docId').delete();
 
   // ------------------------------------------------------------ giving
 

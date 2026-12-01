@@ -459,6 +459,21 @@ class ApiRepository implements BethelRepository {
   @override
   Future<List<NotificationItem>> notifications() async => const [];
 
+  @override
+  Future<void> savePushToken(String token, {bool prayer = true}) async {}
+
+  @override
+  Future<bool> isAdmin() async => false;
+
+  @override
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => throw 'Not available on this server.';
+
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) async => throw 'Not available on this server.';
+
+  @override
+  Future<void> deleteEvent(String docId) async => throw 'Not available on this server.';
+
   // Giving lives on the new (Firebase) backend only.
   static const _noGiving = 'Giving is not available on this server.';
 

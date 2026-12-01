@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/app_state.dart';
 import '../app/launch.dart';
 import '../app/theme.dart';
 import 'home_screen.dart';
@@ -32,6 +33,42 @@ class _AppShellState extends State<AppShell> {
         _index = i;
         _opened.add(i);
       });
+
+  AppState? _state;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final s = AppScope.read(context);
+    if (!identical(s, _state)) {
+      _state?.openRoute.removeListener(_route);
+      _state = s..openRoute.addListener(_route);
+      if (s.openRoute.value != null) WidgetsBinding.instance.addPostFrameCallback((_) => _route());
+    }
+  }
+
+  @override
+  void dispose() {
+    _state?.openRoute.removeListener(_route);
+    super.dispose();
+  }
+
+  /// A tapped notification (or a link inside the app) asked for a screen.
+  void _route() {
+    final r = _state?.openRoute.value;
+    if (r == null || !mounted) return;
+    _state!.openRoute.value = null;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    switch (r) {
+      case 'live' || 'watch':
+        select(AppShell.watch);
+      case 'prayer':
+        select(AppShell.more);
+      default:
+        // Events, services, trivia, the reading plan: all start from Home.
+        select(AppShell.home);
+    }
+  }
 
   static const _tabs = <Widget>[
     SongsScreen(),

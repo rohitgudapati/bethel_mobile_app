@@ -48,7 +48,7 @@ void main() {
   });
 
   test('the demo schedule is the real one', () {
-    expect(churchServices.map((s) => s.name), ['Sunday Worship Service', 'Bible Study', 'Church Prayer Meeting']);
+    expect(churchServices.map((s) => s.name), ['Sunday Worship Service', 'Bible Study', 'Sister’s Meeting', 'Church Prayer Meeting']);
     expect(churchServices.firstWhere((s) => s.name == 'Bible Study').isOnline, isTrue);
   });
 
