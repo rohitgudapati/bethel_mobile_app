@@ -46,36 +46,33 @@ void main() {
     expect(find.textContaining('5 songs'), findsWidgets);
   });
 
-  testWidgets('add a song: it takes the next number, and a taken number is refused', (tester) async {
+  testWidgets('add a song: a taken number is refused, a free one is saved', (tester) async {
     phone(tester);
     final state = admin();
-    late AdminDoc book;
-    await tester.runAsync(() async => book = (await state.repo.admin.get('songBooks', 'bethel-english'))!);
-    final count = book.integer('songCount');
-    await tester.pumpWidget(app(state, SongEditScreen(bookId: 'bethel-english', bookTitle: 'Bethel English Songs', nextNumber: count + 1)));
+    // The demo's books come from files that may not ship with tests: make sure song 1 exists.
+    await tester.runAsync(() => state.repo.admin.save('songs', 'bethel-english-1', {'bookId': 'bethel-english', 'number': 1, 'title': 'First song'}, summary: 'test'));
+    await tester.pumpWidget(app(state, const SongEditScreen(bookId: 'bethel-english', bookTitle: 'Bethel English Songs', nextNumber: 500)));
     await tester.pumpAndSettle();
     final fields = find.byType(TextFormField);
-    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, '${count + 1}');
+    expect(tester.widget<TextFormField>(fields.at(0)).controller!.text, '500', reason: 'starts at the next free number');
     await tester.enterText(fields.at(2), 'Great is Thy faithfulness');
     await tester.enterText(fields.at(4), 'Great is Thy faithfulness, O God my Father');
 
-    // A number that's taken.
     await tester.enterText(fields.at(0), '1');
-    await reveal(tester, find.text('Save song'), delta: 200);
+    await reveal(tester, find.text('Save song'));
     await tester.tap(find.text('Save song'));
     await settle(tester);
     expect(find.textContaining('Number 1 is already taken'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
-    // The next free number.
     await reveal(tester, find.byType(TextFormField).first, delta: -200);
-    await tester.enterText(find.byType(TextFormField).first, '${count + 1}');
-    await reveal(tester, find.text('Save song'), delta: 200);
+    await tester.enterText(find.byType(TextFormField).first, '500');
+    await reveal(tester, find.text('Save song'));
     await tester.tap(find.text('Save song'));
     await settle(tester);
     late AdminDoc? saved;
-    await tester.runAsync(() async => saved = await state.repo.admin.get('songs', 'bethel-english-${count + 1}'));
+    await tester.runAsync(() async => saved = await state.repo.admin.get('songs', 'bethel-english-500'));
     expect(saved?.str('title'), 'Great is Thy faithfulness');
     expect((saved?.data['lyrics'] as Map)['English'], 'Great is Thy faithfulness, O God my Father');
   });
@@ -100,9 +97,9 @@ void main() {
     await tester.tap(find.text('Add to album'));
     await settle(tester);
 
-    expect(find.text('Songs · 6'), findsOneWidget);
-    expect(find.text('Our New Song'), findsOneWidget);
+    await reveal(tester, find.text('Our New Song'), delta: -200);
     expect(find.text('Only in an album'), findsOneWidget);
+    await reveal(tester, find.text('Songs · 6'), delta: -200);
     await reveal(tester, find.text('Save album'), delta: 200);
     await tester.tap(find.text('Save album'));
     await settle(tester);
