@@ -803,10 +803,12 @@ class _CoverPickerState extends State<_CoverPicker> {
             ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 72, height: 72, child: BethelImage(widget.image))),
             const SizedBox(width: 12),
           ],
-          TextButton.icon(
-            onPressed: _busy ? null : _pick,
-            icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.photo_outlined),
-            label: Text(widget.image.isEmpty ? 'Choose a picture' : 'Change picture'),
+          Flexible(
+            child: TextButton.icon(
+              onPressed: _busy ? null : _pick,
+              icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.photo_outlined),
+              label: Text(widget.image.isEmpty ? 'Choose a picture' : 'Change picture'),
+            ),
           ),
         ]),
       ]);

@@ -150,6 +150,7 @@ class _VersePickScreenState extends State<VersePickScreen> {
               DropdownButtonFormField<int>(
                 key: ValueKey('ch-$_book'),
                 initialValue: _chapter,
+                isExpanded: true,
                 items: [for (var c = 1; c <= bibleBooks[_book].chapters; c++) DropdownMenuItem(value: c, child: Text('$c'))],
                 onChanged: (v) => setState(() {
                   _chapter = v ?? _chapter;
@@ -165,6 +166,7 @@ class _VersePickScreenState extends State<VersePickScreen> {
               DropdownButtonFormField<int>(
                 key: ValueKey('v-$_book-$_chapter'),
                 initialValue: _from,
+                isExpanded: true,
                 items: [for (var v = 1; v <= _verses; v++) DropdownMenuItem(value: v, child: Text('$v'))],
                 onChanged: (v) => setState(() {
                   _from = v ?? _from;
@@ -180,6 +182,7 @@ class _VersePickScreenState extends State<VersePickScreen> {
               DropdownButtonFormField<int>(
                 key: ValueKey('to-$_book-$_chapter-$_from'),
                 initialValue: _to,
+                isExpanded: true,
                 items: [for (var v = _from; v <= _verses && v <= _from + 5; v++) DropdownMenuItem(value: v, child: Text('$v'))],
                 onChanged: (v) => setState(() => _to = v ?? _to),
               ),

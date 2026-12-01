@@ -225,7 +225,9 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           Row(children: [
             if (_image.isNotEmpty) ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 88, height: 56, child: BethelImage(_image))),
             if (_image.isNotEmpty) const SizedBox(width: 12),
-            TextButton.icon(onPressed: _busy ? null : _pickImage, icon: const Icon(Icons.photo_outlined), label: Text(_image.isEmpty ? 'Choose a photo' : 'Change photo')),
+            Flexible(
+              child: TextButton.icon(onPressed: _busy ? null : _pickImage, icon: const Icon(Icons.photo_outlined), label: Text(_image.isEmpty ? 'Choose a photo' : 'Change photo')),
+            ),
           ]),
           const SizedBox(height: 16),
           Container(

@@ -149,5 +149,6 @@ void main() {
     expect(find.text('Show me on the leaderboard'), findsOneWidget);
     expect(find.text('Gospels'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 2));
   });
 }
