@@ -366,6 +366,9 @@ class PrayerRequest {
   final DateTime createdAt;
   final int prayedCount;
   final bool isMine;
+
+  /// Waiting for an admin's quick look before it goes on the wall (only its owner sees it).
+  final bool held;
   const PrayerRequest({
     required this.id,
     required this.name,
@@ -374,6 +377,7 @@ class PrayerRequest {
     required this.createdAt,
     this.prayedCount = 0,
     this.isMine = false,
+    this.held = false,
   });
 
   PrayerRequest copyWith({int? prayedCount}) => PrayerRequest(
@@ -384,7 +388,46 @@ class PrayerRequest {
         createdAt: createdAt,
         prayedCount: prayedCount ?? this.prayedCount,
         isMine: isMine,
+        held: held,
       );
+}
+
+/// Church admin › Trivia › Insights, and a member's own "My trivia" page.
+class TriviaPart {
+  const TriviaPart(this.name, this.right, this.answered);
+  final String name;
+  final int right;
+  final int answered;
+  int get percent => answered == 0 ? 0 : (100 * right / answered).round();
+}
+
+/// A member's own trivia numbers (only they see them).
+class MyTriviaStats {
+  const MyTriviaStats({
+    this.points = 0,
+    this.answered = 0,
+    this.right = 0,
+    this.streak = 0,
+    this.bestStreak = 0,
+    this.weekRank,
+    this.weekPoints = 0,
+    this.lastDays = const [],
+    this.parts = const [],
+  });
+  final int points;
+  final int answered;
+  final int right;
+  final int streak;
+  final int bestStreak;
+  final int? weekRank;
+  final int weekPoints;
+
+  /// The last 7 days, oldest first: true when all of the day's questions were answered.
+  final List<bool> lastDays;
+
+  /// Parts of the Bible, strongest first (only parts with a few answers).
+  final List<TriviaPart> parts;
+  int get percent => answered == 0 ? 0 : (100 * right / answered).round();
 }
 
 class Book {

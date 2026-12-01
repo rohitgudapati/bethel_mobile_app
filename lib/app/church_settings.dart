@@ -19,6 +19,7 @@ class ChurchSettings {
     this.sundayMinute = 0,
     this.giveFunds = const ['Tithe', 'Offering', 'Missions', 'Building fund'],
     this.eldersIntro = defaultEldersIntro,
+    this.prayerApproval = false,
   });
 
   final String name;
@@ -38,6 +39,9 @@ class ChurchSettings {
   final int sundayMinute;
   final List<String> giveFunds;
   final String eldersIntro;
+
+  /// Prayer wall: every new public request waits for an admin (off: they post right away).
+  final bool prayerApproval;
 
   static const defaultEldersIntro =
       'Bethel Prayer House is lovingly guided by elders who serve with wisdom and humility. These '
@@ -83,6 +87,7 @@ class ChurchSettings {
       sundayMinute: _i(m, 'sundayMinute', d.sundayMinute, 59),
       giveFunds: funds.isEmpty ? d.giveFunds : funds,
       eldersIntro: _s(m, 'eldersIntro', d.eldersIntro),
+      prayerApproval: m['prayerApproval'] == true,
     );
   }
 
@@ -102,5 +107,6 @@ class ChurchSettings {
         'sundayMinute': sundayMinute,
         'giveFunds': giveFunds,
         'eldersIntro': eldersIntro,
+        'prayerApproval': prayerApproval,
       };
 }

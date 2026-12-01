@@ -69,7 +69,8 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
             future: _wall,
             builder: (context, snap) {
               final all = snap.data ?? const <PrayerRequest>[];
-              final list = _mine ? all.where((p) => p.isMine).toList() : all;
+              final visible = all.where((p) => !state.reportedPrayers.contains(p.id)).toList();
+              final list = _mine ? visible.where((p) => p.isMine).toList() : visible;
               return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 104), children: [
                 Wrap(spacing: 8, children: [
                   ChoiceChip(label: const Text('All'), selected: !_mine, showCheckmark: false, onSelected: (_) => setState(() => _mine = false)),
@@ -117,6 +118,23 @@ class PrayerCard extends StatelessWidget {
         icon: Icons.favorite_rounded);
   }
 
+  Future<void> _report(BuildContext context) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Report this request?'),
+        content: const Text('It disappears for you now, and the church’s admins take a look. Thank you for helping keep the wall safe.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Report')),
+        ],
+      ),
+    );
+    if (yes != true || !context.mounted) return;
+    AppScope.read(context).reportPrayer(prayer.id);
+    showBethelToast(context, 'Thanks. An admin will take a look.');
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -143,6 +161,36 @@ class PrayerCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(prayer.request, style: t.textTheme.bodyMedium?.copyWith(height: 1.5)),
         const SizedBox(height: 4),
+        if (prayer.isMine && prayer.held)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(children: [
+              Icon(Icons.hourglass_top_rounded, size: 16, color: tk.brassText),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text('Waiting for a quick check before it’s shared. The church is already praying.',
+                    style: TextStyle(fontSize: BethelType.caption, color: tk.brassText)),
+              ),
+            ]),
+          )
+        else
+          Row(children: [
+            Expanded(child: _prayButton(context, onTap, prayed, count, color)),
+            if (!prayer.isMine)
+              TextButton(
+                onPressed: () => _report(context),
+                style: TextButton.styleFrom(foregroundColor: t.colorScheme.onSurfaceVariant, textStyle: const TextStyle(fontSize: 13)),
+                child: const Text('Report'),
+              ),
+          ]),
+      ]),
+    );
+  }
+
+  Widget _prayButton(BuildContext context, VoidCallback? onTap, bool prayed, int count, Color color) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: 
         // The label replaces the button's own semantics, so the tap action is given here too.
         Semantics(
           button: onTap != null,
@@ -173,7 +221,6 @@ class PrayerCard extends StatelessWidget {
             ),
           ),
         ),
-      ]),
     );
   }
 }

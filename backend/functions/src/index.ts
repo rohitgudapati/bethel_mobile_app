@@ -17,6 +17,8 @@ export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from
 export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices } from './notifyFunctions';
 export { listAdmins, purgeDeleted, setAdmin } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
+export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
+export { triviaInsights } from './triviaInsights';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 5 });

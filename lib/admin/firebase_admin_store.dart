@@ -128,4 +128,7 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<void> setAdmin(String who, bool admin) => call('setAdmin', {'who': who.trim(), 'admin': admin});
+
+  @override
+  Future<Map<String, dynamic>> triviaInsights() => call('triviaInsights', const {});
 }

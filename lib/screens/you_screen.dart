@@ -5,6 +5,7 @@ import '../app/clock.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../give/give_screen.dart';
+import 'my_trivia_screen.dart';
 import '../widgets/bethel_ui.dart';
 import 'notes_screen.dart';
 import 'profile_screen.dart';
@@ -77,6 +78,12 @@ class _YouScreenState extends State<YouScreen> {
           ),
         ),
         const SizedBox(height: 24),
+        HairlineRow(
+          leading: const RowIcon(Icons.emoji_events_outlined),
+          title: 'My trivia',
+          subtitle: 'Points, streaks, strongest parts of the Bible',
+          onTap: () => _push(const MyTriviaScreen()),
+        ),
         HairlineRow(
           leading: const RowIcon(Icons.favorite_border_rounded),
           title: 'My giving',

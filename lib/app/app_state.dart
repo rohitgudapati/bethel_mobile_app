@@ -80,6 +80,8 @@ class AppState extends ChangeNotifier {
     final er = _store.read('eventReminders');
     if (er is List) eventReminders.addAll(er.whereType<String>());
     askedNotifications = _store.read('askedNotifications') == true;
+    final rp = _store.read('reportedPrayers');
+    if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
     await rescheduleReminders();
     notifyListeners();
   }
@@ -527,6 +529,20 @@ class AppState extends ChangeNotifier {
   void toggleRsvp(int id) {
     rsvps.contains(id) ? rsvps.remove(id) : rsvps.add(id);
     notifyListeners();
+  }
+
+  /// Requests this member reported: hidden from them straight away.
+  final Set<int> reportedPrayers = {};
+
+  Future<void> reportPrayer(int id) async {
+    if (!reportedPrayers.add(id)) return;
+    _store.write('reportedPrayers', reportedPrayers.toList());
+    notifyListeners();
+    try {
+      await repo.reportPrayer(id);
+    } catch (_) {
+      // The report didn't reach the church; it stays hidden on this phone.
+    }
   }
 
   Future<void> prayFor(int id) async {

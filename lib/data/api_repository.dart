@@ -454,6 +454,12 @@ class ApiRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {}
 
   @override
+  Future<void> reportPrayer(int prayerId) async {}
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async => const MyTriviaStats();
+
+  @override
   Future<List<BiblePassage>> readingPlan() => _fallback.readingPlan();
 
   // The .NET API has no notifications endpoint yet.

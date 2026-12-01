@@ -52,3 +52,24 @@ test('Give accepts the funds admins set', () => {
   assert.throws(() => validateGift({ amountCents: 2000, fund: 'Missions' }, funds), /fund/);
   assert.deepEqual(fundsFrom(undefined), ['Tithe', 'Offering', 'Missions', 'Building fund']);
 });
+
+import { prayerHoldReason } from '../src/prayerSafety';
+import { biblePart } from '../src/triviaInsights';
+
+test('prayer requests with links, numbers or bad words wait for a look', () => {
+  assert.equal(prayerHoldReason('Please pray for my mother’s surgery on Thursday.'), null);
+  assert.equal(prayerHoldReason('Pray for healing, John 3:16 and Psalm 23'), null);
+  assert.equal(prayerHoldReason('Visit www.example.com for blessings'), 'Has a link');
+  assert.equal(prayerHoldReason('Call me at (630) 555-1234 please'), 'Has a phone number');
+  assert.equal(prayerHoldReason('email me at a@b.com'), 'Has an email address');
+  assert.equal(prayerHoldReason('this is shit'), 'Has words that need a look');
+});
+
+test('questions are grouped by part of the Bible', () => {
+  assert.equal(biblePart('1 Kings 6:38'), 'History');
+  assert.equal(biblePart('Psalm 23:1'), 'Psalms & wisdom');
+  assert.equal(biblePart('John 3:16'), 'Gospels');
+  assert.equal(biblePart('Jude 1:3'), 'Letters');
+  assert.equal(biblePart('Revelation 21:4'), 'Revelation');
+  assert.equal(biblePart('Nowhere 1:1'), null);
+});

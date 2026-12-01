@@ -10,7 +10,10 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
+import '../app/church_settings.dart';
 import '../app/config.dart';
+import '../prayer/prayer_safety.dart';
+import 'trivia_stats.dart';
 import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
@@ -855,6 +858,7 @@ class FirebaseRepository implements BethelRepository {
       createdAt: _date(m['createdAt']),
       prayedCount: (m['prayedCount'] as num?)?.toInt() ?? 0,
       isMine: myUid != null && m['uid'] == myUid,
+      held: m['held'] == true && m['public'] != true,
     );
   }
 
@@ -1009,14 +1013,18 @@ class FirebaseRepository implements BethelRepository {
     final uid = await _uid();
     final first = name.trim().split(RegExp(r'\s+')).first;
     final ref = _db.collection('prayerRequests').doc();
+    // Risky requests (links, phone numbers…), or all of them when admins turned approval on,
+    // wait for a quick look instead of going straight on the wall.
+    final reason = !shareOnWall ? null : (ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request));
     await ref.set({
       'uid': uid,
       'name': shareOnWall && first.isNotEmpty ? first : 'Anonymous',
       'request': request.trim(),
       'category': category,
-      'public': shareOnWall,
+      'public': shareOnWall && reason == null,
       'createdAt': FieldValue.serverTimestamp(),
       'prayedCount': 0,
+      if (reason != null) ...{'held': true, 'heldReason': reason, 'needsReview': true},
     });
     if (email.trim().isNotEmpty || phone.trim().isNotEmpty) {
       await _db.doc('prayerContacts/${ref.id}').set({
@@ -1040,6 +1048,33 @@ class FirebaseRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> reportPrayer(int prayerId) async {
+    final uid = await _uid();
+    await _db.doc('prayerRequests/${_doc(prayerId)}/reports/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async {
+    final u = _auth.currentUser;
+    if (u == null) return const MyTriviaStats();
+    final progress = (await _db.collection('quizProgress').where('uid', isEqualTo: u.uid).get()).docs.map((d) => d.data()).toList();
+    final answers = (await _db.collection('quizAnswers').where('uid', isEqualTo: u.uid).limit(1000).get()).docs.map((d) => d.data()).toList();
+    final streak = ((await _db.doc('quizStreaks/${u.uid}').get()).data()?['streak'] as num?)?.toInt() ?? 0;
+    Leaderboard? board;
+    try {
+      board = await leaderboard(limit: 3);
+    } catch (_) {}
+    return buildTriviaStats(
+      progress: progress,
+      answers: answers,
+      streak: streak,
+      today: centralToday(),
+      weekRank: board?.myRank,
+      weekPoints: board?.me?.points ?? 0,
+    );
   }
 
   @override

@@ -98,7 +98,7 @@ void main() {
     phone(tester);
     await tester.pumpWidget(app(admin(), const AdminHubScreen()));
     await tester.pumpAndSettle();
-    for (final t in ['Banners and events', 'Services', 'Announcements', 'Admins', 'Church details', 'History', 'Recently deleted']) {
+    for (final t in ['Banners and events', 'Song books and albums', 'Services', 'Verse of the day', 'Trivia', 'Prayer wall', 'Announcements', 'Admins', 'Church details', 'History', 'Recently deleted']) {
       await reveal(tester, find.text(t), delta: 120);
       expect(find.text(t), findsOneWidget, reason: t);
     }

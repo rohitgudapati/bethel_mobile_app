@@ -74,6 +74,12 @@ abstract class AdminStore {
   /// Gives or takes away the admin role. [who] is an email or a phone number of someone who
   /// has signed in to the app at least once.
   Future<void> setAdmin(String who, bool admin);
+
+  /// Trivia › Insights, worked out on the server from totals (never one person's answers):
+  /// thisWeek{players, lastWeekPlayers, finishRate, avgScore, peakHour}, weekly[{week, players}],
+  /// hardest[{q, ref, percent, answered}], bank{total, unused, daysLeft, byType{}, byPart{}},
+  /// reported.
+  Future<Map<String, dynamic>> triviaInsights();
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -132,6 +138,12 @@ class MemoryAdminStore implements AdminStore {
     return key;
   }
 
+  /// Writes without a history line: what members do in the demo (prayer requests…).
+  Future<void> put(String collection, String id, Map<String, Object?> data) async {
+    final col = await _col(collection);
+    col[id] = {...?col[id], ...data};
+  }
+
   @override
   Future<void> remove(String collection, String id, {required String summary}) async {
     final m = (await _col(collection)).remove(id);
@@ -160,6 +172,32 @@ class MemoryAdminStore implements AdminStore {
   @override
   Future<List<AdminPerson>> admins() async =>
       [AdminPerson(uid: 'me', name: me, contact: 'Signed in on this phone', isMe: true), ..._admins];
+
+  @override
+  Future<Map<String, dynamic>> triviaInsights() async {
+    final reported = (await list('questionBank', where: {'status': 'reported'})).length;
+    return {
+      'example': true,
+      'thisWeek': {'players': 46, 'lastWeekPlayers': 40, 'finishRate': 0.78, 'avgScore': 3.6, 'peakHour': 19},
+      'weekly': [
+        for (final (w, n) in [('Oct 12', 22), ('Oct 19', 28), ('Oct 26', 31), ('Nov 2', 30), ('Nov 9', 35), ('Nov 16', 38), ('Nov 23', 40), ('Nov 30', 46)])
+          {'week': w, 'players': n},
+      ],
+      'hardest': [
+        {'q': 'How many years did Solomon spend building the temple?', 'ref': '1 Kings 6:38', 'percent': 30, 'answered': 40},
+        {'q': 'Which prophet was sent to Nineveh?', 'ref': 'Jonah 1:2', 'percent': 41, 'answered': 39},
+        {'q': 'Who built the ark?', 'ref': 'Genesis 6:14', 'percent': 97, 'answered': 44},
+      ],
+      'bank': {
+        'total': 1793,
+        'unused': 1610,
+        'daysLeft': 322,
+        'byType': {'one': 1290, 'truefalse': 305, 'pickall': 198},
+        'byPart': {'Gospels': 430, 'Law (Gen–Deut)': 376, 'History': 322, 'Letters': 251, 'Psalms & wisdom': 215, 'Prophets': 143, 'Revelation': 56},
+      },
+      'reported': reported,
+    };
+  }
 
   @override
   Future<void> setAdmin(String who, bool admin) async {

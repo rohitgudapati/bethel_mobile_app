@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../admin/admin_store.dart';
 import '../app/church_settings.dart';
 import '../app/clock.dart';
+import '../prayer/prayer_safety.dart';
 import '../app/config.dart';
 import '../app/launch.dart';
 import 'church_content.dart';
@@ -183,6 +184,30 @@ class MockRepository implements BethelRepository {
               'joinUrl': s.joinUrl,
               'order': i,
             }),
+        ],
+    'prayerRequests': () => [
+          for (final p in _wall)
+            AdminDoc('p${p.id}', {
+              'uid': 'other',
+              'name': p.name,
+              'request': p.request,
+              'category': p.category,
+              'createdAt': p.createdAt,
+              'prayedCount': p.prayedCount,
+              'public': true,
+            }),
+        ],
+    'questionBank': () => [
+          const AdminDoc('demo-q1', {
+            'q': 'How many years did Solomon spend building the temple?',
+            'type': 'one',
+            'choices': ['Seven', 'Thirteen', 'Twenty', 'Forty'],
+            'answer': 0,
+            'ref': '1 Kings 6:38',
+            'level': 'medium',
+            'status': 'reported',
+            'reportedReason': '“The answer looks wrong” · 2 reports',
+          }),
         ],
     'songBooks': _seedSongBooks,
     'songs': _seedSongs,
@@ -907,7 +932,26 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<List<PrayerRequest>> prayerWall() => _delay(List.of(_wall));
+  Future<List<PrayerRequest>> prayerWall() async {
+    final docs = await admin.list('prayerRequests');
+    final out = [
+      for (final d in docs)
+        if (d.flag('public') || d.str('uid') == 'me')
+          PrayerRequest(
+            id: int.tryParse(d.id.substring(1)) ?? d.id.hashCode,
+            name: d.str('name', 'Anonymous'),
+            request: d.str('request'),
+            category: d.str('category', 'Other'),
+            createdAt: d.date('createdAt') ?? DateTime.now(),
+            prayedCount: d.integer('prayedCount'),
+            isMine: d.str('uid') == 'me',
+            held: d.flag('held') && !d.flag('public'),
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return _delay(out);
+  }
+
+  MemoryAdminStore get _store => admin as MemoryAdminStore;
 
   @override
   Future<PrayerRequest> submitPrayer({
@@ -918,6 +962,7 @@ class MockRepository implements BethelRepository {
     required String category,
     required bool shareOnWall,
   }) {
+    final reason = !shareOnWall ? null : (ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request));
     final p = PrayerRequest(
       id: _nextId++,
       name: shareOnWall && name.trim().isNotEmpty ? name.trim().split(RegExp(r'\s+')).first : 'Anonymous',
@@ -925,15 +970,55 @@ class MockRepository implements BethelRepository {
       category: category,
       createdAt: DateTime.now(),
       isMine: true,
+      held: reason != null,
     );
-    if (shareOnWall) _wall = [p, ..._wall];
+    _store.put('prayerRequests', 'p${p.id}', {
+      'uid': 'me',
+      'name': p.name,
+      'request': p.request,
+      'category': p.category,
+      'createdAt': p.createdAt,
+      'prayedCount': 0,
+      'public': shareOnWall && reason == null,
+      if (reason != null) ...{'held': true, 'heldReason': reason, 'needsReview': true},
+    });
     return _delay(p);
   }
 
   @override
   Future<void> prayFor(int prayerId) async {
-    _wall = [for (final p in _wall) p.id == prayerId ? p.copyWith(prayedCount: p.prayedCount + 1) : p];
+    final d = await admin.get('prayerRequests', 'p$prayerId');
+    if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
   }
+
+  final Map<int, int> _reports = {};
+
+  @override
+  Future<void> reportPrayer(int prayerId) async {
+    final n = _reports[prayerId] = (_reports[prayerId] ?? 0) + 1;
+    if (n >= reportsToHide) {
+      await _store.put('prayerRequests', 'p$prayerId', {'public': false, 'hidden': true, 'needsReview': true, 'hiddenReason': 'Hidden after $n reports'});
+    }
+  }
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async => _delay(const MyTriviaStats(
+        points: 1240,
+        answered: 312,
+        right: 253,
+        streak: 5,
+        bestStreak: 21,
+        weekRank: 4,
+        weekPoints: 86,
+        lastDays: [true, false, true, true, true, true, true],
+        parts: [
+          TriviaPart('Gospels', 54, 60),
+          TriviaPart('Law (Gen–Deut)', 42, 50),
+          TriviaPart('Psalms & wisdom', 23, 30),
+          TriviaPart('Letters', 25, 40),
+          TriviaPart('Prophets', 22, 40),
+        ],
+      ));
 
   @override
   Future<List<BiblePassage>> readingPlan() => _delay(const [

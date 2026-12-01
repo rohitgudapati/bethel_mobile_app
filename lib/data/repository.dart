@@ -122,6 +122,12 @@ abstract class BethelRepository {
   });
   Future<void> prayFor(int prayerId);
 
+  /// "Report": at two reports from different members the request hides until an admin looks.
+  Future<void> reportPrayer(int prayerId);
+
+  /// This member's trivia numbers for My trivia.
+  Future<MyTriviaStats> myTriviaStats();
+
   Future<List<BiblePassage>> readingPlan();
 
   /// Newest first. Read state is kept on the device.

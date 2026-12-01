@@ -92,6 +92,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
       sundayMinute: _minute,
       giveFunds: _funds,
       eldersIntro: _intro.text.trim(),
+      prayerApproval: _c.prayerApproval,
     );
     final state = AppScope.read(context);
     try {
