@@ -31,3 +31,13 @@ test('recently deleted lasts 30 days; scheduled announcements wait', () => {
   assert.ok(announcementDue(null, now));
   assert.ok(!announcementDue(new Date('2027-01-01T00:00:00Z'), now));
 });
+
+import { fundsFrom, validateGift } from '../src/giving';
+
+test('Give accepts the funds admins set', () => {
+  const funds = fundsFrom({ giveFunds: ['Tithe', 'Youth camp', ''] });
+  assert.deepEqual(funds, ['Tithe', 'Youth camp']);
+  assert.equal(validateGift({ amountCents: 2000, fund: 'Youth camp' }, funds).fund, 'Youth camp');
+  assert.throws(() => validateGift({ amountCents: 2000, fund: 'Missions' }, funds), /fund/);
+  assert.deepEqual(fundsFrom(undefined), ['Tithe', 'Offering', 'Missions', 'Building fund']);
+});
