@@ -66,8 +66,9 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
 
-    await reveal(tester, find.byType(TextFormField).first, delta: -200);
-    await tester.enterText(find.byType(TextFormField).first, '500');
+    final number = find.descendant(of: find.byKey(const ValueKey('song-number')), matching: find.byType(TextFormField));
+    await reveal(tester, number, delta: -200);
+    await tester.enterText(number, '500');
     await reveal(tester, find.text('Save song'));
     await tester.tap(find.text('Save song'));
     await settle(tester);
@@ -81,7 +82,12 @@ void main() {
     phone(tester);
     final state = admin();
     late AdminDoc album;
-    await tester.runAsync(() async => album = (await state.repo.admin.get('albums', 'special-meetings-2026'))!);
+    late int before;
+    await tester.runAsync(() async {
+      album = (await state.repo.admin.get('albums', 'special-meetings-2026'))!;
+      final albums = await state.repo.albums();
+      before = (await state.repo.songsForAlbum(albums.firstWhere((a) => a.title == 'Special Meetings 2026').id)).length;
+    });
     await tester.pumpWidget(app(state, AlbumEditScreen(existing: album)));
     await settle(tester);
     expect(find.text('Songs · 5'), findsOneWidget);
@@ -109,7 +115,7 @@ void main() {
       final albums = await state.repo.albums();
       songs = await state.repo.songsForAlbum(albums.firstWhere((a) => a.title == 'Special Meetings 2026').id);
     });
-    expect(songs.length, 6);
+    expect(songs.length, before + 1);
     expect(songs.last.title, 'Our New Song');
     expect(songs.last.number, 0, reason: 'not in a book, so no number');
   });
