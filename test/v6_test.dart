@@ -328,15 +328,18 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Delete my account'), 200,
-        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.tap(find.text('Delete my account'));
+    // The You page behind it has the same button; this is Edit profile's (the top route).
+    final button = find.text('Delete my account').last;
+    await tester.scrollUntilVisible(button, 200,
+        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).last);
+    await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
-    await tester.tap(find.text('Delete account'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
     await tester.pumpAndSettle();
     expect(state.user, isNull);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('Give: More card, amount, demo payment, thank you, then My giving', (tester) async {
