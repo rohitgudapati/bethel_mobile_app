@@ -229,8 +229,17 @@ class _TrailBackButton extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onLongPress: () => _jump(context),
-        child: const BackButton(key: ValueKey('trail-back')),
+  // No tooltip: on phones a tooltip takes the long press for itself.
+  Widget build(BuildContext context) => Semantics(
+        label: 'Back',
+        hint: 'Hold to go back further',
+        child: GestureDetector(
+          onLongPress: () => _jump(context),
+          child: IconButton(
+            key: const ValueKey('trail-back'),
+            icon: const BackButtonIcon(),
+            onPressed: () => Navigator.maybePop(context),
+          ),
+        ),
       );
 }
