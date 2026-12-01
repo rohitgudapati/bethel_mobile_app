@@ -95,7 +95,7 @@ void main() {
     await tester.pumpWidget(app(state, const AddBannerScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Choose the banner image'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'Man of God'), findsOneWidget, reason: 'the speaker title starts filled in');
+    expect(find.byWidgetPredicate((w) => w is TextField && w.controller?.text == 'Man of God'), findsOneWidget, reason: 'the speaker title starts filled in');
     await tester.scrollUntilVisible(find.text('Publish banner'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Tell everyone'), findsOneWidget);
     await tester.tap(find.text('Publish banner'));
