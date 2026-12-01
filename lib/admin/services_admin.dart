@@ -23,7 +23,7 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
 
   Future<void> _open([AdminDoc? d, int nextOrder = 0]) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => ServiceEditScreen(existing: d, order: nextOrder)));
-    if (saved == true && mounted) setState(() => _services = _load());
+    if (saved == true && mounted) setState(() { _services = _load(); });
   }
 
   @override

@@ -44,7 +44,7 @@ class _AdminsScreenState extends State<AdminsScreen> {
       if (!mounted) return;
       _who.clear();
       showToast(context, '$who is now an admin. They see Church admin next time they open More.');
-      setState(() => _admins = _load());
+      setState(() { _admins = _load(); });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     } finally {
@@ -60,7 +60,7 @@ class _AdminsScreenState extends State<AdminsScreen> {
     if (!mounted) return;
     try {
       await AppScope.read(context).repo.admin.setAdmin(p.contact.isNotEmpty ? p.contact : p.uid, false);
-      if (mounted) setState(() => _admins = _load());
+      if (mounted) setState(() { _admins = _load(); });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }

@@ -33,7 +33,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
   Future<List<ChurchEvent>> _load() async =>
       (await AppScope.read(context).repo.events()).where((e) => e.hasBanner).toList()..sort((a, b) => a.date.compareTo(b.date));
 
-  void _reload() => setState(() => _events = _load());
+  void _reload() => setState(() { _events = _load(); });
 
   Future<void> _edit([ChurchEvent? e]) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => AddBannerScreen(existing: e)));

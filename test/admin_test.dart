@@ -30,6 +30,13 @@ void main() {
   AppState admin() => AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
   Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
   // The page's own list (text fields have scrollables of their own).
+  /// Scrolls until [f] is on screen (not just built), ready to tap.
+  Future<void> reveal(WidgetTester tester, Finder f, {double delta = 200}) async {
+    await tester.scrollUntilVisible(f, delta, scrollable: scrollable());
+    await tester.ensureVisible(f);
+    await tester.pumpAndSettle();
+  }
+
   Finder scrollable() => find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
 
   group('schedule sentence', () {
@@ -91,7 +98,7 @@ void main() {
     await tester.pumpWidget(app(admin(), const AdminHubScreen()));
     await tester.pumpAndSettle();
     for (final t in ['Banners and events', 'Services', 'Announcements', 'Admins', 'Church details', 'History', 'Recently deleted']) {
-      await tester.scrollUntilVisible(find.text(t), 120, scrollable: scrollable());
+      await reveal(tester, find.text(t), delta: 120);
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(tester.takeException(), isNull);
@@ -107,9 +114,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sat'));
     await tester.pump();
-    await tester.scrollUntilVisible(find.byKey(const ValueKey('schedule-preview')), 200, scrollable: scrollable());
+    await reveal(tester, find.byKey(const ValueKey('schedule-preview')), delta: 200);
     expect(find.text('Every Saturday · 3:00 PM'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Save service'), 200, scrollable: scrollable());
+    await reveal(tester, find.text('Save service'), delta: 200);
     await tester.tap(find.text('Save service'));
     await tester.pumpAndSettle();
     expect(find.text('Every Saturday · 3:00 PM'), findsOneWidget, reason: 'the list shows the new schedule');
@@ -128,10 +135,10 @@ void main() {
     await tester.enterText(find.byType(TextFormField).first, 'Youth Night');
     await tester.tap(find.text('Online (Zoom)'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Add service'), 200, scrollable: scrollable());
+    await reveal(tester, find.text('Add service'), delta: 200);
     await tester.tap(find.text('Add service'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.textContaining('need the link'), -200, scrollable: scrollable());
+    await reveal(tester, find.textContaining('need the link'), delta: -200);
     expect(find.text('Online services need the link people tap to join.'), findsOneWidget);
   });
 
@@ -140,10 +147,10 @@ void main() {
     final state = admin();
     await tester.pumpWidget(app(state, const ChurchDetailsScreen()));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byTooltip('Remove Missions'), 200, scrollable: scrollable());
-    await tester.tap(find.byTooltip('Remove Missions'));
+    await reveal(tester, find.byKey(const ValueKey('remove-fund-Missions')), delta: 200);
+    await tester.tap(find.byKey(const ValueKey('remove-fund-Missions')));
     await tester.pump();
-    await tester.scrollUntilVisible(find.text('Save'), 200, scrollable: scrollable());
+    await reveal(tester, find.text('Save'), delta: 200);
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(giftFunds, ['Tithe', 'Offering', 'Building fund']);
@@ -155,8 +162,8 @@ void main() {
     phone(tester);
     await tester.pumpWidget(app(admin(), const ChurchDetailsScreen()));
     await tester.pumpAndSettle();
-    final facebook = find.widgetWithText(TextFormField, 'https://www.facebook.com/BethelPrayerHouse');
-    await tester.scrollUntilVisible(facebook, 200, scrollable: scrollable());
+    final facebook = find.descendant(of: find.byKey(const ValueKey('link-Facebook')), matching: find.byType(TextFormField));
+    await reveal(tester, facebook, delta: 200);
     await tester.enterText(facebook, 'facebook.com/bethel');
     await tester.pump();
     expect(find.text('Start with https:// (copy it from the browser).'), findsOneWidget);
@@ -173,7 +180,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'Bring a dish to share!');
     await tester.pump();
     expect(find.descendant(of: find.byKey(const ValueKey('announcement-preview')), matching: find.text('Church picnic moved to 3 PM')), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Send to everyone'), 200, scrollable: scrollable());
+    await reveal(tester, find.text('Send to everyone'), delta: 200);
     await tester.tap(find.text('Send to everyone'));
     await tester.pumpAndSettle();
     expect(find.text('Send to everyone now?'), findsOneWidget);

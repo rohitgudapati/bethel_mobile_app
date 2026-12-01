@@ -28,7 +28,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   Future<void> _new() async {
     final sent = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NewAnnouncementScreen()));
-    if (sent == true && mounted) setState(() => _sent = _load());
+    if (sent == true && mounted) setState(() { _sent = _load(); });
   }
 
   @override

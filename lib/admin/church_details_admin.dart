@@ -147,7 +147,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
           ),
           const AdminEyebrow('Links'),
           for (final (label, c) in [('YouTube channel', _youtube), ('Facebook', _facebook), ('Instagram', _instagram), ('Website', _website), ('Privacy policy', _privacy), ('Terms', _terms)])
-            AdminField(label: label, controller: c, keyboardType: TextInputType.url, capitalization: TextCapitalization.none, hint: 'https://…', validator: optionalUrl),
+            AdminField(key: ValueKey('link-$label'), label: label, controller: c, keyboardType: TextInputType.url, capitalization: TextCapitalization.none, hint: 'https://…', validator: optionalUrl),
           const AdminEyebrow('Give funds'),
           AdminCard(children: [
             for (final (i, f) in _funds.indexed)
@@ -156,6 +156,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
                 IconButton(tooltip: 'Move up', onPressed: i == 0 ? null : () => setState(() => _funds.insert(i - 1, _funds.removeAt(i))), icon: const Icon(Icons.arrow_upward_rounded, size: 18)),
                 IconButton(tooltip: 'Rename $f', onPressed: () => _fund(i), icon: const Icon(Icons.edit_outlined, size: 18)),
                 IconButton(
+                  key: ValueKey('remove-fund-$f'),
                   tooltip: 'Remove $f',
                   onPressed: _funds.length == 1 ? null : () => setState(() => _funds.removeAt(i)),
                   icon: const Icon(Icons.close_rounded, size: 18),

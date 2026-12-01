@@ -51,7 +51,7 @@ class _DeletedScreenState extends State<DeletedScreen> {
       await store.restore(d);
       if (!mounted) return;
       showToast(context, 'Put back.');
-      setState(() => _items = store.deleted());
+      setState(() { _items = store.deleted(); });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }
