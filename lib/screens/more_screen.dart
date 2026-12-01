@@ -27,6 +27,13 @@ class _MoreScreenState extends State<MoreScreen> {
   late final Future<List<Elder>> _elders =
       AppScope.read(context).repo.elders().catchError((Object _) => const <Elder>[]);
 
+  @override
+  void initState() {
+    super.initState();
+    // Picks up an admin role given since the app started (make-admin), without signing out.
+    AppScope.read(context).refreshAdmin();
+  }
+
   void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
   Future<void> _contact(BuildContext context, List<Elder> elders) {
