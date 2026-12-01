@@ -137,7 +137,12 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
             help: 'The live card, “starting soon” and reminders use this time.',
             onTap: () async {
               final tm = await showTimePicker(context: context, initialTime: TimeOfDay(hour: _hour, minute: _minute));
-              if (tm != null) setState(() => (_hour, _minute) = (tm.hour, tm.minute));
+              if (tm != null) {
+                setState(() {
+                  _hour = tm.hour;
+                  _minute = tm.minute;
+                });
+              }
             },
           ),
           const AdminEyebrow('Links'),

@@ -499,7 +499,7 @@ class MockRepository implements BethelRepository {
         now.isBefore(start.add(const Duration(hours: 2, minutes: 30)));
     if (!duringService && !LaunchOptions.forceLive) return _delay(const <LiveStream>[]);
     return _delay([
-      const LiveStream(
+      LiveStream(
         id: 1,
         title: 'Sunday Worship Service – Live',
         description: '87 watching now',

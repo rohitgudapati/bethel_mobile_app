@@ -135,7 +135,7 @@ class MemoryAdminStore implements AdminStore {
   @override
   Future<void> restore(AdminDoc d) async {
     final collection = d.str('collection'), id = d.str('docId');
-    _col(collection)[id] = Map<String, dynamic>.of(d.data['data'] as Map);
+    _col(collection)[id] = Map<String, dynamic>.from(d.data['data'] as Map);
     _deleted.removeWhere((x) => x.id == d.id);
     _logIt('restore', collection, id, 'Put back: ${d.str('summary')}');
   }
