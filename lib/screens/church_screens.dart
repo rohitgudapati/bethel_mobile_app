@@ -7,6 +7,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
+import '../give/give_screen.dart';
 import '../home/schedule.dart';
 import '../notifications/notification_service.dart';
 import '../widgets/common.dart';
@@ -265,6 +266,14 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                       row(icon: Icons.child_care_outlined, title: 'Sunday School', sub: 'Children’s classes at the same time'),
                     ],
+                    // Wireframe 10d: give during or after the service, the same as the Give card in More.
+                    row(
+                      icon: Icons.favorite_border_rounded,
+                      title: 'Give',
+                      sub: 'Tithes and offerings, from your phone',
+                      action: 'Give',
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GiveScreen())),
+                    ),
                   ]),
                 ),
                 if (_s.description.isNotEmpty) ...[

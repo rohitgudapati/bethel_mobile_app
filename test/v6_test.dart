@@ -5,6 +5,7 @@ import 'package:bethelprayerhouse/app/theme.dart';
 import 'package:bethelprayerhouse/data/church_content.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
+import 'package:bethelprayerhouse/give/give_screen.dart';
 import 'package:bethelprayerhouse/home/home_sections.dart';
 import 'package:bethelprayerhouse/home/trivia.dart';
 import 'package:bethelprayerhouse/home/v6_home.dart';
@@ -283,14 +284,16 @@ void main() {
     expect(find.text('At church'), findsNothing);
   });
 
-  testWidgets('More: profile card, then Edit profile saves the name and leaderboard choice', (tester) async {
+  testWidgets('Profile icon opens You: profile card, then Edit profile saves the name and leaderboard choice', (tester) async {
     phone(tester);
     final repo = MockRepository();
     final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: '', phone: '+16305550123'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('SR').first);
     await tester.pumpAndSettle();
+    expect(find.text('You'), findsWidgets);
+    expect(find.text('My giving'), findsOneWidget);
     expect(find.text('Samuel Raju'), findsOneWidget);
     expect(find.text('+1 (630) 555-0123'), findsOneWidget);
     expect(find.text('day streak'), findsOneWidget);
@@ -312,7 +315,7 @@ void main() {
     final details = repo.profileDetails();
     await tester.pump(const Duration(seconds: 2));
     expect((await details).showOnLeaderboard, isFalse);
-    expect(find.text('Samuel K. Raju'), findsOneWidget, reason: 'back on More with the new name');
+    expect(find.text('Samuel K. Raju'), findsOneWidget, reason: 'back on You with the new name');
     expect(tester.takeException(), isNull);
   });
 
@@ -321,7 +324,7 @@ void main() {
     final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('RK').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
@@ -333,6 +336,66 @@ void main() {
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
     expect(state.user, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Give: More card, amount, demo payment, thank you, then My giving', (tester) async {
+    phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: 'samuel@example.com'));
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Give to Bethel'), findsOneWidget);
+    expect(find.text('day streak'), findsNothing, reason: 'the profile card moved to You');
+    expect(find.text('Sign out'), findsNothing, reason: 'sign out moved to You');
+
+    await tester.tap(find.byKey(const Key('give-now')));
+    await tester.pumpAndSettle();
+    expect(find.text('Give \$100'), findsOneWidget);
+    await tester.tap(find.text('\$50'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give \$50'), findsOneWidget);
+    await tester.tap(find.text('Missions'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('give-button')));
+    await tester.tap(find.byKey(const Key('give-button')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Donate with Apple Pay'), findsOneWidget);
+    expect(find.text('Demo: no real payment is made.'), findsOneWidget);
+    await tester.tap(find.text('Give \$50').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Thank you, Samuel'), findsOneWidget);
+    expect(find.text('\$50 to Missions'), findsOneWidget);
+
+    await tester.tap(find.text('See my giving'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('EVERY MONTH'), findsOneWidget);
+    expect(find.text('\$100 to Tithe'), findsOneWidget);
+    expect(find.text('Missions'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Guest: the profile icon offers sign in; monthly giving needs an account', (tester) async {
+    phone(tester);
+    final state = AppState(repository: MockRepository())..continueAsGuest();
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Sign in').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to Bethel'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const GiveScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('My giving'), findsNothing);
+    await tester.tap(find.text('Every month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to give every month'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

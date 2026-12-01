@@ -516,3 +516,69 @@ class Leaderboard {
   final LeaderboardEntry? me;
   final int? myRank;
 }
+
+// ------------------------------------------------------------------ giving
+
+/// The funds a member can give to (same list as the server's `FUNDS`).
+const giftFunds = ['Tithe', 'Offering', 'Missions', 'Building fund'];
+
+/// "$100" or "$12.50".
+String formatDollars(int cents) {
+  final whole = cents ~/ 100;
+  final rest = cents % 100;
+  final w = whole.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+  return rest == 0 ? '\$$w' : '\$$w.${rest.toString().padLeft(2, '0')}';
+}
+
+/// A gift the server has started: Stripe's payment sheet completes it.
+class GiftCheckout {
+  const GiftCheckout({required this.id, required this.clientSecret, this.needsEmail = true, this.demo = false});
+  final String id;
+  final String clientSecret;
+
+  /// The sheet asks for an email (for the receipt) when the member has none on file.
+  final bool needsEmail;
+
+  /// Demo and web preview: no real payment; the app shows a stand-in sheet.
+  final bool demo;
+}
+
+/// One gift in My giving.
+class Gift {
+  const Gift({required this.id, required this.amountCents, required this.fund, required this.method, required this.date, this.monthly = false});
+  final String id;
+  final int amountCents;
+  final String fund;
+
+  /// "Apple Pay", "Visa ending 4242"…
+  final String method;
+  final DateTime date;
+  final bool monthly;
+}
+
+enum MonthlyStatus { active, paused, failed, canceled }
+
+/// A monthly gift: charged on the same day each month until paused or canceled.
+class MonthlyGift {
+  const MonthlyGift({
+    required this.id,
+    required this.amountCents,
+    required this.fund,
+    required this.method,
+    required this.nextDate,
+    this.status = MonthlyStatus.active,
+  });
+  final String id;
+  final int amountCents;
+  final String fund;
+  final String method;
+  final DateTime nextDate;
+  final MonthlyStatus status;
+
+  static MonthlyStatus parseStatus(Object? v) => switch (v) {
+        'paused' => MonthlyStatus.paused,
+        'failed' => MonthlyStatus.failed,
+        'canceled' => MonthlyStatus.canceled,
+        _ => MonthlyStatus.active,
+      };
+}

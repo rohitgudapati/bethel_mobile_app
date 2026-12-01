@@ -119,4 +119,22 @@ abstract class BethelRepository {
 
   /// Newest first. Read state is kept on the device.
   Future<List<NotificationItem>> notifications();
+
+  // Giving (Stripe). Card details never pass through here: Stripe's sheet sends them to Stripe.
+
+  /// Starts a gift on the server. Guests can give once; monthly needs an account.
+  Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly});
+
+  /// Called after the payment sheet succeeds. The server records real gifts from Stripe's
+  /// webhook, so this only matters for the demo.
+  Future<void> giftCompleted(GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly});
+
+  /// This member's gifts, newest first.
+  Future<List<Gift>> myGifts();
+
+  /// This member's monthly gifts (active, paused or failed; canceled ones are left out).
+  Future<List<MonthlyGift>> myMonthlyGifts();
+
+  /// [action] is `pause`, `resume`, `cancel` or `amount` (with [amountCents]).
+  Future<void> manageMonthlyGift(String id, String action, {int? amountCents});
 }

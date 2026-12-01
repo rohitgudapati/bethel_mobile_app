@@ -2,20 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
-import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
 import '../data/models.dart';
+import '../give/give_card.dart';
 import '../widgets/common.dart';
-import 'notes_screen.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
-import 'profile_screen.dart';
-import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
 
-/// More tab: who's signed in, the elders, then everything else as a plain list.
+/// More tab: Give first, then the church (prayer, services, ministries…) and settings.
+/// Personal things (profile, giving history, reading plan, notes, sign out) live in You.
 class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
 
@@ -27,12 +25,6 @@ class _MoreScreenState extends State<MoreScreen> {
   // If the elders don't load, the rest of More still works; the elders row just hides.
   late final Future<List<Elder>> _elders =
       AppScope.read(context).repo.elders().catchError((Object _) => const <Elder>[]);
-
-  /// For the profile card's trivia rank and streak.
-  late Future<Leaderboard?> _board = _loadBoard();
-
-  Future<Leaderboard?> _loadBoard() =>
-      AppScope.read(context).repo.leaderboard(limit: 3).then<Leaderboard?>((b) => b).catchError((Object _) => null);
 
   void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
@@ -93,25 +85,6 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  Future<void> _signOut(BuildContext context) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text('Your saved songs and notes stay in your account'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: BethelTokens.of(ctx).error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign out'),
-          ),
-        ],
-      ),
-    );
-    if (yes == true && context.mounted) AppScope.read(context).signOut();
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -128,9 +101,12 @@ class _MoreScreenState extends State<MoreScreen> {
           final guest = user == null;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 32), children: [
           const ScreenTitle('More'),
+          const SizedBox(height: 16),
+          // Give is the first thing in More, the same for guests and members (wireframe 10a).
+          const GiveCard(),
           // Guests are usually visitors: where we are and when we meet comes first.
           if (guest) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 28),
             Text('NEW HERE? YOU’RE WELCOME', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1, fontWeight: FontWeight.w700)),
             Text('Come as you are. Services are in Telugu and English.', style: t.textTheme.bodySmall),
             const SizedBox(height: 16),
@@ -138,51 +114,11 @@ class _MoreScreenState extends State<MoreScreen> {
             const SizedBox(height: 10),
             const FindUsCard(mapHeight: 170),
           ],
-          const SizedBox(height: 20),
-          if (guest)
-            _Profile(user: user, onSignIn: state.signOut)
-          else
-            FutureBuilder<Leaderboard?>(
-              future: _board,
-              builder: (context, board) => ProfileCard(
-                user: user,
-                streak: board.data?.me?.streak ?? 0,
-                rank: board.data?.myRank,
-                saved: state.savedSongs.length,
-                onEdit: () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
-                  if (!mounted) return;
-                  final board = _loadBoard();
-                  setState(() {
-                    _board = board;
-                  });
-                },
-              ),
-            ),
           if (guest && elders.isNotEmpty) ...[
             const SizedBox(height: 32),
             V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
             const SizedBox(height: 16),
             EldersRow(elders: elders.take(2).toList()),
-          ],
-          if (!guest) ...[
-            const SizedBox(height: 32),
-            const V6SectionTitle('Yours'),
-            const SizedBox(height: 4),
-            _V6Row(
-                icon: Icons.event_note_outlined,
-                title: 'Reading plan',
-                subtitle: state.plan == null
-                    ? 'Read the whole Bible'
-                    : state.plan!.dayFor(appNow()) > state.plan!.days
-                        ? 'Finished'
-                        : 'Day ${state.plan!.dayFor(appNow()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
-                onTap: () => _push(context, const ReadingPlanScreen())),
-            _V6Row(
-                icon: Icons.edit_note_rounded,
-                title: 'Notes',
-                subtitle: state.notes.isEmpty ? null : '${state.notes.length} ${state.notes.length == 1 ? 'note' : 'notes'}',
-                onTap: () => _push(context, const NotesScreen())),
           ],
           const SizedBox(height: 32),
           const V6SectionTitle('Church'),
@@ -220,14 +156,6 @@ class _MoreScreenState extends State<MoreScreen> {
             subtitle: 'Light, dark or system · $mode',
             onTap: () => _appearance(context),
           ),
-          if (user != null)
-            HairlineRow(
-              leading: RowIcon(Icons.logout_rounded, color: tk.error),
-              title: 'Sign out',
-              titleStyle: t.textTheme.titleSmall?.copyWith(color: tk.error),
-              showChevron: false,
-              onTap: () => _signOut(context),
-            ),
           const SizedBox(height: 24),
           Center(child: Text(AppConfig.isDemo ? 'Version 2.0 · Demo data' : 'Version 2.0', style: t.textTheme.bodySmall)),
         ]);
@@ -272,39 +200,6 @@ class _V6Row extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _Profile extends StatelessWidget {
-  const _Profile({required this.user, required this.onSignIn});
-  final UserProfile? user;
-  final VoidCallback onSignIn;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final tk = BethelTokens.of(context);
-    final u = user;
-    return Row(children: [
-      Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: u == null ? tk.raised : BethelColors.forest, shape: BoxShape.circle),
-        child: u == null
-            ? Icon(Icons.person_outline_rounded, color: t.colorScheme.onSurfaceVariant)
-            : Text(u.name.trim().isEmpty ? '?' : u.name.trim().characters.first.toUpperCase(),
-                style: const TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.title, color: BethelColors.ivory)),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(u == null ? 'Guest' : u.name, style: t.textTheme.titleSmall),
-          Text(u == null ? 'Sign in to save songs, notes and comments' : u.contact, style: t.textTheme.bodySmall),
-        ]),
-      ),
-      if (u == null) TextButton(onPressed: onSignIn, child: const Text('Sign in')),
-    ]);
   }
 }
 

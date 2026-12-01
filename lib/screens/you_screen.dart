@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+
+import '../app/app_state.dart';
+import '../app/clock.dart';
+import '../app/theme.dart';
+import '../data/models.dart';
+import '../give/give_screen.dart';
+import '../widgets/bethel_ui.dart';
+import 'notes_screen.dart';
+import 'profile_screen.dart';
+import 'reading_plan_screen.dart';
+
+/// You (wireframe 10b): what the profile icon opens for a signed-in member. Everything personal
+/// lives here (profile, giving, reading plan, notes, sign out); More is about the church.
+class YouScreen extends StatefulWidget {
+  const YouScreen({super.key});
+
+  @override
+  State<YouScreen> createState() => _YouScreenState();
+}
+
+class _YouScreenState extends State<YouScreen> {
+  late Future<Leaderboard?> _board = _loadBoard();
+
+  Future<Leaderboard?> _loadBoard() =>
+      AppScope.read(context).repo.leaderboard(limit: 3).then<Leaderboard?>((b) => b).catchError((Object _) => null);
+
+  void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+
+  Future<void> _signOut() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text('Your saved songs and notes stay in your account'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: BethelTokens.of(ctx).error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    AppScope.read(context).signOut();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final user = state.user;
+    if (user == null) return const Scaffold();
+    final plan = state.plan;
+    return Scaffold(
+      appBar: AppBar(title: const Text('You')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
+        FutureBuilder<Leaderboard?>(
+          future: _board,
+          builder: (context, board) => ProfileCard(
+            user: user,
+            streak: board.data?.me?.streak ?? 0,
+            rank: board.data?.myRank,
+            saved: state.savedSongs.length,
+            onEdit: () async {
+              await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
+              if (!mounted) return;
+              final b = _loadBoard();
+              setState(() {
+                _board = b;
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: 24),
+        HairlineRow(
+          leading: const RowIcon(Icons.favorite_border_rounded),
+          title: 'My giving',
+          subtitle: 'Gifts, monthly giving and receipts',
+          onTap: () => _push(const MyGivingScreen()),
+        ),
+        HairlineRow(
+          leading: const RowIcon(Icons.event_note_outlined),
+          title: 'Reading plan',
+          subtitle: plan == null
+              ? 'Read the whole Bible'
+              : plan.dayFor(appNow()) > plan.days
+                  ? 'Finished'
+                  : 'Day ${plan.dayFor(appNow()).clamp(1, plan.days)} of ${plan.days}',
+          onTap: () => _push(const ReadingPlanScreen()),
+        ),
+        HairlineRow(
+          leading: const RowIcon(Icons.edit_note_rounded),
+          title: 'Notes',
+          subtitle: state.notes.isEmpty ? null : '${state.notes.length} ${state.notes.length == 1 ? 'note' : 'notes'}',
+          onTap: () => _push(const NotesScreen()),
+        ),
+        HairlineRow(
+          leading: RowIcon(Icons.logout_rounded, color: tk.error),
+          title: 'Sign out',
+          titleStyle: t.textTheme.titleSmall?.copyWith(color: tk.error),
+          showChevron: false,
+          onTap: _signOut,
+        ),
+      ]),
+    );
+  }
+}

@@ -7,6 +7,7 @@ import '../data/models.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../widgets/common.dart';
+import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/trivia.dart';
@@ -20,6 +21,7 @@ import 'notifications_screen.dart';
 import 'prayer_screen.dart' show openPrayerRequest, openPrayerWall;
 import 'shell.dart';
 import 'video_screen.dart';
+import 'you_screen.dart';
 import 'watch_screen.dart' show PlaylistScreen;
 
 /// Everything Home shows, loaded together so the screen appears in one go.
@@ -154,7 +156,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: data?.notifications ?? const [],
                     onOpen: _openNotification,
                   )),
-                  onAvatar: () => AppShell.goToTab(context, AppShell.more),
+                  // Signed in: You (profile, giving, plan, notes). Guest: sign in. More stays the church menu.
+                  onAvatar: () => state.guest
+                      ? showSignInPrompt(
+                          context,
+                          title: 'Sign in to Bethel',
+                          message: 'Trivia points and streaks, your giving history, saved songs and notes. '
+                              'You can still give without signing in.',
+                        )
+                      : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),
                 if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
                 if (data == null) ...[

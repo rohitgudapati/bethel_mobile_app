@@ -808,4 +808,50 @@ class MockRepository implements BethelRepository {
       NotificationItem(id: 5, title: 'Sunday Worship Service starts in 1 hour', detail: 'Sunday · 3:00 PM', at: now.subtract(const Duration(days: 4)), kind: 'service'),
     ]);
   }
+
+  // ------------------------------------------------------------ giving (demo)
+  // A little history so My giving has something to show; new demo gifts are added on top.
+  late final List<Gift> _gifts = [
+    Gift(id: 'g3', amountCents: 10000, fund: 'Tithe', method: 'Visa ending 4242', date: _now.subtract(const Duration(days: 29)), monthly: true),
+    Gift(id: 'g2', amountCents: 4000, fund: 'Offering', method: 'Apple Pay', date: _now.subtract(const Duration(days: 37))),
+    Gift(id: 'g1', amountCents: 20000, fund: 'Missions', method: 'Visa ending 4242', date: _now.subtract(const Duration(days: 72))),
+  ];
+  late final List<MonthlyGift> _monthly = [
+    MonthlyGift(id: 'm1', amountCents: 10000, fund: 'Tithe', method: 'Visa ending 4242', nextDate: DateTime(_now.year, _now.month + 1, 1)),
+  ];
+  int _giftSeq = 0;
+
+  @override
+  Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly}) =>
+      _delay(GiftCheckout(id: 'demo_${++_giftSeq}', clientSecret: 'demo', needsEmail: false, demo: true));
+
+  @override
+  Future<void> giftCompleted(GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly}) async {
+    _gifts.insert(0, Gift(id: checkout.id, amountCents: amountCents, fund: fund, method: 'Visa ending 4242', date: _now, monthly: monthly));
+    if (monthly) {
+      _monthly.add(MonthlyGift(
+          id: 'm${checkout.id}', amountCents: amountCents, fund: fund, method: 'Visa ending 4242', nextDate: DateTime(_now.year, _now.month + 1, _now.day.clamp(1, 28))));
+    }
+  }
+
+  @override
+  Future<List<Gift>> myGifts() => _delay(List.of(_gifts));
+
+  @override
+  Future<List<MonthlyGift>> myMonthlyGifts() => _delay(_monthly.where((m) => m.status != MonthlyStatus.canceled).toList());
+
+  @override
+  Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) async {
+    final i = _monthly.indexWhere((m) => m.id == id);
+    if (i < 0) return;
+    final m = _monthly[i];
+    _monthly[i] = MonthlyGift(
+      id: m.id,
+      amountCents: action == 'amount' && amountCents != null ? amountCents : m.amountCents,
+      fund: m.fund,
+      method: m.method,
+      nextDate: m.nextDate,
+      status: switch (action) { 'pause' => MonthlyStatus.paused, 'cancel' => MonthlyStatus.canceled, 'resume' => MonthlyStatus.active, _ => m.status },
+    );
+  }
 }

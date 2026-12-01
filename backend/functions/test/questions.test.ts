@@ -164,3 +164,30 @@ test('daily pick: one true or false and one pick all when the bank has them', ()
   // Old questions have no type: they count as one-answer questions.
   assert.equal(pickDaily([{ id: 'a' }, { id: 'b' }], '2026-12-01').length, 2);
 });
+
+import { methodLabel, monthlyDay, nextMonthlyDate, resumeDate, validateGift } from '../src/giving';
+
+test('giving: amounts, funds and monthly', () => {
+  assert.deepEqual(validateGift({ amountCents: 10000, fund: 'Tithe', monthly: true }), { amountCents: 10000, fund: 'Tithe', monthly: true });
+  assert.equal(validateGift({ amountCents: 2500, fund: 'Missions' }).monthly, false);
+  assert.throws(() => validateGift({ amountCents: 50, fund: 'Tithe' }), /smallest/);
+  assert.throws(() => validateGift({ amountCents: 1_000_001, fund: 'Tithe' }), /largest/);
+  assert.throws(() => validateGift({ amountCents: 10.5, fund: 'Tithe' }), /whole/);
+  assert.throws(() => validateGift({ amountCents: 1000, fund: 'Coffee' }), /fund/);
+});
+
+test('giving: monthly dates repeat on the same day, the 29th–31st become the 28th', () => {
+  assert.equal(monthlyDay('2026-11-30'), 28);
+  assert.equal(monthlyDay('2026-11-05'), 5);
+  assert.equal(nextMonthlyDate('2026-11-30', 28), '2026-12-28');
+  assert.equal(nextMonthlyDate('2026-12-05', 5), '2027-01-05');
+  assert.equal(resumeDate('2026-12-03', 5), '2026-12-05');
+  assert.equal(resumeDate('2026-12-10', 5), '2027-01-05');
+});
+
+test('giving: how it was paid', () => {
+  assert.equal(methodLabel({ type: 'card', card: { brand: 'visa', last4: '4242', wallet: null } }), 'Visa ending 4242');
+  assert.equal(methodLabel({ type: 'card', card: { brand: 'visa', last4: '4242', wallet: { type: 'apple_pay' } } }), 'Apple Pay');
+  assert.equal(methodLabel({ type: 'us_bank_account' }), 'Bank account');
+  assert.equal(methodLabel(null), 'Card');
+});

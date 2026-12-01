@@ -458,6 +458,24 @@ class ApiRepository implements BethelRepository {
   // The .NET API has no notifications endpoint yet.
   @override
   Future<List<NotificationItem>> notifications() async => const [];
+
+  // Giving lives on the new (Firebase) backend only.
+  static const _noGiving = 'Giving is not available on this server.';
+
+  @override
+  Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly}) async => throw _noGiving;
+
+  @override
+  Future<void> giftCompleted(GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly}) async {}
+
+  @override
+  Future<List<Gift>> myGifts() async => const [];
+
+  @override
+  Future<List<MonthlyGift>> myMonthlyGifts() async => const [];
+
+  @override
+  Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) async => throw _noGiving;
 }
 
 class ApiException implements Exception {
@@ -466,4 +484,5 @@ class ApiException implements Exception {
   ApiException(this.status, this.body);
   @override
   String toString() => status == 401 ? 'Please sign in to continue.' : 'Server error ($status).';
+
 }

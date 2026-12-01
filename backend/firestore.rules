@@ -187,6 +187,21 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ---------------------------------------------------------- giving
+    // Written only by the Stripe functions. Members read their own gifts and monthly gifts;
+    // guests' gifts have no uid and are read by nobody in the app.
+    match /gifts/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /monthlyGifts/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /stripeCustomers/{uid} {
+      allow read, write: if false;
+    }
+
     // ---------------------------------------------------------- people
     // Each person's profile, saved songs and downloads.
     match /users/{uid} {
