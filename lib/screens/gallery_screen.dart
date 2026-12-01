@@ -87,7 +87,7 @@ class _AlbumGrid extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         mainAxisSpacing: 16,
         crossAxisSpacing: 12,
-        childAspectRatio: 0.68,
+        childAspectRatio: 0.74,
         children: [for (final a in albums) AlbumCard(album: a)],
       );
 }
@@ -105,11 +105,12 @@ class AlbumCard extends StatelessWidget {
       child: InkWell(
         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GalleryAlbumScreen(album: album))),
         borderRadius: BorderRadius.circular(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          AspectRatio(
-            aspectRatio: wide ? 16 / 10 : 1,
-            child: Hero(tag: 'album-${album.id}', child: BethelImage(album.cover, radius: 16)),
-          ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: wide ? MainAxisSize.min : MainAxisSize.max, children: [
+          // In a grid the picture takes whatever the name leaves, so it never overflows.
+          if (wide)
+            AspectRatio(aspectRatio: 16 / 10, child: Hero(tag: 'album-${album.id}', child: BethelImage(album.cover, radius: 16)))
+          else
+            Expanded(child: Hero(tag: 'album-${album.id}', child: SizedBox(width: double.infinity, child: BethelImage(album.cover, radius: 16)))),
           const SizedBox(height: 8),
           Text(album.title, style: t.textTheme.titleSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
           Text(_albumLine(album), style: t.textTheme.bodySmall),
@@ -222,7 +223,7 @@ class YearScreen extends StatelessWidget {
             crossAxisCount: 2,
             mainAxisSpacing: 16,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.68,
+            childAspectRatio: 0.74,
             children: [for (final a in albums) AlbumCard(album: a)],
           ),
         ),
