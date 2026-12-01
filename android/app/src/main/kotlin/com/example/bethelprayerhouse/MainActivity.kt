@@ -1,6 +1,7 @@
 package com.example.bethelprayerhouse
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity: FlutterActivity() {
+// FlutterFragmentActivity (not FlutterActivity): Stripe's payment sheet needs it.
+class MainActivity: FlutterFragmentActivity() {
 }

@@ -6,7 +6,12 @@ import 'bethel_ui.dart';
 
 /// Bottom sheet for guests who try something that needs an account (saving a song, a note, a comment).
 /// "Continue" goes back to the sign-in screen; "Not now" closes the sheet.
-Future<void> showSignInPrompt(BuildContext context, {required String title, IconData icon = Icons.person_outline_rounded}) {
+Future<void> showSignInPrompt(
+  BuildContext context, {
+  required String title,
+  IconData icon = Icons.person_outline_rounded,
+  String message = 'Saved songs, notes and comments need an account. Phone, Apple, Google or email all work.',
+}) {
   final t = Theme.of(context);
   final tk = BethelTokens.of(context);
   return showBethelSheet<void>(
@@ -23,7 +28,7 @@ Future<void> showSignInPrompt(BuildContext context, {required String title, Icon
       const SizedBox(height: 16),
       Text(title, textAlign: TextAlign.center, style: t.textTheme.headlineSmall),
       const SizedBox(height: 8),
-      Text('Saved songs, notes and comments need an account. Phone, Apple, Google or email all work.',
+      Text(message,
           textAlign: TextAlign.center, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
       const SizedBox(height: 20),
       FilledButton(

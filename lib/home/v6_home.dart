@@ -994,15 +994,18 @@ class V6Greeting extends StatelessWidget {
       ),
       const SizedBox(width: 4),
       Pressable(
-        semanticLabel: 'Profile',
+        semanticLabel: initials.isEmpty ? 'Sign in' : 'You',
         onTap: onAvatar,
         child: Container(
           width: 40,
           height: 40,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: BethelColors.forest, shape: BoxShape.circle),
+          // Guests get an outline: tapping it signs in. Members get their initials: tapping opens You.
+          decoration: initials.isEmpty
+              ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.colorScheme.primary, width: 1.5))
+              : const BoxDecoration(color: BethelColors.forest, shape: BoxShape.circle),
           child: initials.isEmpty
-              ? const Icon(Icons.person_outline_rounded, size: 20, color: BethelColors.ivory)
+              ? Icon(Icons.person_outline_rounded, size: 20, color: t.colorScheme.primary)
               : Text(initials, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
         ),
       ),

@@ -6,6 +6,13 @@
 /// When [apiBaseUrl] is empty the app runs in demo mode with built-in
 /// sample content (see `lib/data/mock_repository.dart`).
 class AppConfig {
+  /// Stripe publishable key (pk_test_… or pk_live_…): safe to ship in the app. Empty = giving
+  /// runs as a demo with a stand-in payment sheet. Build with --dart-define=STRIPE_PUBLISHABLE_KEY=pk_…
+  static const String stripePublishableKey = String.fromEnvironment('STRIPE_PUBLISHABLE_KEY');
+
+  /// Apple Pay merchant id from the Apple developer account (e.g. merchant.com.bethelprayerhouse).
+  static const String appleMerchantId = String.fromEnvironment('APPLE_MERCHANT_ID', defaultValue: 'merchant.com.bethelprayerhouse');
+
   /// `firebase` to use Firebase. Otherwise the old .NET API is used when [apiBaseUrl] is set, else built-in samples.
   static const String backend = String.fromEnvironment('BACKEND', defaultValue: 'demo');
 

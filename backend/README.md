@@ -134,3 +134,23 @@ While the emulators run, the admin console at <http://127.0.0.1:4000> shows the 
 | `users/{uid}` | name, email, saved songs (owner only) |
 
 Security rules are in `firestore.rules` and covered by `functions/test/rules.emulator.test.ts`.
+
+## Giving (Stripe)
+
+Functions in `functions/src/givingFunctions.ts`: `createGift`, `stripeWebhook`, `chargeMonthlyGifts`, `manageMonthlyGift`.
+Card details never reach the app's code or Firebase; Stripe's payment sheet sends them to Stripe.
+Monthly gifts are charged by `chargeMonthlyGifts` on the same day each month (no Stripe Billing fee).
+
+Setup (test mode first, then live):
+1. Stripe dashboard → Developers → API keys. Put the **secret key** in Firebase (never in code or chat):
+   `firebase functions:secrets:set STRIPE_SECRET_KEY`
+2. Deploy: `firebase deploy --only functions,firestore:rules`
+3. Stripe dashboard → Developers → Webhooks → Add endpoint:
+   `https://us-central1-bethel-prayer-house-eb47e.cloudfunctions.net/stripeWebhook`,
+   events `payment_intent.succeeded` and `payment_intent.payment_failed`. Copy its signing secret:
+   `firebase functions:secrets:set STRIPE_WEBHOOK_SECRET`, then deploy again.
+4. Build the app with the **publishable key**: `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_…`
+   (and `--dart-define=APPLE_MERCHANT_ID=merchant.…` once Apple Pay is set up).
+5. Stripe dashboard → Settings → Customer emails → turn on **Successful payments** (receipts).
+
+Without a publishable key (demo, web preview) the app shows a stand-in payment sheet and takes no money.

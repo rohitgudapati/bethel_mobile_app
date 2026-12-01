@@ -13,6 +13,8 @@ import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey,
 import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
+export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
+
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 5 });
 

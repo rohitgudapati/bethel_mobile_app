@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../app/config.dart';
@@ -995,4 +998,83 @@ class FirebaseRepository implements BethelRepository {
       return const [];
     }
   }
+
+  // ------------------------------------------------------------ giving
+
+  /// Calls one of our callable Cloud Functions (`createGift`, `manageMonthlyGift`) over HTTPS,
+  /// signed in as this member. Same protocol the cloud_functions package uses.
+  Future<Map<String, dynamic>> _callable(String name, Map<String, Object?> data) async {
+    final user = _auth.currentUser ?? (await _auth.signInAnonymously()).user!;
+    final token = await user.getIdToken();
+    final project = Firebase.app().options.projectId;
+    final res = await http.post(
+      Uri.parse('https://us-central1-$project.cloudfunctions.net/$name'),
+      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+      body: jsonEncode({'data': data}),
+    );
+    final body = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;
+    final error = body['error'];
+    if (res.statusCode != 200 || error != null) {
+      final msg = error is Map ? '${error['message'] ?? ''}' : '';
+      throw msg.isNotEmpty ? msg : 'Something went wrong. Please try again.';
+    }
+    return (body['result'] as Map?)?.cast<String, dynamic>() ?? const {};
+  }
+
+  @override
+  Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly}) async {
+    final r = await _callable('createGift', {'amountCents': amountCents, 'fund': fund, 'monthly': monthly});
+    return GiftCheckout(id: '${r['id']}', clientSecret: '${r['clientSecret']}', needsEmail: r['needsEmail'] != false);
+  }
+
+  /// Real gifts are recorded by the Stripe webhook on the server.
+  @override
+  Future<void> giftCompleted(GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly}) async {}
+
+  /// Members' own gifts (`gifts` where uid == me), sorted here so no extra index is needed.
+  @override
+  Future<List<Gift>> myGifts() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || _auth.currentUser!.isAnonymous) return const [];
+    final snap = await _db.collection('gifts').where('uid', isEqualTo: uid).get();
+    final list = snap.docs.map((d) {
+      final m = d.data();
+      final at = m['createdAt'];
+      return Gift(
+        id: d.id,
+        amountCents: (m['amountCents'] as num?)?.toInt() ?? 0,
+        fund: '${m['fund'] ?? ''}',
+        method: '${m['method'] ?? 'Card'}',
+        date: at is Timestamp ? at.toDate() : DateTime.now(),
+        monthly: m['monthly'] == true,
+      );
+    }).toList()
+      ..sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  @override
+  Future<List<MonthlyGift>> myMonthlyGifts() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || _auth.currentUser!.isAnonymous) return const [];
+    final snap = await _db.collection('monthlyGifts').where('uid', isEqualTo: uid).get();
+    return snap.docs
+        .map((d) {
+          final m = d.data();
+          return MonthlyGift(
+            id: d.id,
+            amountCents: (m['amountCents'] as num?)?.toInt() ?? 0,
+            fund: '${m['fund'] ?? ''}',
+            method: '${m['method'] ?? 'Card'}',
+            nextDate: DateTime.tryParse('${m['nextDate'] ?? ''}') ?? DateTime.now(),
+            status: MonthlyGift.parseStatus(m['status']),
+          );
+        })
+        .where((m) => m.status != MonthlyStatus.canceled)
+        .toList();
+  }
+
+  @override
+  Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) =>
+      _callable('manageMonthlyGift', {'id': id, 'action': action, if (amountCents != null) 'amountCents': amountCents});
 }
