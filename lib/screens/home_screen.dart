@@ -177,6 +177,9 @@ class _HomeScreenState extends State<HomeScreen> {
             onRefresh: _refresh,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+              // Build (and keep) the whole Home up front: it's a dozen cards, and building them
+              // during a fast scroll is what made scrolling stutter.
+              cacheExtent: 4000,
               children: [
                 V6Greeting(
                   name: state.guest ? 'friend' : state.greetingName,

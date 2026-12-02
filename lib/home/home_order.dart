@@ -95,10 +95,13 @@ class HomeSignals {
     return !now.isBefore(s.subtract(const Duration(minutes: 30))) && now.isBefore(s.add(const Duration(minutes: 90)));
   }
 
-  /// Later today, before the join window opens.
+  /// Later today, before the join window opens, and nothing in person comes first
+  /// (Wednesday: the Sister's Meeting at noon leads until it starts, then Bible Study).
   bool get onlineLaterToday {
     final s = onlineStart;
     if (s == null || onlineNow) return false;
+    final first = nextStart;
+    if (first != null && first.isAfter(now) && first.isBefore(s)) return false;
     return s.year == now.year && s.month == now.month && s.day == now.day && now.isBefore(s);
   }
 
