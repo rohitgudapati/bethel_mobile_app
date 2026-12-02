@@ -24,11 +24,29 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => setTestNow(null));
 
-  /// Fails with the whole report (which widget, where), not just its first line.
+  /// Layout errors seen while a check runs, in full (which widget, which file and line).
+  final reports = <String>[];
+
+  /// Collects layout errors instead of stopping at the first one.
+  void watchErrors() {
+    final before = FlutterError.onError;
+    FlutterError.onError = (d) => reports.add(d.toString());
+    addTearDown(() => FlutterError.onError = before);
+  }
+
   void noOverflow(WidgetTester tester, String where) {
-    final e = tester.takeException();
-    if (e == null) return;
-    fail('$where\n${e is FlutterError ? e.toStringDeep() : e}');
+    tester.takeException();
+    if (reports.isEmpty) return;
+    final all = reports.join('\n\n');
+    reports.clear();
+    fail('$where\n$all');
+  }
+
+  /// Lets the screen load without waiting for endless animations (a spinner) to stop.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 250));
+    }
   }
 
   void phone(WidgetTester tester) {
@@ -94,19 +112,18 @@ void main() {
       final state = member()
         ..setTextSize(1.5)
         ..setBoldText(true);
+      watchErrors();
       await tester.pumpWidget(BethelApp(state: state));
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+      await settle(tester);
       await tester.tap(find.text(tab).last);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+      await settle(tester);
       noOverflow(tester, 'first screen');
       // Down the whole screen.
       final list = find.byType(Scrollable);
       if (list.evaluate().isNotEmpty) {
         for (var i = 0; i < 8; i++) {
           await tester.drag(list.first, const Offset(0, -500), warnIfMissed: false);
-          await tester.pumpAndSettle();
+          await settle(tester);
           noOverflow(tester, 'after scrolling $i');
         }
       }
@@ -132,17 +149,17 @@ void main() {
       final state = member()
         ..setTextSize(1.5)
         ..setBoldText(true);
+      watchErrors();
       await tester.pumpWidget(BethelApp(state: state));
-      await tester.pumpAndSettle();
+      await settle(tester);
       tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute(builder: (_) => build()));
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
+      await settle(tester);
       noOverflow(tester, 'first screen');
       final list = find.byType(Scrollable);
       if (list.evaluate().isNotEmpty) {
         for (var i = 0; i < 5; i++) {
           await tester.drag(list.first, const Offset(0, -500), warnIfMissed: false);
-          await tester.pumpAndSettle();
+          await settle(tester);
           noOverflow(tester, 'after scrolling $i');
         }
       }
