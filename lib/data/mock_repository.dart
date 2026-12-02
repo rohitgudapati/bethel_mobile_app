@@ -1215,7 +1215,16 @@ class MockRepository implements BethelRepository {
 
   /// In the demo every signed-in member is an admin, so the Admin section can be tried.
   @override
-  Future<bool> isAdmin() async => true;
+  Future<bool> isAdmin() async => AppConfig.demoAdmin;
+
+  @override
+  String? currentAccountId() => null;
+
+  @override
+  Future<UserProfile?> currentUser() async => null;
+
+  @override
+  Future<void> signOut({String? pushToken}) async {}
 
   @override
   Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => 'assets/events/special_meetings_2026.jpg';

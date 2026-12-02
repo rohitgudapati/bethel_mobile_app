@@ -195,8 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ? showSignInPrompt(
                           context,
                           title: 'Sign in to Bethel',
-                          message: 'Trivia points and streaks, your giving history, saved songs and notes. '
-                              'You can still give without signing in.',
+                          message: 'Trivia points and streaks, saved songs and notes are kept in your account.',
                         )
                       : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),

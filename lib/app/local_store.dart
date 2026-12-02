@@ -32,4 +32,11 @@ class LocalStore {
   Future<void> write(String key, Object? value) async {
     await _prefs?.setString(key, jsonEncode(value));
   }
+
+  Future<void> remove(String key) async {
+    await _prefs?.remove(key);
+  }
+
+  /// Every saved key that starts with [prefix].
+  Iterable<String> keysStartingWith(String prefix) => (_prefs?.getKeys() ?? const <String>{}).where((k) => k.startsWith(prefix));
 }

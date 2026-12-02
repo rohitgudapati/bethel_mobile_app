@@ -514,6 +514,15 @@ class ApiRepository implements BethelRepository {
 
   @override
   Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) async => throw _noGiving;
+
+  @override
+  String? currentAccountId() => null;
+
+  @override
+  Future<UserProfile?> currentUser() async => null;
+
+  @override
+  Future<void> signOut({String? pushToken}) async {}
 }
 
 class ApiException implements Exception {
