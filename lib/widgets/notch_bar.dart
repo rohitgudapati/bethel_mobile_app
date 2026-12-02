@@ -93,7 +93,7 @@ class _NotchBarState extends State<NotchBar> with SingleTickerProviderStateMixin
                       decoration: const BoxDecoration(
                         color: NotchBar.gold,
                         shape: BoxShape.circle,
-                        boxShadow: [BoxShadow(color: Color(0x40000000), blurRadius: 14, offset: Offset(0, 5))],
+                        boxShadow: [BoxShadow(color: Color(0x26000000), blurRadius: 8, offset: Offset(0, 3))],
                       ),
                       child: Icon(widget.tabs[widget.index].selectedIcon, color: BethelColors.forest, size: 26),
                     ),
