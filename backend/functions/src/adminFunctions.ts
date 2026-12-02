@@ -12,6 +12,7 @@ import { logger } from 'firebase-functions';
 import { HttpsError, onCall, CallableRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
+import { callable, rateLimit } from './security';
 import { adminChangeProblem, isExpired, looksLikeEmail, normalizePhone } from './admin';
 
 function requireAdmin(req: CallableRequest): string {
@@ -35,13 +36,14 @@ function describe(u: UserRecord) {
   return { uid: u.uid, name: u.displayName ?? u.email ?? u.phoneNumber ?? 'Admin', contact: u.email ?? u.phoneNumber ?? '' };
 }
 
-export const listAdmins = onCall(async (req) => {
+export const listAdmins = onCall(callable, async (req) => {
   requireAdmin(req);
   return { admins: (await allAdmins()).map(describe) };
 });
 
-export const setAdmin = onCall(async (req) => {
+export const setAdmin = onCall(callable, async (req) => {
   const callerUid = requireAdmin(req);
+  await rateLimit('set-admin', callerUid, 20, 60 * 60 * 1000, 'Too many admin changes. Please wait a little and try again.');
   const who = String(req.data?.who ?? '').trim();
   const makeAdmin = req.data?.admin === true;
   const phone = normalizePhone(who);

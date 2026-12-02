@@ -14,6 +14,7 @@ import 'notifications/device_notifications.dart';
 import 'screens/shell.dart';
 import 'screens/welcome_screen.dart';
 import 'widgets/bethel_app_bar.dart';
+import 'app/app_check.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,8 @@ Future<void> main() async {
     if (AppConfig.useFirebaseEmulator) {
       FirebaseFirestore.instance.useFirestoreEmulator(AppConfig.emulatorHost, 8080);
       await FirebaseAuth.instance.useAuthEmulator(AppConfig.emulatorHost, 9099);
+    } else {
+      await startAppCheck();
     }
   }
   // Real notifications on phones with the live backend; the demo and web keep a stand-in.

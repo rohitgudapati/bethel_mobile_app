@@ -23,6 +23,7 @@ import Stripe from 'stripe';
 
 import { MAX_MONTHLY_FAILURES, fundsFrom, methodLabel, monthlyDay, nextMonthlyDate, resumeDate, validateGift } from './giving';
 import { centralDateKey } from './quiz';
+import { callable, callerIp, rateLimit, requireMember } from './security';
 
 const stripeSecret = defineSecret('STRIPE_SECRET_KEY');
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
@@ -52,7 +53,11 @@ async function customerFor(uid: string): Promise<{ id: string; email?: string }>
  * Returns the payment's client secret for Stripe's sheet, and whether the sheet must ask for
  * an email (for the receipt) because we don't have one.
  */
-export const createGift = onCall({ secrets: [stripeSecret] }, async (req) => {
+export const createGift = onCall({ ...callable, secrets: [stripeSecret] }, async (req) => {
+  // Stops card testing and runaway scripts: a few payment starts per person and per network an hour.
+  const busy = 'Too many tries. Please wait a little and try again, or contact the church office.';
+  await rateLimit('gift-ip', callerIp(req), 30, 60 * 60 * 1000, busy);
+  if (req.auth) await rateLimit('gift-uid', req.auth.uid, 10, 60 * 60 * 1000, busy);
   let gift;
   try {
     const funds = fundsFrom((await getFirestore().doc('church/info').get()).data());
@@ -200,11 +205,11 @@ function addOneDay(dateKey: string): string {
 }
 
 /** Pause, resume, cancel or change the amount of one of your monthly gifts. */
-export const manageMonthlyGift = onCall(async (req) => {
-  const uid = req.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'Sign in first.');
+export const manageMonthlyGift = onCall(callable, async (req) => {
+  const uid = requireMember(req);
+  await rateLimit('monthly', uid, 30, 60 * 60 * 1000, 'Too many changes. Please wait a little and try again.');
   const { id, action, amountCents } = (req.data ?? {}) as { id?: string; action?: string; amountCents?: number };
-  if (!id || !['pause', 'resume', 'cancel', 'amount'].includes(action ?? '')) throw new HttpsError('invalid-argument', 'Unknown change.');
+  if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id) || !['pause', 'resume', 'cancel', 'amount'].includes(action ?? '')) throw new HttpsError('invalid-argument', 'Unknown change.');
   const ref = getFirestore().doc(`monthlyGifts/${id}`);
   const snap = await ref.get();
   if (!snap.exists || snap.get('uid') !== uid) throw new HttpsError('not-found', 'Monthly gift not found.');

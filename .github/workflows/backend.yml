@@ -1,0 +1,60 @@
+# Checks the backend on every redesign branch: TypeScript, unit tests, and the security rules
+# (Firestore and Storage) against the Firebase emulators.
+name: Backend
+
+on:
+  push:
+    branches: ['redesign/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend/functions
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/functions/package-lock.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check
+        run: npx tsc --noEmit -p . && npx tsc --noEmit -p tsconfig.test.json
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Security rules and triggers (emulators)
+        run: npm run test:emulator 2>&1 | tee ../../emulator-test.txt; exit ${PIPESTATUS[0]}
+
+      - name: No secrets in the repository
+        working-directory: .
+        run: |
+          # Live or test secret keys, webhook secrets, service-account keys, .env files with secrets.
+          if git grep -nE 'sk_(live|test)_[A-Za-z0-9]{10,}|rk_(live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|"private_key"|-----BEGIN (RSA |EC )?PRIVATE KEY' -- ':!*.md'; then
+            echo "::error::A secret key is in the repository. Remove it and rotate the key."; exit 1
+          fi
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.bethel-prayer-house-eb47e$'; then
+            echo "::error::An .env file is committed."; exit 1
+          fi
+          if grep -vE '^\s*(#|$)|^(YOUTUBE_CHANNEL|ENFORCE_APP_CHECK)=' backend/functions/.env.bethel-prayer-house-eb47e; then
+            echo "::error::Only public settings belong in .env.bethel-prayer-house-eb47e; secrets go in Secret Manager."; exit 1
+          fi

@@ -176,3 +176,23 @@ test('quiz scoring and streaks', () => {
   assert.equal(nextStreak('2026-11-27', 4, '2026-11-28'), 5);
   assert.equal(nextStreak('2026-11-25', 4, '2026-11-28'), 1);
 });
+
+// ---------------------------------------------------------------- security helpers
+import { limitId, nextWindow } from '../src/security';
+
+test('rate limit: allows up to max calls in a window, then refuses until the window passes', () => {
+  const hour = 3600_000;
+  let w = nextWindow(undefined, 0, 3, hour);
+  assert.deepEqual(w, { ok: true, start: 0, count: 1 });
+  w = nextWindow(w, 10, 3, hour);
+  w = nextWindow(w, 20, 3, hour);
+  assert.equal(w.count, 3);
+  assert.equal(nextWindow(w, 30, 3, hour).ok, false);
+  assert.deepEqual(nextWindow(w, hour, 3, hour), { ok: true, start: hour, count: 1 });
+});
+
+test('rate limit ids never contain a slash and do not reveal the caller', () => {
+  const id = limitId('gift-ip', '203.0.113.9/../../users');
+  assert.match(id, /^gift-ip_[0-9a-f]{32}$/);
+  assert.notEqual(limitId('gift-uid', 'a'), limitId('gift-uid', 'b'));
+});

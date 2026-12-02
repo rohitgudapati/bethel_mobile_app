@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
+import '../app/app_check.dart';
 import '../app/church_settings.dart';
 import '../app/config.dart';
 import '../prayer/prayer_safety.dart';
@@ -1228,9 +1229,15 @@ class FirebaseRepository implements BethelRepository {
     final user = _auth.currentUser ?? (await _auth.signInAnonymously()).user!;
     final token = await user.getIdToken();
     final project = Firebase.app().options.projectId;
+    // App Check: proves the call comes from the real app (see lib/app/app_check.dart).
+    final check = await appCheckToken();
     final res = await http.post(
       Uri.parse('https://us-central1-$project.cloudfunctions.net/$name'),
-      headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+        if (check != null) 'X-Firebase-AppCheck': check,
+      },
       body: jsonEncode({'data': data}),
     );
     final body = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;

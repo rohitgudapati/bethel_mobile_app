@@ -5,7 +5,8 @@ rules_version = '2';
 // Roles:
 //   anyone   – can read published church content.
 //   signedIn – any Firebase Auth user, including anonymous guests.
-//   member   – a signed-in user with an email account (not anonymous).
+//   member   – a signed-in user with a real account (phone, email, Google, Apple), not an anonymous guest.
+//              Guests can read church content but can't post, like, answer trivia or keep a profile.
 //   admin    – custom claim `admin: true`, set with `npm run make-admin`.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -64,7 +65,7 @@ service cloud.firestore {
       allow write: if admin();
       match /likes/{uid} {
         allow read: if signedIn() && uid == request.auth.uid;
-        allow create, delete: if signedIn() && uid == request.auth.uid;
+        allow create, delete: if member() && uid == request.auth.uid;
       }
     }
 
@@ -72,9 +73,10 @@ service cloud.firestore {
     // The request text is public only when the person chose to share it.
     // Contact details go in prayerContacts, which only admins can read.
     match /prayerRequests/{id} {
-      allow read: if resource.data.public == true || admin()
+      // Shared requests are for church members only (guests and outsiders can't read the wall).
+      allow read: if (member() && resource.data.public == true) || admin()
         || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'public', 'createdAt', 'prayedCount', 'held', 'heldReason', 'needsReview'])
         // A request held for a quick look can't also be on the wall.
         && (!('held' in request.resource.data) || (request.resource.data.held == true && request.resource.data.public == false
@@ -92,19 +94,19 @@ service cloud.firestore {
       // "I prayed": one document per person; a function increments prayedCount.
       match /prayedBy/{uid} {
         allow read: if signedIn() && uid == request.auth.uid;
-        allow create: if signedIn() && uid == request.auth.uid;
+        allow create: if member() && uid == request.auth.uid;
       }
       // "Report": one per person; at two the request hides until an admin looks (onPrayerReported).
       match /reports/{uid} {
         allow read: if admin();
-        allow create: if signedIn() && uid == request.auth.uid
+        allow create: if member() && uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
       }
     }
 
     match /prayerContacts/{id} {
       allow read: if admin();
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'email', 'phone', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.email, 120)
@@ -114,7 +116,7 @@ service cloud.firestore {
     // Requests for a home visit / special service.
     match /serviceRequests/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'serviceId', 'name', 'phone', 'note', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.name, 80)
@@ -126,7 +128,7 @@ service cloud.firestore {
     // Event RSVPs: one document per person per event.
     match /events/{eventId}/rsvps/{uid} {
       allow read: if admin() || (signedIn() && uid == request.auth.uid);
-      allow create, delete: if signedIn() && uid == request.auth.uid;
+      allow create, delete: if member() && uid == request.auth.uid;
     }
 
     // ---------------------------------------------------------- daily questions
@@ -153,7 +155,7 @@ service cloud.firestore {
     // onQuizAnswer checks it and fills in correct, answer, ref and points.
     match /quizAnswers/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'choice'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.index is int
@@ -171,7 +173,7 @@ service cloud.firestore {
     // onQuizReport counts them; at 3 the question is taken out of use and the admins are told.
     match /quizReports/{id} {
       allow read: if admin();
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'reason'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.index is int
@@ -199,8 +201,9 @@ service cloud.firestore {
       allow write: if false;
     }
     // Weekly leaderboard (full names, as the church chose). Written only by onQuizAnswer.
+    // Full names: members only.
     match /leaderboards/{week}/scores/{uid} {
-      allow read: if true;
+      allow read: if member();
       allow write: if false;
     }
 
@@ -221,12 +224,33 @@ service cloud.firestore {
 
     // ---------------------------------------------------------- people
     // Each person's profile, saved songs and downloads.
+    // Only these fields, with size limits, so nobody can store "admin: true" or large data here.
+    // (Admin is a server-set sign-in claim, never a field in this document.)
     match /users/{uid} {
-      allow read, write: if signedIn() && uid == request.auth.uid;
+      function profileOk(d) {
+        return (!('name' in d) || str(d.name, 80))
+          && (!('email' in d) || str(d.email, 120))
+          && (!('phone' in d) || str(d.phone, 30))
+          && (!('provider' in d) || str(d.provider, 30))
+          && (!('birthday' in d) || (str(d.birthday, 10) && d.birthday.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('showOnLeaderboard' in d) || d.showOnLeaderboard is bool);
+      }
+      function fields() {
+        return ['name', 'email', 'phone', 'provider', 'birthday', 'showOnLeaderboard', 'createdAt', 'lastSignIn', 'updatedAt'];
+      }
+      allow read, delete: if member() && uid == request.auth.uid;
+      allow create: if member() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(fields()) && profileOk(request.resource.data);
+      allow update: if member() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields()) && profileOk(request.resource.data);
     }
     // This member's phones, for prayer updates (Cloud Functions read them).
     match /pushTokens/{uid} {
-      allow read, write: if signedIn() && uid == request.auth.uid;
+      allow read, delete: if member() && uid == request.auth.uid;
+      allow create, update: if member() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['tokens', 'prayer', 'updatedAt'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 20
+        && (!('prayer' in request.resource.data) || request.resource.data.prayer is bool);
     }
 
     // ---------------------------------------------------------- notifications
