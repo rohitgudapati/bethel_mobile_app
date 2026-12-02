@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/motion.dart';
+import '../widgets/notch_bar.dart';
 import '../app/app_state.dart';
 import '../app/launch.dart';
-import '../app/theme.dart';
 import 'home_screen.dart';
 import 'more_screen.dart';
 import 'bible_reader_screen.dart';
@@ -85,23 +85,17 @@ class _AppShellState extends State<AppShell> {
       body: TabFade(index: _index, child: IndexedStack(index: _index, children: [
         for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _tabs[i] : const SizedBox.shrink(),
       ])),
-      // Flat tab bar with a hairline on top; Forest (Sage in dark mode) marks the selected tab.
-      bottomNavigationBar: DecoratedBox(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: BethelTokens.of(context).hairline))),
-        child: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: select,
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.library_music_outlined), selectedIcon: Icon(Icons.library_music_rounded), label: 'Songs'),
-            NavigationDestination(
-                icon: Icon(Icons.play_circle_outline), selectedIcon: Icon(Icons.play_circle_rounded), label: 'Watch'),
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book_rounded), label: 'Bible'),
-            NavigationDestination(
-                icon: Icon(Icons.grid_view_outlined), selectedIcon: Icon(Icons.grid_view_rounded), label: 'More'),
-          ],
-        ),
+      // Wireframe 15g: dark bar with a curve under the open tab and a gold circle rising out of it.
+      bottomNavigationBar: NotchBar(
+        index: _index,
+        onSelect: select,
+        tabs: const [
+          NotchTab(icon: Icons.library_music_outlined, selectedIcon: Icons.library_music_rounded, label: 'Songs'),
+          NotchTab(icon: Icons.play_circle_outline, selectedIcon: Icons.play_circle_rounded, label: 'Watch'),
+          NotchTab(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+          NotchTab(icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded, label: 'Bible'),
+          NotchTab(icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view_rounded, label: 'More'),
+        ],
       ),
     );
   }
