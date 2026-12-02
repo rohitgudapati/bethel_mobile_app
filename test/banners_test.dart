@@ -158,6 +158,16 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pump(const Duration(seconds: 2));
     expect(find.byType(EventBannerCard), findsNothing);
+    // Off Home completely: not as a "today" card or a tile either.
+    expect(find.textContaining('Special Meetings 2026'), findsNothing);
+    // And it stays off after signing out and back in.
+    await tester.runAsync(() => state.signOut());
+    state.signInAs(const UserProfile(name: 'Grace Paul', email: 'g@example.com'));
+    await tester.pumpWidget(app(state, Scaffold(key: UniqueKey(), body: const HomeScreen())));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byType(EventBannerCard), findsNothing);
+    expect(find.textContaining('Special Meetings 2026'), findsNothing);
     repo.deleteEvent('special-meetings-2026').ignore();
     repo.saveEvent('special-meetings-2026', {'bannerHidden': false}).ignore();
     await tester.pump(const Duration(seconds: 2));

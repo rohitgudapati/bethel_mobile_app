@@ -242,7 +242,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final upcoming = nextService(data.services, now, grace: Duration.zero);
     // An event with a banner is shown by its banner, not again as "today" or "coming up".
     final banner = bannerEvent(data.events, now);
-    final events = banner == null ? data.events : data.events.where((e) => !identical(e, banner)).toList();
+    // "Take off Home" (Church admin › Banners) takes the event off Home completely: no banner,
+    // no "today" card, no tile. Its event page and the Events list keep it.
+    final events = data.events.where((e) => !identical(e, banner) && !e.bannerHidden).toList();
     final comingUp = comingUpEvent(data.services, events, now);
     final today = eventsToday(data.services, events, now);
     // Only a recording of a real service is "Missed it?"; a new song says "New song" (home_videos.dart).
