@@ -290,3 +290,7 @@ class PlayBadge extends StatelessWidget {
         child: Icon(Icons.play_arrow_rounded, color: BethelColors.forest, size: size * 0.6),
       );
 }
+
+/// How much bigger text is drawn than normal (the phone's setting times Appearance › Text size).
+/// For boxes with a fixed height: grow the part that holds text by this much.
+double textScaleOf(BuildContext context) => MediaQuery.textScalerOf(context).scale(100) / 100;

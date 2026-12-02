@@ -80,6 +80,14 @@ class AppState extends ChangeNotifier {
     final er = _store.read('eventReminders');
     if (er is List) eventReminders.addAll(er.whereType<String>());
     askedNotifications = _store.read('askedNotifications') == true;
+    final look = _store.read('appearance');
+    if (look is Map) {
+      themeMode = ThemeMode.values.where((m) => m.name == look['theme']).firstOrNull ?? ThemeMode.system;
+      final size = look['textSize'];
+      textSize = size is num && textSizes.contains(size.toDouble()) ? size.toDouble() : 1.0;
+      boldText = look['bold'] == true;
+      askedTextSize = look['askedTextSize'] == true;
+    }
     final rp = _store.read('reportedPrayers');
     if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
     await rescheduleReminders();
@@ -499,8 +507,49 @@ class AppState extends ChangeNotifier {
 
   void setThemeMode(ThemeMode mode) {
     themeMode = mode;
+    _saveAppearance();
     notifyListeners();
   }
+
+  /// Text size steps (Default, Large, Larger, Largest), on top of the phone's own setting.
+  static const textSizes = [1.0, 1.15, 1.3, 1.5];
+  static const textSizeNames = ['Default', 'Large', 'Larger', 'Largest'];
+
+  /// For readers who need bigger text: multiplies the phone's own text size, everywhere in the app.
+  double textSize = 1.0;
+
+  /// Thicker letters everywhere in the app.
+  bool boldText = false;
+
+  /// The one-time "Need bigger text?" card on Home has been answered.
+  bool askedTextSize = false;
+
+  void setTextSize(double v) {
+    textSize = v;
+    askedTextSize = true;
+    _saveAppearance();
+    notifyListeners();
+  }
+
+  void setBoldText(bool v) {
+    boldText = v;
+    askedTextSize = true;
+    _saveAppearance();
+    notifyListeners();
+  }
+
+  void dismissTextSizeTip() {
+    askedTextSize = true;
+    _saveAppearance();
+    notifyListeners();
+  }
+
+  void _saveAppearance() => _store.write('appearance', {
+        'theme': themeMode.name,
+        'textSize': textSize,
+        'bold': boldText,
+        'askedTextSize': askedTextSize,
+      });
 
   bool isVerseLiked(int id) => likedVerses.contains(id);
 

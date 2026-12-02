@@ -691,7 +691,7 @@ class YouTubeShelf extends StatelessWidget {
       V6SectionTitle('From our YouTube', action: 'See all', onAction: onSeeAll),
       const SizedBox(height: 10),
       SizedBox(
-        height: 153 + 10 + 24,
+        height: 153 + 10 + 26 * textScaleOf(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,

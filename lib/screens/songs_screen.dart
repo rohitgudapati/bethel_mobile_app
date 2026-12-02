@@ -198,7 +198,8 @@ class _SongsScreenState extends State<SongsScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           sliver: SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
+            // Taller with bigger text (Appearance › Text size), so the names never get cut off.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 32 + 100 * textScaleOf(context)),
             itemCount: topicBook.topics.length < 4 ? topicBook.topics.length : 4,
             itemBuilder: (_, i) => TopicTile(
               topic: topicBook.topics[i],
@@ -881,7 +882,8 @@ class _SongBookScreenState extends State<SongBookScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
+              // Taller with bigger text (Appearance › Text size), so the names never get cut off.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 32 + 100 * textScaleOf(context)),
               itemCount: b.topics.length,
               itemBuilder: (_, i) => TopicTile(
                 topic: b.topics[i],
