@@ -194,15 +194,17 @@ void main() {
     final s = AppState(repository: MockRepository())..signInAs(ruth);
     final services = await tester.runAsync(() => s.repo.services()) ?? const <ChurchService>[];
     expect(services, isNotEmpty);
-    await tester.pumpWidget(AppScope(
-      state: s,
-      child: MaterialApp(home: ServiceDetailScreen(service: services.first)),
-    ));
+    s.dismissTextSizeTip();
+    await tester.pumpWidget(BethelApp(state: s));
+    await tester.pump(const Duration(seconds: 1));
+    tester.state<NavigatorState>(find.byType(Navigator).first)
+        .push(MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: services.first)));
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     for (var i = 0; i < 6; i++) {
-      expect(find.text('Give'), findsNothing);
-      expect(find.textContaining('Tithes'), findsNothing);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -500));
+      expect(find.descendant(of: find.byType(ServiceDetailScreen), matching: find.text('Give')), findsNothing);
+      expect(find.descendant(of: find.byType(ServiceDetailScreen), matching: find.textContaining('Tithes')), findsNothing);
+      await tester.drag(find.descendant(of: find.byType(ServiceDetailScreen), matching: find.byType(Scrollable)).first, const Offset(0, -500));
       await tester.pump(const Duration(milliseconds: 300));
     }
   });

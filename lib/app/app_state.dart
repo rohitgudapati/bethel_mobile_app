@@ -554,13 +554,21 @@ class AppState extends ChangeNotifier {
   bool isAdmin = false;
 
   Future<void> refreshAdmin() async {
-    final was = isAdmin;
+    final who = _account;
+    final asking = user;
+    var admin = false;
     try {
-      isAdmin = user != null && await repo.isAdmin();
+      admin = asking != null && await repo.isAdmin();
     } catch (_) {
-      isAdmin = false;
+      admin = false;
     }
-    if (was != isAdmin) notifyListeners();
+    // The answer belongs to whoever asked: if they signed out (or someone else signed in)
+    // meanwhile, drop it, so admin can never carry over to the next person.
+    if (who != _account || !identical(asking, user)) return;
+    if (admin != isAdmin) {
+      isAdmin = admin;
+      notifyListeners();
+    }
   }
 
   // ------------------------------------------------------------ Notes
