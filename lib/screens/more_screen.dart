@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import 'appearance_screen.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
@@ -71,37 +72,17 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  Future<void> _appearance(BuildContext context) {
-    final state = AppScope.read(context);
-    final t = Theme.of(context);
-    const options = [(ThemeMode.system, 'Match iPhone setting'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')];
-    return showBethelSheet<void>(
-      context,
-      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Appearance', style: t.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        for (final (mode, label) in options)
-          HairlineRow(
-            title: label,
-            showChevron: false,
-            trailing: state.themeMode == mode ? Icon(Icons.check_rounded, color: t.colorScheme.primary) : null,
-            onTap: () {
-              state.setThemeMode(mode);
-              Navigator.pop(ctx);
-            },
-          ),
-        const SizedBox(height: 8),
-      ]),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final user = state.user;
-    final mode = switch (state.themeMode) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Automatic' };
+    final mode = [
+      AppState.textSizeNames[AppState.textSizes.indexOf(state.textSize).clamp(0, 3)],
+      if (state.boldText) 'Bold',
+      switch (state.themeMode) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Automatic' },
+    ].join(', ');
     return SafeArea(
       bottom: false,
       child: FutureBuilder<List<Elder>>(
@@ -164,8 +145,8 @@ class _MoreScreenState extends State<MoreScreen> {
           _V6Row(
             icon: Icons.dark_mode_outlined,
             title: 'Appearance',
-            subtitle: 'Light, dark or system · $mode',
-            onTap: () => _appearance(context),
+            subtitle: 'Text size, bold text, light or dark · $mode',
+            onTap: () => _push(context, const AppearanceScreen()),
           ),
           // Church admins only (custom claim `admin`). Firestore and Storage rules check it too.
           if (state.isAdmin && !guest) ...[

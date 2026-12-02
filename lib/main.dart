@@ -53,6 +53,19 @@ class BethelApp extends StatelessWidget {
           darkTheme: BethelTheme.dark(),
           themeMode: state.themeMode,
           navigatorObservers: [RouteTrail.instance],
+          // Text size and bold from Appearance, on top of the phone's own settings.
+          builder: (context, child) {
+            final mq = MediaQuery.of(context);
+            if (state.textSize == 1.0 && !state.boldText) return child!;
+            final phone = mq.textScaler.scale(16) / 16;
+            return MediaQuery(
+              data: mq.copyWith(
+                textScaler: TextScaler.linear((phone * state.textSize).clamp(1.0, 2.2)),
+                boldText: mq.boldText || state.boldText,
+              ),
+              child: child!,
+            );
+          },
           home: state.signedIn ? const AppShell() : const WelcomeScreen(),
         ),
       ),
