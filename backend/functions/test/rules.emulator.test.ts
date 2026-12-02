@@ -67,6 +67,7 @@ test('"I prayed" is one document per member', async () => {
   await assertSucceeds(setDoc(doc(member('m1'), 'prayerRequests/public1/prayedBy/m1'), {}));
   await assertFails(setDoc(doc(member('m1'), 'prayerRequests/public1/prayedBy/m2'), {}));
   await assertFails(setDoc(doc(guest('g1'), 'prayerRequests/public1/prayedBy/g1'), {}));
+  await assertFails(setDoc(doc(member('m1'), 'prayerRequests/private1/prayedBy/m1'), {}));
 });
 
 test('sermon comments need a real account and the right author', async () => {

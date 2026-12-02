@@ -42,6 +42,11 @@ export function nextWindow(
 
 /** Throws "resource-exhausted" when [who] has made more than [max] calls of [scope] in [windowMs]. */
 export async function rateLimit(scope: string, who: string, max: number, windowMs: number, message: string): Promise<void> {
+  if (!(await countCall(scope, who, max, windowMs))) throw new HttpsError('resource-exhausted', message);
+}
+
+/** Counts one call of [scope] by [who]; false when that is more than [max] in [windowMs]. */
+export async function countCall(scope: string, who: string, max: number, windowMs: number): Promise<boolean> {
   const db = getFirestore();
   const ref = db.doc(`rateLimits/${limitId(scope, who)}`);
   const ok = await db.runTransaction(async (tx) => {
@@ -60,7 +65,7 @@ export async function rateLimit(scope: string, who: string, max: number, windowM
     }
     return next.ok;
   });
-  if (!ok) throw new HttpsError('resource-exhausted', message);
+  return ok;
 }
 
 /** The caller's IP address, for limits that also cover guests. */

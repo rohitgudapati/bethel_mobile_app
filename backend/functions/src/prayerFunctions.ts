@@ -11,10 +11,17 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 
 import { REPORTS_TO_HIDE, prayerHoldReason } from './prayerSafety';
+import { countCall } from './security';
 
 export const onPrayerCreated = onDocumentCreated('prayerRequests/{id}', async (event) => {
   const d = event.data?.data();
-  if (!d || d.public !== true) return;
+  if (!d) return;
+  // More than 5 requests in an hour from one person: hold the rest for a look (stops spam).
+  if (d.uid && !(await countCall('prayer', String(d.uid), 5, 60 * 60 * 1000))) {
+    await event.data!.ref.update({ public: false, held: true, heldReason: 'Many requests at once', needsReview: true });
+    return;
+  }
+  if (d.public !== true) return;
   const approval = (await getFirestore().doc('church/info').get()).get('prayerApproval') === true;
   const reason = approval ? 'Waiting for approval' : prayerHoldReason(String(d.request ?? ''));
   if (!reason) return;
