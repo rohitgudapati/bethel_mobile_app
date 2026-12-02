@@ -13,6 +13,7 @@ import 'package:bethelprayerhouse/screens/gallery_screen.dart';
 import 'package:bethelprayerhouse/screens/notifications_screen.dart';
 import 'package:bethelprayerhouse/screens/profile_screen.dart';
 import 'package:bethelprayerhouse/screens/you_screen.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,6 +23,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() => setTestNow(null));
+
+  /// Fails with the whole report (which widget, where), not just its first line.
+  void noOverflow(WidgetTester tester, String where) {
+    final e = tester.takeException();
+    if (e == null) return;
+    fail('$where\n${e is FlutterError ? e.toStringDeep() : e}');
+  }
 
   void phone(WidgetTester tester) {
     tester.view.physicalSize = const Size(1170, 2532);
@@ -92,14 +100,14 @@ void main() {
       await tester.tap(find.text(tab).last);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      noOverflow(tester, 'first screen');
       // Down the whole screen.
       final list = find.byType(Scrollable);
       if (list.evaluate().isNotEmpty) {
         for (var i = 0; i < 8; i++) {
           await tester.drag(list.first, const Offset(0, -500), warnIfMissed: false);
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull, reason: 'after scrolling $i');
+          noOverflow(tester, 'after scrolling $i');
         }
       }
     });
@@ -129,13 +137,13 @@ void main() {
       tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute(builder: (_) => build()));
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      noOverflow(tester, 'first screen');
       final list = find.byType(Scrollable);
       if (list.evaluate().isNotEmpty) {
         for (var i = 0; i < 5; i++) {
           await tester.drag(list.first, const Offset(0, -500), warnIfMissed: false);
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull, reason: 'after scrolling $i');
+          noOverflow(tester, 'after scrolling $i');
         }
       }
     });
