@@ -125,4 +125,13 @@ void main() {
   test('no trivia published: no trivia card', () {
     expect(order(HomeSignals(now: DateTime(2026, 12, 9, 8))), isNot(contains(HomeSection.trivia)));
   });
+
+  test('Wednesday: an in-person service earlier today comes before the evening online meeting', () {
+    DateTime wed(int h, [int m = 0]) => DateTime(2026, 12, 2, h, m);
+    final sisters = wed(12), bible = wed(19, 30);
+    expect(order(HomeSignals(now: wed(9), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.nextUp);
+    expect(order(HomeSignals(now: wed(11, 30), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.startingSoon);
+    expect(order(HomeSignals(now: wed(12, 30), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.onlineToday);
+    expect(order(HomeSignals(now: wed(19, 10), nextStart: null, onlineStart: bible, hasNext: true)).first, HomeSection.joinOnline);
+  });
 }

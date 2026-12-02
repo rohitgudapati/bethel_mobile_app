@@ -107,7 +107,7 @@ void main() {
 
   testWidgets('ordinary weekday: verse, trivia, then browsing', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 9, 8), member: true);
-    expect(o.take(2), ['onlineToday', 'verse'], reason: 'Wednesday: tonight’s Bible study is the top card');
+    expect(o.take(2), ['nextUp', 'verse'], reason: 'Wednesday morning: the Sister’s Meeting at noon is the top card');
     expect(o.indexOf('trivia'), lessThan(o.indexOf('thisWeek')));
     expect(o.indexOf('comingUp'), lessThan(o.indexOf('playlists')), reason: 'Christmas (sample) is after this week');
     expect(o.indexOf('thisWeek'), lessThan(o.indexOf('playlists')));
@@ -121,8 +121,8 @@ void main() {
     expect(find.text('Tap here to join on Zoom'), findsOneWidget);
   });
 
-  testWidgets('Wednesday morning: “Bible study tonight” is the top card', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 16, 9));
+  testWidgets('Wednesday afternoon: “Bible study tonight” is the top card', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 14));
     expect(o.take(2), ['onlineToday', 'verse']);
     expect(find.text('TONIGHT · 7:30 PM'), findsOneWidget);
     expect(find.text('Bible Study on Zoom'), findsOneWidget);
@@ -138,5 +138,28 @@ void main() {
     expect(find.text('Christmas Service'), findsOneWidget);
     expect(find.text('Need prayer?'), findsOneWidget);
     expect(o.indexOf('playlists'), lessThan(o.indexOf('needPrayer')));
+  });
+
+  // Wednesday Dec 2, 2026: Sister's Meeting at noon (in person), Bible Study at 7:30 PM (Zoom).
+  testWidgets('Wednesday morning: the Sister’s Meeting leads, not the evening Bible Study', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 2, 9));
+    expect(o.first, 'nextUp');
+    expect(find.descendant(of: find.byKey(const ValueKey('home-nextUp')), matching: find.textContaining('Sister')), findsWidgets);
+  });
+
+  testWidgets('Wednesday 11:30: the Sister’s Meeting is starting soon', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 2, 11, 30));
+    expect(o.first, 'startingSoon');
+  });
+
+  testWidgets('Wednesday 12:30: once it has started, Bible Study tonight takes the top card', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 2, 12, 30));
+    expect(o.first, 'onlineToday');
+    expect(find.descendant(of: find.byKey(const ValueKey('home-onlineToday')), matching: find.textContaining('Bible Study')), findsWidgets);
+  });
+
+  testWidgets('Wednesday 7:15 PM: join Bible Study', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 2, 19, 15));
+    expect(o.first, 'joinOnline');
   });
 }

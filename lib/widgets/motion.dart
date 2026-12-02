@@ -41,7 +41,11 @@ class _EnterFadeState extends State<EnterFade> with SingleTickerProviderStateMix
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_c.isAnimating || _c.isCompleted) return;
-    if (Motion.reduced(context)) {
+    // Only the first screenful fades in. A card built because the list is being scrolled to it
+    // appears as it is: sliding it in mid-scroll made the page look like it was shaking.
+    final pos = Scrollable.maybeOf(context)?.position;
+    final scrolled = pos != null && pos.hasPixels && pos.pixels > 1;
+    if (Motion.reduced(context) || scrolled) {
       _c.value = 1;
     } else {
       _c.forward();
