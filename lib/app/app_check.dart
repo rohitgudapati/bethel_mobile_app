@@ -11,8 +11,8 @@ Future<void> startAppCheck() async {
   if (kIsWeb) return;
   try {
     await FirebaseAppCheck.instance.activate(
-      androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
-      appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
+      providerAndroid: kDebugMode ? AndroidDebugProvider() : AndroidPlayIntegrityProvider(),
+      providerApple: kDebugMode ? AppleDebugProvider() : AppleDeviceCheckProvider(),
     );
     await FirebaseAppCheck.instance.setTokenAutoRefreshEnabled(true);
   } catch (e) {

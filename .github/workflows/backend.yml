@@ -49,7 +49,7 @@ jobs:
         working-directory: .
         run: |
           # Live or test secret keys, webhook secrets, service-account keys, .env files with secrets.
-          if git grep -nE 'sk_(live|test)_[A-Za-z0-9]{10,}|rk_(live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|"private_key"|-----BEGIN (RSA |EC )?PRIVATE KEY' -- ':!*.md'; then
+          if git grep -nE 'sk_(live|test)_[A-Za-z0-9]{10,}|rk_(live|test)_[A-Za-z0-9]{10,}|whsec_[A-Za-z0-9]{10,}|"private_key"|-----BEGIN (RSA |EC )?PRIVATE KEY' -- ':!*.md' ':!.github/workflows/backend.yml'; then
             echo "::error::A secret key is in the repository. Remove it and rotate the key."; exit 1
           fi
           if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.bethel-prayer-house-eb47e$'; then
