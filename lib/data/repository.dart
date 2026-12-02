@@ -144,6 +144,17 @@ abstract class BethelRepository {
   /// Saves this phone's push token so the church can send it prayer updates.
   Future<void> savePushToken(String token, {bool prayer = true});
 
+  /// The signed-in member's id (the Firebase uid), or null. Keeps each person's settings apart
+  /// on a shared phone.
+  String? currentAccountId();
+
+  /// The member still signed in on this phone from last time (not a guest), or null.
+  Future<UserProfile?> currentUser();
+
+  /// Ends the session on this phone: this phone stops getting the member's prayer updates,
+  /// then the sign-in itself ends, so nothing more can be read or written as that member.
+  Future<void> signOut({String? pushToken});
+
   /// Whether the signed-in member is a church admin (custom claim `admin`).
   Future<bool> isAdmin();
 

@@ -25,6 +25,11 @@ class AppConfig {
   static const String backend = kReleaseMode && !kIsWeb ? 'firebase' : _backendFlag;
   static const String _backendFlag = String.fromEnvironment('BACKEND', defaultValue: 'demo');
 
+  /// Whether the demo shows Church admin. Off in the public preview link (strangers can't look around
+  /// the admin screens); on in debug runs, tests, and the CI preview built with --dart-define=DEMO_ADMIN=true.
+  /// The live app never uses this: there, admin is a server-set claim checked by the rules.
+  static const bool demoAdmin = kDebugMode || bool.fromEnvironment('DEMO_ADMIN');
+
   /// Use the local Firebase emulators (see backend/README.md) instead of the live project.
   static const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
   static const String emulatorHost = String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');

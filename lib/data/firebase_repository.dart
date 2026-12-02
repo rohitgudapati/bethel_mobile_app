@@ -1157,6 +1157,38 @@ class FirebaseRepository implements BethelRepository {
 
   /// `pushTokens/{uid}`: this member's phones, for prayer updates. Owner-only (rules).
   @override
+  String? currentAccountId() {
+    final u = _auth.currentUser;
+    return u == null || u.isAnonymous ? null : u.uid;
+  }
+
+  @override
+  Future<UserProfile?> currentUser() async {
+    final u = _auth.currentUser ??
+        await _auth.authStateChanges().first.timeout(const Duration(seconds: 4), onTimeout: () => null);
+    // A guest, or a sign-in that never got as far as a name: start at Welcome.
+    if (u == null || u.isAnonymous || (u.displayName ?? '').trim().isEmpty) return null;
+    return UserProfile(name: u.displayName!.trim(), email: u.email ?? '', phone: u.phoneNumber ?? '');
+  }
+
+  @override
+  Future<void> signOut({String? pushToken}) async {
+    final u = _auth.currentUser;
+    if (u != null && !u.isAnonymous && pushToken != null) {
+      try {
+        await _db.doc('pushTokens/${u.uid}').set({
+          'tokens': FieldValue.arrayRemove([pushToken]),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+      } catch (_) {}
+    }
+    _webConfirmation = null;
+    _verificationId = null;
+    _pendingPhone = '';
+    await _auth.signOut();
+  }
+
+  @override
   Future<void> savePushToken(String token, {bool prayer = true}) async {
     final u = _auth.currentUser;
     if (u == null || u.isAnonymous) return;

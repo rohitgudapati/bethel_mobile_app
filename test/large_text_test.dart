@@ -84,8 +84,8 @@ void main() {
     expect(MediaQuery.boldTextOf(ctx), isTrue);
     expect(tester.takeException(), isNull);
 
-    // A fresh start reads them back.
-    final again = AppState(repository: MockRepository());
+    // A fresh start (the member is still signed in) reads them back.
+    final again = AppState(repository: _StillSignedIn());
     await again.restore(await LocalStore.open());
     expect(again.textSize, 1.5);
     expect(again.boldText, isTrue);
@@ -169,4 +169,10 @@ void main() {
       done();
     });
   });
+}
+
+/// The sign-in service still has Samuel signed in from last time.
+class _StillSignedIn extends MockRepository {
+  @override
+  Future<UserProfile?> currentUser() async => const UserProfile(name: 'Samuel Raju', email: 's@example.com');
 }

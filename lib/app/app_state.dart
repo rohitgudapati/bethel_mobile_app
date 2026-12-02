@@ -40,12 +40,90 @@ class AppState extends ChangeNotifier {
   LocalStore _store = LocalStore.memory();
 
   /// Loads what was saved on this phone. Call once before the app starts.
+  ///
+  /// State is kept in two strict parts:
+  ///  * this phone's: church details, notification switches, "asked for permission";
+  ///  * each person's, under `u/<account>/…`: appearance, Bible place, highlights, notes,
+  ///    reading plan, reminders, reports. Nothing personal is shared between people on one phone,
+  ///    and signing out puts everything back to the defaults (see [signOut]).
   Future<void> restore([LocalStore? store]) async {
     _store = store ?? await LocalStore.open();
     // Church details as last seen on this phone: no waiting for the network at startup.
     final church = _store.read('church');
     if (church is Map) ChurchSettings.current = ChurchSettings.fromMap(church);
-    final b = _store.read('bible');
+    final nf = _store.read('notify');
+    if (nf is Map) {
+      for (final k in notify.keys.toList()) {
+        if (nf[k] is bool) notify[k] = nf[k] as bool;
+      }
+    }
+    askedNotifications = _store.read('askedNotifications') == true;
+
+    // Who was here last time: a member still signed in (checked with the sign-in service,
+    // never trusted from the phone alone), a guest, or nobody.
+    final session = _store.read('session');
+    if (user != null) {
+      _account = _accountFor(user!);
+    } else if (guest || (session is Map && session['guest'] == true)) {
+      guest = true;
+      _account = _guestAccount;
+    } else {
+      try {
+        final u = await repo.currentUser();
+        if (u != null) {
+          user = u;
+          _account = _accountFor(u);
+        }
+      } catch (_) {}
+    }
+    if (_account != null) _loadAccount();
+    if (user != null) refreshAdmin();
+    await rescheduleReminders();
+    notifyListeners();
+  }
+
+  // ------------------------------------------------------------ whose state
+
+  static const _guestAccount = 'guest';
+
+  /// Personal keys, saved under `u/<account>/`. Before Dec 2026 they were saved without a prefix.
+  static const _personalKeys = [
+    'appearance', 'bible', 'highlights', 'plan', 'planProgress', 'reminders', 'notes', 'facts',
+    'eventReminders', 'reportedPrayers',
+  ];
+
+  /// The account the personal state belongs to: a member's id, [_guestAccount], or null (signed out:
+  /// defaults, nothing saved).
+  String? _account;
+
+  String _accountFor(UserProfile p) {
+    final id = repo.currentAccountId();
+    if (id != null && id.isNotEmpty) return id;
+    return p.contact.isNotEmpty ? p.contact.toLowerCase() : 'member:${p.name}';
+  }
+
+  String _key(String key) => 'u/$_account/$key';
+  Object? _read(String key) => _account == null ? null : _store.read(_key(key));
+  void _save(String key, Object? value) {
+    if (_account != null) _store.write(_key(key), value);
+  }
+
+  /// Reads this account's personal state. The first member to sign in after the update keeps
+  /// what this phone had saved before (it belonged to the one person who used the app).
+  void _loadAccount() {
+    final account = _account;
+    if (account == null) return;
+    if (account != _guestAccount && _store.read('u/$account/_v') == null) {
+      for (final k in _personalKeys) {
+        final old = _store.read(k);
+        if (old != null) {
+          _store.write('u/$account/$k', old);
+          _store.remove(k);
+        }
+      }
+      _store.write('u/$account/_v', 1);
+    }
+    final b = _read('bible');
     if (b is Map) {
       bibleVersion = BibleVersion.fromName(b['version'] as String?);
       bibleBook = ((b['book'] as num?) ?? bibleBook).toInt().clamp(0, 65);
@@ -53,14 +131,14 @@ class AppState extends ChangeNotifier {
       bibleParallel = b['parallel'] == true;
       bibleScale = ((b['scale'] as num?) ?? 1).toDouble().clamp(0.8, 1.6);
     }
-    final h = _store.read('highlights');
+    final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
-    plan = ReadingPlan.fromJson(_store.read('plan'));
-    planProgress = PlanProgress.fromJson(_store.read('planProgress'));
-    reminderPrefs = ReminderPrefs.fromJson(_store.read('reminders'));
-    final n = _store.read('notes');
+    plan = ReadingPlan.fromJson(_read('plan'));
+    planProgress = PlanProgress.fromJson(_read('planProgress'));
+    reminderPrefs = ReminderPrefs.fromJson(_read('reminders'));
+    final n = _read('notes');
     if (n is List) notes.addAll(n.map(Note.fromJson).whereType<Note>());
-    final f = _store.read('facts');
+    final f = _read('facts');
     if (f is Map) {
       factIndex = ((f['index'] as num?) ?? factIndex).toInt();
       factChoice = (f['choice'] as num?)?.toInt();
@@ -71,16 +149,9 @@ class AppState extends ChangeNotifier {
         factChoice = null;
       }
     }
-    final nf = _store.read('notify');
-    if (nf is Map) {
-      for (final k in notify.keys.toList()) {
-        if (nf[k] is bool) notify[k] = nf[k] as bool;
-      }
-    }
-    final er = _store.read('eventReminders');
+    final er = _read('eventReminders');
     if (er is List) eventReminders.addAll(er.whereType<String>());
-    askedNotifications = _store.read('askedNotifications') == true;
-    final look = _store.read('appearance');
+    final look = _read('appearance');
     if (look is Map) {
       themeMode = ThemeMode.values.where((m) => m.name == look['theme']).firstOrNull ?? ThemeMode.system;
       final size = look['textSize'];
@@ -88,10 +159,65 @@ class AppState extends ChangeNotifier {
       boldText = look['bold'] == true;
       askedTextSize = look['askedTextSize'] == true;
     }
-    final rp = _store.read('reportedPrayers');
+    final rp = _read('reportedPrayers');
     if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
-    await rescheduleReminders();
-    notifyListeners();
+  }
+
+  /// Every personal value back to how a new install starts.
+  void _resetAccount() {
+    bibleVersion = BibleVersion.kjv;
+    bibleBook = 42;
+    bibleChapter = 3;
+    bibleParallel = false;
+    bibleScale = 1;
+    highlights.clear();
+    plan = null;
+    planProgress = PlanProgress();
+    reminderPrefs = const ReminderPrefs();
+    notes.clear();
+    factIndex = _todaysFact();
+    factChoice = null;
+    factHistory.clear();
+    eventReminders.clear();
+    themeMode = ThemeMode.system;
+    textSize = 1.0;
+    boldText = false;
+    askedTextSize = false;
+    reportedPrayers.clear();
+    likedVerses.clear();
+    savedSongs.clear();
+    downloadedSongs.clear();
+    recentSongs.clear();
+    lyricsScale = 1;
+    prayedFor.clear();
+    rsvps.clear();
+    readNotifications.clear();
+    isAdmin = false;
+  }
+
+  /// Switches the personal state to [account] (or to nobody).
+  void _switchAccount(String? account) {
+    if (account == _account) return;
+    // The phone's scheduled reminders belonged to the person leaving: cancel them.
+    for (final key in eventReminders) {
+      notifications.replaceGroup('event:$key', const []).catchError((Object _) {});
+    }
+    if (eventReminders.isNotEmpty) _save('eventReminders', const []);
+    notifications.replaceGroup('trivia', const []).catchError((Object _) {});
+    _resetAccount();
+    _account = account;
+    _loadAccount();
+    rescheduleReminders().ignore();
+  }
+
+  void _saveSession() {
+    if (user != null) {
+      _store.write('session', {'member': true});
+    } else if (guest) {
+      _store.write('session', {'guest': true});
+    } else {
+      _store.remove('session');
+    }
   }
 
   // ------------------------------------------------------------ Bible
@@ -104,7 +230,7 @@ class AppState extends ChangeNotifier {
   /// Highlighted verses as "book:chapter:verse".
   final Set<String> highlights = {};
 
-  void _saveBible() => _store.write('bible', {
+  void _saveBible() => _save('bible', {
         'version': bibleVersion.name,
         'book': bibleBook,
         'chapter': bibleChapter,
@@ -141,7 +267,7 @@ class AppState extends ChangeNotifier {
   void toggleHighlights(Iterable<String> keys) {
     final all = keys.every(highlights.contains);
     all ? highlights.removeAll(keys) : highlights.addAll(keys);
-    _store.write('highlights', highlights.toList());
+    _save('highlights', highlights.toList());
     notifyListeners();
   }
 
@@ -158,7 +284,8 @@ class AppState extends ChangeNotifier {
   final Set<int> rsvps = {};
 
   // ------------------------------------------------------------ Did you know?
-  int factIndex = DateTime.now().difference(DateTime(DateTime.now().year)).inDays % bibleFacts.length;
+  int factIndex = _todaysFact();
+  static int _todaysFact() => DateTime.now().difference(DateTime(DateTime.now().year)).inDays % bibleFacts.length;
 
   /// The answer picked for the current question, or null if not answered yet.
   int? factChoice;
@@ -168,7 +295,7 @@ class AppState extends ChangeNotifier {
 
   BibleFact get fact => bibleFacts[factIndex % bibleFacts.length];
 
-  void _saveFacts() => _store.write('facts', {
+  void _saveFacts() => _save('facts', {
         'index': factIndex,
         'choice': factChoice,
         'history': factHistory.length > 20 ? factHistory.sublist(factHistory.length - 20) : factHistory,
@@ -196,9 +323,9 @@ class AppState extends ChangeNotifier {
   ReminderPrefs reminderPrefs = const ReminderPrefs();
 
   void _savePlan() {
-    _store.write('plan', plan?.toJson());
-    _store.write('planProgress', planProgress.toJson());
-    _store.write('reminders', reminderPrefs.toJson());
+    _save('plan', plan?.toJson());
+    _save('planProgress', planProgress.toJson());
+    _save('reminders', reminderPrefs.toJson());
   }
 
   Future<void> startPlan(ReadingPlan p, ReminderPrefs prefs) async {
@@ -383,7 +510,7 @@ class AppState extends ChangeNotifier {
   Future<void> setEventReminder(ChurchEvent e, bool on) async {
     final key = eventKey(e);
     on ? eventReminders.add(key) : eventReminders.remove(key);
-    _store.write('eventReminders', eventReminders.toList());
+    _save('eventReminders', eventReminders.toList());
     notifyListeners();
     if (on) await askNotificationsOnce();
     final sessions = e.sessions.isNotEmpty ? e.sessions : [EventSession(title: e.title, start: e.date)];
@@ -427,20 +554,28 @@ class AppState extends ChangeNotifier {
   bool isAdmin = false;
 
   Future<void> refreshAdmin() async {
-    final was = isAdmin;
+    final who = _account;
+    final asking = user;
+    var admin = false;
     try {
-      isAdmin = user != null && await repo.isAdmin();
+      admin = asking != null && await repo.isAdmin();
     } catch (_) {
-      isAdmin = false;
+      admin = false;
     }
-    if (was != isAdmin) notifyListeners();
+    // The answer belongs to whoever asked: if they signed out (or someone else signed in)
+    // meanwhile, drop it, so admin can never carry over to the next person.
+    if (who != _account || !identical(asking, user)) return;
+    if (admin != isAdmin) {
+      isAdmin = admin;
+      notifyListeners();
+    }
   }
 
   // ------------------------------------------------------------ Notes
   /// Saved on the phone; they'll sync to the member's account once Firebase is set up.
   final List<Note> notes = [];
 
-  void _saveNotes() => _store.write('notes', [for (final n in notes) n.toJson()]);
+  void _saveNotes() => _save('notes', [for (final n in notes) n.toJson()]);
 
   /// Adds or replaces a note. Empty notes are removed.
   void saveNote(Note note) {
@@ -476,33 +611,62 @@ class AppState extends ChangeNotifier {
   void signInAs(UserProfile profile) {
     user = profile;
     guest = false;
+    _switchAccount(_accountFor(profile));
+    _saveSession();
     notifyListeners();
     refreshAdmin();
     syncPush().ignore();
   }
 
   void continueAsGuest() {
+    user = null;
     guest = true;
+    _switchAccount(_guestAccount);
+    _saveSession();
     notifyListeners();
   }
 
   /// After "Delete my account": also forget what this person kept on the phone.
   void forgetPersonalData() {
+    final account = _account;
+    if (account != null) {
+      for (final k in _store.keysStartingWith('u/$account/').toList()) {
+        _store.remove(k);
+      }
+    }
     notes.clear();
     _saveNotes();
     savedSongs.clear();
     recentSongs.clear();
     prayedFor.clear();
     reportedPrayers.clear();
-    _store.write('reportedPrayers', const []);
+    _save('reportedPrayers', const []);
     notifyListeners();
   }
 
-  void signOut() {
+  /// Signs out completely: the sign-in ends (so nothing more is read or written as this person),
+  /// this phone stops getting their prayer updates, their reminders are cancelled, a guest's
+  /// settings are deleted, and every personal value goes back to the default. The Welcome screen
+  /// then looks like a new install: default text size, not bold, matching the phone's theme.
+  Future<void> signOut() async {
+    final wasGuest = guest;
     user = null;
     guest = false;
-    isAdmin = false;
+    _switchAccount(null);
+    if (wasGuest) {
+      for (final k in _store.keysStartingWith('u/$_guestAccount/').toList()) {
+        _store.remove(k);
+      }
+    }
+    _saveSession();
     notifyListeners();
+    String? token;
+    try {
+      token = await notifications.pushToken();
+    } catch (_) {}
+    try {
+      await repo.signOut(pushToken: token);
+    } catch (_) {}
   }
 
   void setThemeMode(ThemeMode mode) {
@@ -544,7 +708,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _saveAppearance() => _store.write('appearance', {
+  void _saveAppearance() => _save('appearance', {
         'theme': themeMode.name,
         'textSize': textSize,
         'bold': boldText,
@@ -597,7 +761,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> reportPrayer(int id) async {
     if (!reportedPrayers.add(id)) return;
-    _store.write('reportedPrayers', reportedPrayers.toList());
+    _save('reportedPrayers', reportedPrayers.toList());
     notifyListeners();
     try {
       await repo.reportPrayer(id);
