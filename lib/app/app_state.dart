@@ -642,10 +642,6 @@ class AppState extends ChangeNotifier {
   /// then looks like a new install: default text size, not bold, matching the phone's theme.
   Future<void> signOut() async {
     final wasGuest = guest;
-    String? token;
-    try {
-      token = await notifications.pushToken();
-    } catch (_) {}
     user = null;
     guest = false;
     _switchAccount(null);
@@ -656,6 +652,10 @@ class AppState extends ChangeNotifier {
     }
     _saveSession();
     notifyListeners();
+    String? token;
+    try {
+      token = await notifications.pushToken();
+    } catch (_) {}
     try {
       await repo.signOut(pushToken: token);
     } catch (_) {}
