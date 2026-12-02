@@ -13,6 +13,7 @@ import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
+import '../home/home_videos.dart';
 import '../home/trivia.dart';
 import '../home/home_sections.dart';
 import '../home/schedule.dart';
@@ -37,7 +38,7 @@ class _HomeData {
     required this.notifications,
     required this.services,
     required this.playlists,
-    required this.lastService,
+    required this.videos,
     required this.quiz,
     required this.board,
     required this.lastWeek,
@@ -52,7 +53,8 @@ class _HomeData {
   final List<VideoPlaylist> playlists;
 
   /// The most recent recorded live stream (for "Missed it?").
-  final ChannelVideo? lastService;
+  /// The channel's newest videos (Home picks "Missed it?" and "New song" from them).
+  final List<ChannelVideo> videos;
   final DailyQuiz? quiz;
   final Leaderboard? board;
 
@@ -113,7 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
       safe<List<NotificationItem>>(() => repo.notifications(), const []),
       safe<List<ChurchService>>(() => repo.services(), const []),
       safe<List<VideoPlaylist>>(() => repo.playlists(), const []),
-      safe<List<ChannelVideo>>(() => repo.liveRecordings(limit: 1), const []),
+      safe<List<ChannelVideo>>(() => repo.recentVideos(limit: 12), const []),
       safe<DailyQuiz?>(() => repo.dailyQuiz(), null),
       safe<Leaderboard?>(() => repo.leaderboard(limit: 10), null),
       if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
@@ -129,7 +131,7 @@ class _HomeScreenState extends State<HomeScreen> {
       notifications: results[3] as List<NotificationItem>,
       services: results[4] as List<ChurchService>,
       playlists: results[5] as List<VideoPlaylist>,
-      lastService: (results[6] as List<ChannelVideo>).firstOrNull,
+      videos: results[6] as List<ChannelVideo>,
       quiz: results[7] as DailyQuiz?,
       board: results[8] as Leaderboard?,
       lastWeek: monday ? results[9] as Leaderboard? : null,
@@ -155,6 +157,9 @@ class _HomeScreenState extends State<HomeScreen> {
         _push(const EventsScreen());
     }
   }
+
+  void _play(ChannelVideo v) => playVideo(context,
+      youtubeId: v.embeddable ? v.id : null, url: 'https://www.youtube.com/watch?v=${v.id}', title: v.title, subtitle: v.preacher);
 
   void _openPlan() {
     if (needsSignIn(context, 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined)) return;
@@ -240,7 +245,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final events = banner == null ? data.events : data.events.where((e) => !identical(e, banner)).toList();
     final comingUp = comingUpEvent(data.services, events, now);
     final today = eventsToday(data.services, events, now);
-    final last = data.lastService;
+    // Only a recording of a real service is "Missed it?"; a new song says "New song" (home_videos.dart).
+    final replay = pickReplay(data.videos, services: data.services, events: data.events, now: now);
+    final fresh = pickNewVideo(data.videos, now: now, exceptId: replay?.video.id);
     final quiz = data.quiz;
     final plan = state.plan;
     var planStatus = PlanStatus.none;
@@ -263,7 +270,8 @@ class _HomeScreenState extends State<HomeScreen> {
       live: live != null,
       nextStart: nextStart,
       eventToday: today.isNotEmpty,
-      lastStreamEnded: last == null ? null : last.published.add(_parseDuration(last.duration)),
+      lastStreamEnded: replay == null ? null : replay.video.published.add(videoLength(replay.video.duration)),
+      newVideo: fresh != null,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -309,14 +317,8 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.nextUp => upcoming == null ? null : TopServiceCard(service: upcoming.service, when: upcoming.when),
           HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
           HomeSection.eventToday => EventTodayCard(event: today.first),
-          HomeSection.replay => ReplayCard(
-              video: last!,
-              onTap: () => playVideo(context,
-                  youtubeId: last.embeddable ? last.id : null,
-                  url: 'https://www.youtube.com/watch?v=${last.id}',
-                  title: last.title,
-                  subtitle: last.preacher),
-            ),
+          HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
+          HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),
           HomeSection.finalDay => data.board == null
               ? null
@@ -349,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
     // Cards you tap as a whole sink a little under the finger.
     const pressable = {
       HomeSection.eventBanner, HomeSection.live, HomeSection.startingSoon, HomeSection.nextUp, HomeSection.onlineToday,
-      HomeSection.eventToday, HomeSection.replay, HomeSection.comingUp, HomeSection.needPrayer, HomeSection.planStart,
+      HomeSection.eventToday, HomeSection.replay, HomeSection.newVideo, HomeSection.comingUp, HomeSection.needPrayer, HomeSection.planStart,
     };
     final out = <Widget>[];
     var n = 0;
@@ -377,15 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     return out;
   }
-}
-
-Duration _parseDuration(String d) {
-  final parts = d.split(':').map((p) => int.tryParse(p) ?? 0).toList();
-  var secs = 0;
-  for (final p in parts) {
-    secs = secs * 60 + p;
-  }
-  return Duration(seconds: secs);
 }
 
 class _SignInNudge extends StatelessWidget {

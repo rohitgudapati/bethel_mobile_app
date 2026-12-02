@@ -7,6 +7,7 @@ import '../app/church_settings.dart';
 import '../app/clock.dart';
 import '../prayer/prayer_safety.dart';
 import '../app/config.dart';
+import '../home/home_videos.dart';
 import '../app/launch.dart';
 import 'church_content.dart';
 import 'daily_verses.dart';
@@ -175,6 +176,18 @@ class MockRepository implements BethelRepository {
   /// The demo's Church admin: changes stay on this phone until the app restarts.
   @override
   late final AdminStore admin = MemoryAdminStore(me: 'You (demo)', seeds: {
+    'videos': () => [
+          for (final v in _recentBase().take(30))
+            AdminDoc(v.id, {
+              'title': v.title,
+              'thumbnail': v.thumbnail,
+              'kind': v.type,
+              'confidence': v.needsLabel ? 'unsure' : 'sure',
+              'isStreamRecording': v.liveRecording,
+              'publishedAt': v.published,
+              'durationSec': videoLength(v.duration).inSeconds,
+            }),
+        ],
     'services': () => [
           for (final (i, s) in churchServices.indexed)
             AdminDoc('service-${s.id}', {
@@ -384,7 +397,50 @@ class MockRepository implements BethelRepository {
       _delay((_playlistVideos[playlistId] ?? const <ChannelVideo>[]).take(limit).toList());
 
   @override
-  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) {
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) => _delay(_recordings().take(limit).toList());
+
+  /// The demo's newest videos: the services, the uploads, and a new song released as a YouTube
+  /// Premiere yesterday (YouTube marks a Premiere like a live stream; it must still say "New song").
+  /// Church admin › Videos labels and hides are applied.
+  List<ChannelVideo> _recentBase() {
+    final now = appNow();
+    final premiere = ChannelVideo(
+      type: 'song',
+      liveRecording: true,
+      id: 'song-premiere',
+      title: 'Nee Krupa · New Telugu worship song',
+      thumbnail: 'assets/picture3.png',
+      published: DateTime(now.year, now.month, now.day - 1, 18),
+      duration: '5:10',
+      preacher: 'Bethel Worship Team',
+    );
+    return [premiere, ..._recordings(), ..._uploads]..sort((a, b) => b.published.compareTo(a.published));
+  }
+
+  @override
+  Future<List<ChannelVideo>> recentVideos({int limit = 12}) async {
+    final labels = {for (final d in await admin.list('videos')) d.id: d};
+    return _delay([
+      for (final v in _recentBase().take(limit))
+        if (labels[v.id]?.flag('hidden') != true)
+          labels[v.id]?.str('typeOverride').isNotEmpty == true
+              ? ChannelVideo(
+                  id: v.id,
+                  title: v.title,
+                  thumbnail: v.thumbnail,
+                  published: v.published,
+                  duration: v.duration,
+                  description: v.description,
+                  preacher: v.preacher,
+                  embeddable: v.embeddable,
+                  type: labels[v.id]!.str('typeOverride'),
+                  liveRecording: v.liveRecording,
+                )
+              : v,
+    ]);
+  }
+
+  List<ChannelVideo> _recordings() {
     // The most recent Sunday service that has finished (3:02 PM, 2 h 10 min), by the demo clock.
     final now = appNow();
     var sunday = DateTime(now.year, now.month, now.day - (now.weekday % 7), 15, 2);
@@ -405,7 +461,7 @@ class MockRepository implements BethelRepository {
           if (v.liveRecording && v.published.isBefore(sunday)) v.id: v,
     }.values.toList()
       ..sort((a, b) => b.published.compareTo(a.published));
-    return _delay(all.take(limit).toList());
+    return all;
   }
 
   static final _uploads = <ChannelVideo>[

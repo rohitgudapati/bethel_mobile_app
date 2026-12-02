@@ -85,7 +85,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   const up = (id: string, title: string, live = false) => ({
     id,
     snippet: { title, publishedAt: '2026-11-01T10:00:00Z', liveBroadcastContent: 'none' as const },
-    contentDetails: { duration: 'PT6M10S' },
+    contentDetails: { duration: live ? 'PT2H5M' : 'PT6M10S' },
     status: { privacyStatus: 'public', embeddable: true },
     ...(live ? { liveStreamingDetails: { actualStartTime: '2026-11-01T15:00:00Z', actualEndTime: '2026-11-01T17:00:00Z' } } : {}),
   });
@@ -195,4 +195,50 @@ test('rate limit ids never contain a slash and do not reveal the caller', () => 
   const id = limitId('gift-ip', '203.0.113.9/../../users');
   assert.match(id, /^gift-ip_[0-9a-f]{32}$/);
   assert.notEqual(limitId('gift-uid', 'a'), limitId('gift-uid', 'b'));
+});
+
+test('song or service: the description, tags, category, length and live timing all count', () => {
+  const none = new Map<string, { id: string; title: string }[]>();
+  const vid = (id: string, o: { title: string; description?: string; tags?: string[]; categoryId?: string; duration: string; live?: boolean }) => ({
+    id,
+    snippet: { title: o.title, description: o.description ?? '', tags: o.tags, categoryId: o.categoryId, publishedAt: '2026-12-02T18:00:00Z', liveBroadcastContent: 'none' as const },
+    contentDetails: { duration: o.duration },
+    status: { privacyStatus: 'public', embeddable: true },
+    ...(o.live ? { liveStreamingDetails: { actualStartTime: '2026-12-02T18:00:00Z', actualEndTime: '2026-12-02T18:06:00Z' } } : {}),
+  });
+  const c = (v: ReturnType<typeof vid>) => classifyVideo(v, none)!;
+  // A song premiere: YouTube marks it like a live stream, but every other clue says song.
+  const premiere = c(vid('prem00000001', { title: 'Yesu Raja', description: 'Lyrics & Tune: Bro. Paul\nSinger: Sis. Grace', categoryId: '10', duration: 'PT5M40S', live: true }));
+  assert.equal(premiere.type, 'song');
+  assert.equal(premiere.confidence, 'sure');
+  // Only the description says it is a song.
+  assert.equal(c(vid('desc00000001', { title: 'Nee Krupa', description: 'Music by Bethel Worship Team', duration: 'PT4M50S' })).type, 'song');
+  // Telugu description.
+  assert.equal(c(vid('desc00000002', { title: 'Nee Prema', description: 'రచన, సంగీతం: బ్రదర్ జాన్', duration: 'PT5M' })).type, 'song');
+  // A Sunday service whose description lists the songs sung is still a service.
+  const sunday = c(vid('serv00000001', { title: 'Sunday Worship Service | Dec 1', description: 'Songs: Yesu Raja, Nee Prema. Message by Bro. Moses', duration: 'PT2H10M', live: true }));
+  assert.equal(sunday.type, 'sermon');
+  assert.equal(sunday.confidence, 'sure');
+  // Unclear: a 9-minute upload with no words either way. Not a song, and an admin is asked.
+  const unclear = c(vid('uncl00000001', { title: 'Christmas 2026', duration: 'PT9M' }));
+  assert.equal(unclear.type, 'sermon');
+  assert.equal(unclear.confidence, 'unsure');
+});
+
+test('a song Premiere never becomes the LIVE service card', async () => {
+  const { pickLive: pick } = await import('../src/youtube');
+  const premiere = {
+    id: 'prem00000002',
+    snippet: { title: 'Nee Krupa | New Song', liveBroadcastContent: 'live' as const },
+    contentDetails: { duration: 'PT5M10S' },
+    liveStreamingDetails: { actualStartTime: '2026-12-02T18:00:00Z' },
+  };
+  const service = {
+    id: 'live00000009',
+    snippet: { title: 'Sunday Worship Service', liveBroadcastContent: 'live' as const },
+    contentDetails: { duration: 'P0D' },
+    liveStreamingDetails: { actualStartTime: '2026-12-06T21:00:00Z' },
+  };
+  assert.equal(pick([premiere]).status, 'none');
+  assert.equal(pick([premiere, service]).videoId, 'live00000009');
 });

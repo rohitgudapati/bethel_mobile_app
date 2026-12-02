@@ -42,9 +42,14 @@ service cloud.firestore {
 
     match /videos/{videoId} {
       allow read: if true;
+      // Church admin › Videos: label (kind follows the label at once) or hide a video.
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['hidden', 'typeOverride', 'preacher', 'seriesOverride']);
+             .hasOnly(['hidden', 'typeOverride', 'kind', 'preacher', 'seriesOverride', 'updatedAt', 'updatedBy'])
+        && (!('typeOverride' in request.resource.data)
+             || request.resource.data.typeOverride in ['sermon', 'song', 'testimony', 'interview', 'short'])
+        && (!('kind' in request.resource.data.diff(resource.data).affectedKeys())
+             || request.resource.data.kind == request.resource.data.typeOverride);
 
       // Sermon comments: members only, max 1000 characters, author can delete.
       match /comments/{commentId} {

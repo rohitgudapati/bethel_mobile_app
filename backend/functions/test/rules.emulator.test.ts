@@ -81,6 +81,9 @@ test('sermon comments need a real account and the right author', async () => {
 test('admins can hide or relabel a video but not rewrite YouTube fields', async () => {
   await assertSucceeds(updateDoc(doc(admin(), 'videos/vid1'), { hidden: true, typeOverride: 'testimony' }));
   await assertFails(updateDoc(doc(admin(), 'videos/vid1'), { title: 'Changed' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'videos/vid1'), { typeOverride: 'song', kind: 'song', updatedBy: 'Pastor' }));
+  await assertFails(updateDoc(doc(admin(), 'videos/vid1'), { typeOverride: 'admin' }));
+  await assertFails(updateDoc(doc(admin(), 'videos/vid1'), { kind: 'testimony' }));
   await assertFails(updateDoc(doc(member(), 'videos/vid1'), { hidden: true }));
 });
 
