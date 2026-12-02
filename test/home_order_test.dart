@@ -78,9 +78,9 @@ void main() {
   });
 
   group('Version 6 top card', () {
-    test('a quiet weekday: the next service is the top card, above the verse', () {
+    test('a quiet weekday: the verse leads, the next service sits right under it', () {
       final o = order(HomeSignals(now: DateTime(2026, 12, 8, 8), hasNext: true, triviaTotal: 5));
-      expect(o.take(3), [HomeSection.nextUp, HomeSection.verse, HomeSection.trivia]);
+      expect(o.take(3), [HomeSection.verse, HomeSection.nextUp, HomeSection.trivia]);
     });
     test('only one top card: starting soon wins over the next service', () {
       final o = order(HomeSignals(now: sun(14, 40), nextStart: service, hasNext: true));
@@ -104,10 +104,18 @@ void main() {
 
   group('Bible study on Zoom (Wednesday 7:30 PM)', () {
     final start = DateTime(2026, 12, 9, 19, 30);
-    test('Wednesday morning: “Bible study tonight” is the top card', () {
-      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 8), onlineStart: start, triviaTotal: 5, hasNext: true));
-      expect(o.take(3), [HomeSection.onlineToday, HomeSection.verse, HomeSection.trivia]);
+    test('Wednesday morning and afternoon: the verse first, “Bible study tonight” right under it', () {
+      for (final h in [8, 13, 18]) {
+        final o = order(HomeSignals(now: DateTime(2026, 12, 9, h), onlineStart: start, triviaTotal: 5, hasNext: true));
+        expect(o.take(3), [HomeSection.verse, HomeSection.onlineToday, HomeSection.trivia], reason: '$h:00');
+        expect(o, isNot(contains(HomeSection.nextUp)));
+      }
+    });
+    test('the Bible study card goes above the verse an hour before', () {
+      final o = order(HomeSignals(now: DateTime(2026, 12, 9, 18, 30), onlineStart: start, hasNext: true));
+      expect(o.take(2), [HomeSection.onlineToday, HomeSection.verse]);
       expect(o, isNot(contains(HomeSection.nextUp)));
+      expect(order(HomeSignals(now: DateTime(2026, 12, 9, 18, 29), onlineStart: start)).take(2), [HomeSection.verse, HomeSection.onlineToday]);
     });
     test('from 7:00 PM: “Join on Zoom” goes first', () {
       final o = order(HomeSignals(now: DateTime(2026, 12, 9, 19, 0), onlineStart: start));
@@ -129,9 +137,36 @@ void main() {
   test('Wednesday: an in-person service earlier today comes before the evening online meeting', () {
     DateTime wed(int h, [int m = 0]) => DateTime(2026, 12, 2, h, m);
     final sisters = wed(12), bible = wed(19, 30);
-    expect(order(HomeSignals(now: wed(9), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.nextUp);
+    expect(order(HomeSignals(now: wed(9), nextStart: sisters, onlineStart: bible, hasNext: true)).take(2), [HomeSection.verse, HomeSection.nextUp]);
     expect(order(HomeSignals(now: wed(11, 30), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.startingSoon);
-    expect(order(HomeSignals(now: wed(12, 30), nextStart: sisters, onlineStart: bible, hasNext: true)).first, HomeSection.onlineToday);
+    expect(order(HomeSignals(now: wed(12, 30), nextStart: sisters, onlineStart: bible, hasNext: true)).take(2), [HomeSection.verse, HomeSection.onlineToday]);
     expect(order(HomeSignals(now: wed(19, 10), nextStart: null, onlineStart: bible, hasNext: true)).first, HomeSection.joinOnline);
+  });
+
+  group('event banner on the event’s days (Special Meetings)', () {
+    DateTime fri(int h, [int m = 0]) => DateTime(2026, 12, 4, h, m);
+    test('until 11 AM the verse is on top, the banner right under it', () {
+      final o = order(HomeSignals(now: fri(9), banner: BannerPhase.during, hasNext: true));
+      expect(o.take(2), [HomeSection.verse, HomeSection.eventBanner]);
+      expect(o, isNot(contains(HomeSection.nextUp)));
+    });
+    test('from 11 AM the banner goes above the verse', () {
+      expect(order(HomeSignals(now: fri(11), banner: BannerPhase.during)).take(2), [HomeSection.eventBanner, HomeSection.verse]);
+      expect(order(HomeSignals(now: fri(18), banner: BannerPhase.during)).take(2), [HomeSection.eventBanner, HomeSection.verse]);
+    });
+    test('while it streams the banner leads at any hour and is the live card', () {
+      final o = order(HomeSignals(now: fri(10), banner: BannerPhase.during, live: true));
+      expect(o.take(2), [HomeSection.eventBanner, HomeSection.verse]);
+      expect(o, isNot(contains(HomeSection.live)));
+    });
+    test('before the event’s days the banner sits under the verse', () {
+      final o = order(HomeSignals(now: fri(15), banner: BannerPhase.before, hasNext: true));
+      expect(o.take(3), [HomeSection.verse, HomeSection.nextUp, HomeSection.eventBanner]);
+    });
+  });
+
+  test('a new song sits with today’s cards, after Missed it?', () {
+    final o = order(HomeSignals(now: sun(19), lastStreamEnded: sun(17, 12), newVideo: true));
+    expect(o.take(3), [HomeSection.verse, HomeSection.replay, HomeSection.newVideo]);
   });
 }

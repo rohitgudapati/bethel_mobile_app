@@ -64,6 +64,9 @@ abstract class BethelRepository {
   /// Past live streams (services), newest first — the channel's Live tab.
   Future<List<ChannelVideo>> liveRecordings({int limit = 60});
 
+  /// The channel's newest videos of every kind, newest first (Home picks "Missed it?" and "New song").
+  Future<List<ChannelVideo>> recentVideos({int limit = 12});
+
   /// Uploaded videos (songs, testimonies, messages, shorts), newest first — the channel's Videos tab.
   Future<List<ChannelVideo>> uploads({int limit = 120});
   Future<List<SermonComment>> sermonComments(int sermonId);

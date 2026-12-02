@@ -599,6 +599,7 @@ class ChannelVideo {
     this.embeddable = true,
     this.type = 'sermon',
     this.liveRecording = false,
+    this.needsLabel = false,
   });
 
   /// The YouTube video id.
@@ -614,8 +615,12 @@ class ChannelVideo {
   /// sermon, song, testimony, interview or short (as sorted by the YouTube sync).
   final String type;
 
-  /// A recording of a live stream (a service), not an upload.
+  /// A recording of a live stream (a service, or a YouTube Premiere), not an upload.
   final bool liveRecording;
+
+  /// The sync wasn't sure what it is and no admin has labelled it yet (Church admin › Videos).
+  /// Home leaves it out until it has a label.
+  final bool needsLabel;
 }
 
 /// The three kinds of trivia question.

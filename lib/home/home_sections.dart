@@ -13,6 +13,7 @@ import '../screens/events_screen.dart';
 import '../screens/shell.dart';
 import '../widgets/common.dart';
 import 'schedule.dart';
+import 'home_videos.dart';
 
 /// The next service with a known day, from the services' written schedules.
 ({ChurchService service, Occurrence when})? nextService(List<ChurchService> services, DateTime now,
@@ -183,18 +184,20 @@ class EventTodayCard extends StatelessWidget {
   }
 }
 
-/// "Missed it? Watch today's service": for 24 hours after a stream ends.
+/// A video on Home, with words that say what it is: "MISSED IT? · Watch tonight’s Bible Study"
+/// for a service recording, "NEW SONG · <title>" for a new song (home_videos.dart decides).
 class ReplayCard extends StatelessWidget {
-  const ReplayCard({super.key, required this.video, required this.onTap});
-  final ChannelVideo video;
+  const ReplayCard({super.key, required this.item, required this.onTap});
+  final HomeVideo item;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
+    final video = item.video;
     return Pressable(
-      semanticLabel: 'Watch today’s service: ${video.title}',
+      semanticLabel: '${item.label.toLowerCase()} ${item.headline}. ${item.detail}',
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -224,9 +227,9 @@ class ReplayCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('MISSED IT?', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
-              Text('Watch today’s service', style: t.textTheme.titleSmall),
-              Text(video.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
+              Text(item.label, style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+              Text(item.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall),
+              Text(item.detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
             ]),
           ),
         ]),

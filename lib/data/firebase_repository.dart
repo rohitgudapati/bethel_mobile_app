@@ -431,9 +431,17 @@ class FirebaseRepository implements BethelRepository {
       description: _s(m, 'description'),
       preacher: _s(m, 'preacher'),
       embeddable: m['embeddable'] != false,
-      type: _s(m, 'kind', _s(m, 'type', 'sermon')),
+      // An admin's label wins at once (the sync copies it into `kind` on its next run).
+      type: _s(m, 'typeOverride', _s(m, 'kind', _s(m, 'type', 'sermon'))),
       liveRecording: m['isStreamRecording'] == true,
+      needsLabel: m['confidence'] == 'unsure' && _s(m, 'typeOverride').isEmpty,
     );
+  }
+
+  @override
+  Future<List<ChannelVideo>> recentVideos({int limit = 12}) async {
+    final q = await _db.collection('videos').orderBy('publishedAt', descending: true).limit(limit).get();
+    return [for (final d in q.docs) if (d.data()['hidden'] != true && d.data()['removed'] != true) _video(d)];
   }
 
   Future<List<ChannelVideo>> _byRecording(bool live, int limit) async {

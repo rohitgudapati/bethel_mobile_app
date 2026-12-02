@@ -163,6 +163,9 @@ class ApiRepository implements BethelRepository {
   Future<List<ChannelVideo>> uploads({int limit = 120}) => _fallback.uploads(limit: limit);
 
   @override
+  Future<List<ChannelVideo>> recentVideos({int limit = 12}) => _fallback.recentVideos(limit: limit);
+
+  @override
   Future<ChannelVideo?> latestService() => _fallback.latestService();
 
   @override

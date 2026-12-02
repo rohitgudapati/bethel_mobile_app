@@ -2,13 +2,15 @@
 /// the signals, get the sections. Anything that doesn't apply is left out.
 ///
 /// Version 6 · Premium:
-///   Banner       an event banner (Special Meetings, Christmas…): at the very top on the event's
-///                days (it becomes the live card while the event is streaming), under the verse
-///                before them, and gone after the last day
-///   Top card     exactly one: live stream; online meeting in its join window (Zoom); a service
-///                starting within the hour; the online meeting later today; or the next service
-///   Always       the daily verse (gold card)
-///   Today        event today, today's service replay, last week's winners (Mon),
+/// The daily verse leads Home. Something moves above it only when it is happening now or soon:
+///   Above the verse   live stream; online meeting in its join window (30 min before to 90 min
+///                     after, Zoom); a service starting within the hour; an event banner on the
+///                     event's days from 11 AM (or while it streams)
+///   Verse             the daily verse (gold card)
+///   Under the verse   the event banner on the event's days before 11 AM, or before its days;
+///                     the online meeting later today, or the next service
+///   Today        event today, "Missed it?" (a service recording, 24 h), a new song/testimony/
+///                message (3 days), last week's winners (Mon),
 ///                final day of the leaderboard (Sun), today's trivia, reading behind
 ///   Browse       this week, reading plan, coming up (next event after this week), YouTube playlists,
 ///                "Need prayer?", leaderboard (Tue–Sat), done for today, start a reading plan
@@ -24,6 +26,7 @@ enum HomeSection {
   eventToday,
   onlineToday,
   replay,
+  newVideo,
   lastWeekWinners,
   finalDay,
   trivia,
@@ -60,7 +63,11 @@ class HomeSignals {
     this.hasNext = false,
     this.comingUp = false,
     this.banner = BannerPhase.none,
+    this.newVideo = false,
   });
+
+  /// A new song, testimony, interview or message from the last 3 days (see home_videos.dart).
+  final bool newVideo;
 
   final DateTime now;
   final bool live;
@@ -69,7 +76,8 @@ class HomeSignals {
   final DateTime? nextStart;
   final bool eventToday;
 
-  /// When the last live stream ended (for "Missed it? Watch today's service").
+  /// When the last recording of a real service ended (for "Missed it?"). Songs, Premieres and
+  /// other videos never count (home_videos.dart picks it).
   final DateTime? lastStreamEnded;
   final int triviaTotal;
   final int triviaDone;
@@ -124,29 +132,41 @@ class HomeSignals {
 List<HomeSection> orderHome(HomeSignals s) {
   final monday = s.now.weekday == DateTime.monday;
   final sunday = s.now.weekday == DateTime.sunday;
-  // One top card, most urgent first.
-  final top = s.live
+  // Above the verse: only what is happening now or within the hour, most urgent first.
+  // (The online meeting's card goes up an hour before; its Join button turns on 30 minutes before.)
+  final urgent = s.live
       ? HomeSection.live
       : s.onlineNow
           ? HomeSection.joinOnline
           : s.startingSoon
               ? HomeSection.startingSoon
-              : s.onlineLaterToday
+              : s.onlineLaterToday && s.onlineStart!.difference(s.now) <= const Duration(hours: 1)
                   ? HomeSection.onlineToday
-                  : s.hasNext
-                      ? HomeSection.nextUp
-                      : null;
+                  : null;
+  // Under the verse: what is coming later (tonight's Bible Study, the next service).
+  final later = urgent != null
+      ? null
+      : s.onlineLaterToday
+          ? HomeSection.onlineToday
+          : s.hasNext
+              ? HomeSection.nextUp
+              : null;
   final during = s.banner == BannerPhase.during;
+  // On the event's days the verse still leads until 11 AM; from 11 (or while it streams) the banner goes up.
+  final bannerUp = during && (s.now.hour >= 11 || s.live);
   return [
-    // On the event's days its banner leads Home. While streaming it is the live card itself;
-    // a service starting soon or an online meeting still follows it, the plain "next up" does not.
-    if (during) HomeSection.eventBanner,
-    if (top != null && !(during && (top == HomeSection.live || top == HomeSection.nextUp))) top,
+    // While the event streams its banner is the live card itself, so the live card isn't repeated.
+    if (bannerUp) HomeSection.eventBanner,
+    if (urgent != null && !(bannerUp && urgent == HomeSection.live)) urgent,
     HomeSection.verse,
+    if (during && !bannerUp) HomeSection.eventBanner,
+    // The plain "next service" gives way to the event on its days.
+    if (later != null && !(during && later == HomeSection.nextUp)) later,
     if (s.banner == BannerPhase.before) HomeSection.eventBanner,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
     if (s.replay) HomeSection.replay,
+    if (s.newVideo) HomeSection.newVideo,
     if (monday && !s.guest) HomeSection.lastWeekWinners,
     if (sunday && !s.guest) HomeSection.finalDay,
     if (s.triviaTotal > 0 && (s.guest || !s.triviaFinished)) HomeSection.trivia,

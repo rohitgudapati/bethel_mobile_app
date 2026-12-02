@@ -118,6 +118,9 @@ export interface RawVideo {
     title?: string;
     description?: string;
     publishedAt?: string;
+    tags?: string[];
+    /** YouTube's category; "10" is Music. */
+    categoryId?: string;
     liveBroadcastContent?: 'live' | 'upcoming' | 'none';
     thumbnails?: Record<string, { url: string; width?: number; height?: number }>;
   };
@@ -145,6 +148,8 @@ export interface VideoDoc {
   playlistIds: string[];
   isStreamRecording: boolean;
   embeddable: boolean;
+  /** 'sure' when the clues agree; 'unsure' puts it under "Needs a label" in Church admin › Videos. */
+  confidence: 'sure' | 'unsure';
 }
 
 export interface LiveDoc {
@@ -165,6 +170,10 @@ export interface SyncRules {
   interviewPattern: RegExp;
   /** Song videos: matched against playlist titles, and against the titles of uploads (not live services). */
   songPattern: RegExp;
+  /** Song words in a description or tags ("Lyrics", "Singer", "Music by", "పాట"…). */
+  songDescriptionPattern: RegExp;
+  /** Service words in a title or description ("Sunday Service", "Message by", "Bible Study"…). */
+  servicePattern: RegExp;
   /** Playlists whose titles match this are ignored (e.g. "Favorites"). */
   ignorePlaylistPattern: RegExp;
 }
@@ -174,6 +183,8 @@ export const defaultRules: SyncRules = {
   testimonyPattern: /testimon|సాక్ష్య/i,
   interviewPattern: /interview/i,
   songPattern: /\bsongs?\b|\bmusic video\b|\blyric(al)? video\b|పాట|కీర్తన|గీతం/i,
+  songDescriptionPattern: /\bsongs?\b|\blyrics?\b|\bsinger|\bsung by\b|\bmusic (by|composed|director|arranged)|\btune\b|\bcomposed by\b|\bvocals?\b|\bofficial (music )?video\b|పాట|కీర్తన|గీతం|సంగీతం|రచన/i,
+  servicePattern: /\bservice\b|\bsermon\b|\bmessage\b|\bbible study\b|\bprayer meeting\b|\bworship service\b|\bsunday worship\b|\bspecial meetings?\b|\bnight \d|ఆరాధన|వర్తమానం|ప్రసంగం|ప్రార్థన కూడిక/i,
   ignorePlaylistPattern: /^(favorites|liked videos|uploads)$/i,
 };
 
@@ -241,18 +252,24 @@ export function classifyVideo(
   const upload = !v.liveStreamingDetails;
   const matches = (re: RegExp) => lists.some((p) => re.test(p.title)) || (upload && re.test(title));
 
+  // Song or service? Every clue YouTube gives adds to one side (see videoScores).
+  const scores = videoScores(v, durationSec, lists, rules);
+
   let type: VideoType = 'sermon';
   let series: string | null = null;
+  let sure = true;
   if (isShort(v, durationSec, rules)) {
     type = 'short';
   } else if (matches(rules.testimonyPattern)) {
     type = 'testimony';
-  } else if (matches(rules.songPattern)) {
+  } else if (scores.song >= 3 && scores.song > scores.service) {
     type = 'song';
+    sure = scores.song - scores.service >= 3;
   } else if (matches(rules.interviewPattern)) {
     type = 'interview';
-  } else if (lists.length > 0) {
-    series = lists[0].title;
+  } else {
+    if (lists.length > 0) series = lists[0].title;
+    sure = scores.service - scores.song >= 3;
   }
 
   return {
@@ -267,11 +284,56 @@ export function classifyVideo(
     playlistIds: lists.map((p) => p.id),
     isStreamRecording: Boolean(v.liveStreamingDetails),
     embeddable: v.status?.embeddable ?? true,
+    confidence: sure ? 'sure' : 'unsure',
   };
 }
 
-/** Live now beats upcoming; upcoming picks the soonest future start. */
+/**
+ * Clues for "song" and "service", from what YouTube tells us about a video:
+ *   song:    Music category +3 · Songs playlist +3 · song words in the title +3 ·
+ *            song words in the description +2 · in the tags +2 · under 12 minutes +1 · over 40 minutes −3
+ *   service: a live stream +1 · over 40 minutes +2 · service words in the title +3 ·
+ *            in the description +1 · a sermon playlist +1 · under 15 minutes −3
+ */
+export function videoScores(
+  v: RawVideo,
+  durationSec: number,
+  lists: { id: string; title: string }[],
+  rules: SyncRules = defaultRules,
+): { song: number; service: number } {
+  const title = v.snippet?.title ?? '';
+  const description = v.snippet?.description ?? '';
+  const tags = (v.snippet?.tags ?? []).join(' ');
+  let song = 0;
+  let service = 0;
+  if (v.snippet?.categoryId === '10') song += 3;
+  if (lists.some((p) => rules.songPattern.test(p.title))) song += 3;
+  else if (lists.length > 0 && !lists.some((p) => rules.testimonyPattern.test(p.title))) service += 1;
+  if (rules.songPattern.test(title)) song += 3;
+  if (rules.songDescriptionPattern.test(description)) song += 2;
+  if (tags && rules.songDescriptionPattern.test(tags)) song += 2;
+  if (durationSec > 0 && durationSec < 12 * 60) song += 1;
+  if (durationSec > 40 * 60) song -= 3;
+  if (v.liveStreamingDetails) service += 1;
+  if (durationSec > 40 * 60) service += 2;
+  if (rules.servicePattern.test(title)) service += 3;
+  if (rules.servicePattern.test(description)) service += 1;
+  if (durationSec > 0 && durationSec < 15 * 60) service -= 3;
+  return { song, service };
+}
+
+/**
+ * A YouTube Premiere (a finished video, e.g. a new song, played at a set time) looks like a live
+ * stream, but it already has a length; a real live stream has none until it ends. Premieres never
+ * become the app's LIVE service card; they show as "New song" once they've played.
+ */
+export function isPremiere(v: RawVideo): boolean {
+  return Boolean(v.liveStreamingDetails) && parseDuration(v.contentDetails?.duration) > 0 && !v.liveStreamingDetails?.actualEndTime;
+}
+
+/** Live now beats upcoming; upcoming picks the soonest future start. Premieres are left out. */
 export function pickLive(videos: RawVideo[], now: Date = new Date()): LiveDoc {
+  videos = videos.filter((v) => !isPremiere(v));
   const live = videos.find((v) => v.snippet?.liveBroadcastContent === 'live');
   const upcoming = videos
     .filter((v) => v.snippet?.liveBroadcastContent === 'upcoming' && v.liveStreamingDetails?.scheduledStartTime)
