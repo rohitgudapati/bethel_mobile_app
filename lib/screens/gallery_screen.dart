@@ -52,7 +52,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 40), children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
               Expanded(child: Text('$year', style: t.textTheme.headlineMedium)),
-              Text(now.isEmpty ? 'This year' : 'This year · ${now.length} ${now.length == 1 ? 'album' : 'albums'}', style: t.textTheme.bodySmall),
+              Flexible(
+                child: Text(now.isEmpty ? 'This year' : 'This year · ${now.length} ${now.length == 1 ? 'album' : 'albums'}',
+                    textAlign: TextAlign.end, style: t.textTheme.bodySmall),
+              ),
             ]),
             const SizedBox(height: 12),
             if (now.isEmpty)

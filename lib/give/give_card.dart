@@ -22,8 +22,11 @@ class GiveCard extends StatelessWidget {
             const Row(children: [
               Icon(Icons.favorite_border_rounded, size: 24, color: BethelColors.brassLight),
               SizedBox(width: 10),
-              Text('TITHES & OFFERINGS',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: BethelColors.brassLight)),
+              Flexible(
+                child: Text('TITHES & OFFERINGS',
+                    maxLines: 2,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: BethelColors.brassLight)),
+              ),
             ]),
             const SizedBox(height: 14),
             const Text('Give to Bethel', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 28, height: 1.15, color: BethelColors.ivory)),
