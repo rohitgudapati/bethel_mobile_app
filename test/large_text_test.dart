@@ -28,19 +28,21 @@ void main() {
   final reports = <String>[];
 
   /// Collects layout errors instead of stopping at the first one.
+  FlutterExceptionHandler? before;
   void watchErrors() {
-    final before = FlutterError.onError;
+    before = FlutterError.onError;
     FlutterError.onError = (d) => reports.add(d.toString());
-    addTearDown(() => FlutterError.onError = before);
   }
 
   void noOverflow(WidgetTester tester, String where) {
-    tester.takeException();
     if (reports.isEmpty) return;
     final all = reports.join('\n\n');
     reports.clear();
+    FlutterError.onError = before;
     fail('$where\n$all');
   }
+
+  void done() => FlutterError.onError = before;
 
   /// Lets the screen load without waiting for endless animations (a spinner) to stop.
   Future<void> settle(WidgetTester tester) async {
@@ -127,6 +129,7 @@ void main() {
           noOverflow(tester, 'after scrolling $i');
         }
       }
+      done();
     });
   }
 
@@ -163,6 +166,7 @@ void main() {
           noOverflow(tester, 'after scrolling $i');
         }
       }
+      done();
     });
   });
 }
