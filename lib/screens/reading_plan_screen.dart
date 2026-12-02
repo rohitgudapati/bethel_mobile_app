@@ -11,6 +11,7 @@ import '../plan/reminder_planner.dart';
 import '../widgets/common.dart';
 import 'bible_reader_screen.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -23,6 +24,7 @@ class ReadingPlanScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined);
     final state = AppScope.of(context);
     return state.plan == null ? const _PlanSetup() : const _PlanToday();
   }

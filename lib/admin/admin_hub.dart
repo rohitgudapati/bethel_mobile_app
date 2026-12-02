@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
 import '../app/clock.dart';
+import 'admin_store.dart';
 import 'admin_ui.dart';
 import 'admins_admin.dart';
 import 'announcements_admin.dart';
@@ -27,13 +28,39 @@ class AdminHubScreen extends StatefulWidget {
 
 class _AdminHubScreenState extends State<AdminHubScreen> {
   // Small counts for the subtitles, loaded in parallel; the screen never waits for them.
-  late final Future<int> _showing = AppScope.read(context).repo.events().then((l) => l.where((e) => e.bannerVisible(appNow())).length, onError: (_) => -1);
-  late final Future<int> _services = AppScope.read(context).repo.admin.list('services').then((l) => l.where((d) => !d.flag('paused')).length, onError: (_) => -1);
+  // Loaded again after any admin change, so they never go stale.
+  late Future<int> _showing, _services, _reported, _waiting;
 
-  late final Future<int> _reported = AppScope.read(context).repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
-  late final Future<int> _waiting = AppScope.read(context).repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+  @override
+  void initState() {
+    super.initState();
+    _countAll();
+    adminChanges.addListener(_changed);
+  }
 
-  void _go(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  @override
+  void dispose() {
+    adminChanges.removeListener(_changed);
+    super.dispose();
+  }
+
+  void _changed() {
+    if (mounted) setState(_countAll);
+  }
+
+  void _countAll() {
+    final repo = AppScope.read(context).repo;
+    _showing = repo.events().then((l) => l.where((e) => e.bannerVisible(appNow())).length, onError: (_) => -1);
+    _services = repo.admin.list('services').then((l) => l.where((d) => !d.flag('paused')).length, onError: (_) => -1);
+    _reported = repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
+    _waiting = repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+  }
+
+  Future<void> _go(Widget page) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+    // Members' actions (a new held prayer request) don't go through the admin store: count again.
+    if (mounted) setState(_countAll);
+  }
 
   Widget _count(Future<int> f, String Function(int) text) => FutureBuilder<int>(
         future: f,

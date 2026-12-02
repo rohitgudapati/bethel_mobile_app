@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
@@ -272,7 +273,7 @@ class _GalleryAlbumScreenState extends State<GalleryAlbumScreen> {
                 itemCount: photos.length,
                 itemBuilder: (context, i) => GestureDetector(
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PhotoViewer(photos: photos, start: i))),
-                  child: Hero(tag: 'photo-${photos[i].id}', child: BethelImage(photos[i].small, width: 140)),
+                  child: Hero(tag: 'photo-${photos[i].id}', child: SizedBox.expand(child: BethelImage(photos[i].small, decodeWidth: 140))),
                 ),
               ),
             ),
@@ -303,6 +304,18 @@ class _PhotoViewerState extends State<PhotoViewer> {
     super.dispose();
   }
 
+  Widget _arrow(Alignment a, IconData icon, String label, int step) => Align(
+        alignment: a,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: IconButton.filledTonal(
+            tooltip: label,
+            onPressed: () => _pages.animateToPage(_i + step, duration: const Duration(milliseconds: 250), curve: Curves.easeOut),
+            icon: Icon(icon),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final p = widget.photos[_i];
@@ -315,15 +328,22 @@ class _PhotoViewerState extends State<PhotoViewer> {
       ),
       body: Column(children: [
         Expanded(
-          child: PageView.builder(
-            controller: _pages,
-            itemCount: widget.photos.length,
-            onPageChanged: (i) => setState(() => _i = i),
-            itemBuilder: (context, i) => InteractiveViewer(
-              maxScale: 4,
-              child: Center(child: Hero(tag: 'photo-${widget.photos[i].id}', child: BethelImage(widget.photos[i].url, fit: BoxFit.contain))),
+          child: Stack(children: [
+            PageView.builder(
+              controller: _pages,
+              itemCount: widget.photos.length,
+              onPageChanged: (i) => setState(() => _i = i),
+              itemBuilder: (context, i) => InteractiveViewer(
+                maxScale: 4,
+                child: Center(child: Hero(tag: 'photo-${widget.photos[i].id}', child: BethelImage(widget.photos[i].url, fit: BoxFit.contain))),
+              ),
             ),
-          ),
+            // On a computer there's no swipe: arrows (and the keyboard's arrow keys) move between photos.
+            if (kIsWeb || !(defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android)) ...[
+              if (_i > 0) _arrow(Alignment.centerLeft, Icons.chevron_left_rounded, 'Previous photo', -1),
+              if (_i < widget.photos.length - 1) _arrow(Alignment.centerRight, Icons.chevron_right_rounded, 'Next photo', 1),
+            ],
+          ]),
         ),
         if (p.caption.isNotEmpty)
           SafeArea(

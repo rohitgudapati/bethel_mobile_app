@@ -40,7 +40,7 @@ class _VerseAdminScreenState extends State<VerseAdminScreen> {
   }
 
   Future<void> _open(DateTime day, AdminDoc? picked) async {
-    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => VersePickScreen(day: day, current: picked?.str('reference'))));
+    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => VersePickScreen(day: day, current: picked?.str('reference') ?? builtInVerse(day).reference)));
     if (changed == true && mounted) {
       setState(() {
         _picked = _load();

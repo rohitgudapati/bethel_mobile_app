@@ -149,10 +149,15 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'prayer':
         openPrayerWall(context);
       case 'reading':
-        _push(const ReadingPlanScreen());
+        _openPlan();
       default:
         _push(const EventsScreen());
     }
+  }
+
+  void _openPlan() {
+    if (needsSignIn(context, 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined)) return;
+    _push(const ReadingPlanScreen());
   }
 
   void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
@@ -314,8 +319,8 @@ class _HomeScreenState extends State<HomeScreen> {
               ? null
               : FinalDayCard(board: data.board!, onPlay: openTrivia, canPlay: quiz != null && !quiz.finished),
           HomeSection.trivia => TriviaCard(quiz: quiz!, onChanged: (_) => _refresh()),
-          HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
-          HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _push(const ReadingPlanScreen())),
+          HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _openPlan()),
+          HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _openPlan()),
           HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, events, now,
               exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
           HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
@@ -334,7 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (quiz != null && quiz.finished) 'Trivia ${quiz.right}/${quiz.total}',
                 if (state.planProgress.streak(now) > 1) '${state.planProgress.streak(now)}-day streak',
               ],
-              onReview: () => quiz != null && quiz.finished ? openTrivia() : _push(const ReadingPlanScreen()),
+              onReview: () => quiz != null && quiz.finished ? openTrivia() : _openPlan(),
             ),
         };
 
@@ -385,7 +390,8 @@ class _SignInNudge extends StatelessWidget {
         child: Row(children: [
           const RowIcon(Icons.person_outline_rounded),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Sign in to save songs and notes')),
+          // The button's label already says this; don't read it twice.
+          const Expanded(child: ExcludeSemantics(child: Text('Sign in to save songs and notes'))),
           Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
         ]),
       ),
@@ -580,7 +586,7 @@ class _VerseCardState extends State<VerseCard> {
                   label: liked ? 'Liked, $likes likes' : 'Like, $likes likes',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: () => state.toggleVerseLike(verse.id),
+                    onTap: () => needsSignIn(context, 'Sign in to like the verse', icon: Icons.favorite_border_rounded) ? null : state.toggleVerseLike(verse.id),
                     child: SizedBox(
                       height: 44,
                       child: Padding(

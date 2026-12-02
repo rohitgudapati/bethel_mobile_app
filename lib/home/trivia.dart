@@ -205,6 +205,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to play trivia', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     return PopScope(
       canPop: false,
@@ -666,6 +667,7 @@ class LeaderboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to see the leaderboard', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     return Scaffold(

@@ -186,7 +186,7 @@ class EventDetailScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _InfoRow(icon: Icons.calendar_today_rounded, text: fmtShort(event.date)),
               _InfoRow(icon: Icons.schedule_rounded, text: event.time),
-              _InfoRow(icon: Icons.place_outlined, text: '${event.venue} · ${AppConfig.churchName}'),
+              _InfoRow(icon: Icons.place_outlined, text: event.venue.isEmpty || event.venue == AppConfig.churchName ? AppConfig.churchName : '${event.venue} · ${AppConfig.churchName}'),
               if (event.speakers.isNotEmpty) _InfoRow(icon: Icons.mic_none_rounded, text: event.speakers.join(', ')),
               const SizedBox(height: 16),
               Text(event.description, style: const TextStyle(fontSize: 15, height: 1.6)),

@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 /// You › My trivia (wireframe 12i-3): only this member sees it.
 class MyTriviaScreen extends StatefulWidget {
@@ -50,6 +51,7 @@ class _MyTriviaScreenState extends State<MyTriviaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to see your trivia', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];

@@ -22,10 +22,11 @@ class YouScreen extends StatefulWidget {
 }
 
 class _YouScreenState extends State<YouScreen> {
-  late Future<Leaderboard?> _board = _loadBoard();
+  // The same numbers as My trivia, so the two never disagree.
+  late Future<MyTriviaStats?> _board = _loadBoard();
 
-  Future<Leaderboard?> _loadBoard() =>
-      AppScope.read(context).repo.leaderboard(limit: 3).then<Leaderboard?>((b) => b).catchError((Object _) => null);
+  Future<MyTriviaStats?> _loadBoard() =>
+      AppScope.read(context).repo.myTriviaStats().then<MyTriviaStats?>((b) => b).catchError((Object _) => null);
 
   void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
@@ -61,12 +62,12 @@ class _YouScreenState extends State<YouScreen> {
     return Scaffold(
       appBar: BethelAppBar(title: const Text('You')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        FutureBuilder<Leaderboard?>(
+        FutureBuilder<MyTriviaStats?>(
           future: _board,
           builder: (context, board) => ProfileCard(
             user: user,
-            streak: board.data?.me?.streak ?? 0,
-            rank: board.data?.myRank,
+            streak: board.data?.streak ?? 0,
+            rank: board.data?.weekRank,
             saved: state.savedSongs.length,
             onEdit: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));

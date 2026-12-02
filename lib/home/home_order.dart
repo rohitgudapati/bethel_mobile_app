@@ -144,7 +144,7 @@ List<HomeSection> orderHome(HomeSignals s) {
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
     if (s.replay) HomeSection.replay,
-    if (monday) HomeSection.lastWeekWinners,
+    if (monday && !s.guest) HomeSection.lastWeekWinners,
     if (sunday && !s.guest) HomeSection.finalDay,
     if (s.triviaTotal > 0 && (s.guest || !s.triviaFinished)) HomeSection.trivia,
     if (s.plan == PlanStatus.behind) HomeSection.planBehind,
@@ -154,7 +154,8 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (s.comingUp) HomeSection.comingUp,
     HomeSection.playlists,
     HomeSection.needPrayer,
-    if (!monday && !(sunday && !s.guest)) HomeSection.leaderboard,
+    // Guests don't see the leaderboard (they can't play).
+    if (!s.guest && !monday && !sunday) HomeSection.leaderboard,
     if (!s.guest && (s.triviaFinished || s.plan == PlanStatus.done)) HomeSection.doneToday,
     if (s.plan == PlanStatus.none) HomeSection.planStart,
   ];

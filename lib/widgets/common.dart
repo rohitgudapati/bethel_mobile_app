@@ -16,6 +16,7 @@ class BethelImage extends StatelessWidget {
       this.radius = 0,
       this.width,
       this.height,
+      this.decodeWidth,
       this.alignment = Alignment.center});
 
   final String source;
@@ -24,6 +25,9 @@ class BethelImage extends StatelessWidget {
   final double? width;
   final double? height;
   final Alignment alignment;
+
+  /// Decode no wider than this (logical pixels) when [width] isn't set, e.g. grid thumbnails.
+  final double? decodeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +56,8 @@ class BethelImage extends StatelessWidget {
   Widget _network(BuildContext context, Widget placeholder) {
     final mq = MediaQuery.maybeOf(context);
     final screen = mq?.size.width ?? 400;
-    final px = ((width != null && width!.isFinite ? width!.clamp(1, screen) : screen) * (mq?.devicePixelRatio ?? 2)).round();
+    final w = width ?? decodeWidth;
+    final px = ((w != null && w.isFinite ? w.clamp(1, screen) : screen) * (mq?.devicePixelRatio ?? 2)).round();
     if (!Motion.loops) {
       // Under `flutter test` there's no disk cache.
       return Image.network(source, fit: fit, width: width, height: height, alignment: alignment, cacheWidth: px, errorBuilder: (_, __, ___) => placeholder);
@@ -177,7 +182,9 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String fmtDate(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
-String fmtShort(DateTime d) => '${_weekdays[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day}';
+/// "Sun, Nov 22"; from another year "Oct 26, 2025" so old videos don't look recent.
+String fmtShort(DateTime d) =>
+    d.year == DateTime.now().year ? '${_weekdays[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day}' : fmtDate(d);
 String fmtMonth(DateTime d) => _months[d.month - 1];
 
 String compactCount(int n) {

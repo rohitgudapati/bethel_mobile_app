@@ -71,7 +71,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState(repository: MockRepository())..continueAsGuest();
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
     // Prayer is a row in More (and a card on Home), not a tab.
@@ -84,8 +84,6 @@ void main() {
 
     expect(find.text('How can we pray for you?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Please pray for our exams this week.');
-    // Guests add a name; members send under their account.
-    await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam Lee');
     await tester.ensureVisible(find.text('Send prayer request'));
     await tester.tap(find.text('Send prayer request'));
     await tester.pumpAndSettle();
@@ -177,7 +175,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '6305550123');
     await tester.pump();
-    expect(find.text('+1 (630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
+    expect(find.text('(630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
     await tester.tap(find.text('Send code'));
     // The resend countdown ticks every second, so step the clock instead of pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 400));

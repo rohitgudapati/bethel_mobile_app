@@ -8,6 +8,18 @@ import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Admins (wireframe 12l): who can change things, add by email or phone,
 /// remove. No terminal needed.
+/// Null when [v] is an email or a phone number we can look up; otherwise a short message.
+String? adminContactProblem(String v) {
+  v = v.trim();
+  if (v.isEmpty) return 'Enter their email or phone number.';
+  final digits = v.replaceAll(RegExp(r'\D'), '');
+  if (v.contains('@')) return optionalEmail(v);
+  // Any country with its code ("+91 98765 43210"); a 10-digit number is taken as US/Canada.
+  if (v.trim().startsWith('+')) return digits.length >= 8 && digits.length <= 15 ? null : 'That phone number doesn’t look complete.';
+  if (digits.length == 10 || (digits.length == 11 && digits.startsWith('1'))) return null;
+  return 'Add the country code for numbers outside the US, e.g. +91 98765 43210.';
+}
+
 class AdminsScreen extends StatefulWidget {
   const AdminsScreen({super.key});
 
@@ -29,12 +41,7 @@ class _AdminsScreenState extends State<AdminsScreen> {
     super.dispose();
   }
 
-  static String? _check(String v) {
-    if (v.isEmpty) return 'Enter their email or phone number.';
-    final digits = v.replaceAll(RegExp(r'\D'), '');
-    if (v.contains('@')) return optionalEmail(v);
-    return digits.length >= 10 ? null : 'Enter a full phone number, e.g. (630) 555-1234.';
-  }
+
 
   Future<void> _add() async {
     if (!_form.currentState!.validate()) return;
@@ -44,6 +51,7 @@ class _AdminsScreenState extends State<AdminsScreen> {
       await AppScope.read(context).repo.admin.setAdmin(who, true);
       if (!mounted) return;
       _who.clear();
+      _form.currentState?.reset();
       showToast(context, '$who is now an admin. They see Church admin next time they open More.');
       setState(() { _admins = _load(); });
     } catch (e) {
@@ -104,9 +112,9 @@ class _AdminsScreenState extends State<AdminsScreen> {
             controller: _who,
             capitalization: TextCapitalization.none,
             keyboardType: TextInputType.emailAddress,
-            hint: 'name@example.com or (630) 555-1234',
+            hint: 'name@example.com or +1 630 555 1234',
             help: 'They must have signed in to the app once.',
-            validator: _check,
+            validator: adminContactProblem,
           ),
         ),
         AdminSaveButton(label: 'Make admin', busy: _busy, onPressed: _add),

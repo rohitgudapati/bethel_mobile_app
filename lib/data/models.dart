@@ -235,6 +235,21 @@ class Album {
     this.dates = '',
     this.addedOn,
   });
+
+  /// The same album with a corrected song count (songs that still exist).
+  Album withSongCount(int n) => Album(
+        id: id,
+        docId: docId,
+        title: title,
+        image: image,
+        artist: artist,
+        language: language,
+        songCount: n,
+        isSongBook: isSongBook,
+        isNew: isNew,
+        dates: dates,
+        addedOn: addedOn,
+      );
 }
 
 class Song {
