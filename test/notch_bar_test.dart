@@ -26,7 +26,7 @@ void main() {
       expect(find.text(t.label), findsOneWidget);
     }
     expect(find.byIcon(Icons.home_rounded), findsOneWidget, reason: 'Home’s filled icon is in the circle');
-    expect(tester.getSemantics(find.bySemanticsLabel('Home tab')), matchesSemantics(isButton: true, isSelected: true, hasTapAction: true, label: 'Home tab'));
+    expect(tester.getSemantics(find.bySemanticsLabel('Home tab')), matchesSemantics(isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true, label: 'Home tab'));
   });
 
   testWidgets('tapping a name selects it and the circle glides there', (tester) async {
