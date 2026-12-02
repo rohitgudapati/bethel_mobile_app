@@ -165,7 +165,18 @@ class _MoreScreenState extends State<MoreScreen> {
             ),
           ],
           const SizedBox(height: 24),
-          Center(child: Text(AppConfig.isDemo ? 'Version 2.0 · Demo data' : 'Version 2.0', style: t.textTheme.bodySmall)),
+          Center(
+            child: Text(
+              [
+                'Version 2.0',
+                if (AppConfig.isDemo) 'Demo data',
+                if (AppConfig.buildStamp.isNotEmpty) AppConfig.buildStamp,
+              ].join(' · '),
+              key: const Key('build-stamp'),
+              textAlign: TextAlign.center,
+              style: t.textTheme.bodySmall,
+            ),
+          ),
         ]);
         },
       ),

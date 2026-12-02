@@ -30,6 +30,10 @@ class AppConfig {
   /// The live app never uses this: there, admin is a server-set claim checked by the rules.
   static const bool demoAdmin = kDebugMode || bool.fromEnvironment('DEMO_ADMIN');
 
+  /// When and from which commit this build was made ("Dec 2, 5:30 PM · 1a2b3c4"), shown at the
+  /// bottom of More so anyone can tell which version they have. Set by tools/update-preview.sh and CI.
+  static const String buildStamp = String.fromEnvironment('BUILD_STAMP');
+
   /// Use the local Firebase emulators (see backend/README.md) instead of the live project.
   static const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
   static const String emulatorHost = String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
