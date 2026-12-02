@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'church_settings.dart';
 
 /// App-wide configuration.
@@ -16,7 +18,12 @@ class AppConfig {
   static const String appleMerchantId = String.fromEnvironment('APPLE_MERCHANT_ID', defaultValue: 'merchant.com.bethelprayerhouse');
 
   /// `firebase` to use Firebase. Otherwise the old .NET API is used when [apiBaseUrl] is set, else built-in samples.
-  static const String backend = String.fromEnvironment('BACKEND', defaultValue: 'demo');
+  ///
+  /// A release build for a phone always uses the live Firebase backend, so a store build can never
+  /// ship the demo (where any code works and anyone can open Church admin). The demo stays for
+  /// debug runs and the web preview.
+  static const String backend = kReleaseMode && !kIsWeb ? 'firebase' : _backendFlag;
+  static const String _backendFlag = String.fromEnvironment('BACKEND', defaultValue: 'demo');
 
   /// Use the local Firebase emulators (see backend/README.md) instead of the live project.
   static const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');

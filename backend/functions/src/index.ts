@@ -10,6 +10,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
 import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, nextStreak, pickDaily, points, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { callable } from './security';
 import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
@@ -68,7 +69,7 @@ export const syncYouTubeFull = onSchedule(
 );
 
 /** Admins can trigger a sync from the app (e.g. right after going live). */
-export const syncYouTubeNow = onCall({ secrets: [youtubeApiKey], timeoutSeconds: 540 }, async (req) => {
+export const syncYouTubeNow = onCall({ ...callable, secrets: [youtubeApiKey], timeoutSeconds: 540 }, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can run a sync.');
   return runSync(Boolean(req.data?.full));
 });
@@ -177,7 +178,7 @@ export const publishQuiz = onSchedule({ schedule: 'every day 00:01', timeZone: '
 });
 
 /** Admins can publish right away (e.g. after the first deploy). */
-export const publishQuizNow = onCall(async (req) => {
+export const publishQuizNow = onCall(callable, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can do this.');
   await publishQuizDays(3);
   return { ok: true };

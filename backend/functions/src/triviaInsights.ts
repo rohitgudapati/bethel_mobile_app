@@ -5,6 +5,7 @@
  */
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { callable } from './security';
 
 import { QUESTIONS_PER_DAY, addDays, centralDateKey, weekKey } from './quiz';
 
@@ -131,7 +132,7 @@ async function compute() {
   };
 }
 
-export const triviaInsights = onCall(async (req) => {
+export const triviaInsights = onCall(callable, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can see this.');
   const ref = getFirestore().doc('adminStats/trivia');
   const cached = await ref.get();
