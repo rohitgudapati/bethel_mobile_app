@@ -69,10 +69,13 @@ void main() {
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('Need bigger text?'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Need bigger text?'), findsOneWidget);
+    await tester.ensureVisible(find.text('No thanks'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('No thanks'));
     await tester.pumpAndSettle();
-    expect(find.text('Need bigger text?'), findsNothing);
+    expect(find.text('Need bigger text?', skipOffstage: false), findsNothing);
     expect(state.askedTextSize, isTrue);
   });
 
@@ -111,7 +114,7 @@ void main() {
     'Events': () => const EventsScreen(),
     'Services': () => const ServicesScreen(),
     'Photo gallery': () => const GalleryScreen(),
-    'Notifications': () => const NotificationsScreen(items: []),
+    'Notifications': () => NotificationsScreen(items: const [], onOpen: (_) {}),
     'Church admin': () => const AdminHubScreen(),
   };
   screens.forEach((name, build) {

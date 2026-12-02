@@ -201,17 +201,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),
                 if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
-                // Offered once: bigger text for anyone who finds the default small.
-                if (!state.askedTextSize && data != null) ...[
-                  const SizedBox(height: 20),
-                  _TextSizeTip(
-                    onYes: () {
-                      state.dismissTextSizeTip();
-                      _push(const AppearanceScreen());
-                    },
-                    onNo: state.dismissTextSizeTip,
-                  ),
-                ],
                 if (data == null) ...[
                   const SizedBox(height: 20),
                   const _HomeSkeleton(),
@@ -374,6 +363,18 @@ class _HomeScreenState extends State<HomeScreen> {
           key: ValueKey('home-${s.name}'),
           child: EnterFade(index: n++, child: pressable.contains(s) ? PressScale(child: w) : w),
         ));
+      // Offered once, right under the verse: bigger text for anyone who finds the default small.
+      if (s == HomeSection.verse && !state.askedTextSize) {
+        out
+          ..add(const SizedBox(height: 16))
+          ..add(_TextSizeTip(
+            onYes: () {
+              state.dismissTextSizeTip();
+              _push(const AppearanceScreen());
+            },
+            onNo: state.dismissTextSizeTip,
+          ));
+      }
     }
     return out;
   }
