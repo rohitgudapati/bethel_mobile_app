@@ -65,7 +65,8 @@ void main() {
 
   testWidgets('two weeks before Special Meetings: the banner under the verse', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 11, 24, 10));
-    expect(o.indexOf('eventBanner'), o.indexOf('verse') + 1);
+    expect(o.first, 'verse');
+    expect(o.indexOf('eventBanner'), lessThan(o.indexOf('thisWeek')));
     expect(find.textContaining('IN 11 DAYS'), findsOneWidget);
   });
 
@@ -79,7 +80,13 @@ void main() {
 
   testWidgets('Sunday 7 PM: replay right under the verse', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 13, 19));
-    expect(o.take(3), ['nextUp', 'verse', 'replay'], reason: 'the next service (Wednesday’s Sister’s Meeting) is the top card');
+    expect(o.take(3), ['verse', 'nextUp', 'replay'], reason: 'the verse leads; the next service sits under it');
+    expect(find.text('MISSED IT?'), findsOneWidget);
+    expect(find.text('Watch today’s Sunday Worship Service'), findsOneWidget);
+    // Saturday's song Premiere says what it is, and is never "Missed it?".
+    expect(o.indexOf('newVideo'), o.indexOf('replay') + 1);
+    expect(find.text('NEW SONG'), findsOneWidget);
+    expect(find.text('Nee Krupa · New Telugu worship song'), findsOneWidget);
   });
 
   testWidgets('Sunday 7 PM during Special Meetings: the banner leads, the replay under the verse', (tester) async {
@@ -89,13 +96,22 @@ void main() {
 
   testWidgets('Monday morning: Sunday’s replay is still up, then last week’s winners', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 14, 8), member: true);
-    expect(o.take(4), ['nextUp', 'verse', 'replay', 'lastWeekWinners']);
+    expect(o.take(3), ['verse', 'nextUp', 'replay']);
+    expect(find.text('Watch yesterday’s Sunday Worship Service'), findsOneWidget);
+    expect(o.indexOf('lastWeekWinners'), greaterThan(o.indexOf('replay')));
   });
 
   testWidgets('Monday evening: last week’s winners right under the verse; no weekly board below', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 14, 18), member: true);
-    expect(o.take(3), ['nextUp', 'verse', 'lastWeekWinners']);
+    expect(o.take(2), ['verse', 'nextUp']);
+    expect(o, contains('lastWeekWinners'));
+    expect(o, isNot(contains('replay')), reason: 'more than 24 hours after the service');
     expect(o, isNot(contains('leaderboard')));
+  });
+
+  testWidgets('Special Meetings day before 11 AM: the verse first, the banner right under it', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 5, 10));
+    expect(o.take(2), ['verse', 'eventBanner']);
   });
 
   testWidgets('Special Meetings day: the event banner leads Home', (tester) async {
@@ -107,7 +123,7 @@ void main() {
 
   testWidgets('ordinary weekday: verse, trivia, then browsing', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 9, 8), member: true);
-    expect(o.take(2), ['nextUp', 'verse'], reason: 'Wednesday morning: the Sister’s Meeting at noon is the top card');
+    expect(o.take(2), ['verse', 'nextUp'], reason: 'Wednesday morning: the verse, then the Sister’s Meeting at noon');
     expect(o.indexOf('trivia'), lessThan(o.indexOf('thisWeek')));
     expect(o.indexOf('comingUp'), lessThan(o.indexOf('playlists')), reason: 'Christmas (sample) is after this week');
     expect(o.indexOf('thisWeek'), lessThan(o.indexOf('playlists')));
@@ -121,9 +137,14 @@ void main() {
     expect(find.text('Tap here to join on Zoom'), findsOneWidget);
   });
 
-  testWidgets('Wednesday afternoon: “Bible study tonight” is the top card', (tester) async {
-    final o = await homeOrder(tester, DateTime(2026, 12, 16, 14));
+  testWidgets('Wednesday 6:45 PM: within the hour, “Bible study tonight” goes above the verse', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 18, 45));
     expect(o.take(2), ['onlineToday', 'verse']);
+  });
+
+  testWidgets('Wednesday afternoon: the verse first, “Bible study tonight” right under it', (tester) async {
+    final o = await homeOrder(tester, DateTime(2026, 12, 16, 14));
+    expect(o.take(2), ['verse', 'onlineToday']);
     expect(find.text('TONIGHT · 7:30 PM'), findsOneWidget);
     expect(find.text('Bible Study on Zoom'), findsOneWidget);
     expect(find.text('Bible Study'), findsNothing, reason: 'the top card’s service is not repeated in This week');
@@ -131,7 +152,7 @@ void main() {
 
   testWidgets('Tuesday: the next service on top, then This week without it, Coming up and the leaderboard list', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 15, 10));
-    expect(o.take(2), ['nextUp', 'verse']);
+    expect(o.take(2), ['verse', 'nextUp']);
     expect(find.text('TOMORROW · 12:00 PM'), findsOneWidget, reason: 'Sister’s Meeting, Wednesday noon');
     expect(find.text('Today’s 5 questions'), findsOneWidget);
     expect(find.text('Church Prayer Meeting'), findsOneWidget);
@@ -143,7 +164,7 @@ void main() {
   // Wednesday Dec 2, 2026: Sister's Meeting at noon (in person), Bible Study at 7:30 PM (Zoom).
   testWidgets('Wednesday morning: the Sister’s Meeting leads, not the evening Bible Study', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 2, 9));
-    expect(o.first, 'nextUp');
+    expect(o.take(2), ['verse', 'nextUp']);
     expect(find.descendant(of: find.byKey(const ValueKey('home-nextUp')), matching: find.textContaining('Sister')), findsWidgets);
   });
 
@@ -154,7 +175,7 @@ void main() {
 
   testWidgets('Wednesday 12:30: once it has started, Bible Study tonight takes the top card', (tester) async {
     final o = await homeOrder(tester, DateTime(2026, 12, 2, 12, 30));
-    expect(o.first, 'onlineToday');
+    expect(o.take(2), ['verse', 'onlineToday']);
     expect(find.descendant(of: find.byKey(const ValueKey('home-onlineToday')), matching: find.textContaining('Bible Study')), findsWidgets);
   });
 
