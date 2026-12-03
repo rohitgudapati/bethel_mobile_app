@@ -16,22 +16,24 @@ enum PayOutcome { paid, canceled }
 /// in Bethel's colors. In the demo, the web preview, or without a key: a stand-in sheet that
 /// looks the same and takes no money.
 Future<PayOutcome> presentPayment(BuildContext context, GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly}) {
-  if (checkout.demo || kIsWeb || AppConfig.stripePublishableKey.isEmpty) {
+  final key = checkout.publishableKey.isNotEmpty ? checkout.publishableKey : AppConfig.stripePublishableKey;
+  if (checkout.demo || kIsWeb || key.isEmpty) {
     return _demoSheet(context, amountCents: amountCents, fund: fund, monthly: monthly);
   }
-  return _stripeSheet(context, checkout);
+  return _stripeSheet(context, checkout, key);
 }
 
-bool _stripeReady = false;
+/// The publishable key Stripe was last set up with (the server can move from test to live).
+String? _stripeKey;
 
-Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout) async {
-  if (!_stripeReady) {
-    Stripe.publishableKey = AppConfig.stripePublishableKey;
+Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, String key) async {
+  if (_stripeKey != key) {
+    Stripe.publishableKey = key;
     Stripe.merchantIdentifier = AppConfig.appleMerchantId;
     await Stripe.instance.applySettings();
-    _stripeReady = true;
+    _stripeKey = key;
   }
-  final test = AppConfig.stripePublishableKey.startsWith('pk_test_');
+  final test = key.startsWith('pk_test_');
   await Stripe.instance.initPaymentSheet(
     paymentSheetParameters: SetupPaymentSheetParameters(
       paymentIntentClientSecret: checkout.clientSecret,

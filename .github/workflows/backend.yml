@@ -55,6 +55,6 @@ jobs:
           if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -v '\.env\.bethel-prayer-house-eb47e$'; then
             echo "::error::An .env file is committed."; exit 1
           fi
-          if grep -vE '^\s*(#|$)|^(YOUTUBE_CHANNEL|ENFORCE_APP_CHECK)=' backend/functions/.env.bethel-prayer-house-eb47e; then
+          if grep -vE '^\s*(#|$)|^(YOUTUBE_CHANNEL|ENFORCE_APP_CHECK)=|^STRIPE_PUBLISHABLE_KEY=pk_(test|live)_[A-Za-z0-9]+$' backend/functions/.env.bethel-prayer-house-eb47e; then
             echo "::error::Only public settings belong in .env.bethel-prayer-house-eb47e; secrets go in Secret Manager."; exit 1
           fi

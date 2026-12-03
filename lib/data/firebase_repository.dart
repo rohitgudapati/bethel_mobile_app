@@ -1292,7 +1292,14 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly}) async {
     final r = await _callable('createGift', {'amountCents': amountCents, 'fund': fund, 'monthly': monthly});
-    return GiftCheckout(id: '${r['id']}', clientSecret: '${r['clientSecret']}', needsEmail: r['needsEmail'] != false);
+    final pk = '${r['publishableKey'] ?? ''}';
+    return GiftCheckout(
+      id: '${r['id']}',
+      clientSecret: '${r['clientSecret']}',
+      needsEmail: r['needsEmail'] != false,
+      // Only ever a publishable key.
+      publishableKey: pk.startsWith('pk_') ? pk : '',
+    );
   }
 
   /// Real gifts are recorded by the Stripe webhook on the server.

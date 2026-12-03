@@ -16,7 +16,7 @@
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
-import { defineSecret } from 'firebase-functions/params';
+import { defineSecret, defineString } from 'firebase-functions/params';
 import { HttpsError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import Stripe from 'stripe';
@@ -27,6 +27,13 @@ import { callable, callerIp, rateLimit, requireMember } from './security';
 
 const stripeSecret = defineSecret('STRIPE_SECRET_KEY');
 const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
+/**
+ * The publishable key (pk_test_… / pk_live_…) that goes with STRIPE_SECRET_KEY. It is public by
+ * design, so it lives in functions/.env.bethel-prayer-house-eb47e and is sent to the app with each
+ * gift: switching test → live is a server change only, never an app update, and the two keys
+ * always match.
+ */
+const stripePublishableKey = defineString('STRIPE_PUBLISHABLE_KEY', { default: '' });
 
 const stripe = () => new Stripe(stripeSecret.value());
 const CHURCH = 'Bethel Prayer House';
@@ -80,7 +87,7 @@ export const createGift = onCall({ ...callable, secrets: [stripeSecret] }, async
     description: `${gift.fund} · ${CHURCH}`,
     metadata: { source: 'app', fund: gift.fund, monthly: String(gift.monthly), uid: uid ?? '' },
   });
-  return { id: pi.id, clientSecret: pi.client_secret, needsEmail: !customer?.email };
+  return { id: pi.id, clientSecret: pi.client_secret, needsEmail: !customer?.email, publishableKey: stripePublishableKey.value() };
 });
 
 /** Records a successful app gift; for a new monthly gift, also its schedule. Safe to run twice. */
