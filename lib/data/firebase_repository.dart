@@ -6,7 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 
 import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
@@ -237,13 +237,47 @@ class FirebaseRepository implements BethelRepository {
   Future<void> deleteAccount() async {
     final u = _auth.currentUser;
     if (u == null) throw 'Please sign in again.';
+    final providers = {for (final p in u.providerData) p.providerId};
     try {
+      // Sign in with Apple: Apple requires apps to disconnect the account from the person's
+      // Apple ID when it is deleted. Confirming with Apple once gives a fresh code to revoke it,
+      // and the recent sign-in Firebase needs for deleting.
+      if (providers.contains('apple.com') && !kIsWeb) {
+        final cred = await u.reauthenticateWithProvider(AppleAuthProvider());
+        final code = cred.additionalUserInfo?.authorizationCode;
+        if (code != null && code.isNotEmpty) {
+          try {
+            await _auth.revokeTokenWithAuthorizationCode(code);
+          } catch (e) {
+            // Never leave the person stuck with an account they asked to delete.
+            debugPrint('Apple token revoke failed: $e');
+          }
+        }
+      }
       // Deleting the sign-in also runs onUserDeleted on the server, which removes the
       // member's profile, trivia scores, answers and prayer requests.
       await u.delete();
     } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login' && providers.contains('google.com')) {
+        // Confirm with Google once, then delete.
+        final p = GoogleAuthProvider();
+        try {
+          if (kIsWeb) {
+            await u.reauthenticateWithPopup(p);
+          } else {
+            await u.reauthenticateWithProvider(p);
+          }
+          await u.delete();
+          return;
+        } on FirebaseAuthException catch (e2) {
+          throw _authMessage(e2);
+        }
+      }
       if (e.code == 'requires-recent-login') {
         throw 'For your security, please sign out, sign in again, and then delete your account.';
+      }
+      if (e.code == 'canceled' || e.code == 'web-context-canceled' || e.code == 'user-cancelled') {
+        throw 'Your account was not deleted.';
       }
       throw _authMessage(e);
     }
