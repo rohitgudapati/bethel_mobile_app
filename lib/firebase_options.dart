@@ -26,10 +26,7 @@ class DefaultFirebaseOptions {
           'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -59,5 +56,15 @@ class DefaultFirebaseOptions {
     projectId: 'bethel-prayer-house-eb47e',
     authDomain: 'bethel-prayer-house-eb47e.firebaseapp.com',
     storageBucket: 'bethel-prayer-house-eb47e.firebasestorage.app',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBXI3FwMb1DrG-F6GztQoBvMbAqm24qFq0',
+    appId: '1:622092290651:ios:274ca481d11008c686cd7e',
+    messagingSenderId: '622092290651',
+    projectId: 'bethel-prayer-house-eb47e',
+    storageBucket: 'bethel-prayer-house-eb47e.firebasestorage.app',
+    iosClientId: '622092290651-noque99hjueef5ghh6mj1aristna3f2u.apps.googleusercontent.com',
+    iosBundleId: 'com.bethelprayerhouse.heits',
   );
 }
