@@ -735,7 +735,7 @@ String formatDollars(int cents) {
 
 /// A gift the server has started: Stripe's payment sheet completes it.
 class GiftCheckout {
-  const GiftCheckout({required this.id, required this.clientSecret, this.needsEmail = true, this.demo = false});
+  const GiftCheckout({required this.id, required this.clientSecret, this.needsEmail = true, this.demo = false, this.publishableKey = ''});
   final String id;
   final String clientSecret;
 
@@ -744,6 +744,9 @@ class GiftCheckout {
 
   /// Demo and web preview: no real payment; the app shows a stand-in sheet.
   final bool demo;
+
+  /// Stripe's publishable key from the server (it matches the server's secret key, test or live).
+  final String publishableKey;
 }
 
 /// One gift in My giving.
