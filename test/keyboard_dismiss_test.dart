@@ -1,5 +1,4 @@
 import 'package:bethelprayerhouse/widgets/keyboard_dismiss.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -55,9 +54,6 @@ void main() {
   });
 
   group('iPhone Done button', () {
-    setUp(() => debugDefaultTargetPlatformOverride = TargetPlatform.iOS);
-    tearDown(() => debugDefaultTargetPlatformOverride = null);
-
     Future<void> openKeyboard(WidgetTester tester) async {
       tester.view.viewInsets = const FakeViewPadding(bottom: 900);
       addTearDown(tester.view.resetViewInsets);
@@ -73,12 +69,12 @@ void main() {
       await tester.pump();
       expect(_hasFocus(tester), isFalse);
       expect(find.byKey(const ValueKey('keyboard-done')), findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
     testWidgets('a one-line field has no extra Done (its keyboard has one)', (tester) async {
       await tester.pumpWidget(_page());
       await openKeyboard(tester);
       expect(find.byKey(const ValueKey('keyboard-done')), findsNothing);
-    });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   });
 }
