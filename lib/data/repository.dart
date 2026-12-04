@@ -1,11 +1,6 @@
 import '../admin/admin_store.dart';
 import 'models.dart';
 
-/// Everything the UI needs from the backend.
-///
-/// Two implementations:
-///  * [MockRepository] – built-in sample content for demos and design work.
-///  * [ApiRepository]  – talks to the Bethel ASP.NET API (`/api/...`).
 /// What "Send me a test notification" did. [problem]: 'no-token' (this phone never registered
 /// for notifications), a Firebase error code, or null when it was sent.
 class TestPushResult {
@@ -14,6 +9,11 @@ class TestPushResult {
   final String? problem;
 }
 
+/// Everything the UI needs from the backend.
+///
+/// Two implementations:
+///  * [FirebaseRepository] – the live church data (Firestore, Functions, Storage).
+///  * [MockRepository] – built-in sample content for the demo, tests and design work.
 abstract class BethelRepository {
   Future<UserProfile> signIn(String email, String password);
   Future<UserProfile> signUp(String name, String email, String password);

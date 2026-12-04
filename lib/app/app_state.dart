@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
-import '../data/api_repository.dart';
 import '../data/bible_facts.dart';
 import '../data/firebase_repository.dart';
 import '../data/mock_repository.dart';
@@ -27,11 +26,7 @@ class AppState extends ChangeNotifier {
   AppState({BethelRepository? repository, NotificationService? notifications})
       : notifications = notifications ?? RecordingNotificationService(),
         repo = repository ??
-            (AppConfig.isFirebase
-                ? FirebaseRepository()
-                : AppConfig.isDemo
-                    ? MockRepository()
-                    : ApiRepository());
+            (AppConfig.isFirebase ? FirebaseRepository() : MockRepository());
 
   final BethelRepository repo;
 
