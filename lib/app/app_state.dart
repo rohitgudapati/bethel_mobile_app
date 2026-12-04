@@ -157,7 +157,6 @@ class AppState extends ChangeNotifier {
       final size = look['textSize'];
       textSize = size is num && textSizes.contains(size.toDouble()) ? size.toDouble() : 1.0;
       boldText = look['bold'] == true;
-      askedTextSize = look['askedTextSize'] == true;
     }
     final rp = _read('reportedPrayers');
     if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
@@ -182,7 +181,6 @@ class AppState extends ChangeNotifier {
     themeMode = ThemeMode.system;
     textSize = 1.0;
     boldText = false;
-    askedTextSize = false;
     reportedPrayers.clear();
     likedVerses.clear();
     savedSongs.clear();
@@ -685,25 +683,14 @@ class AppState extends ChangeNotifier {
   /// Thicker letters everywhere in the app.
   bool boldText = false;
 
-  /// The one-time "Need bigger text?" card on Home has been answered.
-  bool askedTextSize = false;
-
   void setTextSize(double v) {
     textSize = v;
-    askedTextSize = true;
     _saveAppearance();
     notifyListeners();
   }
 
   void setBoldText(bool v) {
     boldText = v;
-    askedTextSize = true;
-    _saveAppearance();
-    notifyListeners();
-  }
-
-  void dismissTextSizeTip() {
-    askedTextSize = true;
     _saveAppearance();
     notifyListeners();
   }
@@ -712,7 +699,6 @@ class AppState extends ChangeNotifier {
         'theme': themeMode.name,
         'textSize': textSize,
         'bold': boldText,
-        'askedTextSize': askedTextSize,
       });
 
   bool isVerseLiked(int id) => likedVerses.contains(id);

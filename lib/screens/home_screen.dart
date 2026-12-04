@@ -3,7 +3,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../admin/admin_store.dart' show adminChanges;
 import '../app/app_state.dart';
-import 'appearance_screen.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../bible/bible_text.dart';
@@ -366,18 +365,6 @@ class _HomeScreenState extends State<HomeScreen> {
           key: ValueKey('home-${s.name}'),
           child: EnterFade(index: n++, child: pressable.contains(s) ? PressScale(child: w) : w),
         ));
-      // Offered once, right under the verse: bigger text for anyone who finds the default small.
-      if (s == HomeSection.verse && !state.askedTextSize) {
-        out
-          ..add(const SizedBox(height: 16))
-          ..add(_TextSizeTip(
-            onYes: () {
-              state.dismissTextSizeTip();
-              _push(const AppearanceScreen());
-            },
-            onNo: state.dismissTextSizeTip,
-          ));
-      }
     }
     return out;
   }
@@ -676,41 +663,6 @@ class _HomeSkeleton extends StatelessWidget {
         const SkeletonBox(width: 120, height: 20),
         row(24),
         row(24),
-      ]),
-    );
-  }
-}
-
-/// "Need bigger text?" Shown once on Home; either answer hides it for good.
-class _TextSizeTip extends StatelessWidget {
-  const _TextSizeTip({required this.onYes, required this.onNo});
-
-  final VoidCallback onYes;
-  final VoidCallback onNo;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final tk = BethelTokens.of(context);
-    return Container(
-      key: const ValueKey('text-size-tip'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
-      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: tk.hairline)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(Icons.text_increase_rounded, color: t.colorScheme.primary),
-          const SizedBox(width: 10),
-          Expanded(child: Text('Need bigger text?', style: t.textTheme.titleMedium)),
-        ]),
-        const SizedBox(height: 4),
-        Padding(
-          padding: const EdgeInsets.only(left: 34, right: 8),
-          child: Text('Make the words larger or bolder everywhere in the app.', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        ),
-        Wrap(alignment: WrapAlignment.end, children: [
-          TextButton(onPressed: onNo, child: const Text('No thanks')),
-          TextButton(onPressed: onYes, child: const Text('Make text bigger')),
-        ]),
       ]),
     );
   }

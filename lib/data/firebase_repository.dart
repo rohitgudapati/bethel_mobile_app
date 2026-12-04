@@ -12,6 +12,7 @@ import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
 import '../app/app_check.dart';
 import '../app/church_settings.dart';
+import '../app/clock.dart';
 import '../app/config.dart';
 import '../prayer/prayer_safety.dart';
 import 'trivia_stats.dart';
@@ -351,12 +352,15 @@ class FirebaseRepository implements BethelRepository {
   /// date (daily_verses.dart). Either way it changes every day by itself.
   @override
   Future<DailyVerse> todayVerse() async {
-    final now = DateTime.now();
+    // The church's day (Chicago), so every member sees the same verse wherever they are.
+    final now = chicagoNow();
     final start = DateTime(now.year, now.month, now.day);
+    final from = chicagoDayStart(start.year, start.month, start.day);
+    final to = chicagoDayStart(start.year, start.month, start.day + 1);
     final q = await _db
         .collection('verses')
-        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('date', isLessThan: Timestamp.fromDate(start.add(const Duration(days: 1))))
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .where('date', isLessThan: Timestamp.fromDate(to))
         .limit(1)
         .get();
     if (q.docs.isNotEmpty) return _verse(q.docs.first);
@@ -377,15 +381,21 @@ class FirebaseRepository implements BethelRepository {
   @override
   /// The last 30 days, newest first: the verse a pastor set for that day, otherwise the list's verse.
   Future<List<DailyVerse>> verseArchive() async {
-    final now = DateTime.now();
+    final now = chicagoNow();
     final today = DateTime(now.year, now.month, now.day);
     final from = today.subtract(const Duration(days: 29));
     final q = await _db
         .collection('verses')
-        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
-        .where('date', isLessThan: Timestamp.fromDate(today.add(const Duration(days: 1))))
+        .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(chicagoDayStart(from.year, from.month, from.day)))
+        .where('date', isLessThan: Timestamp.fromDate(chicagoDayStart(today.year, today.month, today.day + 1)))
         .get();
-    final set = {for (final v in q.docs.map(_verse)) DateTime(v.date.year, v.date.month, v.date.day): v};
+    final set = {
+      for (final v in q.docs.map(_verse))
+        () {
+          final c = toChicago(v.date);
+          return DateTime(c.year, c.month, c.day);
+        }(): v,
+    };
     return [
       for (var i = 0; i < 30; i++)
         () {
