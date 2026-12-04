@@ -1,4 +1,4 @@
-package com.example.bethelprayerhouse
+package com.bethelprayerhouse.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 

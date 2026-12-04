@@ -1,0 +1,82 @@
+{
+  "project_info": {
+    "project_number": "622092290651",
+    "project_id": "bethel-prayer-house-eb47e",
+    "storage_bucket": "bethel-prayer-house-eb47e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622092290651:android:3be5c20d4aadb08686cd7e",
+        "android_client_info": {
+          "package_name": "com.bethelprayerhouse.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "622092290651-0musou42t59h70qa81dsil69qlfvovi1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOZM1T0vAWdHOKb9R5lzQvCzud_SA4FLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "622092290651-0musou42t59h70qa81dsil69qlfvovi1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "622092290651-fpvmirg17sttti5ttpm8rnn8lki2inah.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.bethelprayerhouse"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622092290651:android:7d6d0105511583a386cd7e",
+        "android_client_info": {
+          "package_name": "com.example.bethelprayerhouse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "622092290651-0musou42t59h70qa81dsil69qlfvovi1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOZM1T0vAWdHOKb9R5lzQvCzud_SA4FLE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "622092290651-0musou42t59h70qa81dsil69qlfvovi1.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "622092290651-fpvmirg17sttti5ttpm8rnn8lki2inah.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.bethelprayerhouse"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
