@@ -120,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
     ]);
     // Reminders the phone sets itself follow what Home just loaded.
-    state.scheduleServiceReminders(results[4] as List<ChurchService>).ignore();
+    state.scheduleServiceReminders(results[4] as List<ChurchService>, events: results[1] as List<ChurchEvent>).ignore();
     state.scheduleTriviaReminder(results[7] as DailyQuiz?).ignore();
     if (!state.guest) state.askNotificationsOnce().ignore();
     return _HomeData(
@@ -225,7 +225,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _sections(AppState state, _HomeData data) {
     final now = appNow();
     final live = data.streams.where((s) => s.isLive).firstOrNull;
-    final next = nextService(data.services.where((s) => !s.isOnline).toList(), now);
+    // Monthly meetings take a weekly service's place on their day (first Friday: All Night Prayer).
+    final next = nextMeeting(data.services.where((s) => !s.isOnline).toList(), data.events, now);
     // Today's online meeting (Bible study on Zoom), counted until 90 minutes after it starts.
     ({ChurchService service, DateTime start})? online;
     for (final s in data.services.where((s) => s.isOnline)) {
@@ -238,14 +239,17 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextStart = [next?.when.hasTime == true ? next!.when.start : null, scheduled].whereType<DateTime>().fold<DateTime?>(
         null, (a, b) => a == null || b.isBefore(a) ? b : a);
     // Top card when nothing more urgent is on: the very next service, online ones included.
-    final upcoming = nextService(data.services, now, grace: Duration.zero);
+    final upcoming = nextMeeting(data.services, data.events, now, grace: Duration.zero);
     // An event with a banner is shown by its banner, not again as "today" or "coming up".
     final banner = bannerEvent(data.events, now);
     // "Take off Home" (Church admin › Banners) takes the event off Home completely: no banner,
     // no "today" card, no tile. Its event page and the Events list keep it.
     final events = data.events.where((e) => !identical(e, banner) && !e.bannerHidden).toList();
     final comingUp = comingUpEvent(data.services, events, now);
-    final today = eventsToday(data.services, events, now);
+    // An event shown in the top card (All Night Prayer kept as an event) isn't shown again below.
+    final today = eventsToday(data.services, events, now)
+        .where((e) => !identical(e, upcoming?.event) && !identical(e, next?.event))
+        .toList();
     // Only a recording of a real service is "Missed it?"; a new song says "New song" (home_videos.dart).
     final replay = pickReplay(data.videos, services: data.services, events: data.events, now: now);
     final fresh = pickNewVideo(data.videos, now: now, exceptId: replay?.video.id);
@@ -328,7 +332,11 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _openPlan()),
           HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _openPlan()),
           HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, events, now,
-              exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
+              exclude: topService,
+              excludeEvents: {
+                if (order.contains(HomeSection.eventToday)) today.first.id,
+                if (topService != null && topService.id < 0) -1 - topService.id,
+              })),
           HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
           HomeSection.needPrayer => NeedPrayerRow(onTap: () => openPrayerRequest(context)),
           HomeSection.playlists => data.playlists.isEmpty

@@ -14,6 +14,7 @@ import '../notifications/notification_service.dart';
 import '../plan/plan_messages.dart';
 import '../plan/reading_plan.dart';
 import '../plan/reminder_planner.dart';
+import '../home/meetings.dart';
 import '../home/schedule.dart';
 import 'config.dart';
 import 'launch.dart';
@@ -419,6 +420,7 @@ class AppState extends ChangeNotifier {
   final ValueNotifier<String?> openRoute = ValueNotifier(null);
 
   List<ChurchService> _services = const [];
+  List<ChurchEvent> _events = const [];
   DailyQuiz? _quiz;
 
   static String eventKey(ChurchEvent e) => e.docId.isNotEmpty ? e.docId : '${e.id}';
@@ -492,13 +494,17 @@ class AppState extends ChangeNotifier {
   }
 
   /// 30 minutes before each service in the next week (Home calls this with the services).
-  Future<void> scheduleServiceReminders(List<ChurchService> services, {DateTime? now}) async {
+  /// On a day a monthly meeting or a same-kind event replaces a weekly service (first Friday:
+  /// All Night Prayer), the weekly one gets no reminder that day (meetings.dart).
+  Future<void> scheduleServiceReminders(List<ChurchService> services, {List<ChurchEvent>? events, DateTime? now}) async {
     _services = services;
+    if (events != null) _events = events;
     final at = now ?? DateTime.now();
     final items = <PlannedNotification>[];
     if (notify['services'] ?? false) {
       for (final s in services) {
         for (final start in upcomingStarts(s.schedule, at, days: 7)) {
+          if (replacementOn(s, start, services, _events) != null) continue;
           items.add(PlannedNotification(
             id: items.length,
             when: start.subtract(const Duration(minutes: 30)),

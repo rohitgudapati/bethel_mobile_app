@@ -12,7 +12,10 @@ import '../screens/church_screens.dart';
 import '../screens/events_screen.dart';
 import '../screens/shell.dart';
 import '../widgets/common.dart';
+import 'meetings.dart';
 import 'schedule.dart';
+
+export 'meetings.dart';
 import 'home_videos.dart';
 
 /// The next service with a known day, from the services' written schedules.
@@ -297,7 +300,7 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
   final items = <WeekItem>[
     for (final s in services)
       if (s.id != exclude?.id && s.name != exclude?.name)
-      if (nextOccurrence(s.schedule, now) case final o? when o.start.isBefore(end))
+      if (nextOwnOccurrence(s, now, services, events) case final o? when o.start.isBefore(end))
         WeekItem(
           start: o.start,
           hasTime: o.hasTime,
@@ -323,13 +326,6 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
   return items;
 }
 
-/// When an event starts: its date plus the time written in [ChurchEvent.time] ("7:00 PM"), or midnight.
-DateTime eventStart(ChurchEvent e) {
-  final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m', caseSensitive: false).firstMatch(e.time);
-  if (m == null) return DateTime(e.date.year, e.date.month, e.date.day);
-  final h = int.parse(m.group(1)!) % 12 + (m.group(3)!.toLowerCase() == 'p' ? 12 : 0);
-  return DateTime(e.date.year, e.date.month, e.date.day, h, int.tryParse(m.group(2) ?? '0') ?? 0);
-}
 
 /// Events happening today that aren't regular services.
 List<ChurchEvent> eventsToday(List<ChurchService> services, List<ChurchEvent> events, DateTime now) {
