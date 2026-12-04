@@ -1,3 +1,5 @@
+import 'config.dart';
+
 /// Optional launch settings read from the web address, used by the shareable
 /// preview, e.g. `index.html?start=songs&book=zion`.
 ///
@@ -6,7 +8,10 @@
 ///   live   1 = demo shows the service as live
 ///   member 1 = signed in as a demo member (to try trivia in the preview)
 class LaunchOptions {
+  /// Only the demo reads these. With live data (the phone app, the live test link) the web
+  /// address can't sign anyone in, skip Welcome or change the clock.
   static Map<String, String> get _params {
+    if (!AppConfig.isDemo) return const {};
     try {
       return Uri.base.queryParameters;
     } catch (_) {
