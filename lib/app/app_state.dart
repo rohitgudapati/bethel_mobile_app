@@ -90,7 +90,7 @@ class AppState extends ChangeNotifier {
   /// Personal keys, saved under `u/<account>/`. Before Dec 2026 they were saved without a prefix.
   static const _personalKeys = [
     'appearance', 'bible', 'highlights', 'plan', 'planProgress', 'reminders', 'notes', 'facts',
-    'eventReminders', 'reportedPrayers', 'reportedComments',
+    'eventReminders', 'reportedPrayers', 'reportedComments', 'library',
   ];
 
   /// The account the personal state belongs to: a member's id, [_guestAccount], or null (signed out:
@@ -139,6 +139,7 @@ class AppState extends ChangeNotifier {
     reminderPrefs = ReminderPrefs.fromJson(_read('reminders'));
     final n = _read('notes');
     if (n is List) notes.addAll(n.map(Note.fromJson).whereType<Note>());
+    _loadLibrary(_read('library'));
     final f = _read('facts');
     if (f is Map) {
       factIndex = ((f['index'] as num?) ?? factIndex).toInt();
@@ -284,6 +285,63 @@ class AppState extends ChangeNotifier {
   double lyricsScale = 1;
   final Set<int> prayedFor = {};
   final Set<int> rsvps = {};
+
+  // Saved on this phone for this person (u/<account>/library), so favourites, recent songs,
+  // likes, RSVPs and the lyrics size survive closing the app. (Syncing them to the person's
+  // account, so they follow them to another phone, comes with PR A.)
+  void _saveLibrary() => _save('library', {
+        'saved': savedSongs.toList(),
+        'liked': likedVerses.toList(),
+        'downloads': downloadedSongs.toList(),
+        'rsvps': rsvps.toList(),
+        'prayedFor': prayedFor.toList(),
+        'read': readNotifications.toList(),
+        'lyricsScale': lyricsScale,
+        'recent': [
+          for (final s in recentSongs)
+            {
+              'id': s.id,
+              'number': s.number,
+              'title': s.title,
+              'altTitle': s.altTitle,
+              'artist': s.artist,
+              'image': s.image,
+              'albumId': s.albumId,
+              'albumTitle': s.albumTitle,
+            },
+        ],
+      });
+
+  void _loadLibrary(Object? v) {
+    if (v is! Map) return;
+    Iterable<int> ints(Object? list) => list is List ? list.whereType<num>().map((n) => n.toInt()) : const [];
+    savedSongs.addAll(ints(v['saved']));
+    likedVerses.addAll(ints(v['liked']));
+    downloadedSongs.addAll(ints(v['downloads']));
+    rsvps.addAll(ints(v['rsvps']));
+    prayedFor.addAll(ints(v['prayedFor']));
+    readNotifications.addAll(ints(v['read']));
+    final scale = v['lyricsScale'];
+    if (scale is num) lyricsScale = scale.toDouble().clamp(0.8, 1.8);
+    final recent = v['recent'];
+    if (recent is List) {
+      for (final m in recent.whereType<Map>()) {
+        final id = m['id'];
+        final title = m['title'];
+        if (id is! num || title is! String) continue;
+        recentSongs.add(Song(
+          id: id.toInt(),
+          number: (m['number'] as num?)?.toInt() ?? 0,
+          title: title,
+          altTitle: m['altTitle'] as String? ?? '',
+          artist: m['artist'] as String? ?? '',
+          image: m['image'] as String? ?? '',
+          albumId: (m['albumId'] as num?)?.toInt(),
+          albumTitle: m['albumTitle'] as String?,
+        ));
+      }
+    }
+  }
 
   // ------------------------------------------------------------ Did you know?
   int factIndex = _todaysFact();
@@ -742,6 +800,7 @@ class AppState extends ChangeNotifier {
     final liked = likedVerses.add(id);
     if (!liked) likedVerses.remove(id);
     repo.likeVerse(id, liked).ignore();
+    _saveLibrary();
     notifyListeners();
   }
 
@@ -749,31 +808,37 @@ class AppState extends ChangeNotifier {
     recentSongs.removeWhere((s) => s.id == song.id);
     recentSongs.insert(0, song);
     if (recentSongs.length > 12) recentSongs.removeLast();
+    _saveLibrary();
     notifyListeners();
   }
 
   void clearRecentSongs() {
     recentSongs.clear();
+    _saveLibrary();
     notifyListeners();
   }
 
   void toggleDownload(int id) {
     downloadedSongs.contains(id) ? downloadedSongs.remove(id) : downloadedSongs.add(id);
+    _saveLibrary();
     notifyListeners();
   }
 
   void setLyricsScale(double v) {
     lyricsScale = v.clamp(0.8, 1.8);
+    _saveLibrary();
     notifyListeners();
   }
 
   void toggleSavedSong(int id) {
     savedSongs.contains(id) ? savedSongs.remove(id) : savedSongs.add(id);
+    _saveLibrary();
     notifyListeners();
   }
 
   void toggleRsvp(int id) {
     rsvps.contains(id) ? rsvps.remove(id) : rsvps.add(id);
+    _saveLibrary();
     notifyListeners();
   }
 
@@ -805,6 +870,7 @@ class AppState extends ChangeNotifier {
   Future<void> prayFor(int id) async {
     if (prayedFor.contains(id)) return;
     prayedFor.add(id);
+    _saveLibrary();
     notifyListeners();
     await repo.prayFor(id);
   }
@@ -824,6 +890,7 @@ class AppState extends ChangeNotifier {
 
   void markNotificationsRead(Iterable<int> ids) {
     readNotifications.addAll(ids);
+    _saveLibrary();
     notifyListeners();
   }
 
