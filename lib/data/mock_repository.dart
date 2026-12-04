@@ -1269,6 +1269,9 @@ class MockRepository implements BethelRepository {
   @override
   Future<void> savePushToken(String token, {bool prayer = true}) async {}
 
+  @override
+  Future<TestPushResult> sendTestPush() async => const TestPushResult(sent: 1);
+
   /// In the demo every signed-in member is an admin, so the Admin section can be tried.
   @override
   Future<bool> isAdmin() async => AppConfig.demoAdmin;

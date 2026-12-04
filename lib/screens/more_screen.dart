@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/app_state.dart';
 import 'appearance_screen.dart';
@@ -224,7 +226,7 @@ class _V6Row extends StatelessWidget {
 
 /// Settings › Notifications (wireframe 11d). Pushes from the church, and reminders this phone
 /// sets itself. The reading plan has its own reminder settings on its screen.
-class NotificationSettingsScreen extends StatelessWidget {
+class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
   static const _fromBethel = {
@@ -237,6 +239,88 @@ class NotificationSettingsScreen extends StatelessWidget {
     'services': ('Services', '30 minutes before each service'),
     'trivia': ('Trivia streak', 'At 7:00 PM if you haven’t played yet'),
   };
+
+  @override
+  State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> with WidgetsBindingObserver {
+  static const _fromBethel = NotificationSettingsScreen._fromBethel;
+  static const _onPhone = NotificationSettingsScreen._onPhone;
+
+  /// Allowed (true), turned off in the phone's Settings (false), never asked (null).
+  bool? _allowed = true;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back from the phone's Settings: look again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final a = await AppScope.read(context).notifications.permissionStatus();
+    if (mounted) setState(() => _allowed = a);
+  }
+
+  Future<void> _turnOn() async {
+    final ok = await AppScope.read(context).turnOnNotifications();
+    if (!mounted) return;
+    await _check();
+    if (!mounted) return;
+    if (!ok) showToast(context, 'Notifications are still off. You can allow them in your phone’s Settings › Bethel.');
+  }
+
+  Future<void> _openSettings() async {
+    if (!await launchUrl(Uri.parse('app-settings:')) && mounted) {
+      showToast(context, 'Open Settings › Bethel › Notifications.');
+    }
+  }
+
+  Future<void> _sendTest() async {
+    setState(() => _sending = true);
+    String title, message;
+    try {
+      final r = await AppScope.read(context).sendTestNotification();
+      if (r.sent > 0) {
+        title = 'Sent';
+        message = 'It should arrive on this phone in a few seconds. If it doesn’t, check the phone’s Settings › Bethel › Notifications.';
+      } else if (r.problem == 'no-token') {
+        title = 'This phone isn’t registered yet';
+        message = 'Allow notifications for Bethel on this phone. On an iPhone, the church’s Apple push key (APNs) must also be uploaded in '
+            'Firebase › Project settings › Cloud Messaging. Then close the app completely, open it again and try once more.';
+      } else {
+        title = 'Couldn’t send';
+        message = 'Firebase answered: ${r.problem ?? 'unknown'}. On an iPhone this usually means the Apple push key in Firebase is missing or wrong.';
+      }
+    } catch (e) {
+      title = 'Couldn’t send';
+      message = '$e';
+    }
+    if (!mounted) return;
+    setState(() => _sending = false);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -273,6 +357,33 @@ class NotificationSettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: BethelAppBar(title: const Text('Notifications')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+        if (_allowed != true && !state.guest)
+          Container(
+            key: const ValueKey('notifications-off'),
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.notifications_off_outlined, color: t.colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_allowed == false ? 'Notifications are off for Bethel' : 'Turn on notifications', style: t.textTheme.titleSmall)),
+              ]),
+              const SizedBox(height: 6),
+              Text(
+                _allowed == false
+                    ? 'Your phone is blocking them, so the switches below can’t work. Allow them in your phone’s Settings › Bethel › Notifications.'
+                    : 'Get service reminders, “We’re live” and news from the church.',
+                style: t.textTheme.bodySmall,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: _allowed == false && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+                    ? TextButton(onPressed: _openSettings, child: const Text('Open Settings'))
+                    : TextButton(onPressed: _turnOn, child: Text(_allowed == false ? 'Try again' : 'Turn on')),
+              ),
+            ]),
+          ),
         heading('FROM BETHEL'),
         for (final e in _fromBethel.entries) row(e.key, e.value),
         heading('REMINDERS ON THIS PHONE'),
@@ -286,6 +397,19 @@ class NotificationSettingsScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text('If these are on but nothing arrives, allow notifications for Bethel in your phone’s Settings.', style: t.textTheme.bodySmall),
+        if (state.isAdmin && !state.guest) ...[
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            key: const ValueKey('send-test-notification'),
+            onPressed: _sending ? null : _sendTest,
+            icon: _sending
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.send_outlined),
+            label: const Text('Send me a test notification'),
+          ),
+          const SizedBox(height: 6),
+          Text('Admins: sends one notification to this phone only, to check that notifications work.', style: t.textTheme.bodySmall),
+        ],
       ]),
     );
   }

@@ -6,6 +6,14 @@ import 'models.dart';
 /// Two implementations:
 ///  * [MockRepository] – built-in sample content for demos and design work.
 ///  * [ApiRepository]  – talks to the Bethel ASP.NET API (`/api/...`).
+/// What "Send me a test notification" did. [problem]: 'no-token' (this phone never registered
+/// for notifications), a Firebase error code, or null when it was sent.
+class TestPushResult {
+  const TestPushResult({required this.sent, this.problem});
+  final int sent;
+  final String? problem;
+}
+
 abstract class BethelRepository {
   Future<UserProfile> signIn(String email, String password);
   Future<UserProfile> signUp(String name, String email, String password);
@@ -146,6 +154,9 @@ abstract class BethelRepository {
 
   /// Saves this phone's push token so the church can send it prayer updates.
   Future<void> savePushToken(String token, {bool prayer = true});
+
+  /// Admins: sends one test notification to the caller's own phones (sendTestPush).
+  Future<TestPushResult> sendTestPush();
 
   /// The signed-in member's id (the Firebase uid), or null. Keeps each person's settings apart
   /// on a shared phone.

@@ -61,12 +61,30 @@ class DeviceNotificationService implements NotificationService {
   }
 
   @override
-  Future<String?> pushToken() async {
+  Future<bool?> permissionStatus() async {
     try {
-      return await _messaging.getToken();
+      final s = (await _messaging.getNotificationSettings()).authorizationStatus;
+      if (s == AuthorizationStatus.authorized || s == AuthorizationStatus.provisional) return true;
+      if (s == AuthorizationStatus.denied) return false;
+      return null;
     } catch (_) {
-      return null; // iPhone without the push key yet, or no network.
+      return null;
     }
+  }
+
+  @override
+  Future<String?> pushToken() async {
+    // Right after the app starts, an iPhone can take a moment to get its token from Apple:
+    // ask once more before giving up. Still none: the church's APNs key isn't in Firebase
+    // yet, notifications aren't allowed, or there's no network (tried again next open).
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final t = await _messaging.getToken();
+        if (t != null) return t;
+      } catch (_) {}
+      if (attempt == 0) await Future<void>.delayed(const Duration(seconds: 3));
+    }
+    return null;
   }
 
   @override

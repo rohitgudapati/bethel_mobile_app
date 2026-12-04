@@ -483,6 +483,9 @@ class ApiRepository implements BethelRepository {
   Future<void> savePushToken(String token, {bool prayer = true}) async {}
 
   @override
+  Future<TestPushResult> sendTestPush() async => const TestPushResult(sent: 0, problem: 'unavailable');
+
+  @override
   Future<bool> isAdmin() async => false;
 
   @override

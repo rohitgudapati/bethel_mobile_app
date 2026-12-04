@@ -15,7 +15,7 @@ import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
-export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices } from './notifyFunctions';
+export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices, sendTestPush } from './notifyFunctions';
 export { listAdmins, purgeDeleted, setAdmin } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';

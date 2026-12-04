@@ -25,6 +25,10 @@ abstract class NotificationService {
   /// Asks the person for permission. Returns whether notifications are allowed.
   Future<bool> requestPermission();
 
+  /// Whether notifications are allowed for this app: true (allowed), false (turned off in the
+  /// phone's Settings), or null (never asked yet, or unknown).
+  Future<bool?> permissionStatus() async => null;
+
   /// Replaces every notification in [group] with [items].
   Future<void> replaceGroup(String group, List<PlannedNotification> items);
 
@@ -45,8 +49,20 @@ class RecordingNotificationService implements NotificationService {
   final Map<String, List<PlannedNotification>> groups = {};
   bool permission = false;
 
+  /// What [requestPermission] answers (tests can set false to act like "Don't Allow").
+  bool grant = true;
+
+  /// Whether the person was asked yet (null until then).
+  bool? asked;
+
   @override
-  Future<bool> requestPermission() async => permission = true;
+  Future<bool> requestPermission() async {
+    asked = true;
+    return permission = grant;
+  }
+
+  @override
+  Future<bool?> permissionStatus() async => asked == null ? null : permission;
 
   @override
   Future<void> replaceGroup(String group, List<PlannedNotification> items) async {

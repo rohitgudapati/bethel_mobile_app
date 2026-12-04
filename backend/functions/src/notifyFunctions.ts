@@ -4,6 +4,7 @@
  *   onLiveChanged          church/live turns live → "We're live" to topic `live` (any hour).
  *   onAnnouncementCreated  announcements/{id} {title, body} → topic `announcements`.
  *   onPrayedNotify         prayers on a request → its owner's phones at 1, 3, 5, 10, 25… prayers.
+ *   sendTestPush           an admin's "Send me a test notification": only to their own phones.
  *   sendNotices            hourly: event announcements and "starts tomorrow" (events with
  *                          notify: true), and anything held back during quiet hours.
  *
@@ -15,11 +16,13 @@ import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions';
 import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { Push, eventNoticesDue, isQuiet, livePush, prayerPush } from './notify';
 import { centralDateKey } from './quiz';
+import { callable, rateLimit } from './security';
 
 /** Sends now, or (outside "urgent") holds it until quiet hours end. */
 async function queuePush(p: Push, now = new Date()) {
@@ -152,4 +155,33 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
       }
     }
   }
+});
+
+/**
+ * "Send me a test notification" (More › Notifications, admins): sends one notification to the
+ * caller's own phones only, at any hour, and says what happened so problems can be found:
+ * no token saved (iPhone without the APNs key in Firebase, or notifications not allowed),
+ * or what Firebase answered for each phone.
+ */
+export const sendTestPush = onCall(callable, async (req) => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  if (req.auth.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can do this.');
+  const uid = req.auth.uid;
+  await rateLimit('test-push', uid, 10, 60 * 60 * 1000, 'Too many test notifications. Please wait a little and try again.');
+  const ref = getFirestore().doc(`pushTokens/${uid}`);
+  const tokens: string[] = (await ref.get()).get('tokens') ?? [];
+  if (!tokens.length) return { sent: 0, failed: 0, problem: 'no-token' };
+  const res = await getMessaging().sendEachForMulticast({
+    tokens,
+    notification: { title: 'Test from Bethel', body: 'Notifications work on this phone.' },
+    data: { route: 'home' },
+    apns: { payload: { aps: { sound: 'default' } } },
+  });
+  const dead = res.responses
+    .map((r, i) => (r.error?.code === 'messaging/registration-token-not-registered' || r.error?.code === 'messaging/invalid-registration-token' ? tokens[i] : null))
+    .filter((t): t is string => !!t);
+  if (dead.length) await ref.update({ tokens: FieldValue.arrayRemove(...dead) });
+  const codes = [...new Set(res.responses.map((r) => r.error?.code).filter((c): c is string => !!c))];
+  if (codes.length) logger.warn('Test push failed for some phones', { uid, codes });
+  return { sent: res.successCount, failed: res.failureCount, problem: res.successCount > 0 ? null : codes[0] ?? 'unknown' };
 });
