@@ -67,41 +67,9 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoSerifTelugu/NotoSerifTelugu-Regular.ttf
           weight: 400
-    # Previous display serif (BethelFonts.display), kept until every screen moves to Newsreader. Playfair Display stands in for
-    # Domaine Display, which is a licensed font: once the church has a licence, put the
-    # Domaine Display files in this folder and point these three entries at them.
-    - family: Display
-      fonts:
-        - asset: assets/fonts/DisplaySerif/PlayfairDisplay-500.ttf
-          weight: 500
-        - asset: assets/fonts/DisplaySerif/PlayfairDisplay-600.ttf
-          weight: 600
-        - asset: assets/fonts/DisplaySerif/PlayfairDisplay-700.ttf
-          weight: 700
-        - asset: assets/fonts/DisplaySerif/PlayfairDisplay-500-Italic.ttf
-          weight: 500
-          style: italic
-    - family: Quintessential
-      fonts:
-        - asset: assets/fonts/Quintessential/Quintessential-Regular.ttf
     - family: NotoSansTelugu
       fonts:
         - asset: assets/fonts/NotoSansTelugu/NotoSansTelugu-Regular.ttf
           weight: 400
         - asset: assets/fonts/NotoSansTelugu/NotoSansTelugu-SemiBold.ttf
           weight: 600
-    - family: Poppins
-      fonts:
-        - asset: assets/fonts/Poppins/Poppins-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Poppins/Poppins-Regular.ttf
-          weight: 400
-        - asset: assets/fonts/Poppins/Poppins-Italic.ttf
-          weight: 400
-          style: italic
-        - asset: assets/fonts/Poppins/Poppins-Medium.ttf
-          weight: 500
-        - asset: assets/fonts/Poppins/Poppins-SemiBold.ttf
-          weight: 600
-        - asset: assets/fonts/Poppins/Poppins-Bold.ttf
-          weight: 700
