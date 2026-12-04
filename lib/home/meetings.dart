@@ -85,7 +85,14 @@ NextMeeting? nextMeeting(List<ChurchService> services, List<ChurchEvent> events,
     if (best == null || c.when.start.isBefore(best!.when.start)) best = c;
   }
 
+  final today = DateTime(now.year, now.month, now.day);
   for (final s in services) {
+    // Today's own time may already be over (7:30 PM) while today's replacement (10 PM) isn't.
+    final first = nextOccurrence(s.schedule, today, grace: Duration.zero);
+    if (first != null && _sameDay(first.start, today)) {
+      final r = replacementOn(s, today, services, events);
+      if (r != null && _notOver(r.when, now, grace)) consider(r);
+    }
     var o = nextOccurrence(s.schedule, now, grace: grace);
     for (var i = 0; o != null && i < 6; i++) {
       final r = replacementOn(s, o.start, services, events);
