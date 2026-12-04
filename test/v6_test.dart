@@ -142,6 +142,10 @@ void main() {
 
   testWidgets('trivia: after answering, Report this question sends a report once', (tester) async {
     phone(tester);
+    // Pinned to a day whose first demo question is a plain one-answer question (some days
+    // start with pick-all, where a tap only ticks a box): the test failed from Dec 4 on.
+    setTestNow(DateTime(2026, 12, 3, 10));
+    addTearDown(() => setTestNow(null));
     final repo = MockRepository();
     final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
     late DailyQuiz quiz;
