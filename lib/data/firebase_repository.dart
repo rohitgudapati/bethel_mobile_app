@@ -170,7 +170,13 @@ class FirebaseRepository implements BethelRepository {
   Future<UserProfile> signInWithProvider(String provider) async {
     // Firebase console: enable Apple and Google under Authentication > Sign-in method.
     // iOS: add the "Sign in with Apple" capability in Xcode.
-    final AuthProvider p = provider == 'apple' ? AppleAuthProvider() : GoogleAuthProvider();
+    // Apple shares the email and name only when asked for, and only the first time someone
+    // signs in to the app with Apple. (People can still choose "Hide My Email".)
+    final AuthProvider p = provider == 'apple'
+        ? (AppleAuthProvider()
+          ..addScope('email')
+          ..addScope('name'))
+        : GoogleAuthProvider();
     try {
       final cred = kIsWeb ? await _auth.signInWithPopup(p) : await _auth.signInWithProvider(p);
       final u = cred.user!;
