@@ -19,19 +19,9 @@ class GiveCard extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Row(children: [
-              Icon(Icons.favorite_border_rounded, size: 24, color: BethelColors.brassLight),
-              SizedBox(width: 10),
-              Flexible(
-                child: Text('TITHES & OFFERINGS',
-                    maxLines: 2,
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: BethelColors.brassLight)),
-              ),
-            ]),
-            const SizedBox(height: 14),
             const Text('Give to Bethel', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 28, height: 1.15, color: BethelColors.ivory)),
             const SizedBox(height: 4),
-            const Text('Card or Apple Pay · one time or monthly · tax-deductible',
+            const Text('Card · one time or monthly · tax-deductible',
                 style: TextStyle(fontSize: 14, color: Color(0xCCF5F2EB))),
             const SizedBox(height: 14),
             FilledButton(

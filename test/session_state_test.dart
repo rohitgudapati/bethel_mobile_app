@@ -173,7 +173,6 @@ void main() {
     await tester.runAsync(() async => s = await fresh(_Auth()));
     s.signInAs(ruth);
     s
-      ..dismissTextSizeTip()
       ..setTextSize(1.5)
       ..setBoldText(true);
     await tester.pumpWidget(BethelApp(state: s));
@@ -194,7 +193,6 @@ void main() {
     final s = AppState(repository: MockRepository())..signInAs(ruth);
     final services = await tester.runAsync(() => s.repo.services()) ?? const <ChurchService>[];
     expect(services, isNotEmpty);
-    s.dismissTextSizeTip();
     await tester.pumpWidget(BethelApp(state: s));
     await tester.pump(const Duration(seconds: 1));
     tester.state<NavigatorState>(find.byType(Navigator).first)

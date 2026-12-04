@@ -58,16 +58,13 @@ void main() {
   }
 
   AppState member() => AppState(repository: MockRepository())
-    ..signInAs(const UserProfile(name: 'Samuel Raju', email: 's@example.com'))
-    ..dismissTextSizeTip();
+    ..signInAs(const UserProfile(name: 'Samuel Raju', email: 's@example.com'));
 
   testWidgets('Appearance: Largest and Bold change the whole app, and are remembered', (tester) async {
     phone(tester);
     final state = AppState(repository: MockRepository());
     await state.restore(await LocalStore.open());
-    state
-      ..signInAs(const UserProfile(name: 'Samuel Raju', email: 's@example.com'))
-      ..dismissTextSizeTip();
+    state.signInAs(const UserProfile(name: 'Samuel Raju', email: 's@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
     final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
@@ -91,20 +88,14 @@ void main() {
     expect(again.boldText, isTrue);
   });
 
-  testWidgets('Home offers bigger text once', (tester) async {
+  testWidgets('Home never shows a text-size box (it lives in More › Appearance)', (tester) async {
     phone(tester);
     final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Samuel Raju', email: 's@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Need bigger text?'), 300, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Need bigger text?'), findsOneWidget);
-    await tester.ensureVisible(find.text('No thanks'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('No thanks'));
-    await tester.pumpAndSettle();
     expect(find.text('Need bigger text?', skipOffstage: false), findsNothing);
-    expect(state.askedTextSize, isTrue);
+    expect(find.byKey(const ValueKey('text-size-tip'), skipOffstage: false), findsNothing);
   });
 
   for (final tab in ['Home', 'Songs', 'Watch', 'Bible', 'More']) {
