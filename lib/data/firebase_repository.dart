@@ -1258,6 +1258,12 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<TestPushResult> sendTestPush() async {
+    final r = await _callable('sendTestPush', const {});
+    return TestPushResult(sent: (r['sent'] as num?)?.toInt() ?? 0, problem: r['problem'] as String?);
+  }
+
+  @override
   Future<bool> isAdmin() async {
     // Right after the app starts, Firebase may still be restoring the sign-in.
     final u = _auth.currentUser ??

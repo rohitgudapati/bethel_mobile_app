@@ -444,12 +444,36 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// More › Notifications "Turn on notifications": asks the phone (again) and, if allowed,
+  /// registers this phone. Returns whether notifications are now allowed.
+  Future<bool> turnOnNotifications() async {
+    askedNotifications = true;
+    _store.write('askedNotifications', true);
+    var allowed = false;
+    try {
+      allowed = await notifications.requestPermission();
+      if (allowed) await syncPush();
+    } catch (_) {}
+    notifyListeners();
+    return allowed;
+  }
+
+  /// Admins: registers this phone, then asks the server to send it one test notification.
+  Future<TestPushResult> sendTestNotification() async {
+    try {
+      await syncPush();
+    } catch (_) {}
+    return repo.sendTestPush();
+  }
+
   /// Topics on or off as set, and this phone's push token saved for prayer updates.
   Future<void> syncPush() async {
+    // The token first: on an iPhone, topics only work once it has one (the app tries again
+    // every time it opens).
+    final token = await notifications.pushToken();
     for (final t in pushTopics) {
       await notifications.setTopic(t, notify[t] ?? false);
     }
-    final token = await notifications.pushToken();
     if (token != null && user != null) {
       try {
         await repo.savePushToken(token, prayer: notify['prayer'] ?? true);
