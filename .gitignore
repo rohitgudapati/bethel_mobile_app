@@ -64,3 +64,6 @@ backend/hosting-public/
 *.keystore
 *.jks
 key.properties
+
+# Firebase deploy cache
+.firebase/
