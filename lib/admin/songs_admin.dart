@@ -9,6 +9,8 @@ import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../songs/lyrics_view.dart';
+import '../songs/stanzas.dart';
 
 /// Church admin › Song books and albums (wireframes 12b, 12c, 12d, 12d-2).
 ///
@@ -511,7 +513,31 @@ class _SongEditScreenState extends State<SongEditScreen> {
             controller: _lang == 'English' ? _en : _te,
             maxLines: 14,
             hint: 'Verse 1…',
-            help: 'Leave an empty line between verses. Start the chorus with “Chorus:” (or “పల్లవి:”).',
+            help: 'Leave an empty line between verses, or start each verse with its number (“1.”) and the chorus with “Chorus:” (or “పల్లవి:”): then a stray empty line never starts a new verse.',
+          ),
+          // Exactly what members will see (the same code as the song page and Present).
+          ListenableBuilder(
+            listenable: _lang == 'English' ? _en : _te,
+            builder: (context, _) {
+              final text = (_lang == 'English' ? _en : _te).text;
+              if (text.trim().isEmpty) return const SizedBox.shrink();
+              final count = splitStanzas(text).length;
+              return Container(
+                key: const ValueKey('lyrics-preview'),
+                margin: const EdgeInsets.only(top: 4, bottom: 16),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('How members will see it · $count ${count == 1 ? 'stanza' : 'stanzas'}',
+                      style: Theme.of(context).textTheme.labelLarge),
+                  const SizedBox(height: 12),
+                  LyricsView(text: text, scale: 0.85, telugu: _lang == 'Telugu'),
+                ]),
+              );
+            },
           ),
           AdminField(label: 'Lyricist (optional)', controller: _lyricist, capitalization: TextCapitalization.words),
           AdminField(label: 'Bible reference (optional)', controller: _reference, hint: 'Psalm 27:4'),

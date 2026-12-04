@@ -7,6 +7,8 @@ import '../app/launch.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../songs/catalog.dart';
+import '../songs/lyrics_view.dart';
+import '../songs/stanzas.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../home/v6_home.dart' show RingsPainter;
@@ -1281,7 +1283,7 @@ class _SongScreenState extends State<SongScreen> {
                       ),
               )
             else
-              _Lyrics(text: lyrics, scale: state.lyricsScale, telugu: lang == 'Telugu'),
+              LyricsView(text: lyrics, scale: state.lyricsScale, telugu: lang == 'Telugu'),
           ]),
         );
       },
@@ -1325,51 +1327,6 @@ class _TextSizeSheet extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-    ]);
-  }
-}
-
-/// Lyrics on the page, one block per stanza, in the reading serif.
-///
-/// Song books like Songs of Zion write their own verse numbers ("1.") and refrain labels
-/// ("Pallavi :", "పల్లవి :"), so labels are only added to songs that have none: "Verse 1", "Verse 2".
-/// Refrains get a short brass rule so they are easy to find while singing.
-class _Lyrics extends StatelessWidget {
-  const _Lyrics({required this.text, required this.scale, required this.telugu});
-  final String text;
-  final double scale;
-  final bool telugu;
-
-  static final _numbered = RegExp(r'^\s*\d+\s*[.)]');
-  static final _refrain = RegExp(
-      r'^\s*(pallavi|anupallavi|a\.?\s*p\.?|chorus|refrain|పల్లవి|అనుపల్లవి|అ\.?\s*ప\.?)\s*:',
-      caseSensitive: false);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final stanzas = text.split(RegExp(r'\n\s*\n')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-    final labelled = stanzas.any((s) => _numbered.hasMatch(s) || _refrain.hasMatch(s));
-    final style = TextStyle(
-      fontFamily: telugu ? BethelFonts.telugu : BethelFonts.display,
-      fontSize: (telugu ? 18 : BethelType.title) * scale,
-      height: telugu ? 1.8 : 1.6,
-      color: t.colorScheme.onSurface,
-    );
-    final label = t.textTheme.bodySmall;
-    var verse = 0;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final s in stanzas)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (_refrain.hasMatch(s))
-              const Padding(padding: EdgeInsets.only(bottom: 8, top: 8), child: BrassRule(width: 24))
-            else if (!labelled)
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Verse ${++verse}', style: label)),
-            Text(s, style: style),
-          ]),
-        ),
     ]);
   }
 }
@@ -1444,7 +1401,7 @@ class _PresentScreenState extends State<PresentScreen> {
     for (final song in widget.queue ?? [widget.song])
       ...() {
         final lang = song.lyrics.containsKey(widget.language) ? widget.language : song.lyrics.keys.firstOrNull;
-        final parts = (song.lyrics[lang] ?? '').split(RegExp(r'\n\s*\n')).map((x) => x.trim()).where((x) => x.isNotEmpty).toList();
+        final parts = splitStanzas(song.lyrics[lang] ?? '');
         return [
           for (var i = 0; i < parts.length; i++) (song: song, text: parts[i], telugu: lang == 'Telugu', verse: i + 1, verses: parts.length)
         ];
