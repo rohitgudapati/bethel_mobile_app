@@ -57,6 +57,17 @@ class FirebaseAdminStore implements AdminStore {
   }
 
   @override
+  Future<List<AdminDoc>> listGroup(String group, {int limit = 200, Map<String, Object?> where = const {}}) async {
+    Query<Map<String, dynamic>> q = _db.collectionGroup(group);
+    for (final w in where.entries) {
+      q = q.where(w.key, isEqualTo: _out(w.value));
+    }
+    return [
+      for (final d in (await q.limit(limit).get()).docs) AdminDoc(d.id, {..._doc(d).data, '_collection': d.reference.parent.path}),
+    ];
+  }
+
+  @override
   Future<AdminDoc?> get(String collection, String id) async {
     final d = await _db.doc('$collection/$id').get();
     return d.exists ? _doc(d) : null;

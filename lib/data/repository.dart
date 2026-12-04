@@ -79,6 +79,16 @@ abstract class BethelRepository {
   Future<List<ChannelVideo>> uploads({int limit = 120});
   Future<List<SermonComment>> sermonComments(int sermonId);
   Future<void> addSermonComment(int sermonId, String text);
+
+  /// "Report" a comment: one report per member. It waits in Church admin › Video comments,
+  /// and at two reports from different members it hides until an admin looks.
+  Future<void> reportSermonComment(int sermonId, String commentId);
+
+  /// Church admin: hides a comment from everyone (it can be put back in Video comments).
+  Future<void> hideSermonComment(int sermonId, SermonComment comment);
+
+  /// Church admin: deletes a comment (it can be put back from Recently deleted for 30 days).
+  Future<void> deleteSermonComment(int sermonId, SermonComment comment);
   Future<List<MediaItem>> shorts();
   Future<List<MediaItem>> interviews();
   Future<List<MediaItem>> testimonies();

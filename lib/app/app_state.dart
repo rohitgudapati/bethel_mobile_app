@@ -90,7 +90,7 @@ class AppState extends ChangeNotifier {
   /// Personal keys, saved under `u/<account>/`. Before Dec 2026 they were saved without a prefix.
   static const _personalKeys = [
     'appearance', 'bible', 'highlights', 'plan', 'planProgress', 'reminders', 'notes', 'facts',
-    'eventReminders', 'reportedPrayers',
+    'eventReminders', 'reportedPrayers', 'reportedComments',
   ];
 
   /// The account the personal state belongs to: a member's id, [_guestAccount], or null (signed out:
@@ -161,6 +161,8 @@ class AppState extends ChangeNotifier {
     }
     final rp = _read('reportedPrayers');
     if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
+    final rc = _read('reportedComments');
+    if (rc is List) reportedComments.addAll(rc.whereType<String>());
   }
 
   /// Every personal value back to how a new install starts.
@@ -183,6 +185,7 @@ class AppState extends ChangeNotifier {
     textSize = 1.0;
     boldText = false;
     reportedPrayers.clear();
+    reportedComments.clear();
     likedVerses.clear();
     savedSongs.clear();
     downloadedSongs.clear();
@@ -669,6 +672,8 @@ class AppState extends ChangeNotifier {
     prayedFor.clear();
     reportedPrayers.clear();
     _save('reportedPrayers', const []);
+    reportedComments.clear();
+    _save('reportedComments', const []);
     notifyListeners();
   }
 
@@ -784,6 +789,17 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       // The report didn't reach the church; it stays hidden on this phone.
     }
+  }
+
+  /// Video comments this member reported: hidden from them straight away.
+  final Set<String> reportedComments = {};
+
+  /// Reports a comment and hides it on this phone. Throws when the report didn't reach the church.
+  Future<void> reportComment(int sermonId, String commentId) async {
+    if (!reportedComments.add(commentId)) return;
+    _save('reportedComments', reportedComments.toList());
+    notifyListeners();
+    await repo.reportSermonComment(sermonId, commentId);
   }
 
   Future<void> prayFor(int id) async {

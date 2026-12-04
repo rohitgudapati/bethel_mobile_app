@@ -381,6 +381,16 @@ class ApiRepository implements BethelRepository {
   Future<void> addSermonComment(int sermonId, String text) =>
       _postForm('SermonApi/SaveCommentForSermon', const {}, {'id': sermonId, 'comment': text});
 
+  // The .NET API has no comment moderation; its comments have no ids, so the app offers none.
+  @override
+  Future<void> reportSermonComment(int sermonId, String commentId) async {}
+
+  @override
+  Future<void> hideSermonComment(int sermonId, SermonComment comment) async => throw 'Church admin needs the Firebase backend.';
+
+  @override
+  Future<void> deleteSermonComment(int sermonId, SermonComment comment) async => throw 'Church admin needs the Firebase backend.';
+
   List<MediaItem> _media(dynamic json, String prefix) => _list(json)
       .map((m) => MediaItem(
             id: _i(m, ['${prefix}Id']),

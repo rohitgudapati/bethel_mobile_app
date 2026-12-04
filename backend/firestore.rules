@@ -52,6 +52,8 @@ service cloud.firestore {
              || request.resource.data.kind == request.resource.data.typeOverride);
 
       // Sermon comments: members only, max 1000 characters, author can delete.
+      // Admins (Church admin › Video comments) may hide, put back or delete any comment.
+      // reportCount, needsReview and videoTitle are set by onCommentReported.
       match /comments/{commentId} {
         allow read: if true;
         allow create: if member()
@@ -60,8 +62,25 @@ service cloud.firestore {
           && str(request.resource.data.name, 80)
           && str(request.resource.data.text, 1000) && request.resource.data.text.size() > 0
           && request.resource.data.createdAt == request.time;
+        allow update: if admin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['hidden', 'hiddenReason', 'needsReview', 'updatedAt', 'updatedBy']);
         allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+        // "Report": one per member, not on their own comment. onCommentReported marks the
+        // comment for a look and hides it at two reports.
+        match /reports/{uid} {
+          allow read: if admin();
+          allow create: if member() && uid == request.auth.uid
+            && get(/databases/$(database)/documents/videos/$(videoId)/comments/$(commentId)).data.uid != request.auth.uid
+            && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+        }
       }
+    }
+
+    // Church admin › Video comments lists reported and hidden comments across all videos.
+    match /{path=**}/comments/{commentId} {
+      allow read: if admin();
     }
 
     // Verse of the day. Likes are one document per user; a function keeps the count.

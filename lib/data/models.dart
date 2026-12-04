@@ -336,10 +336,15 @@ class MediaItem {
 }
 
 class SermonComment {
+  /// The comment's document id ('' when the backend has none, e.g. the old API).
+  final String id;
   final String name;
   final String text;
   final DateTime at;
-  const SermonComment({required this.name, required this.text, required this.at});
+
+  /// Written by the signed-in member (they can't report their own comment).
+  final bool isMine;
+  const SermonComment({this.id = '', required this.name, required this.text, required this.at, this.isMine = false});
 }
 
 /// A regular church service (API `Service`), e.g. Sunday Prayer.
