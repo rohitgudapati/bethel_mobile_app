@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment, RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { addDoc, collection, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where,
+} from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 
@@ -76,6 +78,33 @@ test('sermon comments need a real account and the right author', async () => {
   await assertFails(addDoc(collection(member('bob'), 'videos/vid1/comments'), ok));
   await assertSucceeds(addDoc(collection(member('alice'), 'videos/vid1/comments'), ok));
   await assertFails(addDoc(collection(member('alice'), 'videos/vid1/comments'), { ...ok, text: 'x'.repeat(1001) }));
+});
+
+test("video comments: members report other people's comments once, only admins hide or delete", async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'videos/vid1/comments/c1'), { uid: 'alice', name: 'Alice', text: 'Hello', createdAt: new Date() });
+  });
+  const report = { at: serverTimestamp() };
+  // Reports: a member, under their own id, never on their own comment, only the time.
+  await assertSucceeds(setDoc(doc(member('bob'), 'videos/vid1/comments/c1/reports/bob'), report));
+  await assertFails(setDoc(doc(member('bob'), 'videos/vid1/comments/c1/reports/carol'), report));
+  await assertFails(setDoc(doc(member('alice'), 'videos/vid1/comments/c1/reports/alice'), report));
+  await assertFails(setDoc(doc(guest('g1'), 'videos/vid1/comments/c1/reports/g1'), report));
+  await assertFails(setDoc(doc(member('carol'), 'videos/vid1/comments/c1/reports/carol'), { ...report, reason: 'spam' }));
+  // Only admins read reports.
+  await assertFails(getDoc(doc(member('bob'), 'videos/vid1/comments/c1/reports/bob')));
+  await assertSucceeds(getDoc(doc(admin(), 'videos/vid1/comments/c1/reports/bob')));
+  // Hiding: admins only, and only the moderation fields.
+  await assertFails(updateDoc(doc(member('bob'), 'videos/vid1/comments/c1'), { hidden: true }));
+  await assertFails(updateDoc(doc(member('alice'), 'videos/vid1/comments/c1'), { hidden: false, needsReview: false }));
+  await assertFails(updateDoc(doc(admin(), 'videos/vid1/comments/c1'), { text: 'Changed' }));
+  await assertSucceeds(updateDoc(doc(admin(), 'videos/vid1/comments/c1'), { hidden: true, hiddenReason: 'Hidden by an admin', needsReview: false }));
+  // Admins list reported comments across videos; members can't run that query.
+  await assertSucceeds(getDocs(query(collectionGroup(admin(), 'comments'), where('needsReview', '==', true))));
+  await assertFails(getDocs(query(collectionGroup(member('bob'), 'comments'), where('needsReview', '==', true))));
+  // Deleting: someone else's comment only as an admin.
+  await assertFails(deleteDoc(doc(member('bob'), 'videos/vid1/comments/c1')));
+  await assertSucceeds(deleteDoc(doc(admin(), 'videos/vid1/comments/c1')));
 });
 
 test('admins can hide or relabel a video but not rewrite YouTube fields', async () => {

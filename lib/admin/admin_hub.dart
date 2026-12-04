@@ -8,6 +8,7 @@ import 'admins_admin.dart';
 import 'announcements_admin.dart';
 import 'banner_admin.dart';
 import 'church_details_admin.dart';
+import 'comments_admin.dart';
 import 'history_admin.dart';
 import 'pages_admin.dart';
 import 'prayer_admin.dart';
@@ -30,7 +31,7 @@ class AdminHubScreen extends StatefulWidget {
 class _AdminHubScreenState extends State<AdminHubScreen> {
   // Small counts for the subtitles, loaded in parallel; the screen never waits for them.
   // Loaded again after any admin change, so they never go stale.
-  late Future<int> _showing, _services, _reported, _waiting;
+  late Future<int> _showing, _services, _reported, _waiting, _comments;
 
   @override
   void initState() {
@@ -55,6 +56,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
     _services = repo.admin.list('services').then((l) => l.where((d) => !d.flag('paused')).length, onError: (_) => -1);
     _reported = repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
     _waiting = repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+    _comments = repo.admin.listGroup('comments', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
   }
 
   Future<void> _go(Widget page) async {
@@ -99,6 +101,13 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
             trailing: _count(_waiting, (n) => n == 0 ? '' : '$n waiting'),
             subtitle: 'Approve or hide requests',
             onTap: () => _go(const PrayerAdminScreen()),
+          ),
+          AdminRow(
+            icon: Icons.chat_bubble_outline_rounded,
+            title: 'Video comments',
+            trailing: _count(_comments, (n) => n == 0 ? '' : '$n reported'),
+            subtitle: 'Reported comments: keep, hide or delete',
+            onTap: () => _go(const CommentsAdminScreen()),
           ),
           AdminRow(icon: Icons.campaign_outlined, title: 'Announcements', subtitle: 'Send a notification to everyone', onTap: () => _go(const AnnouncementsScreen())),
           AdminRow(icon: Icons.admin_panel_settings_outlined, title: 'Admins', subtitle: 'Who can change things', onTap: () => _go(const AdminsScreen()), last: true),

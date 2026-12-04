@@ -575,9 +575,16 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<SermonComment>> sermonComments(int sermonId) async {
     final q = await _db.collection('videos/${_doc(sermonId)}/comments').orderBy('createdAt').limit(200).get();
+    final me = _auth.currentUser?.uid;
     return q.docs
+        // Hidden by an admin or after reports: kept for Church admin, not shown in the app.
+        .where((d) => d.data()['hidden'] != true)
         .map((d) => SermonComment(
-            name: _s(d.data(), 'name', 'Member'), text: _s(d.data(), 'text'), at: _date(d.data()['createdAt'])))
+            id: d.id,
+            name: _s(d.data(), 'name', 'Member'),
+            text: _s(d.data(), 'text'),
+            at: _date(d.data()['createdAt']),
+            isMine: me != null && d.data()['uid'] == me))
         .toList();
   }
 
@@ -592,6 +599,25 @@ class FirebaseRepository implements BethelRepository {
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
+
+  @override
+  Future<void> reportSermonComment(int sermonId, String commentId) async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) throw 'Sign in to report a comment.';
+    await _db.doc('videos/${_doc(sermonId)}/comments/$commentId/reports/${u.uid}').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> hideSermonComment(int sermonId, SermonComment comment) => admin.save(
+        'videos/${_doc(sermonId)}/comments',
+        comment.id,
+        {'hidden': true, 'hiddenReason': 'Hidden by an admin', 'needsReview': false},
+        summary: 'Hid a comment from ${comment.name}',
+      );
+
+  @override
+  Future<void> deleteSermonComment(int sermonId, SermonComment comment) =>
+      admin.remove('videos/${_doc(sermonId)}/comments', comment.id, summary: 'Deleted a comment from ${comment.name}');
 
   // ------------------------------------------------------------------ church life
 

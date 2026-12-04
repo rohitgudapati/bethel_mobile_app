@@ -274,24 +274,68 @@ class MockRepository implements BethelRepository {
   @override
   Future<Map<String, dynamic>> churchSettings() async => (await admin.get('church', 'info'))?.data ?? const {};
 
-  final Map<int, List<SermonComment>> _comments = {
-    1: [
-      SermonComment(
-          name: 'Grace',
-          text: 'This message was exactly what I needed this week. Thank you, Pastor!',
-          at: _now.subtract(const Duration(days: 2))),
-      SermonComment(
-          name: 'Daniel', text: 'Sharing this with my small group.', at: _now.subtract(const Duration(days: 1))),
-    ],
-  };
+  // Comments live in the demo's admin store (videos/s{id}/comments), so Church admin ›
+  // Video comments can list, hide and delete them like the live app.
+  static String _commentsOf(int sermonId) => 'videos/s$sermonId/comments';
+  bool _commentsSeeded = false;
+
+  Future<void> _seedComments() async {
+    if (_commentsSeeded) return;
+    _commentsSeeded = true;
+    await _store.put(_commentsOf(1), 'c-grace', {
+      'uid': 'grace',
+      'name': 'Grace',
+      'text': 'This message was exactly what I needed this week. Thank you, Pastor!',
+      'createdAt': _now.subtract(const Duration(days: 2)),
+    });
+    await _store.put(_commentsOf(1), 'c-daniel', {
+      'uid': 'daniel',
+      'name': 'Daniel',
+      'text': 'Sharing this with my small group.',
+      'createdAt': _now.subtract(const Duration(days: 1)),
+    });
+  }
 
   @override
-  Future<List<SermonComment>> sermonComments(int sermonId) => _delay(List.of(_comments[sermonId] ?? const []));
+  Future<List<SermonComment>> sermonComments(int sermonId) async {
+    await _seedComments();
+    final docs = await admin.list(_commentsOf(sermonId), orderBy: 'createdAt');
+    return _delay([
+      for (final d in docs)
+        if (!d.flag('hidden'))
+          SermonComment(
+              id: d.id, name: d.str('name', 'Member'), text: d.str('text'), at: d.date('createdAt') ?? _now, isMine: d.str('uid') == 'me'),
+    ]);
+  }
 
   @override
   Future<void> addSermonComment(int sermonId, String text) async {
-    (_comments[sermonId] ??= []).insert(0, SermonComment(name: _current?.name ?? 'You', text: text, at: DateTime.now()));
+    await _seedComments();
+    await _store.put(_commentsOf(sermonId), 'c${_nextId++}',
+        {'uid': 'me', 'name': _current?.name ?? 'You', 'text': text, 'createdAt': DateTime.now()});
   }
+
+  final Map<String, int> _commentReports = {};
+
+  @override
+  Future<void> reportSermonComment(int sermonId, String commentId) async {
+    final n = _commentReports[commentId] = (_commentReports[commentId] ?? 0) + 1;
+    await _store.put(_commentsOf(sermonId), commentId, {
+      'reportCount': n,
+      'needsReview': true,
+      'videoTitle': 'Demo message',
+      if (n >= reportsToHide) ...{'hidden': true, 'hiddenReason': 'Hidden after $n reports'},
+    });
+  }
+
+  @override
+  Future<void> hideSermonComment(int sermonId, SermonComment comment) => admin.save(
+      _commentsOf(sermonId), comment.id, {'hidden': true, 'hiddenReason': 'Hidden by an admin', 'needsReview': false},
+      summary: 'Hid a comment from ${comment.name}');
+
+  @override
+  Future<void> deleteSermonComment(int sermonId, SermonComment comment) =>
+      admin.remove(_commentsOf(sermonId), comment.id, summary: 'Deleted a comment from ${comment.name}');
 
   @override
   Future<List<MediaItem>> shorts() => _delay(const [

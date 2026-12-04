@@ -55,6 +55,11 @@ abstract class AdminStore {
 
   Future<AdminDoc?> get(String collection, String id);
 
+  /// Documents of every collection named [group], wherever it sits (e.g. `comments` under
+  /// each video). Each doc's data holds `_collection`, the path of the collection it is in,
+  /// to pass to [save] and [remove].
+  Future<List<AdminDoc>> listGroup(String group, {int limit = 200, Map<String, Object?> where = const {}});
+
   /// Creates (empty [id]) or updates a document; returns its id. [summary] is the history
   /// line, e.g. "Changed Sister’s Meeting".
   Future<String> save(String collection, String id, Map<String, Object?> data, {required String summary});
@@ -134,6 +139,15 @@ class MemoryAdminStore implements AdminStore {
     }
     return docs.take(limit).toList();
   }
+
+  @override
+  Future<List<AdminDoc>> listGroup(String group, {int limit = 200, Map<String, Object?> where = const {}}) async => [
+        for (final c in _db.entries)
+          if (c.key == group || c.key.endsWith('/$group'))
+            for (final e in c.value.entries)
+              if (where.entries.every((w) => e.value[w.key] == w.value))
+                AdminDoc(e.key, {...e.value, '_collection': c.key}),
+      ].take(limit).toList();
 
   @override
   Future<AdminDoc?> get(String collection, String id) async {

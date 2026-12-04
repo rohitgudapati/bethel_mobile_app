@@ -18,6 +18,7 @@ export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from
 export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices, sendTestPush } from './notifyFunctions';
 export { listAdmins, purgeDeleted, setAdmin } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
+export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
 
