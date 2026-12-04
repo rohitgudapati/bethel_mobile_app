@@ -6,7 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show compute, debugPrint, kIsWeb;
 
 import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
@@ -782,11 +782,17 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<Album>> albums() async {
+    // Song books and albums at the same time (they used to load one after the other).
+    final albumsQuery = _db.collection('albums').get().then<QuerySnapshot<Map<String, dynamic>>?>((q) => q, onError: (_) => null);
     final books = await _db.collection('songBooks').orderBy('order').get();
     for (final d in books.docs) {
       final url = d.data()['catalogUrl'], v = d.data()['catalogVersion'];
       if (url is String && url.isNotEmpty && v is num) _catalogs[d.id] = (url, v.toInt());
+      _bookTitles[d.id] = _s(d.data(), 'title'); // so loading each book needs no extra read for its title
     }
+    // The books' topics come with the same read: songTopics() uses them instead of reading
+    // the song books a second time.
+    _topicsFromBooks = _topicsOf(books.docs);
     final out = <Album>[
       for (final d in books.docs)
         Album(
@@ -800,7 +806,8 @@ class FirebaseRepository implements BethelRepository {
         ),
     ];
     try {
-      final albums = await _db.collection('albums').get();
+      final albums = await albumsQuery;
+      if (albums == null) return out;
       final now = DateTime.now();
       for (final d in albums.docs) {
         final m = d.data();
@@ -840,13 +847,22 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<Map<String, List<Map<String, dynamic>>>> songTopics() async {
-    final q = await _db.collection('songBooks').get();
-    return {
-      for (final d in q.docs)
-        if (d.data()['topics'] is List && (d.data()['topics'] as List).isNotEmpty)
-          _s(d.data(), 'title'): [for (final t in d.data()['topics'] as List) if (t is Map) Map<String, dynamic>.from(t)],
-    };
+    final known = _topicsFromBooks;
+    if (known != null) {
+      _topicsFromBooks = null; // once: a later reload reads fresh
+      return known;
+    }
+    return _topicsOf((await _db.collection('songBooks').get()).docs);
   }
+
+  /// Topics kept from the last albums() read (see there).
+  Map<String, List<Map<String, dynamic>>>? _topicsFromBooks;
+
+  Map<String, List<Map<String, dynamic>>> _topicsOf(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) => {
+        for (final d in docs)
+          if (d.data()['topics'] is List && (d.data()['topics'] as List).isNotEmpty)
+            _s(d.data(), 'title'): [for (final t in d.data()['topics'] as List) if (t is Map) Map<String, dynamic>.from(t)],
+      };
 
   Song _song(DocumentSnapshot<Map<String, dynamic>> d, {String? bookTitle}) {
     final m = d.data()!;
@@ -910,7 +926,8 @@ class FirebaseRepository implements BethelRepository {
         final file = await DefaultCacheManager().getSingleFile(url, key: 'catalog-$memoKey');
         body = await file.readAsString();
       }
-      final list = jsonDecode(body) as List;
+      // A big book is a big file: read it in the background so the screen never stutters.
+      final list = await compute(_decodeCatalog, body);
       final songs = [
         for (final m in list.whereType<Map>())
           Song(
@@ -1435,3 +1452,6 @@ class FirebaseRepository implements BethelRepository {
   Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) =>
       _callable('manageMonthlyGift', {'id': id, 'action': action, if (amountCents != null) 'amountCents': amountCents});
 }
+
+/// Reads a song book catalog file (runs in the background, see _catalogSongs).
+List<dynamic> _decodeCatalog(String body) => jsonDecode(body) as List;
