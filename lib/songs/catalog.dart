@@ -56,19 +56,29 @@ class SongCatalog {
 
   static Future<SongCatalog> load(BethelRepository repo) async {
     final all = await repo.albums();
-    final topics = await _topics(repo);
-    final books = <SongBook>[];
-    for (final a in all.where((a) => a.isSongBook)) {
-      final songs = await repo.songsForAlbum(a.id);
-      songs.sort((x, y) => x.number.compareTo(y.number));
-      books.add(SongBook(album: a, songs: songs, topics: topics[a.title] ?? const []));
-    }
+    final bookAlbums = all.where((a) => a.isSongBook).toList();
     final albums = all.where((a) => !a.isSongBook).toList()
       ..sort((x, y) => (y.addedOn ?? DateTime(2000)).compareTo(x.addedOn ?? DateTime(2000)));
-    final albumSongs = <int, List<Song>>{};
-    for (final a in albums.where((a) => a.isNew)) {
-      albumSongs[a.id] = await repo.songsForAlbum(a.id);
-    }
+    final newAlbums = albums.where((a) => a.isNew).toList();
+    // Everything at the same time: the topics, every book and every new album (they used to
+    // load one after another, so the Songs page waited for the sum of them all).
+    final results = await Future.wait<Object>([
+      _topics(repo),
+      for (final a in bookAlbums) repo.songsForAlbum(a.id),
+      for (final a in newAlbums) repo.songsForAlbum(a.id),
+    ]);
+    final topics = results[0] as Map<String, List<SongTopic>>;
+    final books = <SongBook>[
+      for (var i = 0; i < bookAlbums.length; i++)
+        SongBook(
+          album: bookAlbums[i],
+          songs: (List<Song>.of(results[1 + i] as List<Song>))..sort((x, y) => x.number.compareTo(y.number)),
+          topics: topics[bookAlbums[i].title] ?? const [],
+        ),
+    ];
+    final albumSongs = <int, List<Song>>{
+      for (var i = 0; i < newAlbums.length; i++) newAlbums[i].id: results[1 + bookAlbums.length + i] as List<Song>,
+    };
     return SongCatalog(books: books, albums: albums, albumSongs: albumSongs);
   }
 
