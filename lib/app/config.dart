@@ -5,10 +5,10 @@ import 'church_settings.dart';
 /// App-wide configuration.
 ///
 /// Pass values at build time, for example:
-///   flutter run --dart-define=API_BASE_URL=https://your-api-host
+///   flutter run --dart-define=BACKEND=firebase
 ///
-/// When [apiBaseUrl] is empty the app runs in demo mode with built-in
-/// sample content (see `lib/data/mock_repository.dart`).
+/// Without BACKEND=firebase a debug run or the web preview uses the demo with built-in
+/// sample content (see `lib/data/mock_repository.dart`). Phone release builds always use Firebase.
 class AppConfig {
   /// Stripe publishable key (pk_test_… or pk_live_…): safe to ship in the app. Empty = giving
   /// runs as a demo with a stand-in payment sheet. Build with --dart-define=STRIPE_PUBLISHABLE_KEY=pk_…
@@ -17,7 +17,7 @@ class AppConfig {
   /// Apple Pay merchant id from the Apple developer account (e.g. merchant.com.bethelprayerhouse).
   static const String appleMerchantId = String.fromEnvironment('APPLE_MERCHANT_ID', defaultValue: 'merchant.com.bethelprayerhouse');
 
-  /// `firebase` to use Firebase. Otherwise the old .NET API is used when [apiBaseUrl] is set, else built-in samples.
+  /// `firebase` to use Firebase, otherwise the built-in demo samples.
   ///
   /// A release build for a phone always uses the live Firebase backend, so a store build can never
   /// ship the demo (where any code works and anyone can open Church admin). The demo stays for
@@ -37,11 +37,6 @@ class AppConfig {
   /// Use the local Firebase emulators (see backend/README.md) instead of the live project.
   static const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
   static const String emulatorHost = String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
-
-  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
-
-  /// Church id used by album/song endpoints (`GetAlbumsByChurchId?id=`).
-  static const int churchId = int.fromEnvironment('CHURCH_ID', defaultValue: 1);
 
   // Church details below come from Church admin › Church details (Firestore church/info),
   // with the values that used to be written here as defaults. See church_settings.dart.
@@ -79,5 +74,5 @@ class AppConfig {
   static String get termsUrl => _c.termsUrl;
 
   static bool get isFirebase => backend == 'firebase';
-  static bool get isDemo => !isFirebase && apiBaseUrl.isEmpty;
+  static bool get isDemo => !isFirebase;
 }
