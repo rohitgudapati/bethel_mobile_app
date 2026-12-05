@@ -1006,7 +1006,26 @@ class FirebaseRepository implements BethelRepository {
 
   // ------------------------------------------------------------ daily questions
 
-  Future<Map<String, dynamic>?> _todaysQuiz() async {
+  /// Today's quiz, read once and shared: Home asks for it 2–3 times at once (the trivia card,
+  /// the leaderboard, last week's winners on Mondays). Kept for a minute.
+  Future<Map<String, dynamic>?> _todaysQuiz() {
+    final at = _quizReadAt;
+    final shared = _quizRead;
+    if (shared != null && at != null && DateTime.now().difference(at) < const Duration(minutes: 1)) return shared;
+    final f = _readTodaysQuiz();
+    _quizRead = f;
+    _quizReadAt = DateTime.now();
+    // A failed read isn't kept: the next ask tries again.
+    f.then<void>((_) {}, onError: (Object _) {
+      if (identical(_quizRead, f)) _quizRead = null;
+    });
+    return f;
+  }
+
+  Future<Map<String, dynamic>?>? _quizRead;
+  DateTime? _quizReadAt;
+
+  Future<Map<String, dynamic>?> _readTodaysQuiz() async {
     final now = Timestamp.now();
     final q = await _db.collection('quiz').where('opensAt', isLessThanOrEqualTo: now).orderBy('opensAt', descending: true).limit(1).get();
     if (q.docs.isEmpty) return null;
