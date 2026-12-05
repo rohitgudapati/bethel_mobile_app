@@ -1,3 +1,4 @@
+import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/prayer_admin.dart';
@@ -111,7 +112,11 @@ void main() {
     final now = DateTime.now();
     late AdminDoc? doc;
     await tester.runAsync(() async => doc = await state.repo.admin.get('verses', verseDocId(now)));
-    expect(doc?.str('reference'), builtInVerse(now).reference, reason: 'the picker starts at the verse already set for that day');
+    // The same verse, whichever way the book is spelled ("Psalm 104:31" in the list, "Psalms 104:31"
+    // from the picker): compare book, chapter and verses. (It failed on days whose verse is a Psalm.)
+    List<int>? at(String? r) => (parseBibleRef(r) == null) ? null : [parseBibleRef(r)!.book, parseBibleRef(r)!.chapter, parseBibleRef(r)!.from, parseBibleRef(r)!.to];
+    expect(at(doc?.str('reference')), at(builtInVerse(now).reference), reason: 'the picker starts at the verse already set for that day');
+    expect(at(doc?.str('reference')), isNotNull);
     expect(doc?.date('date'), DateTime(now.year, now.month, now.day));
   });
 
