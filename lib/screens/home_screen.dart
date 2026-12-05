@@ -444,26 +444,52 @@ class VerseCard extends StatefulWidget {
 class _VerseCardState extends State<VerseCard> {
   bool _te = false;
   bool _forward = true;
-  late Future<(String?, String?)> _texts = _load();
+  late Future<String?> _english = _loadEnglish();
+
+  // The Telugu text loads only when someone asks for it (taps తెలుగు or swipes). Loading it
+  // meant unpacking the whole Telugu Bible on every app start, the biggest cost of opening
+  // the app, for a text most people don't switch to.
+  String? _telugu;
+  bool _loadingTe = false;
 
   @override
   void didUpdateWidget(VerseCard old) {
     super.didUpdateWidget(old);
-    if (old.verse.id != widget.verse.id || old.verse.reference != widget.verse.reference) _texts = _load();
+    if (old.verse.id != widget.verse.id || old.verse.reference != widget.verse.reference) {
+      _english = _loadEnglish();
+      _telugu = null;
+      _te = false;
+    }
   }
 
-  Future<(String?, String?)> _load() async {
+  /// The verse's own text when it has one (no Bible to open); otherwise from the KJV.
+  Future<String?> _loadEnglish() async {
     final v = widget.verse;
+    final own = (v.text?.trim().isNotEmpty ?? false) ? v.text!.trim() : null;
+    if (own != null) return own;
     final ref = parseBibleRef(v.reference);
-    String? en = (v.text?.trim().isNotEmpty ?? false) ? v.text!.trim() : null;
-    String? te;
-    if (ref != null) {
-      try {
-        en ??= await biblePassage(BibleVersion.kjv, ref);
-        te = await biblePassage(BibleVersion.te, ref);
-      } catch (_) {}
+    if (ref == null) return null;
+    try {
+      return await biblePassage(BibleVersion.kjv, ref);
+    } catch (_) {
+      return null;
     }
-    return (en, te);
+  }
+
+  Future<void> _loadTelugu() async {
+    final ref = parseBibleRef(widget.verse.reference);
+    if (ref == null || _loadingTe || _telugu != null) return;
+    setState(() => _loadingTe = true);
+    String? te;
+    try {
+      te = await biblePassage(BibleVersion.te, ref);
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() {
+      _loadingTe = false;
+      _telugu = te;
+      if (te == null) _te = false; // couldn't load: stay in English
+    });
   }
 
   void _show(bool te) {
@@ -472,6 +498,7 @@ class _VerseCardState extends State<VerseCard> {
       _forward = te;
       _te = te;
     });
+    if (te && _telugu == null) _loadTelugu();
   }
 
   String _teRef(BibleRef r) => '${bibleBooks[r.book].teName} ${r.chapter}:${r.from}${r.to > r.from ? '–${r.to}' : ''}';
@@ -484,13 +511,14 @@ class _VerseCardState extends State<VerseCard> {
     final parsed = parseBibleRef(ref);
     final liked = state.isVerseLiked(verse.id);
     final likes = verse.likes + (liked ? 1 : 0);
-    return FutureBuilder<(String?, String?)>(
-      future: _texts,
+    return FutureBuilder<String?>(
+      future: _english,
       builder: (context, snap) {
-        final en = snap.data?.$1 ?? ((verse.text?.trim().isNotEmpty ?? false) ? verse.text!.trim() : null);
-        final te = snap.data?.$2;
-        final hasTe = te != null;
-        final showTe = _te && hasTe;
+        final en = snap.data ?? ((verse.text?.trim().isNotEmpty ?? false) ? verse.text!.trim() : null);
+        final te = _telugu;
+        // Every verse with a Bible reference has a Telugu text: offer the switch straight away.
+        final hasTe = parsed != null;
+        final showTe = _te && te != null;
         final text = showTe ? te : en;
         // English / తెలుగు segmented toggle on a light wash.
         Widget lang(String label, bool isTe) => Semantics(
@@ -533,7 +561,15 @@ class _VerseCardState extends State<VerseCard> {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: BorderRadius.circular(10)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [lang('English', false), lang('తెలుగు', true)]),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        lang('English', false),
+                        lang('తెలుగు', true),
+                        if (_loadingTe)
+                          const Padding(
+                            padding: EdgeInsets.only(left: 4, right: 4),
+                            child: SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: BethelColors.verseInk)),
+                          ),
+                      ]),
                     ),
                 ]),
               ),

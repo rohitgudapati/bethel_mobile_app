@@ -128,7 +128,12 @@ void main() {
     expect(find.textContaining('Trust in the LORD'), findsOneWidget, reason: 'English from the bundled KJV');
     expect(find.text('Proverbs 3:5 · KJV'), findsOneWidget);
 
+    // The Telugu text isn't loaded until someone asks for it (it used to cost every app start).
+    expect(find.textContaining('యెహోవాయందు'), findsNothing);
+    expect(find.text('తెలుగు'), findsOneWidget, reason: 'the switch is offered straight away');
+
     await tester.fling(find.textContaining('Trust in the LORD'), const Offset(-300, 0), 1000);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.textContaining('యెహోవాయందు'), findsOneWidget);
 
