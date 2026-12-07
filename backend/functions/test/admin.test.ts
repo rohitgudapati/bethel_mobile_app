@@ -32,7 +32,7 @@ test('recently deleted lasts 30 days; scheduled announcements wait', () => {
   assert.ok(!announcementDue(new Date('2027-01-01T00:00:00Z'), now));
 });
 
-import { catalogEntry, shouldRebuild } from '../src/songCatalog';
+import { catalogEntry, catalogHash, shouldRebuild } from '../src/songCatalog';
 
 test('song catalog entries are short, and only admin changes rebuild', () => {
   assert.deepEqual(catalogEntry('songs-of-zion-12', { number: 12, title: 'Grace', lyrics: { Telugu: 'te', English: 'en' }, altTitle: '' }), {
@@ -41,6 +41,14 @@ test('song catalog entries are short, and only admin changes rebuild', () => {
   assert.equal(shouldRebuild(undefined, { title: 'x' }), false, 'a bulk import');
   assert.equal(shouldRebuild(undefined, { title: 'x', updatedBy: 'Vijay' }), true);
   assert.equal(shouldRebuild({ title: 'x' }, undefined), true, 'a delete');
+});
+
+test('an unchanged song book keeps its catalog version (phones skip the download)', () => {
+  const a = JSON.stringify([catalogEntry('s1', { number: 1, title: 'Grace' })]);
+  const b = JSON.stringify([catalogEntry('s1', { number: 1, title: 'Grace' })]);
+  const c = JSON.stringify([catalogEntry('s1', { number: 1, title: 'Grace!' })]);
+  assert.equal(catalogHash(a), catalogHash(b));
+  assert.notEqual(catalogHash(a), catalogHash(c));
 });
 
 import { fundsFrom, validateGift } from '../src/giving';

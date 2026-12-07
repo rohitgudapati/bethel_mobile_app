@@ -11,6 +11,7 @@
  * The file is catalog/<bookId>.json in Storage (gzip), and songBooks/<bookId> gets
  * catalogUrl and catalogVersion; the app keeps the file until the version changes.
  */
+import { createHash } from 'crypto';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getDownloadURL, getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
@@ -39,19 +40,30 @@ export function shouldRebuild(before: FirebaseFirestore.DocumentData | undefined
   return typeof after.updatedBy === 'string' && after.updatedBy.length > 0;
 }
 
+/** A fingerprint of a catalog file's contents: the same songs give the same hash. */
+export function catalogHash(json: string): string {
+  return createHash('sha256').update(json).digest('hex').slice(0, 32);
+}
+
 export async function buildCatalog(bookId: string): Promise<number> {
   const db = getFirestore();
   const snap = await db.collection('songs').where('bookId', '==', bookId).get();
   const entries = snap.docs.map((d) => catalogEntry(d.id, d.data())).sort((a, b) => (a.n as number) - (b.n as number));
+  const json = JSON.stringify(entries);
+  const hash = catalogHash(json);
+  // Nothing changed (the nightly safety net, usually): keep the version, so phones don't
+  // download the whole book again every day.
+  const current = (await db.doc(`songBooks/${bookId}`).get()).data();
+  if (current?.catalogHash === hash && typeof current?.catalogUrl === 'string' && current.catalogUrl) return entries.length;
   const file = getStorage().bucket().file(`catalog/${bookId}.json`);
-  await file.save(JSON.stringify(entries), {
+  await file.save(json, {
     gzip: true,
     contentType: 'application/json',
     metadata: { cacheControl: 'public, max-age=300' },
   });
   const url = await getDownloadURL(file);
   await db.doc(`songBooks/${bookId}`).set(
-    { songCount: entries.length, catalogUrl: url, catalogVersion: Date.now(), catalogBuiltAt: FieldValue.serverTimestamp() },
+    { songCount: entries.length, catalogUrl: url, catalogVersion: Date.now(), catalogHash: hash, catalogBuiltAt: FieldValue.serverTimestamp() },
     { merge: true },
   );
   return entries.length;
