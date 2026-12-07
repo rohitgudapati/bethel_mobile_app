@@ -1,7 +1,7 @@
 name: bethelprayerhouse
 description: "Bethel Prayer House – church app (Naperville, IL)."
 publish_to: 'none'
-version: 2.0.0+6
+version: 2.0.0+7
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
