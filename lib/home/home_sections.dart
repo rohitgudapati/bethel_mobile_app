@@ -280,9 +280,16 @@ class PlanBehindCard extends StatelessWidget {
 
 /// One thing on this week's calendar: a service's next time, or an event.
 class WeekItem {
-  const WeekItem({required this.start, required this.hasTime, required this.title, required this.icon, this.isEvent = false, this.isOnline = false, this.onTap});
+  const WeekItem(
+      {required this.start, required this.hasTime, required this.title, required this.icon, this.end, this.isEvent = false, this.isOnline = false, this.onTap});
   final bool isOnline;
   final DateTime start;
+
+  /// When it's over (the tile then leaves Home). Null: the end of its day.
+  final DateTime? end;
+
+  /// Started and not over yet: the tile says NOW.
+  bool isOn(DateTime now) => !now.isBefore(start) && hasTime && now.isBefore(end ?? DateTime(start.year, start.month, start.day + 1));
   final bool hasTime;
   final String title;
   final IconData icon;
@@ -290,19 +297,44 @@ class WeekItem {
   final VoidCallback? onTap;
 }
 
-/// Services and events in the next 7 days, in time order (services from their written
-/// schedules; events not already covered by a service). [exclude] leaves out the service
-/// already shown in Home's top card, so it isn't repeated.
+/// How long a meeting runs, for taking its tile off Home once it's over: Zoom meetings 90
+/// minutes, all-night prayer until 6 AM, everything else 2 hours (3 for one-off events).
+Duration meetingLength(String name, {bool online = false, bool event = false}) {
+  if (online) return const Duration(minutes: 90);
+  if (name.toLowerCase().contains('night')) return const Duration(hours: 8);
+  return Duration(hours: event ? 3 : 2);
+}
+
+/// When an event is over: an all-night one at 6 AM, a timed one after [meetingLength], a
+/// multi-day or all-day one at midnight after its last day.
+DateTime eventEnd(ChurchEvent e) {
+  final start = eventStart(e);
+  final multiDay = e.lastDay.isAfter(e.firstDay);
+  final timed = start != e.firstDay;
+  if (multiDay || !timed) return e.lastDay.add(const Duration(days: 1));
+  if (e.title.toLowerCase().contains('night')) {
+    final morning = DateTime(start.year, start.month, start.day + 1, 6);
+    return start.hour >= 18 ? morning : start.add(const Duration(hours: 3));
+  }
+  return start.add(meetingLength(e.title, event: true));
+}
+
+/// What's coming up in the next 7 days, soonest first: each service's next time (one that's
+/// over is replaced by its next date) and events not already covered by a service. A meeting
+/// stays while it's happening (NOW) and leaves once it's over. [exclude] leaves out the
+/// service already shown in Home's top card, so it isn't repeated.
 List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now,
     {ChurchService? exclude, Set<int> excludeEvents = const {}}) {
-  final end = DateTime(now.year, now.month, now.day + 7);
+  // 7 days from now, so a meeting that just ended comes back with next week's date.
+  final end = now.add(const Duration(days: 7));
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   final items = <WeekItem>[
     for (final s in services)
       if (s.id != exclude?.id && s.name != exclude?.name)
-      if (nextOwnOccurrence(s, now, services, events) case final o? when o.start.isBefore(end))
+      if (nextOwnOccurrence(s, now, services, events, grace: meetingLength(s.name, online: s.isOnline)) case final o? when o.start.isBefore(end))
         WeekItem(
           start: o.start,
+          end: o.hasTime ? o.start.add(meetingLength(s.name, online: s.isOnline)) : null,
           hasTime: o.hasTime,
           title: s.name,
           icon: s.isOnline ? Icons.videocam_outlined : serviceIcon(s.icon),
@@ -310,20 +342,26 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
-      if (!excludeEvents.contains(e.id) &&
-          !names.contains(e.title.toLowerCase()) &&
-          !DateTime(e.date.year, e.date.month, e.date.day).isBefore(DateTime(now.year, now.month, now.day)) &&
-          e.date.isBefore(end))
-        WeekItem(
-          start: eventStart(e),
-          hasTime: eventStart(e) != DateTime(e.date.year, e.date.month, e.date.day),
-          title: e.title,
-          icon: Icons.event_outlined,
-          isEvent: true,
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: e))),
-        ),
+      if (!excludeEvents.contains(e.id) && !names.contains(e.title.toLowerCase()) && now.isBefore(eventEnd(e)) && e.date.isBefore(end))
+        _eventItem(context, e, now),
   ]..sort((a, b) => a.start.compareTo(b.start));
   return items;
+}
+
+/// A multi-day event already under way shows today (with NOW), not its first day.
+WeekItem _eventItem(BuildContext context, ChurchEvent e, DateTime now) {
+  final start = eventStart(e);
+  final ongoingDays = e.lastDay.isAfter(e.firstDay) && start.isBefore(now);
+  final timed = start != e.firstDay;
+  return WeekItem(
+    start: ongoingDays ? DateTime(now.year, now.month, now.day, start.hour, start.minute) : start,
+    end: eventEnd(e),
+    hasTime: timed,
+    title: e.title,
+    icon: Icons.event_outlined,
+    isEvent: true,
+    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: e))),
+  );
 }
 
 

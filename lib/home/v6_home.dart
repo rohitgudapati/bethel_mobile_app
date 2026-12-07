@@ -389,16 +389,21 @@ class WeekTiles extends StatelessWidget {
   Widget _tile(BuildContext context, WeekItem it, DateTime now) {
     final today = it.start.year == now.year && it.start.month == now.month && it.start.day == now.day;
     final event = it.isEvent;
-    final pill = [if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
-    final weekday = _weekdays[it.start.weekday - 1];
-    final when = it.hasTime ? clockTime(it.start) : (event ? weekday[0] + weekday.substring(1).toLowerCase() : 'All day');
+    final pill = [if (it.isOn(now)) 'NOW' else if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
+    // Next week's on the same weekday as today: say so, so it isn't read as today.
+    final nextWeek = !today && it.start.weekday == now.weekday && it.start.isAfter(now);
+    final weekday = '${nextWeek ? 'NEXT ' : ''}${_weekdays[it.start.weekday - 1]}';
+    final day = _weekdays[it.start.weekday - 1];
+    final when = it.hasTime ? clockTime(it.start) : (event ? day[0] + day.substring(1).toLowerCase() : 'All day');
     Widget pillChip(String text) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
           decoration: BoxDecoration(color: BethelColors.brassLight, borderRadius: BorderRadius.circular(20)),
           child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: BethelColors.forest)),
         );
     return Pressable(
-      semanticLabel: '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
+      semanticLabel: it.isOn(now)
+          ? '${it.title}, happening now'
+          : '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
       onTap: it.onTap,
       child: Container(
         width: 196,
