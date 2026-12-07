@@ -389,7 +389,7 @@ class WeekTiles extends StatelessWidget {
   Widget _tile(BuildContext context, WeekItem it, DateTime now) {
     final today = it.start.year == now.year && it.start.month == now.month && it.start.day == now.day;
     final event = it.isEvent;
-    final pill = [if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
+    final pill = [if (it.isOn(now)) 'NOW' else if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
     final weekday = _weekdays[it.start.weekday - 1];
     final when = it.hasTime ? clockTime(it.start) : (event ? weekday[0] + weekday.substring(1).toLowerCase() : 'All day');
     Widget pillChip(String text) => Container(
@@ -398,7 +398,9 @@ class WeekTiles extends StatelessWidget {
           child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: BethelColors.forest)),
         );
     return Pressable(
-      semanticLabel: '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
+      semanticLabel: it.isOn(now)
+          ? '${it.title}, happening now'
+          : '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
       onTap: it.onTap,
       child: Container(
         width: 196,

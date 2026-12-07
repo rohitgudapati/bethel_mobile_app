@@ -53,28 +53,13 @@ void main() {
     expect(_hasFocus(tester), isFalse);
   });
 
-  group('iPhone Done button', () {
-    Future<void> openKeyboard(WidgetTester tester) async {
-      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
-      addTearDown(tester.view.resetViewInsets);
-      await tester.tap(find.byKey(const Key('field')));
-      await tester.pumpAndSettle();
-    }
-
-    testWidgets('a multi-line field gets Done above the keyboard, and Done closes it', (tester) async {
-      await tester.pumpWidget(_page(maxLines: 6));
-      await openKeyboard(tester);
-      expect(find.byKey(const ValueKey('keyboard-done')), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('keyboard-done')));
-      await tester.pump();
-      expect(_hasFocus(tester), isFalse);
-      expect(find.byKey(const ValueKey('keyboard-done')), findsNothing);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-
-    testWidgets('a one-line field has no extra Done (its keyboard has one)', (tester) async {
-      await tester.pumpWidget(_page());
-      await openKeyboard(tester);
-      expect(find.byKey(const ValueKey('keyboard-done')), findsNothing);
-    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
-  });
+  testWidgets('no Done pill sits above the iPhone keyboard (it got in the way)', (tester) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(_page(maxLines: 6));
+    await tester.tap(find.byKey(const Key('field')));
+    await tester.pumpAndSettle();
+    expect(find.text('Done'), findsNothing);
+    expect(_hasFocus(tester), isTrue);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }
