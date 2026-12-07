@@ -103,7 +103,7 @@ void main() {
         );
 
     testWidgets('opens instantly from the copy on the phone, then shows the fresh songs', (tester) async {
-      final saved = SongCatalog.fromJson(jsonDecode(jsonEncode((await SongCatalog.load(_SlowRepo())).toJson())))!;
+      final saved = SongCatalog.fromJson(jsonDecode(jsonEncode((await tester.runAsync(() => SongCatalog.load(_SlowRepo())))!.toJson())))!;
       final repo = _GatedRepo();
       final store = MemorySongCatalogStore(saved);
       await tester.pumpWidget(app(repo, store));
@@ -135,7 +135,7 @@ void main() {
     });
 
     testWidgets('offline with a saved copy: the saved songs stay, no error', (tester) async {
-      final saved = await SongCatalog.load(_SlowRepo());
+      final saved = (await tester.runAsync(() => SongCatalog.load(_SlowRepo())))!;
       final repo = _GatedRepo()..fail = true;
       await tester.pumpWidget(app(repo, MemorySongCatalogStore(saved)));
       repo.gate.complete();
