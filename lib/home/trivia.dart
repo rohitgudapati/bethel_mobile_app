@@ -139,7 +139,13 @@ class TriviaScreen extends StatefulWidget {
 class _TriviaScreenState extends State<TriviaScreen> {
   late DailyQuiz _quiz = widget.quiz;
   late int _index = widget.quiz.nextIndex ?? 0;
+
+  /// The choice being checked right now: it lights up at once and says "Checking…".
   int? _checking;
+
+  /// The last answer that didn't get through, and what to tell the member (shown with Try again).
+  int? _failed;
+  String? _error;
 
   /// Pick all that apply: the choices ticked so far (sent as a bitmask on Check answer).
   final Set<int> _ticked = {};
@@ -175,26 +181,39 @@ class _TriviaScreenState extends State<TriviaScreen> {
     }
   }
 
+  /// One call: the tapped choice lights up with "Checking…" and the reply brings the result.
+  /// If it fails, the choice stays lit with a short message and Try again; never a stuck spinner.
   Future<void> _answer(int choice) async {
     if (_quiz.answers.containsKey(_index) || _checking != null) return;
     HapticFeedback.lightImpact();
-    setState(() => _checking = choice);
+    final index = _index;
+    setState(() {
+      _checking = choice;
+      _failed = null;
+      _error = null;
+    });
     try {
-      final a = await AppScope.read(context).repo.answerQuiz(_quiz, _index, choice);
+      final a = await AppScope.read(context).repo.answerQuiz(_quiz, index, choice);
       if (!mounted) return;
       setState(() {
-        _quiz = _quiz.withAnswer(_index, a);
+        _quiz = _quiz.withAnswer(index, a);
         _checking = null;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _checking = null);
-      showBethelToast(context, 'Couldn’t send your answer. Check your connection and try again.', icon: Icons.wifi_off_rounded);
+      setState(() {
+        _checking = null;
+        _failed = choice;
+        // The server's own words when it sent some (they are written for members); otherwise the connection.
+        _error = e is String && e.isNotEmpty ? e : 'Couldn’t check your answer. Check your connection and try again.';
+      });
     }
   }
 
   void _next() {
     _ticked.clear();
+    _failed = null;
+    _error = null;
     final n = _quiz.nextIndex;
     if (n == null) {
       setState(() => _index = _quiz.total); // summary
@@ -244,6 +263,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
         QuizType.trueFalse => _trueFalse(t, item, a),
         QuizType.pickAll => _pickAll(t, item, a),
       },
+      if (a == null && _error != null && _checking == null) _retry(t),
       if (a != null) ...[
         const SizedBox(height: 6),
         Text(_verdict(item, a), style: t.textTheme.titleMedium?.copyWith(color: a.correct == true ? t.colorScheme.primary : tk.brassText)),
@@ -330,12 +350,39 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   Widget _rightIcon(ThemeData t) => PopIn(child: Icon(Icons.check_circle_rounded, color: t.colorScheme.primary, semanticLabel: 'Right answer'));
   Widget _wrongIcon() => PopIn(child: Icon(Icons.cancel_outlined, color: BethelTokens.of(context).brassText, semanticLabel: 'Your answer'));
-  Widget get _spinner => const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2));
+  /// Small and quiet: the answer is on its way (usually well under a second).
+  Widget _checkingLabel(ThemeData t, {Color? color}) => Semantics(
+        liveRegion: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: color ?? t.colorScheme.primary)),
+          const SizedBox(width: 6),
+          Text('Checking…', style: t.textTheme.labelMedium?.copyWith(color: color ?? t.colorScheme.primary)),
+        ]),
+      );
+
+  /// The answer didn't get through: what happened, and Try again (sends the same answer).
+  Widget _retry(ThemeData t) {
+    final tk = BethelTokens.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 4, bottom: 8),
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          Icon(Icons.wifi_off_rounded, size: 18, color: tk.brassText),
+          const SizedBox(width: 10),
+          Expanded(child: Text(_error!, style: t.textTheme.bodySmall)),
+          TextButton(onPressed: _failed == null ? null : () => _answer(_failed!), child: const Text('Try again')),
+        ]),
+      ),
+    );
+  }
 
   List<Widget> _oneAnswer(ThemeData t, QuizItem item, QuizAnswer? a) => [
         for (var i = 0; i < item.choices.length; i++)
           () {
-            final mine = a?.choice == i || _checking == i;
+            final mine = a?.choice == i || _checking == i || (a == null && _failed == i);
             final right = a?.answer == i;
             final wrong = a != null && mine && !right;
             return Shake(
@@ -345,7 +392,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
                 text: item.choices[i],
                 onTap: a != null || _checking != null ? null : () => _answer(i),
                 look: _look(t, mine: mine, right: right, wrong: wrong),
-                trailing: _checking == i ? _spinner : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null)),
+                trailing: _checking == i ? _checkingLabel(t) : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null)),
               ),
             );
           }(),
@@ -358,7 +405,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
             Expanded(
               child: () {
                 final tk = BethelTokens.of(context);
-                final mine = a?.choice == i || _checking == i;
+                final mine = a?.choice == i || _checking == i || (a == null && _failed == i);
                 final right = a?.answer == i;
                 final wrong = a != null && mine && !right;
                 final look = _look(t, mine: mine, right: right, wrong: wrong);
@@ -376,7 +423,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
                         // The icon space only appears once there is something to show, so the word stays centred.
                         if (_checking == i || right || wrong) ...[
                           const SizedBox(height: 6),
-                          SizedBox(height: 22, child: _checking == i ? _spinner : (right ? _rightIcon(t) : _wrongIcon())),
+                          SizedBox(height: 22, child: _checking == i ? _checkingLabel(t) : (right ? _rightIcon(t) : _wrongIcon())),
                         ],
                       ]),
                     ),
@@ -425,7 +472,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
         const SizedBox(height: 8),
         FilledButton(
           onPressed: _ticked.isEmpty || busy ? null : () => _answer(quizMask(_ticked)),
-          child: busy ? _spinner : const Text('Check answer'),
+          child: busy ? _checkingLabel(t, color: t.colorScheme.onSurfaceVariant) : const Text('Check answer'),
         ),
       ],
     ];

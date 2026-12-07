@@ -100,7 +100,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   assert.equal(playlistDoc({ id: 'PLsongs', title: 'Worship Songs', thumbnail: '', itemCount: 3 }, 0).kind, 'song');
 });
 
-import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, pickDaily, points, questionId, seedQuestions, similarity, weekKey } from '../src/quiz';
+import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
 
 test('quiz bank: four choices, a valid answer, no repeats', () => {
   assert.ok(QUESTIONS.length >= 30);
@@ -175,6 +175,35 @@ test('quiz scoring and streaks', () => {
   assert.equal(nextStreak(undefined, 0, '2026-11-28'), 1);
   assert.equal(nextStreak('2026-11-27', 4, '2026-11-28'), 5);
   assert.equal(nextStreak('2026-11-25', 4, '2026-11-28'), 1);
+});
+
+test('answer scoring: 10 a right answer, the streak bonus once a day on the last question, capped at +10', () => {
+  const day = { total: 5, date: '2026-12-07' };
+  // Not the last question: just the answer, the streak stays as it was.
+  assert.deepEqual(scoreAnswer({ ...day, correct: true, done: 0, lastDate: '2026-12-06', lastStreak: 3 }), { done: 1, finished: false, streak: 3, earned: 10 });
+  assert.deepEqual(scoreAnswer({ ...day, correct: false, done: 2, lastStreak: 0 }), { done: 3, finished: false, streak: 0, earned: 0 });
+  // The last question: yesterday played, so the streak goes 3 → 4 and adds 2 × 3 = 6, right or wrong.
+  assert.deepEqual(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-06', lastStreak: 3 }), { done: 5, finished: true, streak: 4, earned: 16 });
+  assert.deepEqual(scoreAnswer({ ...day, correct: false, done: 4, lastDate: '2026-12-06', lastStreak: 3 }), { done: 5, finished: true, streak: 4, earned: 6 });
+  // A first day (or a missed day) starts again at 1: no bonus.
+  assert.equal(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-01', lastStreak: 9 }).earned, 10);
+  // A long streak: the bonus stops at +10.
+  assert.equal(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-06', lastStreak: 40 }).earned, 20);
+  assert.equal(scoreAnswer({ ...day, correct: false, done: 4, lastDate: '2026-12-06', lastStreak: 40 }).earned, 10);
+});
+
+test('answerQuiz input: a day, a question and a choice (or a pick-all bitmask), nothing else', () => {
+  assert.deepEqual(parseQuizAnswer({ date: '2026-12-07', index: 2, choice: 3 }), { date: '2026-12-07', index: 2, choice: 3 });
+  assert.deepEqual(parseQuizAnswer({ date: '2026-12-07', index: 4, choice: 0b1011 }), { date: '2026-12-07', index: 4, choice: 11 });
+  assert.equal(parseQuizAnswer(null), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07/../x', index: 0, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: -1, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: 1.5, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: '1', choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: 0, choice: 32 }), null);
+  assert.equal(rightPercent(0, 0), null);
+  assert.equal(rightPercent(3, 1), 33);
+  assert.equal(rightPercent(8, 8), 100);
 });
 
 // ---------------------------------------------------------------- security helpers

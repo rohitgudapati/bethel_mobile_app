@@ -178,7 +178,11 @@ service cloud.firestore {
       allow write: if false;
     }
     // One answer per member per question, only while that day's questions are open.
-    // onQuizAnswer checks it and fills in correct, answer, ref and points.
+    // The app now answers through the answerQuiz function, which writes this document itself.
+    // Older builds (TestFlight 5 and 6) still create it here; onQuizAnswer checks those and fills
+    // in correct, answer, ref and points.
+    // TODO: once build 7 or later is everyone's version, change create to `if false` (and delete
+    // onQuizAnswer), so answers only come through answerQuiz.
     match /quizAnswers/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if member()
