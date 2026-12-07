@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
@@ -16,6 +17,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('guest can reach every tab', (tester) async {
+    // A plain Thursday morning: no event banner or live card above the verse (the demo's
+    // Special Meetings banner, Dec 5–8, pushed it off screen and failed this test on those days).
+    setTestNow(DateTime(2026, 12, 3, 12));
+    addTearDown(() => setTestNow(null));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -35,7 +40,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Verse of the day'), findsOneWidget);
-    expect(find.textContaining(builtInVerse(DateTime.now()).reference!), findsWidgets, reason: "today's verse is shown");
+    expect(find.textContaining(builtInVerse(appNow()).reference!), findsWidgets, reason: "today's verse is shown");
     expect(find.textContaining('Good '), findsOneWidget, reason: 'greeting');
     expect(find.textContaining('friend'), findsWidgets, reason: 'guests are greeted as friend');
     expect(find.text('Sign in to save songs and notes'), findsOneWidget);
