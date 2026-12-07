@@ -87,13 +87,14 @@ void main() {
   });
 
   testWidgets('a slider step redraws only what uses it, not the whole app', (tester) async {
+    phone(tester);
     final state = AppState(repository: MockRepository());
     await tester.pumpWidget(BethelApp(state: state));
     final before = tester.widget<MaterialApp>(find.byType(MaterialApp));
     state.setLyricsScale(1.4, save: false);
     await tester.pump();
     expect(identical(tester.widget<MaterialApp>(find.byType(MaterialApp)), before), isTrue, reason: 'MaterialApp not rebuilt');
-    state.setTextSize(1.3);
+    state.setTextSize(1.15);
     await tester.pump();
     expect(identical(tester.widget<MaterialApp>(find.byType(MaterialApp)), before), isFalse, reason: 'text size does redraw the app');
   });
