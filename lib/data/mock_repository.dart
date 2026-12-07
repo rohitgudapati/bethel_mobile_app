@@ -1141,7 +1141,8 @@ class MockRepository implements BethelRepository {
     final a = QuizAnswer(choice: choice, correct: correct, answer: q.$4, ref: q.$5, points: pts, rightPercent: 30 + (index * 13) % 50);
     (_quizAnswers[quiz.date] ??= {})[index] = a;
     _myPoints += pts;
-    return _delay(a);
+    // Checked right here on the phone: the result shows at once, like the real call at its best.
+    return Future.value(a);
   }
 
   @override

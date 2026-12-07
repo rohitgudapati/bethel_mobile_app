@@ -130,7 +130,9 @@ abstract class BethelRepository {
   /// with this member's answers so far.
   Future<DailyQuiz?> dailyQuiz();
 
-  /// Answers question [index] of [quiz]; completes once the server has checked it.
+  /// Answers question [index] of [quiz] ([choice] is an index, or a bitmask for pick all) and
+  /// completes with the checked result in one reply: right or wrong, the right answer, the verse,
+  /// points and how much of the church got it right. Throws a message to show when it fails.
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice);
 
   /// "Report this question" after answering it. Three members reporting the same question

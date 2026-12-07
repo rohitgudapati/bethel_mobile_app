@@ -9,7 +9,8 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
-import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, nextStreak, pickDaily, points, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { flagQuestion } from './quizFunctions';
 import { callable } from './security';
 import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
@@ -21,9 +22,13 @@ export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
+export { answerQuiz } from './quizFunctions';
 
 initializeApp();
-setGlobalOptions({ region: 'us-central1', maxInstances: 5 });
+// Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the
+// app after service) is served instead of queued. This is only a ceiling: a copy costs money only
+// while it runs, and none is kept warm except answerQuiz (minInstances: 1, in quizFunctions.ts).
+setGlobalOptions({ region: 'us-central1', maxInstances: 50 });
 
 /** YouTube Data API key, stored in Secret Manager: `firebase functions:secrets:set YOUTUBE_API_KEY`. */
 const youtubeApiKey = defineSecret('YOUTUBE_API_KEY');
@@ -98,9 +103,10 @@ export const onVerseUnliked = onDocumentDeleted('verses/{id}/likes/{uid}', async
 // questionBank/{id}   every question with its answer; only the server reads it.
 // quiz/{date}         the day's five questions, without answers (public).
 // quizKeys/{date}     the day's answers (server only).
-// quizAnswers/{date}_{uid}_{i}  a member's answer to question i, created once; onQuizAnswer
-//                     checks it, fills in correct/answer/ref/points and adds the points to
-//                     leaderboards/{monday}/scores/{uid}.
+// quizAnswers/{date}_{uid}_{i}  a member's answer to question i, created once. The app calls
+//                     answerQuiz (quizFunctions.ts), which writes it already checked. Older app
+//                     builds create it themselves; onQuizAnswer then checks it, fills in
+//                     correct/answer/ref/points and adds the points to leaderboards/{monday}/scores/{uid}.
 // quizStats/{date}    how many answered / got each question right (public).
 // adminAlerts/quizBank  written when fewer than LOW_STOCK unused questions remain.
 
@@ -185,10 +191,17 @@ export const publishQuizNow = onCall(callable, async (req) => {
   return { ok: true };
 });
 
+/**
+ * Older app builds (TestFlight 5 and 6) create the answer document themselves and this checks it.
+ * Answers from answerQuiz arrive already checked (via: 'answerQuiz'), so they are skipped here and
+ * never scored twice. TODO: delete once build 7 or later is everyone's version.
+ */
 export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) => {
   const snap = event.data;
   if (!snap) return;
-  const a = snap.data() as { uid: string; date: string; index: number; choice: number };
+  const a = snap.data() as { uid: string; date: string; index: number; choice: number; correct?: boolean; via?: string };
+  // Written (and scored) by answerQuiz. The rules don't let the app set these fields itself.
+  if (a.via === 'answerQuiz' || typeof a.correct === 'boolean') return;
   const db = getFirestore();
   const key = (await db.doc(`quizKeys/${a.date}`).get()).data() as { answers: number[]; refs: string[] } | undefined;
   if (!key || a.index < 0 || a.index >= key.answers.length) return;
@@ -213,17 +226,16 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
 
   const week = weekKey(a.date);
   const questionDocId = (key as { ids?: string[] }).ids?.[a.index];
-  await db.runTransaction(async (tx) => {
+  const scored = await db.runTransaction(async (tx) => {
     const progressRef = db.collection('quizProgress').doc(`${a.date}_${a.uid}`);
     const streakRef = db.collection('quizStreaks').doc(a.uid);
     const scoreRef = db.collection('leaderboards').doc(week).collection('scores').doc(a.uid);
-    const progress = (await tx.get(progressRef)).data() as { done?: number; right?: number; points?: number } | undefined;
-    const prev = (await tx.get(streakRef)).data() as { last?: string; streak?: number } | undefined;
-    const done = (progress?.done ?? 0) + 1;
-    const finished = done >= total;
-    // The streak (and its bonus) counts once a day, when the last question is answered.
-    const streak = finished ? nextStreak(prev?.last, prev?.streak ?? 0, a.date) : prev?.streak ?? 0;
-    const earned = (correct ? 10 : 0) + (finished ? points(true, streak) - 10 : 0);
+    const [answerNow, progressSnap, streakSnap] = await tx.getAll(snap.ref, progressRef, streakRef);
+    // Already checked (a repeated delivery of this event): never score it twice.
+    if (answerNow.get('checkedAt') != null) return false;
+    const progress = progressSnap.data() as { done?: number; right?: number; points?: number } | undefined;
+    const prev = streakSnap.data() as { last?: string; streak?: number } | undefined;
+    const { done, finished, streak, earned } = scoreAnswer({ correct, done: progress?.done ?? 0, total, date: a.date, lastDate: prev?.last, lastStreak: prev?.streak ?? 0 });
 
     tx.update(snap.ref, { correct, answer, ref: key.refs[a.index], points: member ? earned : 0, checkedAt: FieldValue.serverTimestamp() });
     tx.set(
@@ -232,9 +244,9 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       { merge: true },
     );
     tx.set(progressRef, { uid: a.uid, date: a.date, done, right: (progress?.right ?? 0) + (correct ? 1 : 0), points: (progress?.points ?? 0) + (member ? earned : 0), streak }, { merge: true });
-    if (!member) return;
+    if (!member) return true;
     if (finished) tx.set(streakRef, { last: a.date, streak }, { merge: true });
-    if (!listed) return;
+    if (!listed) return true;
     tx.set(
       scoreRef,
       {
@@ -247,35 +259,17 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       },
       { merge: true },
     );
+    return true;
   });
 
   // Almost nobody right after many answers often means the marked answer is wrong: flag it.
-  if (questionDocId) {
+  if (scored && questionDocId) {
     const stats = (await db.doc(`quizStats/${a.date}`).get()).data() as { answered?: Record<string, number>; right?: Record<string, number> } | undefined;
     const answered = stats?.answered?.[a.index] ?? 0;
     const right = stats?.right?.[a.index] ?? 0;
     if (shouldFlagLowScore(answered, right)) await flagQuestion(questionDocId, `Only ${right} of ${answered} got it right`);
   }
 });
-
-/** Takes a question out of use (it will never be picked again) and tells the admins why. */
-async function flagQuestion(id: string, reason: string) {
-  const db = getFirestore();
-  const ref = db.collection('questionBank').doc(id);
-  const snap = await ref.get();
-  if (!snap.exists || snap.get('status') === 'reported') return;
-  await ref.update({ status: 'reported', reportedReason: reason, reportedAt: FieldValue.serverTimestamp() });
-  await db.doc(`adminAlerts/question_${id}`).set({
-    kind: 'question',
-    questionId: id,
-    q: snap.get('q'),
-    ref: snap.get('ref'),
-    reason,
-    message: `Trivia question taken out of use: ${reason}. Please check it against ${snap.get('ref')}.`,
-    at: FieldValue.serverTimestamp(),
-  });
-  logger.warn('Trivia question flagged', { id, reason });
-}
 
 /** "Report this question": counts reports; at 3 different members the question is flagged. */
 export const onQuizReport = onDocumentCreated('quizReports/{id}', async (event) => {

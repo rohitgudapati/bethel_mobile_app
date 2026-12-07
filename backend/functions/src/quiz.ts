@@ -277,3 +277,42 @@ export function nextStreak(lastDate: string | undefined, lastStreak: number, tod
   if (lastDate && addDays(lastDate, 1) === today) return lastStreak + 1;
   return 1;
 }
+
+/**
+ * Scores one answer, the same way for the answerQuiz call and the older onQuizAnswer trigger.
+ * [done] is how many of today's questions this member had answered before this one. The streak
+ * (and its bonus of 2 points a day, up to 10) counts once a day, when the last question is answered.
+ */
+export function scoreAnswer(o: {
+  correct: boolean;
+  done: number;
+  total: number;
+  date: string;
+  lastDate?: string;
+  lastStreak: number;
+}): { done: number; finished: boolean; streak: number; earned: number } {
+  const done = o.done + 1;
+  const finished = done >= o.total;
+  const streak = finished ? nextStreak(o.lastDate, o.lastStreak, o.date) : o.lastStreak;
+  const earned = (o.correct ? 10 : 0) + (finished ? points(true, streak) - 10 : 0);
+  return { done, finished, streak, earned };
+}
+
+/**
+ * What the app sends to answerQuiz, checked: a day (YYYY-MM-DD), the question's index and the
+ * choice (an index, or a bitmask of choices for pick all). The same limits as the security rules
+ * for quizAnswers. Null when anything is off.
+ */
+export function parseQuizAnswer(data: unknown): { date: string; index: number; choice: number } | null {
+  if (!data || typeof data !== 'object') return null;
+  const { date, index, choice } = data as Record<string, unknown>;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index > 20) return null;
+  if (typeof choice !== 'number' || !Number.isInteger(choice) || choice < 0 || choice > 31) return null;
+  return { date, index, choice };
+}
+
+/** How much of the church got question [index] right, in whole percent (null before anyone has answered). */
+export function rightPercent(answered: number, right: number): number | null {
+  return answered > 0 ? Math.round((right * 100) / answered) : null;
+}

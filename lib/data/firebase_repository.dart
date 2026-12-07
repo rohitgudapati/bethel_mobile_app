@@ -227,7 +227,7 @@ class FirebaseRepository implements BethelRepository {
     if (u == null) throw 'Please sign in again.';
     final clean = name.trim();
     if (clean != (u.displayName ?? '')) await u.updateDisplayName(clean);
-    // onQuizAnswer reads the name from here; onUserProfileWritten keeps this week's board in step.
+    // answerQuiz (and onQuizAnswer for older builds) reads the name from here; onUserProfileWritten keeps this week's board in step.
     await _db.doc('users/${u.uid}').set({
       'name': clean,
       'email': email.trim(),
@@ -1093,22 +1093,18 @@ class FirebaseRepository implements BethelRepository {
     });
   }
 
+  /// One call to the answerQuiz function: it checks the answer, scores it and replies with the
+  /// result, the verse and how much of the church got it right. No waiting on a trigger, no
+  /// second read (older builds wrote quizAnswers and waited for onQuizAnswer: 3–10 seconds).
   @override
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) async {
-    final uid = await _uid();
-    final ref = _db.doc('quizAnswers/${quiz.date}_${uid}_$index');
-    await ref.set({'uid': uid, 'date': quiz.date, 'index': index, 'choice': choice});
-    // Wait for the server to check it (usually a second or two).
-    final checked = await ref
-        .snapshots()
-        .map((d) => d.data())
-        .firstWhere((m) => m != null && m['correct'] != null)
-        .timeout(const Duration(seconds: 20), onTimeout: () => {'index': index, 'choice': choice});
-    Map<String, dynamic>? stats;
-    try {
-      stats = (await _db.doc('quizStats/${quiz.date}').get()).data();
-    } catch (_) {}
-    return _answer(checked!, stats);
+    final (result, error) = await _call('answerQuiz', {'date': quiz.date, 'index': index, 'choice': choice}, timeout: const Duration(seconds: 20));
+    if (error == null) return quizReply(result);
+    // Already answered (say the first reply was lost on a bad signal): the server sends the first result.
+    final details = error['details'];
+    if (error['status'] == 'ALREADY_EXISTS' && details is Map) return quizReply(details.cast<String, dynamic>());
+    final msg = '${error['message'] ?? ''}';
+    throw msg.isNotEmpty ? msg : 'Couldn’t check your answer. Please try again.';
   }
 
   @override
@@ -1384,12 +1380,23 @@ class FirebaseRepository implements BethelRepository {
   /// Calls one of our callable Cloud Functions (`createGift`, `manageMonthlyGift`) over HTTPS,
   /// signed in as this member. Same protocol the cloud_functions package uses.
   Future<Map<String, dynamic>> _callable(String name, Map<String, Object?> data) async {
+    final (result, error) = await _call(name, data);
+    if (error != null) {
+      final msg = '${error['message'] ?? ''}';
+      throw msg.isNotEmpty ? msg : 'Something went wrong. Please try again.';
+    }
+    return result;
+  }
+
+  /// The call itself: the function's result, or its error (`message`, `status` such as
+  /// ALREADY_EXISTS, and any `details`). Throws only when the call doesn't get through.
+  Future<(Map<String, dynamic>, Map<String, dynamic>?)> _call(String name, Map<String, Object?> data, {Duration? timeout}) async {
     final user = _auth.currentUser ?? (await _auth.signInAnonymously()).user!;
     final token = await user.getIdToken();
     final project = Firebase.app().options.projectId;
     // App Check: proves the call comes from the real app (see lib/app/app_check.dart).
     final check = await appCheckToken();
-    final res = await http.post(
+    final post = http.post(
       Uri.parse('https://us-central1-$project.cloudfunctions.net/$name'),
       headers: {
         'Content-Type': 'application/json',
@@ -1398,13 +1405,18 @@ class FirebaseRepository implements BethelRepository {
       },
       body: jsonEncode({'data': data}),
     );
-    final body = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;
+    final res = timeout == null ? await post : await post.timeout(timeout);
+    Map<String, dynamic> body;
+    try {
+      body = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;
+    } on FormatException {
+      body = const {'error': <String, dynamic>{}}; // not the function's reply (a proxy page, say)
+    }
     final error = body['error'];
     if (res.statusCode != 200 || error != null) {
-      final msg = error is Map ? '${error['message'] ?? ''}' : '';
-      throw msg.isNotEmpty ? msg : 'Something went wrong. Please try again.';
+      return (const <String, dynamic>{}, error is Map ? error.cast<String, dynamic>() : <String, dynamic>{});
     }
-    return (body['result'] as Map?)?.cast<String, dynamic>() ?? const {};
+    return ((body['result'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{}, null);
   }
 
   @override

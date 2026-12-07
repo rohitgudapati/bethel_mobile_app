@@ -1,4 +1,5 @@
 import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/main.dart';
 import 'package:bethelprayerhouse/widgets/bethel_app_bar.dart';
@@ -17,6 +18,10 @@ void main() {
   }
 
   Future<void> start(WidgetTester tester) async {
+    // A plain Thursday morning, so Home opens with the verse on screen (the demo's Special
+    // Meetings banner, Dec 5–8, goes above it and failed this test on those days).
+    setTestNow(DateTime(2026, 12, 3, 12));
+    addTearDown(() => setTestNow(null));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);

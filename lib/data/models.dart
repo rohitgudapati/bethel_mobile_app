@@ -679,6 +679,20 @@ class QuizAnswer {
   final int? rightPercent;
 }
 
+/// answerQuiz's reply (see backend/functions/src/quizFunctions.ts) as a [QuizAnswer]:
+/// `{index, choice, correct, answer, ref, points, stats: {answered, right, rightPercent}}`.
+QuizAnswer quizReply(Map<String, dynamic> m) {
+  final stats = m['stats'];
+  return QuizAnswer(
+    choice: (m['choice'] as num?)?.toInt() ?? 0,
+    correct: m['correct'] as bool?,
+    answer: (m['answer'] as num?)?.toInt(),
+    ref: '${m['ref'] ?? ''}',
+    points: (m['points'] as num?)?.toInt() ?? 0,
+    rightPercent: stats is Map ? (stats['rightPercent'] as num?)?.toInt() : null,
+  );
+}
+
 /// Today's five trivia questions and this member's answers so far.
 class DailyQuiz {
   const DailyQuiz({required this.date, required this.week, required this.items, this.answers = const {}, this.players = 0});
