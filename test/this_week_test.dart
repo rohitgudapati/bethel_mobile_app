@@ -70,6 +70,12 @@ void main() {
     expect(after.where((i) => i.title == 'Special Meetings'), isEmpty);
   });
 
+  testWidgets('on Wednesday night, next Wednesday\'s Bible Study is back at the end of the row', (tester) async {
+    final list = await items(tester, DateTime(2026, 12, 9, 21, 30));
+    expect(list.last.title, 'Bible Study');
+    expect(list.last.start, DateTime(2026, 12, 16, 19, 30));
+  });
+
   testWidgets('soonest first, and nothing past the next 7 days', (tester) async {
     final far = event(13, 'Youth Camp', DateTime(2026, 12, 25), '9:00 AM');
     final list = await items(tester, DateTime(2026, 12, 10, 9), events: [far]);

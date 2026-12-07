@@ -314,7 +314,7 @@ DateTime eventEnd(ChurchEvent e) {
   if (multiDay || !timed) return e.lastDay.add(const Duration(days: 1));
   if (e.title.toLowerCase().contains('night')) {
     final morning = DateTime(start.year, start.month, start.day + 1, 6);
-    return start.hour >= 18 ? morning : start.add(meetingLength(e.title, event: true));
+    return start.hour >= 18 ? morning : start.add(const Duration(hours: 3));
   }
   return start.add(meetingLength(e.title, event: true));
 }
@@ -325,7 +325,8 @@ DateTime eventEnd(ChurchEvent e) {
 /// service already shown in Home's top card, so it isn't repeated.
 List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now,
     {ChurchService? exclude, Set<int> excludeEvents = const {}}) {
-  final end = DateTime(now.year, now.month, now.day + 7);
+  // 7 days from now, so a meeting that just ended comes back with next week's date.
+  final end = now.add(const Duration(days: 7));
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   final items = <WeekItem>[
     for (final s in services)
