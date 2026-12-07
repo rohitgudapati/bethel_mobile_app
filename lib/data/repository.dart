@@ -15,6 +15,10 @@ class TestPushResult {
 ///  * [FirebaseRepository] – the live church data (Firestore, Functions, Storage).
 ///  * [MockRepository] – built-in sample content for the demo, tests and design work.
 abstract class BethelRepository {
+  /// The same reads, answered only from what's already on the phone (no network): Home shows
+  /// it instantly while the fresh data loads. Null where there's no such copy (the demo).
+  BethelRepository? get phoneCopy;
+
   Future<UserProfile> signIn(String email, String password);
   Future<UserProfile> signUp(String name, String email, String password);
 

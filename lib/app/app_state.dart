@@ -255,9 +255,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setBibleScale(double s) {
+  /// [save] false while a slider is dragged: it's saved once, when the finger lifts.
+  void setBibleScale(double s, {bool save = true}) {
     bibleScale = s;
-    _saveBible();
+    if (save) _saveBible();
     notifyListeners();
   }
 
@@ -771,9 +772,9 @@ class AppState extends ChangeNotifier {
   /// Thicker letters everywhere in the app.
   bool boldText = false;
 
-  void setTextSize(double v) {
+  void setTextSize(double v, {bool save = true}) {
     textSize = v;
-    _saveAppearance();
+    if (save) _saveAppearance();
     notifyListeners();
   }
 
@@ -819,9 +820,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void setLyricsScale(double v) {
+  void setLyricsScale(double v, {bool save = true}) {
     lyricsScale = v.clamp(0.8, 1.8);
-    _saveLibrary();
+    if (save) _saveLibrary();
     notifyListeners();
   }
 

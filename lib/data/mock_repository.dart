@@ -17,6 +17,9 @@ import 'repository.dart';
 /// Sample content for demo mode. Dates are relative to "now" so the demo
 /// always looks current. Scripture is KJV (public domain).
 class MockRepository implements BethelRepository {
+  @override
+  BethelRepository? get phoneCopy => null;
+
   MockRepository() {
     adminChanges.addListener(_onAdminChange);
     _wall = [
