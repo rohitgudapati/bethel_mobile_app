@@ -31,11 +31,28 @@ import 'repository.dart';
 class FirebaseRepository implements BethelRepository {
   FirebaseRepository({FirebaseFirestore? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+        _auth = auth ?? FirebaseAuth.instance,
+        _ids = {},
+        _opts = const GetOptions();
+
+  /// Reads answered from Firestore's copy on the phone only (see [phoneCopy]); shares the ids.
+  FirebaseRepository._onPhone(FirebaseRepository live)
+      : _db = live._db,
+        _auth = live._auth,
+        _ids = live._ids,
+        _opts = const GetOptions(source: Source.cache);
+
+  /// Server first (the default), or the phone's copy only.
+  final GetOptions _opts;
+  bool get _onPhoneOnly => _opts.source == Source.cache;
+
+  @override
+  BethelRepository? get phoneCopy => _onPhoneOnly ? this : (_phone ??= FirebaseRepository._onPhone(this));
+  FirebaseRepository? _phone;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
-  final Map<int, String> _ids = {};
+  final Map<int, String> _ids;
 
   /// Stable 31-bit FNV-1a hash of a document id.
   int _key(String docId) {
@@ -362,12 +379,12 @@ class FirebaseRepository implements BethelRepository {
         .where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
         .where('date', isLessThan: Timestamp.fromDate(to))
         .limit(1)
-        .get();
+        .get(_opts);
     if (q.docs.isNotEmpty) return _verse(q.docs.first);
 
     // Likes for the built-in verse are stored under verses/day-YYYY-MM-DD.
     final dayId = 'day-${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}';
-    final counts = (await _db.doc('verses/$dayId').get()).data() ?? const {};
+    final counts = (await _db.doc('verses/$dayId').get(_opts)).data() ?? const {};
     final v = builtInVerse(now);
     return DailyVerse(
       id: _key(dayId),
@@ -418,7 +435,7 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<LiveStream>> liveStreams() async {
-    final m = (await _db.doc('church/live').get()).data();
+    final m = (await _db.doc('church/live').get(_opts)).data();
     if (m == null || m['status'] == 'none' || m['videoId'] == null) return const [];
     final id = m['videoId'] as String;
     final start = m['scheduledStart'] == null ? null : DateTime.tryParse('${m['scheduledStart']}');
@@ -456,7 +473,7 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<VideoPlaylist>> playlists() async {
-    final q = await _db.collection('playlists').where('removed', isEqualTo: false).orderBy('position').get();
+    final q = await _db.collection('playlists').where('removed', isEqualTo: false).orderBy('position').get(_opts);
     return [
       for (final d in q.docs)
         if (d.data()['hidden'] != true && ((d.data()['itemCount'] as num?) ?? 0) > 0)
@@ -490,7 +507,7 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<ChannelVideo>> recentVideos({int limit = 12}) async {
-    final q = await _db.collection('videos').orderBy('publishedAt', descending: true).limit(limit).get();
+    final q = await _db.collection('videos').orderBy('publishedAt', descending: true).limit(limit).get(_opts);
     return [for (final d in q.docs) if (d.data()['hidden'] != true && d.data()['removed'] != true) _video(d)];
   }
 
@@ -626,7 +643,7 @@ class FirebaseRepository implements BethelRepository {
     final today = DateTime.now();
     // A month back, so a multi-day event that started earlier is still found while it runs.
     final from = DateTime(today.year, today.month, today.day).subtract(const Duration(days: 31));
-    final q = await _db.collection('events').where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from)).orderBy('date').limit(80).get();
+    final q = await _db.collection('events').where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from)).orderBy('date').limit(80).get(_opts);
     final midnight = DateTime(today.year, today.month, today.day);
     return q.docs.map((d) => eventFromDoc(d.id, d.data())).where((e) => !e.lastDay.isBefore(midnight)).toList();
   }
@@ -661,7 +678,7 @@ class FirebaseRepository implements BethelRepository {
 
   @override
   Future<List<ChurchService>> services() async {
-    final q = await _db.collection('services').orderBy('order').get();
+    final q = await _db.collection('services').orderBy('order').get(_opts);
     // Paused services (e.g. over the summer) stay in Church admin but leave the app.
     return q.docs.where((d) => d.data()['paused'] != true).map((d) {
       final m = d.data();
@@ -1027,7 +1044,7 @@ class FirebaseRepository implements BethelRepository {
 
   Future<Map<String, dynamic>?> _readTodaysQuiz() async {
     final now = Timestamp.now();
-    final q = await _db.collection('quiz').where('opensAt', isLessThanOrEqualTo: now).orderBy('opensAt', descending: true).limit(1).get();
+    final q = await _db.collection('quiz').where('opensAt', isLessThanOrEqualTo: now).orderBy('opensAt', descending: true).limit(1).get(_opts);
     if (q.docs.isEmpty) return null;
     final data = q.docs.first.data();
     final closes = data['closesAt'];
@@ -1066,16 +1083,21 @@ class FirebaseRepository implements BethelRepository {
             choices: [for (final c in (q['choices'] as List? ?? const [])) '$c'],
           ),
     ];
-    final stats = (await _db.doc('quizStats/$date').get()).data();
-    final answers = <int, QuizAnswer>{};
+    // The church's stats and my answers at the same time (they used to load one after the other).
     final user = _auth.currentUser;
-    if (user != null) {
-      try {
-        final mine = await _db.collection('quizAnswers').where('uid', isEqualTo: user.uid).where('date', isEqualTo: date).get();
-        for (final d in mine.docs) {
-          answers[(d.data()['index'] as num?)?.toInt() ?? 0] = _answer(d.data(), stats);
-        }
-      } catch (_) {}
+    final statsRead = _db.doc('quizStats/$date').get(_opts);
+    final mineRead = user == null
+        ? null
+        : _db.collection('quizAnswers').where('uid', isEqualTo: user.uid).where('date', isEqualTo: date).get(_opts).then<QuerySnapshot<Map<String, dynamic>>?>(
+            (q) => q,
+            onError: (Object _) => null);
+    final stats = (await statsRead).data();
+    final answers = <int, QuizAnswer>{};
+    final mine = await mineRead;
+    if (mine != null) {
+      for (final d in mine.docs) {
+        answers[(d.data()['index'] as num?)?.toInt() ?? 0] = _answer(d.data(), stats);
+      }
     }
     final played = (stats?['answered'] as Map?)?['0'] as num?;
     return DailyQuiz(date: date, week: _s(data, 'week'), items: items, answers: answers, players: played?.toInt() ?? 0);
@@ -1124,14 +1146,22 @@ class FirebaseRepository implements BethelRepository {
           correct: (m['correct'] as num?)?.toInt() ?? 0,
           streak: (m['streak'] as num?)?.toInt() ?? 0,
         );
-    final top = await scores.orderBy('points', descending: true).limit(limit).get();
+    // The top players and my own row at the same time; then my rank (it needs my points).
     final user = _auth.currentUser;
+    final topRead = scores.orderBy('points', descending: true).limit(limit).get(_opts);
+    final mineRead = user == null
+        ? null
+        : scores.doc(user.uid).get(_opts).then<DocumentSnapshot<Map<String, dynamic>>?>((d) => d, onError: (Object _) => null);
+    final top = await topRead;
+    final mine = await mineRead;
     LeaderboardEntry? me;
     int? rank;
-    if (user != null) {
-      final mine = await scores.doc(user.uid).get();
-      if (mine.exists) {
-        me = entry(mine.id, mine.data()!);
+    if (mine != null && mine.exists) {
+      me = entry(mine.id, mine.data()!);
+      if (top.docs.any((d) => d.id == mine.id)) {
+        // In the top list already: everyone ahead is in it too, so no count is needed.
+        rank = top.docs.where((d) => ((d.data()['points'] as num?) ?? 0) > me!.points).length + 1;
+      } else if (!_onPhoneOnly) {
         final ahead = await scores.where('points', isGreaterThan: me.points).count().get();
         rank = (ahead.count ?? 0) + 1;
       }
@@ -1251,7 +1281,7 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<List<NotificationItem>> notifications() async {
     try {
-      final snap = await _db.collection('notifications').orderBy('at', descending: true).limit(30).get();
+      final snap = await _db.collection('notifications').orderBy('at', descending: true).limit(30).get(_opts);
       var i = 0;
       return snap.docs.map((d) {
         final m = d.data();

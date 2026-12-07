@@ -3,8 +3,10 @@ import 'package:share_plus/share_plus.dart';
 
 import '../admin/admin_store.dart' show adminChanges;
 import '../app/app_state.dart';
+import '../app/refresh_on_resume.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../data/repository.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../widgets/motion.dart';
@@ -28,40 +30,26 @@ import 'video_screen.dart';
 import 'you_screen.dart';
 import 'watch_screen.dart' show PlaylistScreen;
 
-/// Everything Home shows, loaded together so the screen appears in one go.
+/// Everything Home shows. Each part fills in as soon as it arrives: first from the copy on the
+/// phone (instant), then fresh from the server.
 class _HomeData {
-  _HomeData({
-    required this.verse,
-    required this.events,
-    required this.streams,
-    required this.notifications,
-    required this.services,
-    required this.playlists,
-    required this.videos,
-    required this.quiz,
-    required this.board,
-    required this.lastWeek,
-    required this.offline,
-  });
+  DailyVerse? verse;
+  List<ChurchEvent> events = const [];
+  List<LiveStream> streams = const [];
+  List<NotificationItem> notifications = const [];
+  List<ChurchService> services = const [];
+  List<VideoPlaylist> playlists = const [];
 
-  final DailyVerse? verse;
-  final List<ChurchEvent> events;
-  final List<LiveStream> streams;
-  final List<NotificationItem> notifications;
-  final List<ChurchService> services;
-  final List<VideoPlaylist> playlists;
-
-  /// The most recent recorded live stream (for "Missed it?").
   /// The channel's newest videos (Home picks "Missed it?" and "New song" from them).
-  final List<ChannelVideo> videos;
-  final DailyQuiz? quiz;
-  final Leaderboard? board;
+  List<ChannelVideo> videos = const [];
+  DailyQuiz? quiz;
+  Leaderboard? board;
 
   /// Last week's final standings (loaded on Mondays).
-  final Leaderboard? lastWeek;
+  Leaderboard? lastWeek;
 
   /// Nothing could be loaded: show the offline notice.
-  final bool offline;
+  bool offline = false;
 }
 
 /// Home: greeting, verse of the day, a live card while the service streams, what's coming up,
@@ -73,13 +61,21 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late Future<_HomeData> _future = _load();
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, RefreshOnResume {
+  final _data = _HomeData();
+
+  /// Something has arrived (from the phone or the server): show Home instead of the skeleton.
+  bool _shown = false;
+
+  /// Each load gets a number; a slower, older load never overwrites a newer one.
+  int _generation = 0;
+  Future<void>? _loading;
 
   @override
   void initState() {
     super.initState();
     adminChanges.addListener(_adminChanged);
+    _refresh();
   }
 
   @override
@@ -93,55 +89,84 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) _refresh();
   }
 
-  Future<_HomeData> _load() async {
-    final repo = AppScope.read(context).repo;
+  @override
+  void refreshOnResume() => _refresh();
+
+  /// Loads Home quietly: what's on screen stays and each card updates as its data arrives.
+  /// A change that comes in during a load (an admin edit) loads once more right after it.
+  Future<void> _refresh() {
+    final running = _loading;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    return _loading = _load().whenComplete(() {
+      _loading = null;
+      if (_again && mounted) {
+        _again = false;
+        _refresh();
+      }
+    });
+  }
+
+  bool _again = false;
+
+  Future<void> _load() async {
+    final gen = ++_generation;
+    final state = AppScope.read(context);
+    final repo = state.repo;
+    final phone = repo.phoneCopy;
+    final monday = appNow().weekday == DateTime.monday;
     var failures = 0;
-    Future<T> safe<T>(Future<T> Function() load, T fallback) async {
+
+    void put(void Function(_HomeData d) set) {
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        set(_data);
+        _shown = true;
+      });
+    }
+
+    // One part of Home: the phone's copy at once (unless the server is quicker), then the server's.
+    Future<void> part<T>(Future<T> Function(BethelRepository r) read, void Function(_HomeData d, T v) set) async {
+      var fresh = false;
+      if (phone != null) {
+        read(phone).then((v) {
+          if (!fresh) put((d) => set(d, v));
+        }, onError: (Object _) {}); // nothing on the phone yet: wait for the server
+      }
       try {
-        return await load();
+        final v = await read(repo);
+        fresh = true;
+        put((d) => set(d, v));
       } catch (_) {
         failures++;
-        return fallback;
       }
     }
 
-    final state = AppScope.read(context);
-    final monday = appNow().weekday == DateTime.monday;
-    final results = await Future.wait<Object?>([
-      safe<DailyVerse?>(() => repo.todayVerse(), null),
-      safe<List<ChurchEvent>>(() => repo.events(), const []),
-      safe<List<LiveStream>>(() => repo.liveStreams(), const []),
-      safe<List<NotificationItem>>(() => repo.notifications(), const []),
-      safe<List<ChurchService>>(() => repo.services(), const []),
-      safe<List<VideoPlaylist>>(() => repo.playlists(), const []),
-      safe<List<ChannelVideo>>(() => repo.recentVideos(limit: 12), const []),
-      safe<DailyQuiz?>(() => repo.dailyQuiz(), null),
-      safe<Leaderboard?>(() => repo.leaderboard(limit: 10), null),
-      if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
+    await Future.wait([
+      part<DailyVerse?>((r) => r.todayVerse(), (d, v) => d.verse = v),
+      part<List<ChurchEvent>>((r) => r.events(), (d, v) => d.events = v),
+      part<List<LiveStream>>((r) => r.liveStreams(), (d, v) => d.streams = v),
+      part<List<NotificationItem>>((r) => r.notifications(), (d, v) => d.notifications = v),
+      part<List<ChurchService>>((r) => r.services(), (d, v) => d.services = v),
+      part<List<VideoPlaylist>>((r) => r.playlists(), (d, v) => d.playlists = v),
+      part<List<ChannelVideo>>((r) => r.recentVideos(limit: 12), (d, v) => d.videos = v),
+      part<DailyQuiz?>((r) => r.dailyQuiz(), (d, v) => d.quiz = v),
+      part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
+      if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
     ]);
+    if (!mounted || gen != _generation) return;
+    markLoaded();
+    setState(() {
+      _data.offline = failures >= 7;
+      if (!monday) _data.lastWeek = null;
+      _shown = true;
+    });
     // Reminders the phone sets itself follow what Home just loaded.
-    state.scheduleServiceReminders(results[4] as List<ChurchService>, events: results[1] as List<ChurchEvent>).ignore();
-    state.scheduleTriviaReminder(results[7] as DailyQuiz?).ignore();
+    state.scheduleServiceReminders(_data.services, events: _data.events).ignore();
+    state.scheduleTriviaReminder(_data.quiz).ignore();
     if (!state.guest) state.askNotificationsOnce().ignore();
-    return _HomeData(
-      verse: results[0] as DailyVerse?,
-      events: results[1] as List<ChurchEvent>,
-      streams: results[2] as List<LiveStream>,
-      notifications: results[3] as List<NotificationItem>,
-      services: results[4] as List<ChurchService>,
-      playlists: results[5] as List<VideoPlaylist>,
-      videos: results[6] as List<ChannelVideo>,
-      quiz: results[7] as DailyQuiz?,
-      board: results[8] as Leaderboard?,
-      lastWeek: monday ? results[9] as Leaderboard? : null,
-      offline: failures >= 7,
-    );
-  }
-
-  Future<void> _refresh() async {
-    final f = _load();
-    setState(() { _future = f; });
-    await f;
   }
 
   void _openNotification(String kind) {
@@ -172,10 +197,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final state = AppScope.of(context);
     return SafeArea(
       bottom: false,
-      child: FutureBuilder<_HomeData>(
-        future: _future,
-        builder: (context, snap) {
-          final data = snap.data;
+      child: Builder(
+        builder: (context) {
+          final data = _shown ? _data : null;
           final unread = data == null ? 0 : data.notifications.where((n) => !state.readNotifications.contains(n.id)).length;
           return RefreshIndicator(
             color: BethelColors.forest,

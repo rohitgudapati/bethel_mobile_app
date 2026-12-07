@@ -481,7 +481,13 @@ class _TextSizeSheet extends StatelessWidget {
       Row(children: [
         const Text('A', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 15)),
         Expanded(
-          child: Slider(value: s.bibleScale, min: 0.8, max: 1.6, divisions: 8, onChanged: s.setBibleScale),
+          child: Slider(
+              value: s.bibleScale,
+              min: 0.8,
+              max: 1.6,
+              divisions: 8,
+              onChanged: (v) => s.setBibleScale(v, save: false),
+              onChangeEnd: s.setBibleScale),
         ),
         const Text('A', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 26)),
       ]),

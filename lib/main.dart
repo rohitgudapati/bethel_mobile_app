@@ -39,39 +39,81 @@ Future<void> main() async {
   state.refreshChurch();
 }
 
-class BethelApp extends StatelessWidget {
+class BethelApp extends StatefulWidget {
   const BethelApp({super.key, required this.state});
 
   final AppState state;
 
   @override
+  State<BethelApp> createState() => _BethelAppState();
+}
+
+/// What the whole app is drawn with. Only a change here redraws the app from the top;
+/// everything else (a like, opening a song, a slider step) redraws just the screens using it.
+typedef _Look = ({ThemeMode theme, double textSize, bool bold, bool signedIn});
+
+class _BethelAppState extends State<BethelApp> {
+  // Built once: building the themes on every change was part of what made taps slow.
+  static final _light = BethelTheme.light();
+  static final _dark = BethelTheme.dark();
+
+  AppState get state => widget.state;
+  late final _look = ValueNotifier<_Look>(_lookNow());
+
+  _Look _lookNow() => (theme: state.themeMode, textSize: state.textSize, bold: state.boldText, signedIn: state.signedIn);
+  void _changed() => _look.value = _lookNow(); // records compare by value: same look, no redraw
+
+  @override
+  void initState() {
+    super.initState();
+    state.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(BethelApp old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.state, state)) {
+      old.state.removeListener(_changed);
+      state.addListener(_changed);
+      _changed();
+    }
+  }
+
+  @override
+  void dispose() {
+    state.removeListener(_changed);
+    _look.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: ListenableBuilder(
-        listenable: state,
-        builder: (context, _) => MaterialApp(
+      child: ValueListenableBuilder<_Look>(
+        valueListenable: _look,
+        builder: (context, look, _) => MaterialApp(
           title: AppConfig.churchName,
           debugShowCheckedModeBanner: false,
-          theme: BethelTheme.light(),
-          darkTheme: BethelTheme.dark(),
-          themeMode: state.themeMode,
+          theme: _light,
+          darkTheme: _dark,
+          themeMode: look.theme,
           navigatorObservers: [RouteTrail.instance],
           // Text size and bold from Appearance, on top of the phone's own settings.
           // The keyboard closes on a finger scroll or a tap outside, app-wide (keyboard_dismiss.dart).
           builder: (context, child) {
             final mq = MediaQuery.of(context);
-            if (state.textSize == 1.0 && !state.boldText) return KeyboardDismiss(child: child!);
+            if (look.textSize == 1.0 && !look.bold) return KeyboardDismiss(child: child!);
             final phone = mq.textScaler.scale(16) / 16;
             return MediaQuery(
               data: mq.copyWith(
-                textScaler: TextScaler.linear((phone * state.textSize).clamp(1.0, 2.2)),
-                boldText: mq.boldText || state.boldText,
+                textScaler: TextScaler.linear((phone * look.textSize).clamp(1.0, 2.2)),
+                boldText: mq.boldText || look.bold,
               ),
               child: KeyboardDismiss(child: child!),
             );
           },
-          home: state.signedIn ? const AppShell() : const WelcomeScreen(),
+          home: look.signedIn ? const AppShell() : const WelcomeScreen(),
         ),
       ),
     );
