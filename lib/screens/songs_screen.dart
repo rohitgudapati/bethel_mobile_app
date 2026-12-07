@@ -3,10 +3,13 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import '../app/config.dart';
 import '../app/launch.dart';
+import '../app/refresh_on_resume.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../songs/catalog.dart';
+import '../songs/catalog_store.dart';
 import '../songs/lyrics_view.dart';
 import '../songs/stanzas.dart';
 import '../widgets/common.dart';
@@ -16,13 +19,16 @@ import '../widgets/bethel_app_bar.dart';
 
 /// Songs tab: the newest album, the song books, albums, and search by title, lyrics or number.
 class SongsScreen extends StatefulWidget {
-  const SongsScreen({super.key});
+  const SongsScreen({super.key, this.store});
+
+  /// Where the last catalog is kept. Defaults to the phone (live app) or memory (demo).
+  final SongCatalogStore? store;
 
   @override
   State<SongsScreen> createState() => _SongsScreenState();
 }
 
-class _SongsScreenState extends State<SongsScreen> {
+class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, RefreshOnResume {
   final _search = TextEditingController();
   final _focus = FocusNode();
   bool _numbers = false;
@@ -30,13 +36,24 @@ class _SongsScreenState extends State<SongsScreen> {
   /// Search results replace the library while this is on. Tapping the field or typing
   /// turns it on; Cancel turns it off.
   bool _searchMode = false;
-  late Future<SongCatalog> _catalog = SongCatalog.load(AppScope.read(context).repo);
   bool _openedLaunchBook = false;
+
+  /// What's on screen: the copy kept on the phone first, then the fresh one from the server.
+  SongCatalog? _catalog;
+
+  /// Set when the server couldn't be reached and there's nothing to show.
+  bool _failed = false;
+  Future<void>? _loading;
+
+  static final _demoStore = MemorySongCatalogStore();
+  late final SongCatalogStore _store = widget.store ?? (AppConfig.isFirebase ? SongCatalogStore.device() : _demoStore);
 
   @override
   void initState() {
     super.initState();
     // Tapping the field or typing enters search; focus alone doesn't (it can come back on its own).
+    _showSaved();
+    _refresh();
   }
 
   @override
@@ -46,12 +63,33 @@ class _SongsScreenState extends State<SongsScreen> {
     super.dispose();
   }
 
-  void _reload() {
-    final c = SongCatalog.load(AppScope.read(context).repo);
-    setState(() {
-      _catalog = c;
-    });
+  /// The last catalog kept on the phone, shown at once (unless the server already answered).
+  Future<void> _showSaved() async {
+    final saved = await _store.read();
+    if (saved != null && mounted && _catalog == null) setState(() => _catalog = saved);
   }
+
+  /// Fetches the catalog from the server; what's on screen stays until it arrives.
+  /// Runs on open, when the app comes back after a while, and on pull-to-refresh.
+  Future<void> _refresh() => _loading ??= _fetch().whenComplete(() => _loading = null);
+
+  Future<void> _fetch() async {
+    final repo = AppScope.read(context).repo;
+    if (_failed) setState(() => _failed = false);
+    try {
+      final fresh = await SongCatalog.load(repo);
+      markLoaded();
+      if (!mounted) return;
+      setState(() => _catalog = fresh);
+      await _store.write(fresh);
+    } catch (_) {
+      // Offline or the server is busy: keep showing the saved copy if there is one.
+      if (mounted && _catalog == null) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void refreshOnResume() => _refresh();
 
   void _toggleNumbers() {
     // The focused field updates its keyboard in place when the type changes.
@@ -95,61 +133,69 @@ class _SongsScreenState extends State<SongsScreen> {
     final searching = _searchMode || _search.text.isNotEmpty;
     return SafeArea(
       bottom: false,
-      child: FutureBuilder<SongCatalog>(
-        future: _catalog,
-        builder: (context, snap) {
-          final c = snap.data;
+      child: Builder(
+        builder: (context) {
+          final c = _catalog;
           if (c != null) _maybeOpenLaunchBook(c);
-          return CustomScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              sliver: SliverList.list(children: [
-                if (!searching)
-                  ScreenTitle(
-                    'Songs',
-                    trailing: IconButton(
-                      tooltip: 'Saved songs',
-                      icon: const Icon(Icons.favorite_border_rounded),
-                      onPressed: c == null
-                          ? null
-                          : () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedSongsScreen(catalog: c))),
-                    ),
-                  ),
-                if (!searching) const SizedBox(height: 16),
-                // Keyed so the field (and the keyboard) survives the title disappearing above it.
-                Row(key: const ValueKey('song-search'), children: [
-                  Expanded(
-                    child: _SearchField(
-                      controller: _search,
-                      focus: _focus,
-                      numbers: _numbers,
-                      onChanged: () => setState(() => _searchMode = true),
-                      onTap: () => setState(() => _searchMode = true),
-                      onToggleNumbers: _toggleNumbers,
-                      onSubmitted: c == null ? null : () => _openFirst(c),
-                    ),
-                  ),
-                  if (searching) TextButton(onPressed: _cancelSearch, child: const Text('Cancel')),
-                ]),
-              ]),
+          // Pull down to check for new and changed songs.
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            notificationPredicate: (n) => n.depth == 0 && !searching,
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  sliver: SliverList.list(children: [
+                    if (!searching)
+                      ScreenTitle(
+                        'Songs',
+                        trailing: IconButton(
+                          tooltip: 'Saved songs',
+                          icon: const Icon(Icons.favorite_border_rounded),
+                          onPressed: c == null
+                              ? null
+                              : () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedSongsScreen(catalog: c))),
+                        ),
+                      ),
+                    if (!searching) const SizedBox(height: 16),
+                    // Keyed so the field (and the keyboard) survives the title disappearing above it.
+                    Row(key: const ValueKey('song-search'), children: [
+                      Expanded(
+                        child: _SearchField(
+                          controller: _search,
+                          focus: _focus,
+                          numbers: _numbers,
+                          onChanged: () => setState(() => _searchMode = true),
+                          onTap: () => setState(() => _searchMode = true),
+                          onToggleNumbers: _toggleNumbers,
+                          onSubmitted: c == null ? null : () => _openFirst(c),
+                        ),
+                      ),
+                      if (searching) TextButton(onPressed: _cancelSearch, child: const Text('Cancel')),
+                    ]),
+                  ]),
+                ),
+                if (c == null)
+                  SliverToBoxAdapter(
+                    child: _failed
+                        ? BethelEmptyState(
+                            icon: Icons.error_outline_rounded,
+                            title: 'Couldn’t load songs',
+                            message: 'Check your connection and try again',
+                            action: OutlinedButton(onPressed: _refresh, child: const Text('Try again')),
+                          )
+                        : const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+                  )
+                else if (searching)
+                  ..._searchResults(c, _search.text.trim(), t)
+                else
+                  ..._library(c, t),
+                SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
+              ],
             ),
-            if (c == null)
-              SliverToBoxAdapter(
-                child: snap.hasError
-                    ? BethelEmptyState(
-                        icon: Icons.error_outline_rounded,
-                        title: 'Couldn’t load songs',
-                        message: 'Check your connection and try again',
-                        action: OutlinedButton(onPressed: _reload, child: const Text('Try again')),
-                      )
-                    : const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
-              )
-            else if (searching)
-              ..._searchResults(c, _search.text.trim(), t)
-            else
-              ..._library(c, t),
-            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
-          ]);
+          );
         },
       ),
     );
