@@ -67,6 +67,10 @@ abstract class AdminStore {
   /// Adds many documents at once (a batch of photos) with one history line.
   Future<void> addAll(String collection, List<Map<String, Object?>> docs, {required String summary});
 
+  /// Writes many documents with the ids given (e.g. songs copied into a book, `<bookId>-<number>`)
+  /// in one go, with one history line.
+  Future<void> saveMany(String collection, Map<String, Map<String, Object?>> docs, {required String summary});
+
   /// Moves a document to Recently deleted.
   Future<void> remove(String collection, String id, {required String summary});
 
@@ -173,6 +177,15 @@ class MemoryAdminStore implements AdminStore {
     _logIt('add', collection, '', summary);
   }
 
+  @override
+  Future<void> saveMany(String collection, Map<String, Map<String, Object?>> docs, {required String summary}) async {
+    final col = await _col(collection);
+    for (final e in docs.entries) {
+      col[e.key] = {...e.value, 'updatedAt': DateTime.now()};
+    }
+    _logIt('add', collection, '', summary);
+  }
+
   /// Writes without a history line: what members do in the demo (prayer requests…).
   Future<void> put(String collection, String id, Map<String, Object?> data) async {
     final col = await _col(collection);
@@ -248,5 +261,9 @@ class MemoryAdminStore implements AdminStore {
 class UnsupportedAdminStore extends MemoryAdminStore {
   @override
   Future<String> save(String collection, String id, Map<String, Object?> data, {required String summary}) async =>
+      throw 'Church admin needs the Firebase backend.';
+
+  @override
+  Future<void> saveMany(String collection, Map<String, Map<String, Object?>> docs, {required String summary}) async =>
       throw 'Church admin needs the Firebase backend.';
 }

@@ -27,15 +27,79 @@ String _day(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
 /// Every song in every book, loaded once per visit to Church admin (admins only).
 class _SongIndex {
   static Future<List<AdminDoc>>? _all;
-  static Future<List<AdminDoc>> all(AdminStore store) => _all ??= () async {
-        final books = await store.list('songBooks', orderBy: 'order');
-        final out = <AdminDoc>[];
-        for (final b in books) {
-          out.addAll(await store.list('songs', where: {'bookId': b.id}, orderBy: 'number', limit: 5000));
-        }
-        return out;
-      }();
+  static AdminStore? _store;
+  static Future<List<AdminDoc>> all(AdminStore store) {
+    if (!identical(store, _store)) {
+      _store = store;
+      _all = null;
+    }
+    return _all ??= () async {
+      final books = await store.list('songBooks', orderBy: 'order');
+      final out = <AdminDoc>[];
+      for (final b in books) {
+        out.addAll(await store.list('songs', where: {'bookId': b.id}, orderBy: 'number', limit: 5000));
+      }
+      return out;
+    }();
+  }
+
   static void forget() => _all = null;
+}
+
+/// The number the next song added to a book gets: one more than its highest.
+int nextSongNumber(Iterable<AdminDoc> bookSongs) =>
+    bookSongs.isEmpty ? 1 : bookSongs.map((s) => s.integer('number')).reduce((a, b) => a > b ? a : b) + 1;
+
+String _norm(String s) => s.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+
+/// Whether [song] (from another book) is already in a book with these songs: copied from it
+/// before, or a song there has the same title.
+bool alreadyInBook(AdminDoc song, Iterable<AdminDoc> bookSongs) => bookSongs.any((b) =>
+    b.id == song.id ||
+    b.str('sourceSongId') == song.id ||
+    (song.str('sourceSongId').isNotEmpty && b.str('sourceSongId') == song.str('sourceSongId')) ||
+    (_norm(b.str('title')).isNotEmpty && _norm(b.str('title')) == _norm(song.str('title'))));
+
+/// "They'll be numbered 12, 13 and 14 in Christmas Carols 2026."
+String numberingText(int first, int count, String bookTitle) => switch (count) {
+      0 => 'Pick the songs to add.',
+      1 => 'It’ll be number $first in $bookTitle.',
+      2 => 'They’ll be numbered $first and ${first + 1} in $bookTitle.',
+      3 => 'They’ll be numbered $first, ${first + 1} and ${first + 2} in $bookTitle.',
+      _ => 'They’ll be numbered $first to ${first + count - 1} in $bookTitle.',
+    };
+
+/// The fields a copied song keeps from the original.
+const _copiedFields = ['title', 'altTitle', 'lyrics', 'reference', 'referenceTelugu', 'lyricist', 'chords', 'chordKey', 'audioUrl', 'image'];
+
+/// Adds separate copies of [picked] to [book], numbered from the book's next free number in
+/// the order given. Returns the new song ids. Editing a copy never changes the original.
+Future<List<String>> copySongsIntoBook(AdminStore store,
+    {required AdminDoc book, required List<AdminDoc> bookSongs, required List<AdminDoc> picked, Map<String, String> bookTitles = const {}}) async {
+  if (picked.isEmpty) return const [];
+  final first = nextSongNumber(bookSongs);
+  final docs = <String, Map<String, Object?>>{};
+  for (final (i, s) in picked.indexed) {
+    final n = first + i;
+    docs['${book.id}-$n'] = {
+      for (final f in _copiedFields)
+        if (s.data[f] != null) f: s.data[f] is Map ? Map<String, Object?>.from(s.data[f] as Map) : s.data[f],
+      if (s.data['image'] == null) 'image': 'assets/church.jpg',
+      'bookId': book.id,
+      'number': n,
+      'trendingScore': 0,
+      'sourceSongId': s.id,
+      'sourceBookId': s.str('bookId'),
+    };
+  }
+  final title = book.str('title');
+  final sources = picked.map((s) => s.str('bookId')).toSet();
+  final from = sources.length == 1 && bookTitles[sources.first] != null ? bookTitles[sources.first]! : 'other books';
+  await store.saveMany('songs', docs,
+      summary: picked.length == 1
+          ? 'Added ${picked.first.str('title')} to $title from $from'
+          : 'Added ${picked.length} songs to $title from $from');
+  return docs.keys.toList();
 }
 
 String _songLabel(AdminDoc s, Map<String, String> bookTitles) {
@@ -126,7 +190,7 @@ class _SongsAdminScreenState extends State<SongsAdminScreen> {
       );
 }
 
-/// One song book: its songs, search, and Add a song.
+/// One song book: its songs, search, and Add songs (a new song, or copies of existing ones).
 class SongBookAdminScreen extends StatefulWidget {
   const SongBookAdminScreen({super.key, required this.book});
   final AdminDoc book;
@@ -139,8 +203,15 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
   late Future<List<AdminDoc>> _songs = _load();
   final _q = TextEditingController();
 
-  Future<List<AdminDoc>> _load() =>
-      AppScope.read(context).repo.admin.list('songs', where: {'bookId': widget.book.id}, orderBy: 'number', limit: 5000);
+  /// Every book's title by id, for "Copied from …" and the add sheet.
+  Map<String, String> _bookTitles = {};
+
+  Future<List<AdminDoc>> _load() async {
+    final store = AppScope.read(context).repo.admin;
+    final books = await store.list('songBooks', orderBy: 'order');
+    _bookTitles = {for (final b in books) b.id: b.str('title')};
+    return store.list('songs', where: {'bookId': widget.book.id}, orderBy: 'number', limit: 5000);
+  }
 
   @override
   void initState() {
@@ -159,6 +230,43 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
     if (changed == true && mounted) {
       _SongIndex.forget();
       setState(() { _songs = _load(); });
+    }
+  }
+
+  /// "Add songs to this book": type a new one, or copy existing songs from other books.
+  Future<void> _addSongs(List<AdminDoc> songs) async {
+    final others = [for (final e in _bookTitles.entries) if (e.key != widget.book.id) e.value];
+    final from = switch (others.length) {
+      0 => 'Pick from other song books',
+      1 => 'Pick from ${others.first}',
+      2 => 'Pick from ${others[0]} and ${others[1]}',
+      _ => 'Pick from ${others[0]}, ${others[1]} and other books',
+    };
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) {
+        final t = Theme.of(ctx);
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text('Add songs to this book', style: t.textTheme.titleMedium),
+              const SizedBox(height: 12),
+              AdminCard(children: [
+                AdminRow(icon: Icons.edit_note_rounded, title: 'New song', subtitle: 'Type or paste the words', onTap: () => Navigator.pop(ctx, 'new')),
+                AdminRow(icon: Icons.library_add_outlined, title: 'From existing songs', subtitle: from, onTap: () => Navigator.pop(ctx, 'existing'), last: true),
+              ]),
+              const AdminHint('Existing songs are added as separate copies: editing one here doesn’t change the original book.'),
+            ]),
+          ),
+        );
+      },
+    );
+    if (!mounted || choice == null) return;
+    if (choice == 'new') {
+      await _go(SongEditScreen(bookId: widget.book.id, bookTitle: widget.book.str('title'), nextNumber: nextSongNumber(songs)));
+    } else {
+      await _go(AddExistingSongsScreen(book: widget.book, bookSongs: songs));
     }
   }
 
@@ -192,9 +300,11 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
                 itemCount: shown.length,
                 itemBuilder: (context, i) {
                   final s = shown[i];
+                  // Admins only: where a copied song came from.
+                  final source = s.str('sourceSongId').isEmpty ? '' : 'Copied from ${_bookTitles[s.str('sourceBookId')] ?? 'another book'}';
                   return AdminRow(
                     title: '${s.integer('number')}. ${s.str('title')}',
-                    subtitle: s.str('altTitle'),
+                    subtitle: [s.str('altTitle'), source].where((x) => x.isNotEmpty).join('\n'),
                     onTap: () => _go(SongEditScreen(existing: s, bookId: widget.book.id, bookTitle: widget.book.str('title'))),
                   );
                 },
@@ -206,19 +316,165 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
       floatingActionButton: FutureBuilder<List<AdminDoc>>(
         future: _songs,
         builder: (context, snap) => FloatingActionButton.extended(
-          onPressed: !snap.hasData
-              ? null
-              : () => _go(SongEditScreen(
-                    bookId: widget.book.id,
-                    bookTitle: widget.book.str('title'),
-                    nextNumber: snap.data!.isEmpty ? 1 : snap.data!.map((s) => s.integer('number')).reduce((a, b) => a > b ? a : b) + 1,
-                  )),
+          onPressed: !snap.hasData ? null : () => _addSongs(snap.data!),
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Add a song'),
+          label: const Text('Add songs'),
         ),
       ),
     );
   }
+}
+
+/// Add from existing songs: pick songs from other books; each is added to [book] as a
+/// separate copy with the next free number.
+class AddExistingSongsScreen extends StatefulWidget {
+  const AddExistingSongsScreen({super.key, required this.book, required this.bookSongs});
+  final AdminDoc book;
+
+  /// The songs already in [book].
+  final List<AdminDoc> bookSongs;
+
+  @override
+  State<AddExistingSongsScreen> createState() => _AddExistingSongsScreenState();
+}
+
+class _AddExistingSongsScreenState extends State<AddExistingSongsScreen> {
+  final _q = TextEditingController();
+  late final Future<(List<AdminDoc>, List<AdminDoc>)> _data = _load();
+
+  /// Picked song ids, in the order they were picked (that's the order they're numbered in).
+  final _picked = <String>[];
+  String? _filter; // a book id, or null for All books
+  bool _busy = false;
+
+  Future<(List<AdminDoc>, List<AdminDoc>)> _load() async {
+    final store = AppScope.read(context).repo.admin;
+    final books = (await store.list('songBooks', orderBy: 'order')).where((b) => b.id != widget.book.id).toList();
+    final songs = (await _SongIndex.all(store)).where((s) => s.str('bookId') != widget.book.id).toList();
+    return (books, songs);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _q.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add(List<AdminDoc> books, List<AdminDoc> songs) async {
+    setState(() => _busy = true);
+    final byId = {for (final s in songs) s.id: s};
+    try {
+      final ids = await copySongsIntoBook(
+        AppScope.read(context).repo.admin,
+        book: widget.book,
+        bookSongs: widget.bookSongs,
+        picked: [for (final id in _picked) if (byId[id] != null) byId[id]!],
+        bookTitles: {for (final b in books) b.id: b.str('title')},
+      );
+      _SongIndex.forget();
+      if (!mounted) return;
+      showToast(context, ids.length == 1 ? 'Added 1 song.' : 'Added ${ids.length} songs.');
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: BethelAppBar(title: const Text('Add from existing songs')),
+        body: FutureBuilder<(List<AdminDoc>, List<AdminDoc>)>(
+          future: _data,
+          builder: (context, snap) {
+            if (snap.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(adminError(snap.error!))));
+            if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+            final (books, songs) = snap.data!;
+            final titles = {for (final b in books) b.id: b.str('title')};
+            final q = _q.text.trim().toLowerCase();
+            final shown = songs
+                .where((s) => _filter == null || s.str('bookId') == _filter)
+                .where((s) => q.isEmpty || '${s.integer('number')}' == q || s.str('title').toLowerCase().contains(q) || s.str('altTitle').toLowerCase().contains(q))
+                .toList();
+            return Column(children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: TextField(controller: _q, decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Number or title')),
+              ),
+              SizedBox(
+                height: 52,
+                child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), children: [
+                  for (final (id, label) in <(String?, String)>[(null, 'All books'), for (final b in books) (b.id, b.str('title'))])
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(label: Text(label), selected: _filter == id, showCheckmark: false, onSelected: (_) => setState(() => _filter = id)),
+                    ),
+                ]),
+              ),
+              Expanded(
+                child: shown.isEmpty
+                    ? Center(child: Text(songs.isEmpty ? 'No songs in other books yet.' : 'No songs match.'))
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(8, 0, 8, 24),
+                        itemCount: shown.length,
+                        itemBuilder: (context, i) {
+                          final s = shown[i];
+                          final there = alreadyInBook(s, widget.bookSongs);
+                          final label = [
+                            titles[s.str('bookId')] ?? 'Another book',
+                            '#${s.integer('number')}',
+                            if (there) 'already in this book',
+                          ].join(' · ');
+                          return CheckboxListTile(
+                            key: ValueKey('pick-${s.id}'),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            enabled: !there && !_busy,
+                            value: there || _picked.contains(s.id),
+                            title: Text(s.str('title')),
+                            subtitle: Text(label),
+                            onChanged: there
+                                ? null
+                                : (v) => setState(() {
+                                    _picked.remove(s.id);
+                                    if (v == true) _picked.add(s.id);
+                                  }),
+                          );
+                        },
+                      ),
+              ),
+            ]);
+          },
+        ),
+        bottomNavigationBar: FutureBuilder<(List<AdminDoc>, List<AdminDoc>)>(
+          future: _data,
+          builder: (context, snap) {
+            final n = _picked.length;
+            return SafeArea(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant))),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(numberingText(nextSongNumber(widget.bookSongs), n, widget.book.str('title')), style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  FilledButton(
+                    onPressed: n == 0 || _busy || !snap.hasData ? null : () => _add(snap.data!.$1, snap.data!.$2),
+                    child: _busy
+                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                        : Text(n == 0 ? 'Add songs' : (n == 1 ? 'Add 1 song' : 'Add $n songs')),
+                  ),
+                ]),
+              ),
+            );
+          },
+        ),
+      );
 }
 
 /// New song book, or rename / change its language and cover.
