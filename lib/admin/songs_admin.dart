@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -164,12 +165,14 @@ class _SongsAdminScreenState extends State<SongsAdminScreen> {
                     icon: const Icon(Icons.add_rounded),
                     label: const Text('New song book'),
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () => _go(const SongFileScreen()),
-                    icon: const Icon(Icons.upload_file_rounded),
-                    label: const Text('New song book from a file'),
-                  ),
+                  if (kIsWeb) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => _go(const SongFileScreen()),
+                      icon: const Icon(Icons.upload_file_rounded),
+                      label: const Text('New song book from a file'),
+                    ),
+                  ],
                 ]),
                 ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 40), children: [
                   if (albums.isNotEmpty)
@@ -282,7 +285,9 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
     final q = _q.text.trim().toLowerCase();
     return Scaffold(
       appBar: BethelAppBar(title: Text(widget.book.str('title')), actions: [
-        IconButton(tooltip: 'Update from a file', onPressed: () => _go(SongFileScreen(book: widget.book)), icon: const Icon(Icons.upload_file_rounded)),
+        // Song book files are loaded in the web admin only.
+        if (kIsWeb)
+          IconButton(tooltip: 'Update from a file', onPressed: () => _go(SongFileScreen(book: widget.book)), icon: const Icon(Icons.upload_file_rounded)),
         IconButton(tooltip: 'Edit song book', onPressed: () => _go(SongBookEditScreen(existing: widget.book)), icon: const Icon(Icons.edit_outlined)),
       ]),
       body: FutureBuilder<List<AdminDoc>>(
