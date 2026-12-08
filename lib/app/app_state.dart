@@ -353,6 +353,8 @@ class AppState extends ChangeNotifier {
         'prayedFor': prayedFor.toList(),
         'recent': _recentJson(),
         'noteGroups': [for (final g in noteGroups) g.toJson()],
+        'plan': plan?.toJson(),
+        'planProgress': planProgress.toJson(),
       };
 
   /// Takes the account's library (replacing what follows the member; this phone's downloads and
@@ -390,6 +392,14 @@ class AppState extends ChangeNotifier {
       _loadLibrary({'recent': recent});
     }
     _save('highlights', highlights.toList());
+    // The reading plan (started or ticked on another phone).
+    // (Saved from build 8 had no plan: then keep this phone's.)
+    final hadPlan = plan?.toJson().toString();
+    if (m.containsKey('plan')) plan = ReadingPlan.fromJson(m['plan']);
+    if (m.containsKey('planProgress')) planProgress = PlanProgress.fromJson(m['planProgress']);
+    _save('plan', plan?.toJson());
+    _save('planProgress', planProgress.toJson());
+    if (plan?.toJson().toString() != hadPlan) rescheduleReminders().ignore();
   }
 
   /// Saves the library to the account; quick changes in a row (several likes) share one save.
@@ -574,6 +584,7 @@ class AppState extends ChangeNotifier {
     _save('plan', plan?.toJson());
     _save('planProgress', planProgress.toJson());
     _save('reminders', reminderPrefs.toJson());
+    _saveLibrary(); // the plan and ticked days follow the member to their other phones
   }
 
   Future<void> startPlan(ReadingPlan p, ReminderPrefs prefs) async {

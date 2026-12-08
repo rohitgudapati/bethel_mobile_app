@@ -1,8 +1,10 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../app/clock.dart';
 import 'notification_service.dart';
 
 /// Real notifications on a phone:
@@ -25,7 +27,11 @@ class DeviceNotificationService implements NotificationService {
     importance: Importance.high,
     priority: Priority.high,
   );
-  static const _details = NotificationDetails(android: _channel, iOS: DarwinNotificationDetails());
+  // presentBanner/List/Sound: also shown while the app is open (iPhone hides them otherwise).
+  static const _details = NotificationDetails(
+    android: _channel,
+    iOS: DarwinNotificationDetails(presentAlert: true, presentBanner: true, presentList: true, presentSound: true),
+  );
 
   @override
   Future<void> init({void Function(String route)? onOpen}) async {
@@ -39,10 +45,15 @@ class DeviceNotificationService implements NotificationService {
       ),
       onDidReceiveNotificationResponse: (r) => _open(r.payload),
     );
-    // A push that arrives while the app is open: show it the same way.
+    // A push that arrives while the app is open: the iPhone shows it itself (as a banner, like
+    // when the app is closed); Android needs it shown here.
+    try {
+      await _messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
+    } catch (_) {}
     FirebaseMessaging.onMessage.listen((m) {
       final n = m.notification;
-      if (n != null) _local.show(m.messageId.hashCode & 0x7fffffff, n.title, n.body, _details, payload: m.data['route'] as String?);
+      if (n == null || defaultTargetPlatform == TargetPlatform.iOS) return;
+      _local.show(m.messageId.hashCode & 0x7fffffff, n.title, n.body, _details, payload: m.data['route'] as String?);
     });
     FirebaseMessaging.onMessageOpenedApp.listen((m) => _open(m.data['route'] as String?));
     final first = await _messaging.getInitialMessage();
@@ -108,12 +119,14 @@ class DeviceNotificationService implements NotificationService {
     final now = DateTime.now();
     var i = 0;
     for (final n in items) {
-      if (!n.when.isAfter(now) || i >= 9999) continue;
+      // Reminders are planned in church (Chicago) time; the phone needs the real moment.
+      final at = fromChicago(n.when);
+      if (!at.isAfter(now) || i >= 9999) continue;
       await _local.zonedSchedule(
         base + i++,
         n.title,
         n.body,
-        tz.TZDateTime.from(n.when.toUtc(), tz.UTC),
+        tz.TZDateTime.from(at.toUtc(), tz.UTC),
         _details,
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: n.route,

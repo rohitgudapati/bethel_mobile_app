@@ -283,6 +283,7 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     final study = churchServices.firstWhere((s) => s.isOnline);
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: ServiceDetailScreen(service: study))));
+    await tester.pump(const Duration(seconds: 1)); // the other services and events load
     await tester.pumpAndSettle();
     expect(find.text('Wednesday, Dec 9 · 7:30 PM'), findsOneWidget);
     expect(find.text('Join on Zoom'), findsOneWidget);
@@ -408,4 +409,17 @@ void main() {
     expect(find.text('Sign in to give every month'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('service page: on the first Friday, Next skips to the following Friday and says why', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 31, 10)); // Thu; Fri Jan 1 is the first Friday
+    final state = AppState(repository: MockRepository())..continueAsGuest();
+    final prayer = churchServices.firstWhere((s) => s.name.toLowerCase().contains('prayer meeting'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: ServiceDetailScreen(service: prayer))));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Jan 8'), findsWidgets);
+    expect(find.byKey(const ValueKey('service-replaced')), findsOneWidget);
+  });
 }
+

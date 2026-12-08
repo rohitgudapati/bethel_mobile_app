@@ -1,14 +1,21 @@
 import 'config.dart';
 import 'launch.dart';
 
-/// The app's idea of "now". In the demo it can be moved, so every Home situation can be
-/// tried without waiting for Sunday: `?now=2026-12-06T15:10` on the web demo, or
-/// `--dart-define=DEMO_NOW=2026-12-06T15:10`. With live data it is always the real time.
+/// The app's idea of "now", as the church's wall clock: with live data it is the time in
+/// Chicago, wherever the phone is, so "Wednesday 7:30 PM" means the church's Wednesday 7:30 PM
+/// for a member in India too (and phone reminders fire at that moment: [fromChicago]).
+/// Server dates are read the same way (firebase_repository.dart `_date`).
+///
+/// In the demo it can be moved, so every Home situation can be tried without waiting for
+/// Sunday: `?now=2026-12-06T15:10` on the web demo, or `--dart-define=DEMO_NOW=2026-12-06T15:10`.
 DateTime appNow() {
   final o = _testNow ?? _override;
-  if (o == null) return DateTime.now();
+  if (o == null) return churchClock ? toChicago(DateTime.now()) : DateTime.now();
   return o.add(DateTime.now().difference(_startedAt));
 }
+
+/// True when [appNow] and server dates are Chicago wall-clock times (live data, clock not pinned).
+bool get churchClock => AppConfig.isFirebase && _testNow == null && _override == null;
 
 final DateTime _startedAt = DateTime.now();
 DateTime? _testNow;
@@ -53,7 +60,18 @@ DateTime toChicago(DateTime t) {
 }
 
 /// Now, in Chicago.
-DateTime chicagoNow() => toChicago(appNow());
+DateTime chicagoNow() => churchClock ? appNow() : toChicago(appNow());
+
+/// A church wall-clock time (as [appNow] gives it) as a real moment on this phone, e.g. to
+/// schedule a reminder. Without the church clock (demo, tests) it is already one.
+DateTime fromChicago(DateTime wall) {
+  if (!churchClock) return wall;
+  final guess = DateTime.utc(wall.year, wall.month, wall.day, wall.hour, wall.minute, wall.second);
+  // The offset at that moment (DST changes twice a year): check it once more at the result.
+  var utc = guess.subtract(centralOffset(guess));
+  utc = guess.subtract(centralOffset(utc));
+  return utc.toLocal();
+}
 
 /// The moment a Chicago calendar day starts (midnight in Chicago), as an exact instant.
 DateTime chicagoDayStart(int year, int month, int day) {
