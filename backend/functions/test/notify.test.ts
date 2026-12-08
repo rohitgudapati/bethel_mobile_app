@@ -41,3 +41,13 @@ test('event notices: announced once its banner shows, and the evening before', (
   assert.equal(b[0].push.body, 'Dec 5–8 at 7:00 PM, Man of God: Bro. David Aravindam.');
   assert.deepEqual(eventNoticesDue(e, ct('2026-12-09', 10)), []);
 });
+
+import { privatePrayerPush } from '../src/notify';
+
+test('private prayer pushes say who, never what', () => {
+  const p = privatePrayerPush('Ruth K', 'elders');
+  assert.equal(p.title, 'New private prayer request');
+  assert.equal(p.body, 'Ruth K · only elders get this');
+  assert.equal(p.topic, undefined, 'never to a topic');
+  assert.equal(privatePrayerPush('  ', 'admins').body, 'Someone · only church admins get this');
+});

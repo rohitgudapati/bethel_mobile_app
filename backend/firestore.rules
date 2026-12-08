@@ -8,12 +8,15 @@ rules_version = '2';
 //   member   – a signed-in user with a real account (phone, email, Google, Apple), not an anonymous guest.
 //              Guests can read church content but can't post, like, answer trivia or keep a profile.
 //   admin    – custom claim `admin: true`, set with `npm run make-admin`.
+//   elder    – an admin with custom claim `elder: true` (Church admin › Admins › Elder, setElder).
+//              Elders read private prayer requests; other admins don't.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function admin() { return signedIn() && request.auth.token.admin == true; }
+    function elder() { return admin() && request.auth.token.elder == true; }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // ---------------------------------------------------------- church content
@@ -128,6 +131,38 @@ service cloud.firestore {
           && get(/databases/$(database)/documents/prayerRequests/$(id)).data.public == true
           && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
       }
+    }
+
+    // Private prayer requests ("Private: only the elders"). Read only by the person who sent it
+    // and the elders. When the church had no elders at the time, the app sends it with
+    // audience 'admins' (and says so on the form), and then the admins read it instead.
+    // Not in prayerRequests, so the prayer wall screens never touch these.
+    match /privatePrayers/{id} {
+      function forMe() {
+        return (elder() && resource.data.audience == 'elders') || (admin() && resource.data.audience == 'admins');
+      }
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || forMe();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'phone', 'audience', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && str(request.resource.data.name, 80)
+        && str(request.resource.data.request, 2000) && request.resource.data.request.size() >= 5
+        && str(request.resource.data.category, 30)
+        && (!('phone' in request.resource.data) || str(request.resource.data.phone, 30))
+        && request.resource.data.audience in ['elders', 'admins']
+        && request.resource.data.createdAt == request.time;
+      // "I prayed": a reader adds or takes away only their own id in prayedBy.
+      allow update: if forMe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayedBy'])
+        && request.resource.data.prayedBy is list && request.resource.data.prayedBy.size() <= 50
+        && request.resource.data.prayedBy.toSet().difference(resource.data.get('prayedBy', []).toSet()).hasOnly([request.auth.uid])
+        && resource.data.get('prayedBy', []).toSet().difference(request.resource.data.prayedBy.toSet()).hasOnly([request.auth.uid]);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // prayerTeam/elders {names}: who reads private requests, for the prayer form. Written by setElder.
+    match /prayerTeam/{doc} {
+      allow read: if member();
+      allow write: if false;
     }
 
     match /prayerContacts/{id} {

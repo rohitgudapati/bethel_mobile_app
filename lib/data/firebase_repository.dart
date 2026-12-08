@@ -16,6 +16,7 @@ import '../app/clock.dart';
 import '../app/config.dart';
 import '../prayer/prayer_safety.dart';
 import '../app/account_sync.dart';
+import '../prayer/private_prayer.dart';
 import 'trivia_stats.dart';
 import 'daily_verses.dart';
 import 'models.dart';
@@ -1199,6 +1200,7 @@ class FirebaseRepository implements BethelRepository {
     required bool shareOnWall,
   }) async {
     final uid = await _uid();
+    if (!shareOnWall) return _submitPrivate(uid: uid, name: name, phone: phone, request: request, category: category);
     final first = name.trim().split(RegExp(r'\s+')).first;
     final ref = _db.collection('prayerRequests').doc();
     // Risky requests (links, phone numbers…), or all of them when admins turned approval on,
@@ -1231,6 +1233,79 @@ class FirebaseRepository implements BethelRepository {
       isMine: true,
       held: reason != null,
     );
+  }
+
+  /// "Private: only the elders": `privatePrayers/{id}`, readable only by the sender and the
+  /// elders (rules). With no elders yet it goes to the church admins (audience `admins`), as
+  /// the form says. The phone number stays in the request, so only its readers see it.
+  Future<PrayerRequest> _submitPrivate({
+    required String uid,
+    required String name,
+    required String phone,
+    required String request,
+    required String category,
+  }) async {
+    final elders = await prayerElders();
+    final ref = _db.collection('privatePrayers').doc();
+    final who = name.trim().isEmpty ? 'Anonymous' : name.trim();
+    await ref.set({
+      'uid': uid,
+      'name': who.length > 80 ? who.substring(0, 80) : who,
+      'request': request.trim(),
+      'category': category,
+      if (phone.trim().isNotEmpty) 'phone': phone.trim().length > 30 ? phone.trim().substring(0, 30) : phone.trim(),
+      'audience': elders.isEmpty ? 'admins' : 'elders',
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+    return PrayerRequest(id: _key(ref.id), name: who, request: request.trim(), category: category, createdAt: DateTime.now(), isMine: true);
+  }
+
+  @override
+  Future<List<String>> prayerElders() async {
+    final d = await _db.doc('prayerTeam/elders').get();
+    return [for (final n in (d.data()?['names'] as List? ?? const [])) if (n is String && n.trim().isNotEmpty) n.trim()];
+  }
+
+  @override
+  Future<List<PrivatePrayer>> privatePrayers() async {
+    final uid = _auth.currentUser?.uid;
+    final elder = await isElder();
+    // Each query matches what the rules allow, or Firestore refuses the whole list.
+    final docs = [
+      if (elder) ...(await _db.collection('privatePrayers').where('audience', isEqualTo: 'elders').limit(200).get()).docs,
+      ...(await _db.collection('privatePrayers').where('audience', isEqualTo: 'admins').limit(200).get()).docs,
+    ];
+    return [
+      for (final d in docs)
+        PrivatePrayer(
+          id: d.id,
+          name: _s(d.data(), 'name', 'Anonymous'),
+          request: _s(d.data(), 'request'),
+          category: _s(d.data(), 'category', 'Other'),
+          createdAt: _date(d.data()['createdAt']),
+          phone: _s(d.data(), 'phone'),
+          audience: d.data()['audience'] == 'admins' ? PrivateAudience.admins : PrivateAudience.elders,
+          prayedByMe: (d.data()['prayedBy'] as List? ?? const []).contains(uid),
+          prayedCount: (d.data()['prayedBy'] as List? ?? const []).length,
+        ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+  }
+
+  @override
+  Future<void> setPrivatePrayed(String id, bool prayed) async {
+    final uid = await _uid();
+    await _db.doc('privatePrayers/$id').update({
+      'prayedBy': prayed ? FieldValue.arrayUnion([uid]) : FieldValue.arrayRemove([uid]),
+    });
+  }
+
+  @override
+  Future<bool> isElder() async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) return false;
+    // isAdmin() has just refreshed the token, so its claims are current.
+    final c = (await u.getIdTokenResult()).claims;
+    return c?['admin'] == true && c?['elder'] == true;
   }
 
   @override

@@ -16,8 +16,8 @@ import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
-export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, sendNotices, sendTestPush } from './notifyFunctions';
-export { listAdmins, purgeDeleted, setAdmin } from './adminFunctions';
+export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
+export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
@@ -319,7 +319,7 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   await db.recursiveDelete(db.collection('users').doc(uid));
   writer.delete(db.collection('quizStreaks').doc(uid));
   writer.delete(db.collection('pushTokens').doc(uid));
-  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'serviceRequests'].map(byUid));
+  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'privatePrayers', 'serviceRequests'].map(byUid));
   // Monthly gifts stop (never charge a deleted account). Past gifts stay for the church's tax records.
   const monthly = await db.collection('monthlyGifts').where('uid', '==', uid).get();
   monthly.forEach((d) => {

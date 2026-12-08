@@ -164,12 +164,15 @@ class FirebaseAdminStore implements AdminStore {
     final me = _auth.currentUser?.uid;
     return [
       for (final a in (r['admins'] as List? ?? const []).whereType<Map>())
-        AdminPerson(uid: '${a['uid']}', name: '${a['name'] ?? ''}', contact: '${a['contact'] ?? ''}', isMe: a['uid'] == me),
+        AdminPerson(uid: '${a['uid']}', name: '${a['name'] ?? ''}', contact: '${a['contact'] ?? ''}', isMe: a['uid'] == me, elder: a['elder'] == true),
     ]..sort((a, b) => a.isMe ? -1 : (b.isMe ? 1 : a.name.compareTo(b.name)));
   }
 
   @override
   Future<void> setAdmin(String who, bool admin) => call('setAdmin', {'who': who.trim(), 'admin': admin});
+
+  @override
+  Future<void> setElder(String uid, bool elder) => call('setElder', {'uid': uid, 'elder': elder});
 
   @override
   Future<Map<String, dynamic>> triviaInsights() => call('triviaInsights', const {});

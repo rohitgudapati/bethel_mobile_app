@@ -81,3 +81,12 @@ test('questions are grouped by part of the Bible', () => {
   assert.equal(biblePart('Revelation 21:4'), 'Revelation');
   assert.equal(biblePart('Nowhere 1:1'), null);
 });
+
+import { elderChangeProblem, elderNameList } from '../src/admin';
+
+test('only admins can be elders; anyone can stop being one', () => {
+  assert.match(elderChangeProblem({ targetIsAdmin: false, makeElder: true }) ?? '', /Only admins/);
+  assert.equal(elderChangeProblem({ targetIsAdmin: true, makeElder: true }), null);
+  assert.equal(elderChangeProblem({ targetIsAdmin: false, makeElder: false }), null);
+  assert.deepEqual(elderNameList(['Samuel Raju', ' Pastor John ', '', null, 'Samuel Raju']), ['Pastor John', 'Samuel Raju']);
+});
