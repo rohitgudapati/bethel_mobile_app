@@ -16,6 +16,7 @@ import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../home/v6_home.dart' show RingsPainter;
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Songs tab: the newest album, the song books, albums, and search by title, lyrics or number.
 class SongsScreen extends StatefulWidget {
@@ -82,7 +83,8 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       if (!mounted) return;
       setState(() => _catalog = fresh);
       await _store.write(fresh);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('songs_screen:85', err, st);
       // Offline or the server is busy: keep showing the saved copy if there is one.
       if (mounted && _catalog == null) setState(() => _failed = true);
     }

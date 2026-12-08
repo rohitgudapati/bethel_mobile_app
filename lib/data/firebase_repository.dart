@@ -21,6 +21,7 @@ import 'trivia_stats.dart';
 import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
+import '../app/log.dart';
 
 /// Reads and writes church content in Firebase (see `backend/`).
 ///
@@ -855,7 +856,8 @@ class FirebaseRepository implements BethelRepository {
           addedOn: added,
         ));
       }
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('firebase_repository:858', err, st);
       // No albums collection yet, or rules not deployed: show the song books only.
     }
     return out;
@@ -975,7 +977,8 @@ class FirebaseRepository implements BethelRepository {
           ),
       ];
       return _catalogMemo[memoKey] = songs;
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('firebase_repository:978', err, st);
       return null; // fall back to Firestore
     }
   }
@@ -1335,7 +1338,9 @@ class FirebaseRepository implements BethelRepository {
     Leaderboard? board;
     try {
       board = await leaderboard(limit: 3);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('firebase_repository:1338', err, st);
+    }
     return buildTriviaStats(
       progress: progress,
       answers: answers,
@@ -1375,7 +1380,8 @@ class FirebaseRepository implements BethelRepository {
           kind: '${m['kind'] ?? 'event'}',
         );
       }).toList();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('firebase_repository:1378', err, st);
       return const [];
     }
   }
@@ -1445,7 +1451,9 @@ class FirebaseRepository implements BethelRepository {
           'tokens': FieldValue.arrayRemove([pushToken]),
           'updatedAt': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
-      } catch (_) {}
+      } catch (err, st) {
+        logQuietly('firebase_repository:1448', err, st);
+      }
     }
     _webConfirmation = null;
     _verificationId = null;

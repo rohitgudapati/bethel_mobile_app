@@ -1,3 +1,5 @@
+import 'log.dart';
+
 /// Optional launch settings read from the web address, used by the shareable
 /// preview, e.g. `index.html?start=songs&book=zion`.
 ///
@@ -9,7 +11,8 @@ class LaunchOptions {
   static Map<String, String> get _params {
     try {
       return Uri.base.queryParameters;
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('launch:12', err, st);
       return const {};
     }
   }

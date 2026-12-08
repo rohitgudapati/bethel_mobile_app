@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 import 'catalog.dart';
+import '../app/log.dart';
 
 /// Keeps the last Songs catalog on the phone, so the Songs tab opens instantly and works
 /// offline; the fresh one from the server replaces it quietly a moment later.
@@ -33,7 +34,8 @@ class _FileStore implements SongCatalogStore {
       final body = await hit.file.readAsString();
       // A big catalog is a big file: read it in the background so the screen never stutters.
       return SongCatalog.fromJson(await compute(jsonDecode, body));
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('catalog_store:36', err, st);
       return null; // damaged or missing: load from the server as before
     }
   }
@@ -43,7 +45,8 @@ class _FileStore implements SongCatalogStore {
     try {
       final body = await compute(_encode, catalog.toJson());
       await _cache.putFile(_key, body, key: _key, fileExtension: 'json', maxAge: const Duration(days: 365));
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('catalog_store:46', err, st);
       // Not saved: next start loads from the server, as before.
     }
   }

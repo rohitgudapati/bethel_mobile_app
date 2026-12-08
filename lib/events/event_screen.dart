@@ -13,6 +13,7 @@ import '../screens/gallery_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import 'event_banner.dart';
+import '../app/log.dart';
 
 const _short = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -47,7 +48,8 @@ class _EventScreenState extends State<EventScreen> {
       // Count the songs that actually open (a deleted song stays listed until it's put back or removed).
       final songs = await repo.songsForAlbum(album.id).catchError((_) => <Song>[]);
       return album.withSongCount(songs.length);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('event_screen:50', err, st);
       return null;
     }
   }

@@ -20,6 +20,7 @@ import 'launch.dart';
 import 'church_settings.dart';
 import 'account_sync.dart';
 import 'local_store.dart';
+import 'log.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
 /// personal toggles. Exposed to widgets through [AppScope].
@@ -71,7 +72,9 @@ class AppState extends ChangeNotifier {
           user = u;
           _account = _accountFor(u);
         }
-      } catch (_) {}
+      } catch (err, st) {
+        logQuietly('app_state:74', err, st);
+      }
     }
     if (_account != null) _loadAccount();
     if (user != null) {
@@ -428,7 +431,8 @@ class AppState extends ChangeNotifier {
         _libSeen = stamp;
         _saveLibrary(fromAccount: true);
       }
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:431', err, st);
       // Offline: the next change or app start tries again.
     }
   }
@@ -447,7 +451,8 @@ class AppState extends ChangeNotifier {
     AccountData? cloud;
     try {
       cloud = await repo.loadAccountData(account);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:450', err, st);
       return; // offline: the phone's copy stays, and the next start tries again
     }
     if (cloud == null || account != _account) return;
@@ -653,7 +658,8 @@ class AppState extends ChangeNotifier {
         : planReminders(plan: p, progress: planProgress, prefs: reminderPrefs, now: now ?? DateTime.now(), name: user?.name ?? '');
     try {
       await notifications.replaceGroup('plan', items);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:656', err, st);
       // A reminder that can't be scheduled must never break reading.
     }
   }
@@ -691,7 +697,8 @@ class AppState extends ChangeNotifier {
     try {
       await notifications.init(onOpen: (route) => openRoute.value = route);
       await syncPush();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:694', err, st);
       // Notifications must never stop the app from opening.
     }
   }
@@ -703,7 +710,9 @@ class AppState extends ChangeNotifier {
     _store.write('askedNotifications', true);
     try {
       if (await notifications.requestPermission()) await syncPush();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:706', err, st);
+    }
   }
 
   /// More › Notifications "Turn on notifications": asks the phone (again) and, if allowed,
@@ -715,7 +724,9 @@ class AppState extends ChangeNotifier {
     try {
       allowed = await notifications.requestPermission();
       if (allowed) await syncPush();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:718', err, st);
+    }
     notifyListeners();
     return allowed;
   }
@@ -724,7 +735,9 @@ class AppState extends ChangeNotifier {
   Future<TestPushResult> sendTestNotification() async {
     try {
       await syncPush();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:727', err, st);
+    }
     return repo.sendTestPush();
   }
 
@@ -739,7 +752,9 @@ class AppState extends ChangeNotifier {
     if (token != null && user != null) {
       try {
         await repo.savePushToken(token, prayer: notify['prayer'] ?? true);
-      } catch (_) {}
+      } catch (err, st) {
+        logQuietly('app_state:742', err, st);
+      }
     }
   }
 
@@ -777,7 +792,9 @@ class AppState extends ChangeNotifier {
     }
     try {
       await notifications.replaceGroup('services', items);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:780', err, st);
+    }
   }
 
   /// 7 PM today, only while today's trivia isn't finished.
@@ -791,7 +808,9 @@ class AppState extends ChangeNotifier {
         if (want)
           PlannedNotification(id: 0, when: seven, title: 'Your streak ends at midnight', body: 'Today’s 5 trivia questions are waiting.', route: 'trivia'),
       ]);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:794', err, st);
+    }
   }
 
   /// Remind me (banner and event page): 30 minutes before each session of the event.
@@ -814,7 +833,9 @@ class AppState extends ChangeNotifier {
               route: 'event:$key',
             ),
       ]);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:817', err, st);
+    }
   }
 
   static String _clock(DateTime d) {
@@ -833,7 +854,8 @@ class AppState extends ChangeNotifier {
       ChurchSettings.current = next;
       _store.write('church', next.toMap());
       notifyListeners();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:836', err, st);
       // Offline: keep what we have.
     }
   }
@@ -851,12 +873,14 @@ class AppState extends ChangeNotifier {
     var elder = false;
     try {
       admin = asking != null && await repo.isAdmin();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:854', err, st);
       admin = false;
     }
     try {
       elder = admin && await repo.isElder();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:859', err, st);
       elder = false;
     }
     // The answer belongs to whoever asked: if they signed out (or someone else signed in)
@@ -1009,10 +1033,14 @@ class AppState extends ChangeNotifier {
     String? token;
     try {
       token = await notifications.pushToken();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:1012', err, st);
+    }
     try {
       await repo.signOut(pushToken: token);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('app_state:1015', err, st);
+    }
   }
 
   void setThemeMode(ThemeMode mode) {
@@ -1106,7 +1134,8 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       await repo.reportPrayer(id);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('app_state:1109', err, st);
       // The report didn't reach the church; it stays hidden on this phone.
     }
   }

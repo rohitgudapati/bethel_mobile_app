@@ -1,4 +1,5 @@
 import 'rich_note.dart';
+import '../app/log.dart';
 
 /// A note from a sermon or Bible reading. Date, speaker and passage are optional and filterable.
 class Note {
@@ -81,7 +82,8 @@ class Note {
         groupId: j['group'] as String?,
         updated: DateTime.tryParse((j['updated'] as String?) ?? '') ?? DateTime.now(),
       );
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('note:84', err, st);
       return null;
     }
   }

@@ -1,5 +1,6 @@
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
+import 'log.dart';
 
 /// Firebase App Check: every call to Firestore, Storage and our functions carries a token that
 /// proves it comes from the real Bethel app on a real phone (Play Integrity on Android,
@@ -26,7 +27,8 @@ Future<String?> appCheckToken() async {
   if (kIsWeb) return null;
   try {
     return await FirebaseAppCheck.instance.getToken();
-  } catch (_) {
+  } catch (err, st) {
+    logQuietly('app_check:29', err, st);
     return null;
   }
 }

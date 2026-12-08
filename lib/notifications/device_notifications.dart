@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../app/clock.dart';
 import 'notification_service.dart';
+import '../app/log.dart';
 
 /// Real notifications on a phone:
 /// - reminders the app schedules itself (services, events, reading plan, trivia), shown by
@@ -49,7 +50,9 @@ class DeviceNotificationService implements NotificationService {
     // when the app is closed); Android needs it shown here.
     try {
       await _messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('device_notifications:52', err, st);
+    }
     FirebaseMessaging.onMessage.listen((m) {
       final n = m.notification;
       if (n == null || defaultTargetPlatform == TargetPlatform.iOS) return;
@@ -78,7 +81,8 @@ class DeviceNotificationService implements NotificationService {
       if (s == AuthorizationStatus.authorized || s == AuthorizationStatus.provisional) return true;
       if (s == AuthorizationStatus.denied) return false;
       return null;
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('device_notifications:81', err, st);
       return null;
     }
   }
@@ -92,7 +96,9 @@ class DeviceNotificationService implements NotificationService {
       try {
         final t = await _messaging.getToken();
         if (t != null) return t;
-      } catch (_) {}
+      } catch (err, st) {
+        logQuietly('device_notifications:95', err, st);
+      }
       if (attempt == 0) await Future<void>.delayed(const Duration(seconds: 3));
     }
     return null;
@@ -102,7 +108,8 @@ class DeviceNotificationService implements NotificationService {
   Future<void> setTopic(String topic, bool on) async {
     try {
       on ? await _messaging.subscribeToTopic(topic) : await _messaging.unsubscribeFromTopic(topic);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('device_notifications:105', err, st);
       // Tried again the next time the app opens.
     }
   }

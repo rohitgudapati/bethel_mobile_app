@@ -1,6 +1,7 @@
 import '../data/models.dart';
 import '../data/repository.dart';
 import 'topics.dart';
+import '../app/log.dart';
 
 /// A section of a song book, by number range (as the printed book is organised).
 class SongTopic {
@@ -24,7 +25,8 @@ class SongTopic {
         to: (j['to'] as num).toInt(),
         icon: (j['icon'] as String?) ?? 'music',
       );
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('catalog:27', err, st);
       return null;
     }
   }
@@ -90,7 +92,8 @@ class SongCatalog {
           for (final e in (j['albumSongs'] as Map).entries) int.parse(e.key as String): [for (final s in e.value as List) _song(s as Map)],
         },
       );
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('catalog:93', err, st);
       return null;
     }
   }
@@ -192,7 +195,9 @@ class SongCatalog {
     Map<String, List<Map<String, dynamic>>> remote = const {};
     try {
       remote = await repo.songTopics();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('catalog:195', err, st);
+    }
     return {
       ...draftTopics,
       for (final e in remote.entries) e.key: [for (final j in e.value) SongTopic.fromJson(j)].whereType<SongTopic>().toList(),

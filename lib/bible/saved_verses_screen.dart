@@ -7,6 +7,7 @@ import '../widgets/bethel_ui.dart';
 import 'bible_text.dart';
 import 'books.dart';
 import '../screens/bible_reader_screen.dart';
+import '../app/log.dart';
 
 /// You › Saved verses: verses saved from the Bible's verse menu, newest first. They're kept in the
 /// member's account, so they're on every phone they sign in on. Tap opens the Bible there;
@@ -42,7 +43,8 @@ class _SavedVersesScreenState extends State<SavedVersesScreen> {
   String? _text(int b, int c, int v) {
     try {
       return _kjv?[b][c - 1][v - 1];
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('saved_verses_screen:45', err, st);
       return null;
     }
   }

@@ -36,6 +36,11 @@ const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
 const stripePublishableKey = defineString('STRIPE_PUBLISHABLE_KEY', { default: '' });
 
 const stripe = () => new Stripe(stripeSecret.value());
+
+/** Payment methods the Give sheet never offers (cards only). */
+export const NOT_FOR_GIFTS: Stripe.PaymentIntentCreateParams.ExcludedPaymentMethodType[] = [
+  'us_bank_account', 'cashapp', 'amazon_pay', 'affirm', 'afterpay_clearpay', 'klarna', 'paypal', 'zip', 'revolut_pay', 'samsung_pay',
+];
 const CHURCH = 'Bethel Prayer House';
 
 /** The member's Stripe customer (made the first time they give while signed in). */
@@ -77,19 +82,31 @@ export const createGift = onCall({ ...callable, secrets: [stripeSecret] }, async
   const uid = req.auth && !anonymous ? req.auth.uid : null;
   if (gift.monthly && !uid) throw new HttpsError('unauthenticated', 'Sign in to give every month.');
   const customer = uid ? await customerFor(uid) : null;
-  const pi = await stripe().paymentIntents.create({
+  const base = {
     amount: gift.amountCents,
     currency: 'usd',
-    // Card only (Apple Pay and Google Pay ride on cards once they're set up). Not Stripe Link or
-    // bank (ACH) payments, whatever the Stripe dashboard has switched on: bank gifts take days and
-    // can fail later, and Link adds a step members don't need. Same in test and live mode.
-    allowed_payment_method_types: ['card'],
     customer: customer?.id,
     receipt_email: customer?.email,
-    setup_future_usage: gift.monthly ? 'off_session' : undefined,
+    setup_future_usage: gift.monthly ? ('off_session' as const) : undefined,
     description: `${gift.fund} · ${CHURCH}`,
     metadata: { source: 'app', fund: gift.fund, monthly: String(gift.monthly), uid: uid ?? '' },
-  });
+  };
+  // Cards only (Apple Pay and Google Pay ride on cards once they're set up), whatever the Stripe
+  // dashboard has switched on: no bank (ACH) payments, which take days and can fail later, and no
+  // buy-now-pay-later or other wallets. The app's sheet also hides Stripe Link. If Stripe ever
+  // refuses the exclusion list, giving still works with the dashboard's own choice.
+  let pi: Stripe.PaymentIntent;
+  try {
+    pi = await stripe().paymentIntents.create({
+      ...base,
+      automatic_payment_methods: { enabled: true },
+      excluded_payment_method_types: NOT_FOR_GIFTS,
+    });
+  } catch (e) {
+    logger.warn('Gift: Stripe refused the card-only setting; using the dashboard methods', { error: String(e) });
+    pi = await stripe().paymentIntents.create({ ...base, automatic_payment_methods: { enabled: true } });
+  }
+  logger.info('Gift started', { id: pi.id, methods: pi.payment_method_types, monthly: gift.monthly });
   return { id: pi.id, clientSecret: pi.client_secret, needsEmail: !customer?.email, publishableKey: stripePublishableKey.value() };
 });
 

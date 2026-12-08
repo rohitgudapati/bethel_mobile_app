@@ -14,6 +14,7 @@ import '../widgets/common.dart';
 import 'home_screen.dart' show shareVerse;
 import 'video_screen.dart' show playVideo;
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 IconData serviceIcon(IconDataRef ref) => switch (ref) {
       IconDataRef.prayer => Icons.volunteer_activism_rounded,
@@ -454,10 +455,13 @@ class VerseArchiveScreen extends StatelessWidget {
     var past = <DailyVerse>[];
     try {
       today = await state.repo.todayVerse();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('church_screens:457', err, st);
+    }
     try {
       past = await state.repo.verseArchive();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('church_screens:460', err, st);
       if (today == null) rethrow;
     }
     final hasToday = today != null && past.any((v) => DateUtils.isSameDay(v.date, today!.date));
