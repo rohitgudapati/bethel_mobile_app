@@ -18,3 +18,8 @@ Stanzas are separated by a blank line. The Firebase seed tool loads the same fil
 
 To rebuild the files from the church's Word documents, use `tools/songbooks/build_songbooks.py`
 (see `docs/DEPLOY.md`, step 3).
+
+**Adding or updating one book in the live app later** (keeps everything admins edited, and members'
+favourites): from `backend/functions`, run
+`GOOGLE_CLOUD_PROJECT=bethel-prayer-house-eb47e npm run load-book -- --book bethel-english=../../assets/songs/bethel_english.json`
+to see what would change, then the same with `--apply`.

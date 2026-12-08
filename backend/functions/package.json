@@ -13,7 +13,8 @@
     "test:emulator": "tsc -p tsconfig.test.json && firebase emulators:exec --only firestore,auth,storage --project demo-bethel \"node --test --test-concurrency=1 'lib-test-build/test/*.test.js'\"",
     "seed": "npm run build && node lib/tools/seed.js",
     "make-admin": "npm run build && node lib/tools/makeAdmin.js",
-    "build-catalogs": "npm run build && node lib/tools/buildCatalogs.js"
+    "build-catalogs": "npm run build && node lib/tools/buildCatalogs.js",
+    "load-book": "npm run build && node lib/tools/loadBook.js"
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",

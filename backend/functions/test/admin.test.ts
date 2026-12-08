@@ -90,3 +90,22 @@ test('only admins can be elders; anyone can stop being one', () => {
   assert.equal(elderChangeProblem({ targetIsAdmin: false, makeElder: false }), null);
   assert.deepEqual(elderNameList(['Samuel Raju', ' Pastor John ', '', null, 'Samuel Raju']), ['Pastor John', 'Samuel Raju']);
 });
+
+import { planBook } from '../src/bookLoad';
+
+test('loading a song book again keeps ids, updates only what changed, and keeps songs the file lacks', () => {
+  const existing = new Map<string, Record<string, unknown>>([
+    ['bethel-english-1', { number: 1, title: 'Amazing Grace', lyrics: { English: 'old' }, image: 'x.jpg', trendingScore: 9 }],
+    ['bethel-english-2', { number: 2, title: 'Be Still', lyrics: { English: 'same' } }],
+    ['bethel-english-99', { number: 99, title: 'Old sample song' }],
+  ]);
+  const plan = planBook('bethel-english', existing, [
+    { number: 1, title: 'Amazing Grace', lyrics: { English: 'new' } },
+    { number: 2, title: 'Be Still', lyrics: { English: 'same' } },
+    { number: 3, title: 'Blessed Assurance', lyrics: { English: 'b' } },
+  ]);
+  assert.deepEqual(plan.create.map(([id]) => id), ['bethel-english-3']);
+  assert.deepEqual(plan.update, [['bethel-english-1', { lyrics: { English: 'new' } }]], 'only lyrics change; picture and trend kept');
+  assert.deepEqual(plan.same, ['bethel-english-2']);
+  assert.deepEqual(plan.missing, [['bethel-english-99', 'Old sample song']]);
+});
