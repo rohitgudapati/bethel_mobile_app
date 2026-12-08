@@ -145,6 +145,8 @@ def bethel_book(path):
     songs, cur = [], None
     for p in ps[start:]:
         t = p.text.replace('\u00a0', ' ').replace('\r', '\n')
+        # Word index markers (XE "Title") show up as text once the .doc is converted; drop them.
+        t = re.sub(r'\s*XE\s+"[^"]*"', '', t)
         m = title.match(t.strip())
         bold = any(r.bold for r in p.runs if r.text.strip())
         # A title that lost its bold still counts when it's the next number in the book.
