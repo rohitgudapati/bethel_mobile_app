@@ -1,3 +1,5 @@
+import 'rich_note.dart';
+
 /// A note from a sermon or Bible reading. Date, speaker and passage are optional and filterable.
 class Note {
   const Note({
@@ -35,7 +37,7 @@ class Note {
   /// Title for lists: the title, or the first line of the text.
   String get heading {
     if (title.trim().isNotEmpty) return title.trim();
-    final first = body.trim().split('\n').first;
+    final first = plainNote(body).trim().split('\n').first;
     return first.isEmpty ? 'Untitled note' : first;
   }
 

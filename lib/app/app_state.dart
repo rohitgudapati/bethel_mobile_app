@@ -854,7 +854,8 @@ class AppState extends ChangeNotifier {
   void _saveNotes() => _save('notes', [for (final n in notes) n.toJson()]);
 
   /// Adds or replaces a note. Empty notes are removed.
-  void saveNote(Note note) {
+  /// [quiet]: saving while the person types (auto-save): no redraw, so the cursor stays put.
+  void saveNote(Note note, {bool quiet = false}) {
     final had = notes.any((n) => n.id == note.id);
     notes.removeWhere((n) => n.id == note.id);
     if (!note.isEmpty) {
@@ -865,15 +866,49 @@ class AppState extends ChangeNotifier {
       _pushNote(_deletedNote(note.id));
     }
     _saveNotes();
+    if (!quiet) notifyListeners();
+  }
+
+  // Note groups (e.g. "Youth Retreat 2026" holding Day 1, Day 2, Day 3). Kept with the library,
+  // so they follow the member to their other phones.
+
+  NoteGroup? noteGroup(String? id) => id == null ? null : noteGroups.where((g) => g.id == id).firstOrNull;
+
+  NoteGroup addNoteGroup(String name) {
+    final g = NoteGroup(id: 'g${newNoteId()}', name: name.trim());
+    noteGroups.add(g);
+    _saveLibrary();
+    notifyListeners();
+    return g;
+  }
+
+  void renameNoteGroup(String id, String name) {
+    final i = noteGroups.indexWhere((g) => g.id == id);
+    if (i < 0 || name.trim().isEmpty) return;
+    noteGroups[i] = NoteGroup(id: id, name: name.trim());
+    _saveLibrary();
     notifyListeners();
   }
 
-  void deleteNote(String id) {
+  /// Removes the group; its notes stay, outside any group.
+  void deleteNoteGroup(String id) {
+    noteGroups.removeWhere((g) => g.id == id);
+    for (final n in notes.where((n) => n.groupId == id).toList()) {
+      saveNote(n.copyWith(noGroup: true), quiet: true);
+    }
+    _saveLibrary();
+    notifyListeners();
+  }
+
+  void deleteNote(String id, {bool quiet = false}) {
     notes.removeWhere((n) => n.id == id);
     _pushNote(_deletedNote(id)); // other phones drop it too
     _saveNotes();
-    notifyListeners();
+    if (!quiet) notifyListeners();
   }
+
+  /// Redraws screens showing notes (after a quiet save).
+  void notesChanged() => notifyListeners();
 
   static Map<String, Object?> _deletedNote(String id) => {'id': id, 'deleted': true, 'updated': DateTime.now().toIso8601String()};
 
