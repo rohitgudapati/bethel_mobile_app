@@ -5,8 +5,11 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
+import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Home's trivia card (Version 6): a flat brown block with "Today’s 5 questions", five
 /// progress bars and Start/Continue. The questions stay hard; the card just doesn't say so.
@@ -137,7 +140,16 @@ class TriviaScreen extends StatefulWidget {
 class _TriviaScreenState extends State<TriviaScreen> {
   late DailyQuiz _quiz = widget.quiz;
   late int _index = widget.quiz.nextIndex ?? 0;
+
+  /// The choice being checked right now: it lights up at once and says "Checking…".
   int? _checking;
+
+  /// The last answer that didn't get through, and what to tell the member (shown with Try again).
+  int? _failed;
+  String? _error;
+
+  /// Pick all that apply: the choices ticked so far (sent as a bitmask on Check answer).
+  final Set<int> _ticked = {};
 
   /// Questions this member reported today (by index).
   final Set<int> _reported = {};
@@ -165,30 +177,45 @@ class _TriviaScreenState extends State<TriviaScreen> {
       if (!mounted) return;
       setState(() => _reported.add(index));
       showBethelToast(context, 'Thanks. We’ll check this question.');
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('trivia:179', err, st);
       if (mounted) showBethelToast(context, 'Couldn’t send the report. Try again.', icon: Icons.error_outline_rounded);
     }
   }
 
+  /// One call: the tapped choice lights up with "Checking…" and the reply brings the result.
+  /// If it fails, the choice stays lit with a short message and Try again; never a stuck spinner.
   Future<void> _answer(int choice) async {
     if (_quiz.answers.containsKey(_index) || _checking != null) return;
     HapticFeedback.lightImpact();
-    setState(() => _checking = choice);
+    final index = _index;
+    setState(() {
+      _checking = choice;
+      _failed = null;
+      _error = null;
+    });
     try {
-      final a = await AppScope.read(context).repo.answerQuiz(_quiz, _index, choice);
+      final a = await AppScope.read(context).repo.answerQuiz(_quiz, index, choice);
       if (!mounted) return;
       setState(() {
-        _quiz = _quiz.withAnswer(_index, a);
+        _quiz = _quiz.withAnswer(index, a);
         _checking = null;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
-      setState(() => _checking = null);
-      showBethelToast(context, 'Couldn’t send your answer. Check your connection and try again.', icon: Icons.wifi_off_rounded);
+      setState(() {
+        _checking = null;
+        _failed = choice;
+        // The server's own words when it sent some (they are written for members); otherwise the connection.
+        _error = e is String && e.isNotEmpty ? e : 'Couldn’t check your answer. Check your connection and try again.';
+      });
     }
   }
 
   void _next() {
+    _ticked.clear();
+    _failed = null;
+    _error = null;
     final n = _quiz.nextIndex;
     if (n == null) {
       setState(() => _index = _quiz.total); // summary
@@ -199,6 +226,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to play trivia', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     return PopScope(
       canPop: false,
@@ -206,7 +234,7 @@ class _TriviaScreenState extends State<TriviaScreen> {
         if (!didPop) Navigator.pop(context, _quiz);
       },
       child: Scaffold(
-        appBar: AppBar(
+        appBar: BethelAppBar(
           title: Text(_index >= _quiz.total ? 'Today’s trivia' : 'Question ${_index + 1} of ${_quiz.total}'),
           leading: IconButton(tooltip: 'Close', icon: const Icon(Icons.close_rounded), onPressed: () => Navigator.pop(context, _quiz)),
         ),
@@ -224,48 +252,23 @@ class _TriviaScreenState extends State<TriviaScreen> {
     final item = _quiz.items[_index];
     final a = _quiz.answers[_index];
     return [
+      Align(alignment: Alignment.centerLeft, child: _KindChip(type: item.type)),
+      const SizedBox(height: 12),
       Text(item.question, style: t.textTheme.headlineSmall?.copyWith(height: 1.35)),
+      if (item.type == QuizType.pickAll && a == null) ...[
+        const SizedBox(height: 8),
+        Text('More than one is right. Tick every right one, then check.', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+      ],
       const SizedBox(height: 20),
-      for (var i = 0; i < item.choices.length; i++)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: () {
-            final mine = a?.choice == i || _checking == i;
-            final right = a?.answer == i;
-            final wrong = a != null && mine && !right;
-            final color = right ? t.colorScheme.primary : (wrong ? tk.brassText : tk.hairline);
-            return Material(
-              color: right ? t.colorScheme.primary.withValues(alpha: 0.08) : Colors.transparent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: color, width: mine || right ? 1.5 : 1)),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: a != null || _checking != null ? null : () => _answer(i),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Row(children: [
-                    Expanded(child: Text(item.choices[i], style: t.textTheme.bodyLarge)),
-                    if (_checking == i)
-                      const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    else if (right)
-                      Icon(Icons.check_circle_rounded, color: t.colorScheme.primary, semanticLabel: 'Right answer')
-                    else if (wrong)
-                      Icon(Icons.cancel_outlined, color: tk.brassText, semanticLabel: 'Your answer'),
-                  ]),
-                ),
-              ),
-            );
-          }(),
-        ),
+      ...switch (item.type) {
+        QuizType.one => _oneAnswer(t, item, a),
+        QuizType.trueFalse => _trueFalse(t, item, a),
+        QuizType.pickAll => _pickAll(t, item, a),
+      },
+      if (a == null && _error != null && _checking == null) _retry(t),
       if (a != null) ...[
         const SizedBox(height: 6),
-        Text(
-          a.correct == null
-              ? 'Checking…'
-              : a.correct!
-                  ? 'Right! +${a.points} points'
-                  : 'Not quite. It’s ${item.choices[a.answer!]}.',
-          style: t.textTheme.titleMedium?.copyWith(color: a.correct == true ? t.colorScheme.primary : tk.brassText),
-        ),
+        Text(_verdict(item, a), style: t.textTheme.titleMedium?.copyWith(color: a.correct == true ? t.colorScheme.primary : tk.brassText)),
         if (a.ref.isNotEmpty) _VerseQuote(reference: a.ref),
         if (a.rightPercent != null)
           Padding(
@@ -285,6 +288,194 @@ class _TriviaScreenState extends State<TriviaScreen> {
               label: Text(_reported.contains(_index) ? 'Reported' : 'Report this question'),
             ),
           ),
+      ],
+    ];
+  }
+
+  String _verdict(QuizItem item, QuizAnswer a) {
+    if (a.correct == null) return 'Checking…';
+    if (a.correct!) return 'Right! +${a.points} points';
+    final answer = a.answer;
+    if (answer == null) return 'Not quite.';
+    switch (item.type) {
+      case QuizType.one:
+        return 'Not quite. It’s ${item.choices[answer]}.';
+      case QuizType.trueFalse:
+        return 'Not quite. It’s ${answer == 0 ? 'true' : 'false'}.';
+      case QuizType.pickAll:
+        final right = quizPicks(answer);
+        final found = quizPicks(a.choice).intersection(right).length;
+        return '${found > 0 ? 'Almost' : 'Not quite'}. You found $found of ${right.length}.';
+    }
+  }
+
+  /// How a choice looks: before answering, ticked, right, or the member's wrong pick.
+  ({Color border, Color fill, double width}) _look(ThemeData t, {required bool mine, required bool right, required bool wrong, bool missed = false}) {
+    final tk = BethelTokens.of(context);
+    final color = right && !missed ? t.colorScheme.primary : (wrong || missed ? tk.brassText : (mine ? t.colorScheme.primary : tk.hairline));
+    return (
+      border: color,
+      fill: right && !missed ? t.colorScheme.primary.withValues(alpha: 0.08) : (mine && !wrong ? t.colorScheme.primary.withValues(alpha: 0.05) : Colors.transparent),
+      width: mine || right || wrong || missed ? 1.5 : 1,
+    );
+  }
+
+  Widget _choiceTile(ThemeData t, {required String text, required VoidCallback? onTap, required ({Color border, Color fill, double width}) look, Widget? leading, Widget? trailing, String? note}) {
+    final tk = BethelTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
+        color: look.fill,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: look.border, width: look.width)),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 54),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(children: [
+                if (leading != null) ...[leading, const SizedBox(width: 12)],
+                Expanded(
+                  child: Text.rich(TextSpan(text: text, children: [
+                    if (note != null) TextSpan(text: '  ·  $note', style: t.textTheme.bodySmall?.copyWith(color: tk.brassText, fontWeight: FontWeight.w600)),
+                  ]), style: t.textTheme.bodyLarge),
+                ),
+                if (trailing != null) trailing,
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _rightIcon(ThemeData t) => PopIn(child: Icon(Icons.check_circle_rounded, color: t.colorScheme.primary, semanticLabel: 'Right answer'));
+  Widget _wrongIcon() => PopIn(child: Icon(Icons.cancel_outlined, color: BethelTokens.of(context).brassText, semanticLabel: 'Your answer'));
+  /// Small and quiet: the answer is on its way (usually well under a second).
+  Widget _checkingLabel(ThemeData t, {Color? color}) => Semantics(
+        liveRegion: true,
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: color ?? t.colorScheme.primary)),
+          const SizedBox(width: 6),
+          Text('Checking…', style: t.textTheme.labelMedium?.copyWith(color: color ?? t.colorScheme.primary)),
+        ]),
+      );
+
+  /// The answer didn't get through: what happened, and Try again (sends the same answer).
+  Widget _retry(ThemeData t) {
+    final tk = BethelTokens.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.only(top: 4, bottom: 8),
+        padding: const EdgeInsets.fromLTRB(14, 10, 6, 10),
+        decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          Icon(Icons.wifi_off_rounded, size: 18, color: tk.brassText),
+          const SizedBox(width: 10),
+          Expanded(child: Text(_error!, style: t.textTheme.bodySmall)),
+          TextButton(onPressed: _failed == null ? null : () => _answer(_failed!), child: const Text('Try again')),
+        ]),
+      ),
+    );
+  }
+
+  List<Widget> _oneAnswer(ThemeData t, QuizItem item, QuizAnswer? a) => [
+        for (var i = 0; i < item.choices.length; i++)
+          () {
+            final mine = a?.choice == i || _checking == i || (a == null && _failed == i);
+            final right = a?.answer == i;
+            final wrong = a != null && mine && !right;
+            return Shake(
+              active: wrong,
+              child: _choiceTile(
+                t,
+                text: item.choices[i],
+                onTap: a != null || _checking != null ? null : () => _answer(i),
+                look: _look(t, mine: mine, right: right, wrong: wrong),
+                trailing: _checking == i ? _checkingLabel(t) : (right ? _rightIcon(t) : (wrong ? _wrongIcon() : null)),
+              ),
+            );
+          }(),
+      ];
+
+  List<Widget> _trueFalse(ThemeData t, QuizItem item, QuizAnswer? a) => [
+        Row(children: [
+          for (var i = 0; i < 2; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            Expanded(
+              child: () {
+                final tk = BethelTokens.of(context);
+                final mine = a?.choice == i || _checking == i || (a == null && _failed == i);
+                final right = a?.answer == i;
+                final wrong = a != null && mine && !right;
+                final look = _look(t, mine: mine, right: right, wrong: wrong);
+                return Material(
+                  color: look.fill == Colors.transparent ? tk.card : look.fill,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: BorderSide(color: look.border, width: look.width)),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: a != null || _checking != null ? null : () => _answer(i),
+                    child: SizedBox(
+                      height: 112,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(item.choices.length > i ? item.choices[i] : (i == 0 ? 'True' : 'False'),
+                            style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28)),
+                        // The icon space only appears once there is something to show, so the word stays centred.
+                        if (_checking == i || right || wrong) ...[
+                          const SizedBox(height: 6),
+                          SizedBox(height: 22, child: _checking == i ? _checkingLabel(t) : (right ? _rightIcon(t) : _wrongIcon())),
+                        ],
+                      ]),
+                    ),
+                  ),
+                );
+              }(),
+            ),
+          ],
+        ]),
+        const SizedBox(height: 10),
+      ];
+
+  List<Widget> _pickAll(ThemeData t, QuizItem item, QuizAnswer? a) {
+    final tk = BethelTokens.of(context);
+    final ticked = a == null ? _ticked : quizPicks(a.choice);
+    final rightSet = a?.answer == null ? const <int>{} : quizPicks(a!.answer!);
+    final busy = _checking != null;
+    return [
+      for (var i = 0; i < item.choices.length; i++)
+        () {
+          final mine = ticked.contains(i);
+          final right = rightSet.contains(i);
+          final done = a?.answer != null;
+          final wrong = done && mine && !right;
+          final missed = done && right && !mine;
+          return Semantics(
+            checked: mine,
+            child: _choiceTile(
+              t,
+              text: item.choices[i],
+              note: missed ? 'you missed this' : null,
+              onTap: a != null || busy ? null : () => setState(() => mine ? _ticked.remove(i) : _ticked.add(i)),
+              look: _look(t, mine: mine, right: done && right, wrong: wrong, missed: missed),
+              leading: _TickBox(on: mine, color: wrong ? tk.brassText : t.colorScheme.primary),
+              trailing: done && right && mine ? _rightIcon(t) : (wrong ? _wrongIcon() : null),
+            ),
+          );
+        }(),
+      if (a == null) ...[
+        const SizedBox(height: 6),
+        Text(
+          _ticked.isEmpty ? 'Tick at least one' : '${_ticked.length} ticked',
+          textAlign: TextAlign.center,
+          style: t.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        FilledButton(
+          onPressed: _ticked.isEmpty || busy ? null : () => _answer(quizMask(_ticked)),
+          child: busy ? _checkingLabel(t, color: t.colorScheme.onSurfaceVariant) : const Text('Check answer'),
+        ),
       ],
     ];
   }
@@ -525,10 +716,11 @@ class LeaderboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to see the leaderboard', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Leaderboard')),
+      appBar: BethelAppBar(title: const Text('Leaderboard')),
       body: AsyncView<Leaderboard>(
         load: () => AppScope.read(context).repo.leaderboard(limit: 50, lastWeek: lastWeek),
         builder: (context, b) => ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
@@ -560,6 +752,48 @@ class LeaderboardScreen extends StatelessWidget {
           ),
         ]),
       ),
+    );
+  }
+}
+
+/// "ONE ANSWER", "TRUE OR FALSE" or "PICK ALL THAT APPLY" above the question.
+class _KindChip extends StatelessWidget {
+  const _KindChip({required this.type});
+  final QuizType type;
+
+  @override
+  Widget build(BuildContext context) {
+    final tk = BethelTokens.of(context);
+    final label = switch (type) {
+      QuizType.one => 'ONE ANSWER',
+      QuizType.trueFalse => 'TRUE OR FALSE',
+      QuizType.pickAll => 'PICK ALL THAT APPLY',
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(999)),
+      child: Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.6, color: tk.brassText)),
+    );
+  }
+}
+
+/// A square tick box for pick-all choices.
+class _TickBox extends StatelessWidget {
+  const _TickBox({required this.on, required this.color});
+  final bool on;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 24,
+      height: 24,
+      decoration: BoxDecoration(
+        color: on ? color : null,
+        borderRadius: BorderRadius.circular(7),
+        border: on ? null : Border.all(color: Theme.of(context).colorScheme.onSurfaceVariant, width: 1.5),
+      ),
+      child: on ? Icon(Icons.check_rounded, size: 17, color: Theme.of(context).colorScheme.onPrimary) : null,
     );
   }
 }

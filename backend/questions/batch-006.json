@@ -1,0 +1,2784 @@
+[
+ {
+  "q": "In Matthew's genealogy of Jesus, who is named as the mother of Obed?",
+  "choices": [
+   "Rachab",
+   "Thamar",
+   "Ruth",
+   "Naomi"
+  ],
+  "answer": 2,
+  "ref": "Matthew 1:5",
+  "quote": "Booz begat Obed of Ruth",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's genealogy of Jesus, who is named as the mother of Phares and Zara?",
+  "choices": [
+   "Thamar",
+   "Rachab",
+   "Ruth",
+   "Leah"
+  ],
+  "answer": 0,
+  "ref": "Matthew 1:3",
+  "quote": "Judas begat Phares and Zara of Thamar",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's genealogy, who begat Joseph the husband of Mary?",
+  "choices": [
+   "Heli",
+   "Matthan",
+   "Eleazar",
+   "Jacob"
+  ],
+  "answer": 3,
+  "ref": "Matthew 1:16",
+  "quote": "Jacob begat Joseph the husband of Mary",
+  "level": "hard"
+ },
+ {
+  "q": "According to Matthew 1, how many generations were there from Abraham to David?",
+  "choices": [
+   "Twelve",
+   "Fourteen",
+   "Seven",
+   "Twenty"
+  ],
+  "answer": 1,
+  "ref": "Matthew 1:17",
+  "quote": "from Abraham to David are fourteen generations",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's genealogy, whom did Jechonias beget after the people were brought to Babylon?",
+  "choices": [
+   "Zorobabel",
+   "Abiud",
+   "Eliakim",
+   "Salathiel"
+  ],
+  "answer": 3,
+  "ref": "Matthew 1:12",
+  "quote": "Jechonias begat Salathiel",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 2, Herod slew the children in Bethlehem from what age and under?",
+  "choices": [
+   "Two years old",
+   "Three years old",
+   "One year old",
+   "Five years old"
+  ],
+  "answer": 0,
+  "ref": "Matthew 2:16",
+  "quote": "from two years old and under",
+  "level": "hard"
+ },
+ {
+  "q": "Who reigned in Judaea in the room of his father Herod, so that Joseph was afraid to go there?",
+  "choices": [
+   "Philip",
+   "Archelaus",
+   "Agrippa",
+   "Lysanias"
+  ],
+  "answer": 1,
+  "ref": "Matthew 2:22",
+  "quote": "Archelaus did reign in Judaea in the room of his father Herod",
+  "level": "hard"
+ },
+ {
+  "q": "In the prophecy of Jeremy quoted in Matthew 2, where was a voice heard of Rachel weeping for her children?",
+  "choices": [
+   "Bethel",
+   "Ephrath",
+   "Rama",
+   "Shiloh"
+  ],
+  "answer": 2,
+  "ref": "Matthew 2:18",
+  "quote": "In Rama was there a voice heard",
+  "level": "hard"
+ },
+ {
+  "q": "Matthew 2 says Jesus dwelt in Nazareth to fulfil the prophets' word that he would be called what?",
+  "choices": [
+   "A Galilean",
+   "A Nazarite",
+   "The Branch",
+   "A Nazarene"
+  ],
+  "answer": 3,
+  "ref": "Matthew 2:23",
+  "quote": "He shall be called a Nazarene",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 4, after leaving Nazareth, in what city did Jesus come and dwell?",
+  "choices": [
+   "Capernaum",
+   "Bethsaida",
+   "Cana",
+   "Chorazin"
+  ],
+  "answer": 0,
+  "ref": "Matthew 4:13",
+  "quote": "he came and dwelt in Capernaum",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account of the temptation, where did the devil set Jesus in the holy city?",
+  "choices": [
+   "The gate of the temple",
+   "A pinnacle of the temple",
+   "The wall of the city",
+   "The roof of the palace"
+  ],
+  "answer": 1,
+  "ref": "Matthew 4:5",
+  "quote": "setteth him on a pinnacle of the temple",
+  "level": "hard"
+ },
+ {
+  "q": "According to Matthew 4, Jesus' fame went throughout all of what land?",
+  "choices": [
+   "Egypt",
+   "Phenice",
+   "Syria",
+   "Arabia"
+  ],
+  "answer": 2,
+  "ref": "Matthew 4:24",
+  "quote": "his fame went throughout all Syria",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 4, what were James and John doing with Zebedee their father when Jesus called them?",
+  "choices": [
+   "Casting a net into the sea",
+   "Washing their nets",
+   "Counting their fish",
+   "Mending their nets"
+  ],
+  "answer": 3,
+  "ref": "Matthew 4:21",
+  "quote": "in a ship with Zebedee their father, mending their nets",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 3, whom did John the Baptist call \"O generation of vipers\" when they came to his baptism?",
+  "choices": [
+   "Pharisees and Sadducees",
+   "Scribes and elders",
+   "Publicans and soldiers",
+   "Priests and Levites"
+  ],
+  "answer": 0,
+  "ref": "Matthew 3:7",
+  "quote": "many of the Pharisees and Sadducees come to his baptism",
+  "level": "hard"
+ },
+ {
+  "q": "John the Baptist said that God is able to raise up children unto Abraham out of what?",
+  "choices": [
+   "The dust of the ground",
+   "These stones",
+   "The sand of the sea",
+   "The trees of the field"
+  ],
+  "answer": 1,
+  "ref": "Matthew 3:9",
+  "quote": "God is able of these stones to raise up children unto Abraham",
+  "level": "hard"
+ },
+ {
+  "q": "In John the Baptist's preaching, what tool did he say is laid unto the root of the trees?",
+  "choices": [
+   "The sickle",
+   "The saw",
+   "The axe",
+   "The fan"
+  ],
+  "answer": 2,
+  "ref": "Matthew 3:10",
+  "quote": "the axe is laid unto the root of the trees",
+  "level": "hard"
+ },
+ {
+  "q": "In the Sermon on the Mount, whoever says \"Raca\" to his brother shall be in danger of what?",
+  "choices": [
+   "The council",
+   "The judgment",
+   "Hell fire",
+   "The prison"
+  ],
+  "answer": 0,
+  "ref": "Matthew 5:22",
+  "quote": "shall say to his brother, Raca, shall be in danger of the council",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 5, Jesus warned that a man cast into prison shall not come out till he has paid the uttermost what?",
+  "choices": [
+   "Mite",
+   "Farthing",
+   "Penny",
+   "Talent"
+  ],
+  "answer": 1,
+  "ref": "Matthew 5:26",
+  "quote": "till thou hast paid the uttermost farthing",
+  "level": "hard"
+ },
+ {
+  "q": "In the Sermon on the Mount, Jesus said not to swear by the earth, for it is God's what?",
+  "choices": [
+   "Throne",
+   "Dwelling place",
+   "Footstool",
+   "Inheritance"
+  ],
+  "answer": 2,
+  "ref": "Matthew 5:35",
+  "quote": "Nor by the earth; for it is his footstool",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 5, if any man takes away thy coat at the law, Jesus said to let him have what also?",
+  "choices": [
+   "Thy shoes",
+   "Thy girdle",
+   "Thy staff",
+   "Thy cloke"
+  ],
+  "answer": 3,
+  "ref": "Matthew 5:40",
+  "quote": "take away thy coat, let him have thy cloke also",
+  "level": "hard"
+ },
+ {
+  "q": "Jesus asked which of his hearers by taking thought can add what unto his stature?",
+  "choices": [
+   "One cubit",
+   "One span",
+   "One handbreadth",
+   "One foot"
+  ],
+  "answer": 0,
+  "ref": "Matthew 6:27",
+  "quote": "can add one cubit unto his stature",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 7, if a son asks his father for a fish, Jesus asked whether he would give him what?",
+  "choices": [
+   "A serpent",
+   "A scorpion",
+   "A stone",
+   "A thorn"
+  ],
+  "answer": 0,
+  "ref": "Matthew 7:10",
+  "quote": "if he ask a fish, will he give him a serpent",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 7, false prophets come in sheep's clothing, but inwardly they are what?",
+  "choices": [
+   "Roaring lions",
+   "Ravening wolves",
+   "Whited sepulchres",
+   "Subtle serpents"
+  ],
+  "answer": 1,
+  "ref": "Matthew 7:15",
+  "quote": "inwardly they are ravening wolves",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 7, Jesus asked, \"Do men gather grapes of thorns, or figs of\" what?",
+  "choices": [
+   "Brambles",
+   "Briers",
+   "Thistles",
+   "Nettles"
+  ],
+  "answer": 2,
+  "ref": "Matthew 7:16",
+  "quote": "or figs of thistles",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 8, the centurion in Capernaum said his servant lay at home sick of what?",
+  "choices": [
+   "The palsy",
+   "A fever",
+   "Leprosy",
+   "The dropsy"
+  ],
+  "answer": 0,
+  "ref": "Matthew 8:6",
+  "quote": "my servant lieth at home sick of the palsy",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 8, when Jesus came into Peter's house, Peter's wife's mother was sick of what?",
+  "choices": [
+   "The palsy",
+   "A fever",
+   "Leprosy",
+   "An issue of blood"
+  ],
+  "answer": 1,
+  "ref": "Matthew 8:14",
+  "quote": "he saw his wife's mother laid, and sick of a fever",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 8, how many men possessed with devils met Jesus coming out of the tombs?",
+  "choices": [
+   "One",
+   "Three",
+   "Seven",
+   "Two"
+  ],
+  "answer": 3,
+  "ref": "Matthew 8:28",
+  "quote": "there met him two possessed with devils",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account, Jesus met men possessed with devils in the country of what people?",
+  "choices": [
+   "The Gergesenes",
+   "The Gadarenes",
+   "The Samaritans",
+   "The Canaanites"
+  ],
+  "answer": 0,
+  "ref": "Matthew 8:28",
+  "quote": "into the country of the Gergesenes",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 8, who said to Jesus, \"Master, I will follow thee whithersoever thou goest\"?",
+  "choices": [
+   "A certain Pharisee",
+   "A certain scribe",
+   "A certain lawyer",
+   "A certain ruler"
+  ],
+  "answer": 1,
+  "ref": "Matthew 8:19",
+  "quote": "a certain scribe came, and said unto him, Master, I will follow thee",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 9, when Jesus came into the ruler's house, whom did he see making a noise along with the people?",
+  "choices": [
+   "The mourning women",
+   "The minstrels",
+   "The elders",
+   "The singers"
+  ],
+  "answer": 1,
+  "ref": "Matthew 9:23",
+  "quote": "saw the minstrels and the people making a noise",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 9, how many blind men followed Jesus crying, \"Thou Son of David, have mercy on us\"?",
+  "choices": [
+   "One",
+   "Three",
+   "Two",
+   "Four"
+  ],
+  "answer": 2,
+  "ref": "Matthew 9:27",
+  "quote": "two blind men followed him, crying, and saying, Thou Son of David, have mercy on us",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 9, what kind of man possessed with a devil was brought to Jesus as the two healed blind men went out?",
+  "choices": [
+   "A deaf man",
+   "A lame man",
+   "A leper",
+   "A dumb man"
+  ],
+  "answer": 3,
+  "ref": "Matthew 9:32",
+  "quote": "they brought to him a dumb man possessed with a devil",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 9, what part of Jesus did the woman with an issue of blood touch?",
+  "choices": [
+   "The hem of his garment",
+   "His hand",
+   "His feet",
+   "His girdle"
+  ],
+  "answer": 0,
+  "ref": "Matthew 9:20",
+  "quote": "touched the hem of his garment",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 9, Jesus said men do not put new wine into what?",
+  "choices": [
+   "Earthen vessels",
+   "Old bottles",
+   "New skins",
+   "Stone jars"
+  ],
+  "answer": 1,
+  "ref": "Matthew 9:17",
+  "quote": "Neither do men put new wine into old bottles",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's list of the twelve apostles, what was the surname of Lebbaeus?",
+  "choices": [
+   "Didymus",
+   "Barsabas",
+   "Iscariot",
+   "Thaddaeus"
+  ],
+  "answer": 3,
+  "ref": "Matthew 10:3",
+  "quote": "Lebbaeus, whose surname was Thaddaeus",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's list of the twelve apostles, the second Simon is called Simon the what?",
+  "choices": [
+   "Canaanite",
+   "Zealot",
+   "Tanner",
+   "Leper"
+  ],
+  "answer": 0,
+  "ref": "Matthew 10:4",
+  "quote": "Simon the Canaanite",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 10, Jesus said two sparrows are sold for what price?",
+  "choices": [
+   "Two farthings",
+   "A penny",
+   "A farthing",
+   "A mite"
+  ],
+  "answer": 2,
+  "ref": "Matthew 10:29",
+  "quote": "Are not two sparrows sold for a farthing",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 10, Jesus said whoever gives one of these little ones a cup of what in the name of a disciple shall not lose his reward?",
+  "choices": [
+   "Wine",
+   "Milk",
+   "Oil",
+   "Cold water"
+  ],
+  "answer": 3,
+  "ref": "Matthew 10:42",
+  "quote": "a cup of cold water only in the name of a disciple",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 10, Jesus told the twelve that what they hear in the ear they should preach where?",
+  "choices": [
+   "Upon the housetops",
+   "In the synagogues",
+   "In the markets",
+   "At the city gates"
+  ],
+  "answer": 0,
+  "ref": "Matthew 10:27",
+  "quote": "what ye hear in the ear, that preach ye upon the housetops",
+  "level": "hard"
+ },
+ {
+  "q": "Along with Bethsaida, which city did Jesus pronounce woe upon because it did not repent at his mighty works?",
+  "choices": [
+   "Nain",
+   "Cana",
+   "Magdala",
+   "Chorazin"
+  ],
+  "answer": 3,
+  "ref": "Matthew 11:21",
+  "quote": "Woe unto thee, Chorazin! woe unto thee, Bethsaida",
+  "level": "hard"
+ },
+ {
+  "q": "Which city did Jesus say was exalted unto heaven but would be brought down to hell?",
+  "choices": [
+   "Capernaum",
+   "Jerusalem",
+   "Tyre",
+   "Sidon"
+  ],
+  "answer": 0,
+  "ref": "Matthew 11:23",
+  "quote": "thou, Capernaum, which art exalted unto heaven, shalt be brought down to hell",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 11, the children in the markets say, \"We have piped unto you, and ye have not\" what?",
+  "choices": [
+   "Sung",
+   "Danced",
+   "Rejoiced",
+   "Answered"
+  ],
+  "answer": 1,
+  "ref": "Matthew 11:17",
+  "quote": "We have piped unto you, and ye have not danced",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 11, Jesus said men called the Son of man a man gluttonous and what?",
+  "choices": [
+   "A drunkard",
+   "A deceiver",
+   "A winebibber",
+   "A Samaritan"
+  ],
+  "answer": 2,
+  "ref": "Matthew 11:19",
+  "quote": "a man gluttonous, and a winebibber",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 11, Jesus said of John the Baptist, \"If ye will receive it, this is\" whom?",
+  "choices": [
+   "Moses",
+   "Jeremias",
+   "Eliseus",
+   "Elias"
+  ],
+  "answer": 3,
+  "ref": "Matthew 11:14",
+  "quote": "this is Elias, which was for to come",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 12, Jesus asked what man having one of what animal fallen into a pit on the sabbath would not lift it out?",
+  "choices": [
+   "Sheep",
+   "Ox",
+   "Ass",
+   "Goat"
+  ],
+  "answer": 0,
+  "ref": "Matthew 12:11",
+  "quote": "that shall have one sheep, and if it fall into a pit on the sabbath day",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 12, the man possessed with a devil whom Jesus healed, provoking the Beelzebub charge, was what?",
+  "choices": [
+   "Deaf and dumb",
+   "Blind, and dumb",
+   "Lame and blind",
+   "Deaf and blind"
+  ],
+  "answer": 1,
+  "ref": "Matthew 12:22",
+  "quote": "one possessed with a devil, blind, and dumb",
+  "level": "hard"
+ },
+ {
+  "q": "Jesus said the queen of the south came from the uttermost parts of the earth to hear the wisdom of whom?",
+  "choices": [
+   "David",
+   "Daniel",
+   "Solomon",
+   "Joseph"
+  ],
+  "answer": 2,
+  "ref": "Matthew 12:42",
+  "quote": "to hear the wisdom of Solomon",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 12, when the unclean spirit returns to his house, he finds it empty, swept, and what?",
+  "choices": [
+   "Locked",
+   "Cleansed",
+   "Furnished",
+   "Garnished"
+  ],
+  "answer": 3,
+  "ref": "Matthew 12:44",
+  "quote": "he findeth it empty, swept, and garnished",
+  "level": "hard"
+ },
+ {
+  "q": "In the prophecy of Esaias quoted in Matthew 12, a bruised reed he shall not break, and smoking what shall he not quench?",
+  "choices": [
+   "Flax",
+   "Wick",
+   "Lamp",
+   "Torch"
+  ],
+  "answer": 0,
+  "ref": "Matthew 12:20",
+  "quote": "smoking flax shall he not quench",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 12, who did Jesus say shall rise in judgment because they repented at the preaching of Jonas?",
+  "choices": [
+   "The men of Tyre",
+   "The men of Nineveh",
+   "The men of Sodom",
+   "The men of Babylon"
+  ],
+  "answer": 1,
+  "ref": "Matthew 12:41",
+  "quote": "The men of Nineveh shall rise in judgment",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable in Matthew 13, while men slept, what did the enemy sow among the wheat?",
+  "choices": [
+   "Thorns",
+   "Thistles",
+   "Tares",
+   "Darnel"
+  ],
+  "answer": 2,
+  "ref": "Matthew 13:25",
+  "quote": "his enemy came and sowed tares among the wheat",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the leaven, a woman hid the leaven in how many measures of meal?",
+  "choices": [
+   "Two",
+   "Seven",
+   "Ten",
+   "Three"
+  ],
+  "answer": 3,
+  "ref": "Matthew 13:33",
+  "quote": "hid in three measures of meal",
+  "level": "hard"
+ },
+ {
+  "q": "In Jesus' explanation of the parable of the tares, who are the reapers?",
+  "choices": [
+   "The angels",
+   "The apostles",
+   "The prophets",
+   "The elders"
+  ],
+  "answer": 0,
+  "ref": "Matthew 13:39",
+  "quote": "the reapers are the angels",
+  "level": "hard"
+ },
+ {
+  "q": "In Jesus' explanation of the parable of the tares, what is the field?",
+  "choices": [
+   "The church",
+   "The world",
+   "Israel",
+   "The heart"
+  ],
+  "answer": 1,
+  "ref": "Matthew 13:38",
+  "quote": "The field is the world",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 13, the kingdom of heaven is likened to a merchant man seeking what?",
+  "choices": [
+   "Fine gold",
+   "Precious stones",
+   "Goodly pearls",
+   "Costly spices"
+  ],
+  "answer": 2,
+  "ref": "Matthew 13:45",
+  "quote": "a merchant man, seeking goodly pearls",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 13, the kingdom of heaven is like unto what, cast into the sea and gathering of every kind?",
+  "choices": [
+   "A hook",
+   "A ship",
+   "An anchor",
+   "A net"
+  ],
+  "answer": 3,
+  "ref": "Matthew 13:47",
+  "quote": "the kingdom of heaven is like unto a net, that was cast into the sea",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 13, the people of Jesus' own country named his brethren as James, Simon, Judas and whom?",
+  "choices": [
+   "Joses",
+   "Andrew",
+   "Matthias",
+   "Thomas"
+  ],
+  "answer": 0,
+  "ref": "Matthew 13:55",
+  "quote": "his brethren, James, and Joses, and Simon, and Judas",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 13, the people of Jesus' own country asked, \"Is not this the\" whose son?",
+  "choices": [
+   "The fisherman's son",
+   "The carpenter's son",
+   "The publican's son",
+   "The shepherd's son"
+  ],
+  "answer": 1,
+  "ref": "Matthew 13:55",
+  "quote": "Is not this the carpenter's son",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 14, Herodias was the wife of which brother of Herod?",
+  "choices": [
+   "Archelaus",
+   "Agrippa",
+   "Philip",
+   "Aristobulus"
+  ],
+  "answer": 2,
+  "ref": "Matthew 14:3",
+  "quote": "for Herodias' sake, his brother Philip's wife",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 14, on what occasion did the daughter of Herodias dance before Herod?",
+  "choices": [
+   "A wedding feast",
+   "The passover",
+   "His coronation",
+   "Herod's birthday"
+  ],
+  "answer": 3,
+  "ref": "Matthew 14:6",
+  "quote": "when Herod's birthday was kept, the daughter of Herodias danced",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 14, in which watch of the night did Jesus come to the disciples walking on the sea?",
+  "choices": [
+   "The second watch",
+   "The fourth watch",
+   "The third watch",
+   "The first watch"
+  ],
+  "answer": 1,
+  "ref": "Matthew 14:25",
+  "quote": "in the fourth watch of the night Jesus went unto them, walking on the sea",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 14, after Jesus walked on the sea, into what land did he and the disciples come?",
+  "choices": [
+   "Decapolis",
+   "Samaria",
+   "Gennesaret",
+   "Judaea"
+  ],
+  "answer": 2,
+  "ref": "Matthew 14:34",
+  "quote": "they came into the land of Gennesaret",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 15, Jesus said if the blind lead the blind, both shall fall into what?",
+  "choices": [
+   "The ditch",
+   "The pit",
+   "The snare",
+   "The river"
+  ],
+  "answer": 0,
+  "ref": "Matthew 15:14",
+  "quote": "if the blind lead the blind, both shall fall into the ditch",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 15, the woman who cried for her daughter vexed with a devil is called a woman of what land?",
+  "choices": [
+   "Samaria",
+   "Canaan",
+   "Moab",
+   "Egypt"
+  ],
+  "answer": 1,
+  "ref": "Matthew 15:22",
+  "quote": "a woman of Canaan came out of the same coasts",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 15, the woman replied that the dogs eat of what which fall from their masters' table?",
+  "choices": [
+   "The bones",
+   "The fragments",
+   "The crumbs",
+   "The scraps"
+  ],
+  "answer": 2,
+  "ref": "Matthew 15:27",
+  "quote": "the dogs eat of the crumbs which fall from their masters' table",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 15, before feeding the four thousand, how many loaves did the disciples say they had?",
+  "choices": [
+   "Five",
+   "Twelve",
+   "Three",
+   "Seven"
+  ],
+  "answer": 3,
+  "ref": "Matthew 15:34",
+  "quote": "they said, Seven, and a few little fishes",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account, after feeding the four thousand, Jesus took ship and came into the coasts of what place?",
+  "choices": [
+   "Magdala",
+   "Dalmanutha",
+   "Bethsaida",
+   "Capernaum"
+  ],
+  "answer": 0,
+  "ref": "Matthew 15:39",
+  "quote": "came into the coasts of Magdala",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 16, Jesus said that at evening men say it will be fair weather because the sky is what?",
+  "choices": [
+   "Clear",
+   "Red",
+   "Bright",
+   "Still"
+  ],
+  "answer": 1,
+  "ref": "Matthew 16:2",
+  "quote": "It will be fair weather: for the sky is red",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 16, besides John the Baptist and Elias, which prophet did some say Jesus was?",
+  "choices": [
+   "Esaias",
+   "Daniel",
+   "Jonas",
+   "Jeremias"
+  ],
+  "answer": 3,
+  "ref": "Matthew 16:14",
+  "quote": "others, Jeremias, or one of the prophets",
+  "level": "hard"
+ },
+ {
+  "q": "What name did Jesus use for Simon when he said, \"flesh and blood hath not revealed it unto thee\"?",
+  "choices": [
+   "Simon Bar-jona",
+   "Simon Bar-jesus",
+   "Simon Barsabas",
+   "Simon Bartimaeus"
+  ],
+  "answer": 0,
+  "ref": "Matthew 16:17",
+  "quote": "Blessed art thou, Simon Bar-jona",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 16, the disciples understood that \"the leaven of the Pharisees and of the Sadducees\" meant their what?",
+  "choices": [
+   "Hypocrisy",
+   "Pride",
+   "Doctrine",
+   "Traditions"
+  ],
+  "answer": 2,
+  "ref": "Matthew 16:12",
+  "quote": "but of the doctrine of the Pharisees and of the Sadducees",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account of the transfiguration, Jesus' raiment was white as what?",
+  "choices": [
+   "Snow",
+   "Wool",
+   "Milk",
+   "The light"
+  ],
+  "answer": 3,
+  "ref": "Matthew 17:2",
+  "quote": "his raiment was white as the light",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 17, the father of the boy who often fell into the fire and the water said his son was what?",
+  "choices": [
+   "Lunatick",
+   "Blind",
+   "Deaf",
+   "Lame"
+  ],
+  "answer": 0,
+  "ref": "Matthew 17:15",
+  "quote": "my son: for he is lunatick, and sore vexed",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 17, Jesus told Peter he would find a piece of money in what part of the first fish he caught?",
+  "choices": [
+   "His belly",
+   "His gills",
+   "His mouth",
+   "His fins"
+  ],
+  "answer": 2,
+  "ref": "Matthew 17:27",
+  "quote": "when thou hast opened his mouth, thou shalt find a piece of money",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 18, whoever offends one of these little ones, it were better for him that what were hanged about his neck?",
+  "choices": [
+   "A chain",
+   "A millstone",
+   "A yoke",
+   "A stone of stumbling"
+  ],
+  "answer": 1,
+  "ref": "Matthew 18:6",
+  "quote": "a millstone were hanged about his neck",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the unmerciful servant, how much did the servant owe the king?",
+  "choices": [
+   "An hundred pence",
+   "Five hundred talents",
+   "A thousand talents",
+   "Ten thousand talents"
+  ],
+  "answer": 3,
+  "ref": "Matthew 18:24",
+  "quote": "which owed him ten thousand talents",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the unmerciful servant, how much did the fellowservant owe the servant who had been forgiven?",
+  "choices": [
+   "An hundred pence",
+   "Fifty pence",
+   "Five hundred pence",
+   "Ten talents"
+  ],
+  "answer": 0,
+  "ref": "Matthew 18:28",
+  "quote": "which owed him an hundred pence",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 18, to whom did the angry lord deliver the wicked servant until he should pay all?",
+  "choices": [
+   "The officers",
+   "The tormentors",
+   "The jailor",
+   "The soldiers"
+  ],
+  "answer": 1,
+  "ref": "Matthew 18:34",
+  "quote": "delivered him to the tormentors",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 18, where does the man with an hundred sheep go to seek the one that is gone astray?",
+  "choices": [
+   "The wilderness",
+   "The valleys",
+   "Into the mountains",
+   "The fields"
+  ],
+  "answer": 2,
+  "ref": "Matthew 18:12",
+  "quote": "goeth into the mountains, and seeketh that which is gone astray",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 19, everyone who has forsaken houses or family for Jesus' name's sake shall receive how much?",
+  "choices": [
+   "Sevenfold",
+   "An hundredfold",
+   "Fourfold",
+   "Twofold"
+  ],
+  "answer": 1,
+  "ref": "Matthew 19:29",
+  "quote": "shall receive an hundredfold",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the labourers in the vineyard, for what wage did the householder agree with the first labourers?",
+  "choices": [
+   "A talent a day",
+   "A shekel a day",
+   "A penny a day",
+   "Two pence a day"
+  ],
+  "answer": 2,
+  "ref": "Matthew 20:2",
+  "quote": "agreed with the labourers for a penny a day",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the labourers, at what hour did the householder last find others standing idle?",
+  "choices": [
+   "The ninth hour",
+   "The sixth hour",
+   "The twelfth hour",
+   "The eleventh hour"
+  ],
+  "answer": 3,
+  "ref": "Matthew 20:6",
+  "quote": "about the eleventh hour he went out, and found others standing idle",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 20, who came to Jesus with her sons, asking that they sit on his right hand and on his left?",
+  "choices": [
+   "The mother of Zebedee's children",
+   "The mother of Rufus",
+   "The wife of Chuza",
+   "The mother of Mark"
+  ],
+  "answer": 0,
+  "ref": "Matthew 20:20",
+  "quote": "came to him the mother of Zebedee's children with her sons",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 20, how many disciples were moved with indignation against the two brethren?",
+  "choices": [
+   "The eleven",
+   "The ten",
+   "The seventy",
+   "The twelve"
+  ],
+  "answer": 1,
+  "ref": "Matthew 20:24",
+  "quote": "when the ten heard it, they were moved with indignation",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 20, as Jesus departed from Jericho, how many blind men sat by the way side crying out to him?",
+  "choices": [
+   "One",
+   "Three",
+   "Two",
+   "Four"
+  ],
+  "answer": 2,
+  "ref": "Matthew 20:30",
+  "quote": "two blind men sitting by the way side",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 21, to what place at the mount of Olives had Jesus come when he sent two disciples for the ass?",
+  "choices": [
+   "Bethphage",
+   "Emmaus",
+   "Bethlehem",
+   "Jericho"
+  ],
+  "answer": 0,
+  "ref": "Matthew 21:1",
+  "quote": "were come to Bethphage, unto the mount of Olives",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 21, Jesus told two disciples they would find an ass tied and what with her?",
+  "choices": [
+   "A lamb",
+   "A colt",
+   "A kid",
+   "A calf"
+  ],
+  "answer": 1,
+  "ref": "Matthew 21:2",
+  "quote": "ye shall find an ass tied, and a colt with her",
+  "level": "hard"
+ },
+ {
+  "q": "When all Jerusalem asked \"Who is this?\" at the triumphal entry, the multitude said he was Jesus the prophet of what place?",
+  "choices": [
+   "Bethlehem of Judaea",
+   "Cana of Galilee",
+   "Nazareth of Galilee",
+   "Capernaum"
+  ],
+  "answer": 2,
+  "ref": "Matthew 21:11",
+  "quote": "This is Jesus the prophet of Nazareth of Galilee",
+  "level": "hard"
+ },
+ {
+  "q": "When Jesus cleansed the temple in Matthew 21, he overthrew the tables of the moneychangers and the seats of whom?",
+  "choices": [
+   "Them that sold oxen",
+   "Them that sold sheep",
+   "Them that sold wine",
+   "Them that sold doves"
+  ],
+  "answer": 3,
+  "ref": "Matthew 21:12",
+  "quote": "the seats of them that sold doves",
+  "level": "hard"
+ },
+ {
+  "q": "Answering the chief priests about the children crying Hosanna, Jesus quoted that out of the mouth of babes and sucklings God has perfected what?",
+  "choices": [
+   "Praise",
+   "Strength",
+   "Wisdom",
+   "Glory"
+  ],
+  "answer": 0,
+  "ref": "Matthew 21:16",
+  "quote": "Out of the mouth of babes and sucklings thou hast perfected praise",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 21, after cleansing the temple, to what town did Jesus go out of the city to lodge?",
+  "choices": [
+   "Bethphage",
+   "Bethany",
+   "Jericho",
+   "Emmaus"
+  ],
+  "answer": 1,
+  "ref": "Matthew 21:17",
+  "quote": "went out of the city into Bethany; and he lodged there",
+  "level": "hard"
+ },
+ {
+  "q": "After the parable of the two sons, who did Jesus say go into the kingdom of God before the chief priests and elders?",
+  "choices": [
+   "The poor and the lame",
+   "The Gentiles and the Samaritans",
+   "The publicans and the harlots",
+   "The children and the babes"
+  ],
+  "answer": 2,
+  "ref": "Matthew 21:31",
+  "quote": "the publicans and the harlots go into the kingdom of God before you",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the marriage of the king's son (Matthew 22), where did one of those bidden go when they made light of it?",
+  "choices": [
+   "To his vineyard",
+   "To his farm",
+   "To his flock",
+   "To the city"
+  ],
+  "answer": 1,
+  "ref": "Matthew 22:5",
+  "quote": "went their ways, one to his farm, another to his merchandise",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 22, what did the man whom the king found among the guests not have on?",
+  "choices": [
+   "A ring",
+   "Shoes on his feet",
+   "A wedding garment",
+   "A crown"
+  ],
+  "answer": 2,
+  "ref": "Matthew 22:11",
+  "quote": "a man which had not on a wedding garment",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 22, the Pharisees sent their disciples together with whom to ask Jesus about tribute to Caesar?",
+  "choices": [
+   "The Sadducees",
+   "The scribes",
+   "The publicans",
+   "The Herodians"
+  ],
+  "answer": 3,
+  "ref": "Matthew 22:16",
+  "quote": "they sent out unto him their disciples with the Herodians",
+  "level": "hard"
+ },
+ {
+  "q": "When Jesus said, \"Shew me the tribute money,\" what coin was brought to him?",
+  "choices": [
+   "A penny",
+   "A shekel",
+   "A farthing",
+   "A talent"
+  ],
+  "answer": 0,
+  "ref": "Matthew 22:19",
+  "quote": "Shew me the tribute money. And they brought unto him a penny",
+  "level": "hard"
+ },
+ {
+  "q": "In the Sadducees' question about the resurrection, how many brethren in turn had the same woman as wife?",
+  "choices": [
+   "Three",
+   "Seven",
+   "Five",
+   "Twelve"
+  ],
+  "answer": 1,
+  "ref": "Matthew 22:25",
+  "quote": "there were with us seven brethren",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 23, who did Jesus say sit in Moses' seat?",
+  "choices": [
+   "The priests and the Levites",
+   "The elders and the rulers",
+   "The Sadducees and the Herodians",
+   "The scribes and the Pharisees"
+  ],
+  "answer": 3,
+  "ref": "Matthew 23:2",
+  "quote": "The scribes and the Pharisees sit in Moses' seat",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 23, what did Jesus say the scribes and Pharisees make broad, to be seen of men?",
+  "choices": [
+   "Their phylacteries",
+   "Their girdles",
+   "Their sleeves",
+   "Their turbans"
+  ],
+  "answer": 0,
+  "ref": "Matthew 23:5",
+  "quote": "they make broad their phylacteries",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 23, the scribes and Pharisees pay tithe of mint and anise and what?",
+  "choices": [
+   "Rue",
+   "Cummin",
+   "Dill",
+   "Coriander"
+  ],
+  "answer": 1,
+  "ref": "Matthew 23:23",
+  "quote": "ye pay tithe of mint and anise and cummin",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 23, Jesus spoke of the blood of Zacharias, son of whom, slain between the temple and the altar?",
+  "choices": [
+   "Barachias",
+   "Jehoiada",
+   "Abia",
+   "Iddo"
+  ],
+  "answer": 0,
+  "ref": "Matthew 23:35",
+  "quote": "the blood of Zacharias son of Barachias",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 23, the scribes and Pharisees compass sea and land to make one what?",
+  "choices": [
+   "Disciple",
+   "Convert",
+   "Proselyte",
+   "Servant"
+  ],
+  "answer": 2,
+  "ref": "Matthew 23:15",
+  "quote": "ye compass sea and land to make one proselyte",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 24, which prophet is named as having spoken of the abomination of desolation?",
+  "choices": [
+   "Esaias",
+   "Jeremias",
+   "Ezekiel",
+   "Daniel"
+  ],
+  "answer": 3,
+  "ref": "Matthew 24:15",
+  "quote": "the abomination of desolation, spoken of by Daniel the prophet",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 24, Jesus told the disciples to pray that their flight be not in the winter, neither on what day?",
+  "choices": [
+   "The sabbath day",
+   "The passover",
+   "The new moon",
+   "The day of atonement"
+  ],
+  "answer": 0,
+  "ref": "Matthew 24:20",
+  "quote": "pray ye that your flight be not in the winter, neither on the sabbath day",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 24, Jesus said that wheresoever the carcase is, what will be gathered together?",
+  "choices": [
+   "The ravens",
+   "The eagles",
+   "The vultures",
+   "The dogs"
+  ],
+  "answer": 1,
+  "ref": "Matthew 24:28",
+  "quote": "wheresoever the carcase is, there will the eagles be gathered together",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 24, two women will be doing what when one is taken and the other left?",
+  "choices": [
+   "Drawing water",
+   "Baking bread",
+   "Grinding at the mill",
+   "Spinning flax"
+  ],
+  "answer": 2,
+  "ref": "Matthew 24:41",
+  "quote": "Two women shall be grinding at the mill",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 24, Jesus said the coming of the Son of man shall be as the days of whom?",
+  "choices": [
+   "Lot",
+   "Abraham",
+   "Moses",
+   "Noe"
+  ],
+  "answer": 3,
+  "ref": "Matthew 24:37",
+  "quote": "as the days of Noe were, so shall also the coming of the Son of man be",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the fig tree in Matthew 24, when its branch is tender and puts forth leaves, what do ye know is nigh?",
+  "choices": [
+   "Summer",
+   "Harvest",
+   "Winter",
+   "The rain"
+  ],
+  "answer": 0,
+  "ref": "Matthew 24:32",
+  "quote": "ye know that summer is nigh",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the ten virgins, at what time was the cry made, \"Behold, the bridegroom cometh\"?",
+  "choices": [
+   "At dawn",
+   "At midnight",
+   "At the third hour",
+   "At cockcrowing"
+  ],
+  "answer": 1,
+  "ref": "Matthew 25:6",
+  "quote": "at midnight there was a cry made, Behold, the bridegroom cometh",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the talents, how many talents did the lord give to the first servant?",
+  "choices": [
+   "Ten",
+   "Two",
+   "Five",
+   "Three"
+  ],
+  "answer": 2,
+  "ref": "Matthew 25:15",
+  "quote": "unto one he gave five talents",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the talents, the talent taken from the slothful servant was given to the servant who had how many talents?",
+  "choices": [
+   "Five talents",
+   "Two talents",
+   "Four talents",
+   "Ten talents"
+  ],
+  "answer": 3,
+  "ref": "Matthew 25:28",
+  "quote": "give it unto him which hath ten talents",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the talents, the lord said the slothful servant ought to have put his money to whom?",
+  "choices": [
+   "The exchangers",
+   "The treasury",
+   "The merchants",
+   "The publicans"
+  ],
+  "answer": 0,
+  "ref": "Matthew 25:27",
+  "quote": "to have put my money to the exchangers",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 25, when the Son of man separates the nations, where does he set the goats?",
+  "choices": [
+   "Behind him",
+   "On the left",
+   "Before the throne",
+   "Without the gate"
+  ],
+  "answer": 1,
+  "ref": "Matthew 25:33",
+  "quote": "but the goats on the left",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, what was the name of the high priest at whose palace the chief priests plotted to take Jesus?",
+  "choices": [
+   "Annas",
+   "Caiaphas",
+   "Ananias",
+   "Alexander"
+  ],
+  "answer": 1,
+  "ref": "Matthew 26:3",
+  "quote": "the palace of the high priest, who was called Caiaphas",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, in whose house in Bethany was Jesus when a woman poured precious ointment on his head?",
+  "choices": [
+   "Simon the tanner",
+   "Simon the Pharisee",
+   "Simon the leper",
+   "Zacchaeus"
+  ],
+  "answer": 2,
+  "ref": "Matthew 26:6",
+  "quote": "in the house of Simon the leper",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, in what did the woman at Bethany bring the very precious ointment?",
+  "choices": [
+   "A cruse",
+   "A vial",
+   "A horn",
+   "An alabaster box"
+  ],
+  "answer": 3,
+  "ref": "Matthew 26:7",
+  "quote": "a woman having an alabaster box of very precious ointment",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, Jesus asked Peter, \"What, could ye not watch with me\" for how long?",
+  "choices": [
+   "One night",
+   "One hour",
+   "A little while",
+   "Three hours"
+  ],
+  "answer": 1,
+  "ref": "Matthew 26:40",
+  "quote": "could ye not watch with me one hour",
+  "level": "hard"
+ },
+ {
+  "q": "At his arrest, Jesus said his Father would presently give him more than how many legions of angels?",
+  "choices": [
+   "Seven",
+   "Ten",
+   "Twelve",
+   "Seventy"
+  ],
+  "answer": 2,
+  "ref": "Matthew 26:53",
+  "quote": "more than twelve legions of angels",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, what words did Judas say as he kissed Jesus?",
+  "choices": [
+   "Master, master",
+   "Rabbi, peace",
+   "Lord, Lord",
+   "Hail, master"
+  ],
+  "answer": 3,
+  "ref": "Matthew 26:49",
+  "quote": "said, Hail, master; and kissed him",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 26, the two false witnesses claimed Jesus said he was able to destroy the temple of God and build it in what time?",
+  "choices": [
+   "Three days",
+   "Seven days",
+   "Forty days",
+   "Three years"
+  ],
+  "answer": 0,
+  "ref": "Matthew 26:61",
+  "quote": "I am able to destroy the temple of God, and to build it in three days",
+  "level": "hard"
+ },
+ {
+  "q": "According to Matthew 27, what was the potter's field called because it was bought with the price of blood?",
+  "choices": [
+   "The vale of tears",
+   "The field of strangers",
+   "The field of blood",
+   "The valley of slaughter"
+  ],
+  "answer": 2,
+  "ref": "Matthew 27:8",
+  "quote": "that field was called, The field of blood",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, who sent word to Pilate on the judgment seat, \"Have thou nothing to do with that just man\"?",
+  "choices": [
+   "His servant",
+   "Herod",
+   "The centurion",
+   "His wife"
+  ],
+  "answer": 3,
+  "ref": "Matthew 27:19",
+  "quote": "his wife sent unto him, saying, Have thou nothing to do with that just man",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account, what kind of robe did the soldiers put on Jesus in the common hall?",
+  "choices": [
+   "A purple robe",
+   "A scarlet robe",
+   "A white robe",
+   "A blue robe"
+  ],
+  "answer": 1,
+  "ref": "Matthew 27:28",
+  "quote": "they stripped him, and put on him a scarlet robe",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, what did the soldiers put in Jesus' right hand when they mocked him?",
+  "choices": [
+   "A sceptre",
+   "A rod",
+   "A reed",
+   "A palm branch"
+  ],
+  "answer": 2,
+  "ref": "Matthew 27:29",
+  "quote": "a reed in his right hand",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew's account, at Golgotha Jesus was given vinegar to drink mingled with what?",
+  "choices": [
+   "Myrrh",
+   "Hyssop",
+   "Water",
+   "Gall"
+  ],
+  "answer": 3,
+  "ref": "Matthew 27:34",
+  "quote": "They gave him vinegar to drink mingled with gall",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, after Jesus cried \"Eli, Eli,\" what did one of them fill with vinegar and put on a reed?",
+  "choices": [
+   "A cup",
+   "A spunge",
+   "A bottle",
+   "A cloth"
+  ],
+  "answer": 1,
+  "ref": "Matthew 27:48",
+  "quote": "took a spunge, and filled it with vinegar",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, among the women beholding the crucifixion was Mary the mother of James and whom?",
+  "choices": [
+   "John",
+   "Simon",
+   "Judas",
+   "Joses"
+  ],
+  "answer": 3,
+  "ref": "Matthew 27:56",
+  "quote": "Mary the mother of James and Joses",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, in whose tomb did Joseph of Arimathaea lay the body of Jesus?",
+  "choices": [
+   "His own new tomb",
+   "His father's tomb",
+   "The tomb of the prophets",
+   "The tomb of Lazarus"
+  ],
+  "answer": 0,
+  "ref": "Matthew 27:60",
+  "quote": "laid it in his own new tomb",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 27, the chief priests made the sepulchre sure by sealing the stone and doing what else?",
+  "choices": [
+   "Rolling a second stone",
+   "Setting a watch",
+   "Chaining the door",
+   "Filling it with earth"
+  ],
+  "answer": 1,
+  "ref": "Matthew 27:66",
+  "quote": "made the sepulchre sure, sealing the stone, and setting a watch",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 28, the angel who rolled back the stone had a countenance like what?",
+  "choices": [
+   "The sun",
+   "Fire",
+   "Lightning",
+   "Burnished brass"
+  ],
+  "answer": 2,
+  "ref": "Matthew 28:3",
+  "quote": "His countenance was like lightning",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 28, what happened when the angel of the Lord descended from heaven to roll back the stone?",
+  "choices": [
+   "A great wind",
+   "Thunder and hail",
+   "Darkness over the land",
+   "A great earthquake"
+  ],
+  "answer": 3,
+  "ref": "Matthew 28:2",
+  "quote": "there was a great earthquake: for the angel of the Lord descended from heaven",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 28, for fear of the angel, the keepers did shake and became as what?",
+  "choices": [
+   "Dead men",
+   "Drunken men",
+   "Stones",
+   "Little children"
+  ],
+  "answer": 0,
+  "ref": "Matthew 28:4",
+  "quote": "the keepers did shake, and became as dead men",
+  "level": "hard"
+ },
+ {
+  "q": "In Matthew 28, the eleven disciples went to a mountain in what region where Jesus had appointed them?",
+  "choices": [
+   "Judaea",
+   "Samaria",
+   "Galilee",
+   "Decapolis"
+  ],
+  "answer": 2,
+  "ref": "Matthew 28:16",
+  "quote": "the eleven disciples went away into Galilee, into a mountain",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 1, what kind of girdle did John the Baptist wear about his loins?",
+  "choices": [
+   "A girdle of linen",
+   "A girdle of a skin",
+   "A girdle of gold",
+   "A girdle of hair"
+  ],
+  "answer": 1,
+  "ref": "Mark 1:6",
+  "quote": "with a girdle of a skin about his loins",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 1, John said he was not worthy to stoop down and unloose what of the shoes of the one mightier than he?",
+  "choices": [
+   "The buckle",
+   "The sole",
+   "The latchet",
+   "The heel"
+  ],
+  "answer": 2,
+  "ref": "Mark 1:7",
+  "quote": "the latchet of whose shoes I am not worthy to stoop down and unloose",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 1, during his forty days in the wilderness, Jesus was with what?",
+  "choices": [
+   "John's disciples",
+   "The shepherds",
+   "The Nazarites",
+   "The wild beasts"
+  ],
+  "answer": 3,
+  "ref": "Mark 1:13",
+  "quote": "was with the wild beasts",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 1, with whom did James and John leave their father Zebedee in the ship?",
+  "choices": [
+   "The hired servants",
+   "Their mother",
+   "Andrew",
+   "Their brethren"
+  ],
+  "answer": 0,
+  "ref": "Mark 1:20",
+  "quote": "they left their father Zebedee in the ship with the hired servants",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 1, rising up a great while before day, where did Jesus go to pray?",
+  "choices": [
+   "A mountain",
+   "A solitary place",
+   "The synagogue",
+   "The sea side"
+  ],
+  "answer": 1,
+  "ref": "Mark 1:35",
+  "quote": "departed into a solitary place, and there prayed",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 2, the man sick of the palsy was borne by how many?",
+  "choices": [
+   "Two",
+   "Three",
+   "Four",
+   "Six"
+  ],
+  "answer": 2,
+  "ref": "Mark 2:3",
+  "quote": "one sick of the palsy, which was borne of four",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 2, what did the friends of the man sick of the palsy uncover to let him down to Jesus?",
+  "choices": [
+   "The door",
+   "The window",
+   "The wall",
+   "The roof"
+  ],
+  "answer": 3,
+  "ref": "Mark 2:4",
+  "quote": "they uncovered the roof where he was",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 2, Jesus said David ate the shewbread in the days of which high priest?",
+  "choices": [
+   "Abiathar",
+   "Ahimelech",
+   "Zadok",
+   "Eli"
+  ],
+  "answer": 0,
+  "ref": "Mark 2:26",
+  "quote": "in the days of Abiathar the high priest",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 3, after Jesus healed the withered hand, with whom did the Pharisees take counsel against him?",
+  "choices": [
+   "The Sadducees",
+   "The Romans",
+   "The Herodians",
+   "The elders"
+  ],
+  "answer": 2,
+  "ref": "Mark 3:6",
+  "quote": "took counsel with the Herodians against him",
+  "level": "hard"
+ },
+ {
+  "q": "What surname did Jesus give to James and John the sons of Zebedee?",
+  "choices": [
+   "Barnabas",
+   "Bar-jona",
+   "Didymus",
+   "Boanerges"
+  ],
+  "answer": 3,
+  "ref": "Mark 3:17",
+  "quote": "he surnamed them Boanerges",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 3, what does Boanerges mean?",
+  "choices": [
+   "The sons of thunder",
+   "The sons of consolation",
+   "The sons of light",
+   "The sons of the prophets"
+  ],
+  "answer": 0,
+  "ref": "Mark 3:17",
+  "quote": "Boanerges, which is, The sons of thunder",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 3, what did Jesus' friends say of him when they went out to lay hold on him?",
+  "choices": [
+   "He hath a devil",
+   "He is beside himself",
+   "He is a Samaritan",
+   "He is a prophet"
+  ],
+  "answer": 1,
+  "ref": "Mark 3:21",
+  "quote": "for they said, He is beside himself",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 3, besides Galilee, Judaea and Jerusalem, from what southern land did a multitude come to Jesus?",
+  "choices": [
+   "Moab",
+   "Egypt",
+   "Idumaea",
+   "Arabia"
+  ],
+  "answer": 2,
+  "ref": "Mark 3:8",
+  "quote": "from Jerusalem, and from Idumaea",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 4, in what part of the ship was Jesus asleep during the great storm?",
+  "choices": [
+   "The forepart of the ship",
+   "The midst of the ship",
+   "Upon the deck",
+   "The hinder part of the ship"
+  ],
+  "answer": 3,
+  "ref": "Mark 4:38",
+  "quote": "he was in the hinder part of the ship, asleep on a pillow",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 4, on what was Jesus asleep in the ship when the storm arose?",
+  "choices": [
+   "A pillow",
+   "A net",
+   "A cloke",
+   "A sail"
+  ],
+  "answer": 0,
+  "ref": "Mark 4:38",
+  "quote": "asleep on a pillow",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the seed growing secretly, what does the earth bring forth first?",
+  "choices": [
+   "The ear",
+   "The root",
+   "The blade",
+   "The flower"
+  ],
+  "answer": 2,
+  "ref": "Mark 4:28",
+  "quote": "first the blade",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 4, when the fruit is brought forth, what does the man immediately put in because the harvest is come?",
+  "choices": [
+   "The plough",
+   "The flail",
+   "The fan",
+   "The sickle"
+  ],
+  "answer": 3,
+  "ref": "Mark 4:29",
+  "quote": "immediately he putteth in the sickle",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 5, into the country of what people did Jesus come when he met the man with an unclean spirit from the tombs?",
+  "choices": [
+   "The Gadarenes",
+   "The Samaritans",
+   "The Idumeans",
+   "The Galileans"
+  ],
+  "answer": 0,
+  "ref": "Mark 5:1",
+  "quote": "into the country of the Gadarenes",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 5, the man with the unclean spirit was always crying in the tombs and cutting himself with what?",
+  "choices": [
+   "Knives",
+   "Stones",
+   "Chains",
+   "Thorns"
+  ],
+  "answer": 1,
+  "ref": "Mark 5:5",
+  "quote": "crying, and cutting himself with stones",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 5, where did the man healed of the legion begin to publish what Jesus had done for him?",
+  "choices": [
+   "Galilee",
+   "Samaria",
+   "Decapolis",
+   "Judaea"
+  ],
+  "answer": 2,
+  "ref": "Mark 5:20",
+  "quote": "began to publish in Decapolis how great things Jesus had done for him",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the ruler of the synagogue whose little daughter lay at the point of death in Mark 5?",
+  "choices": [
+   "Crispus",
+   "Sosthenes",
+   "Nicodemus",
+   "Jairus"
+  ],
+  "answer": 3,
+  "ref": "Mark 5:22",
+  "quote": "one of the rulers of the synagogue, Jairus by name",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 5, the woman with an issue of blood had suffered many things of whom?",
+  "choices": [
+   "Many physicians",
+   "The priests",
+   "The Pharisees",
+   "Her kinsmen"
+  ],
+  "answer": 0,
+  "ref": "Mark 5:26",
+  "quote": "had suffered many things of many physicians",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 5, what words did Jesus say when he took the damsel by the hand?",
+  "choices": [
+   "Ephphatha",
+   "Talitha cumi",
+   "Eli, Eli",
+   "Maran atha"
+  ],
+  "answer": 1,
+  "ref": "Mark 5:41",
+  "quote": "said unto her, Talitha cumi",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 5, how old was the damsel whom Jesus raised in the ruler's house?",
+  "choices": [
+   "Ten years",
+   "Seven years",
+   "Twelve years",
+   "Fourteen years"
+  ],
+  "answer": 2,
+  "ref": "Mark 5:42",
+  "quote": "for she was of the age of twelve years",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, the people of Jesus' own country asked, \"Is not this the\" what, the son of Mary?",
+  "choices": [
+   "Fisherman",
+   "Publican",
+   "Carpenter",
+   "Shepherd"
+  ],
+  "answer": 2,
+  "ref": "Mark 6:3",
+  "quote": "Is not this the carpenter, the son of Mary",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, how did Jesus send forth the twelve?",
+  "choices": [
+   "One by one",
+   "By threes",
+   "All together",
+   "By two and two"
+  ],
+  "answer": 3,
+  "ref": "Mark 6:7",
+  "quote": "began to send them forth by two and two",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, what was the only thing Jesus allowed the twelve to take for their journey?",
+  "choices": [
+   "A staff",
+   "A scrip",
+   "Bread",
+   "Money"
+  ],
+  "answer": 0,
+  "ref": "Mark 6:8",
+  "quote": "take nothing for their journey, save a staff only",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, with what did the twelve anoint many that were sick?",
+  "choices": [
+   "Spittle",
+   "Oil",
+   "Clay",
+   "Wine"
+  ],
+  "answer": 1,
+  "ref": "Mark 6:13",
+  "quote": "anointed with oil many that were sick",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, Herod swore to give the daughter of Herodias whatever she asked, up to how much?",
+  "choices": [
+   "A third of his kingdom",
+   "A tenth of his goods",
+   "The half of my kingdom",
+   "All his treasures"
+  ],
+  "answer": 2,
+  "ref": "Mark 6:23",
+  "quote": "I will give it thee, unto the half of my kingdom",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, whom did king Herod send to behead John in the prison?",
+  "choices": [
+   "A centurion",
+   "A captain",
+   "A servant",
+   "An executioner"
+  ],
+  "answer": 3,
+  "ref": "Mark 6:27",
+  "quote": "the king sent an executioner",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, the disciples asked whether they should go and buy how many pennyworth of bread for the multitude?",
+  "choices": [
+   "Two hundred",
+   "Three hundred",
+   "One hundred",
+   "Five hundred"
+  ],
+  "answer": 0,
+  "ref": "Mark 6:37",
+  "quote": "Shall we go and buy two hundred pennyworth of bread",
+  "level": "hard"
+ },
+ {
+  "q": "At the feeding of the five thousand in Mark 6, the people sat down in ranks by hundreds and by what?",
+  "choices": [
+   "Tens",
+   "Fifties",
+   "Twenties",
+   "Thousands"
+  ],
+  "answer": 1,
+  "ref": "Mark 6:40",
+  "quote": "they sat down in ranks, by hundreds, and by fifties",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 6, after feeding the five thousand, Jesus constrained his disciples to go before him to the other side unto what town?",
+  "choices": [
+   "Capernaum",
+   "Magdala",
+   "Bethsaida",
+   "Tiberias"
+  ],
+  "answer": 2,
+  "ref": "Mark 6:45",
+  "quote": "go to the other side before unto Bethsaida",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 7, what word did Jesus say the Pharisees used, meaning \"a gift\"?",
+  "choices": [
+   "Mammon",
+   "Raca",
+   "Ephphatha",
+   "Corban"
+  ],
+  "answer": 3,
+  "ref": "Mark 7:11",
+  "quote": "It is Corban, that is to say, a gift",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 7, the woman whose daughter had an unclean spirit was a Greek of what nation?",
+  "choices": [
+   "Syrophenician",
+   "Samaritan",
+   "Egyptian",
+   "Cyrenian"
+  ],
+  "answer": 0,
+  "ref": "Mark 7:26",
+  "quote": "The woman was a Greek, a Syrophenician by nation",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 7, what does the word Ephphatha mean?",
+  "choices": [
+   "Arise",
+   "Be opened",
+   "Be whole",
+   "Be clean"
+  ],
+  "answer": 1,
+  "ref": "Mark 7:34",
+  "quote": "Ephphatha, that is, Be opened",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 7, when healing the deaf man with an impediment in his speech, where did Jesus first put his fingers?",
+  "choices": [
+   "Upon his eyes",
+   "Into his mouth",
+   "Into his ears",
+   "Upon his head"
+  ],
+  "answer": 2,
+  "ref": "Mark 7:33",
+  "quote": "put his fingers into his ears",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 8, after feeding the four thousand, Jesus entered a ship and came into the parts of what place?",
+  "choices": [
+   "Bethsaida",
+   "Gennesaret",
+   "Chorazin",
+   "Dalmanutha"
+  ],
+  "answer": 3,
+  "ref": "Mark 8:10",
+  "quote": "came into the parts of Dalmanutha",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 8, when the disciples forgot to take bread, how much did they have with them in the ship?",
+  "choices": [
+   "One loaf",
+   "Two loaves",
+   "Five loaves",
+   "Seven loaves"
+  ],
+  "answer": 0,
+  "ref": "Mark 8:14",
+  "quote": "neither had they in the ship with them more than one loaf",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 8, Jesus warned the disciples to beware of the leaven of the Pharisees and the leaven of whom?",
+  "choices": [
+   "The scribes",
+   "Herod",
+   "Pilate",
+   "Caesar"
+  ],
+  "answer": 1,
+  "ref": "Mark 8:15",
+  "quote": "beware of the leaven of the Pharisees, and of the leaven of Herod",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 8, after Jesus first spat on his eyes, the blind man said he saw men as what, walking?",
+  "choices": [
+   "Shadows",
+   "Stones",
+   "Trees",
+   "Sheep"
+  ],
+  "answer": 2,
+  "ref": "Mark 8:24",
+  "quote": "I see men as trees, walking",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 8, to what town had Jesus come when a blind man was brought whom he led out of the town to heal?",
+  "choices": [
+   "Jericho",
+   "Capernaum",
+   "Nain",
+   "Bethsaida"
+  ],
+  "answer": 3,
+  "ref": "Mark 8:22",
+  "quote": "he cometh to Bethsaida; and they bring a blind man unto him",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark's account of the transfiguration, Jesus' raiment was so white that no what on earth could white it?",
+  "choices": [
+   "Fuller",
+   "Dyer",
+   "Weaver",
+   "Tanner"
+  ],
+  "answer": 0,
+  "ref": "Mark 9:3",
+  "quote": "so as no fuller on earth can white them",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 9, the father brought to Jesus his son which had what kind of spirit?",
+  "choices": [
+   "A lying spirit",
+   "A dumb spirit",
+   "A spirit of infirmity",
+   "A spirit of divination"
+  ],
+  "answer": 1,
+  "ref": "Mark 9:17",
+  "quote": "my son, which hath a dumb spirit",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 9, when Jesus asked how long the boy had been afflicted, what did his father answer?",
+  "choices": [
+   "Twelve years",
+   "Seven years",
+   "Of a child",
+   "Three years"
+  ],
+  "answer": 2,
+  "ref": "Mark 9:21",
+  "quote": "And he said, Of a child",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 9, in what city was Jesus when he asked the disciples what they had disputed by the way?",
+  "choices": [
+   "Capernaum",
+   "Bethany",
+   "Jericho",
+   "Nazareth"
+  ],
+  "answer": 0,
+  "ref": "Mark 9:33",
+  "quote": "he came to Capernaum: and being in the house he asked them",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 9, which disciple told Jesus, \"Master, we saw one casting out devils in thy name\"?",
+  "choices": [
+   "Peter",
+   "John",
+   "James",
+   "Andrew"
+  ],
+  "answer": 1,
+  "ref": "Mark 9:38",
+  "quote": "John answered him, saying, Master, we saw one casting out devils in thy name",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 9, Jesus described hell as the place where their what dieth not?",
+  "choices": [
+   "Flame",
+   "Soul",
+   "Worm",
+   "Moth"
+  ],
+  "answer": 2,
+  "ref": "Mark 9:44",
+  "quote": "Where their worm dieth not",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 10, what did blind Bartimaeus cast away as he rose and came to Jesus?",
+  "choices": [
+   "His staff",
+   "His cup",
+   "His garment",
+   "His bed"
+  ],
+  "answer": 2,
+  "ref": "Mark 10:50",
+  "quote": "he, casting away his garment, rose, and came to Jesus",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 10, Jesus beholding the man who asked about eternal life loved him and told him he lacked how many things?",
+  "choices": [
+   "Two things",
+   "Three things",
+   "Many things",
+   "One thing"
+  ],
+  "answer": 3,
+  "ref": "Mark 10:21",
+  "quote": "One thing thou lackest",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark's account, which two disciples came to Jesus asking to sit on his right hand and his left in his glory?",
+  "choices": [
+   "James and John",
+   "Peter and Andrew",
+   "Philip and Bartholomew",
+   "Thomas and Matthew"
+  ],
+  "answer": 0,
+  "ref": "Mark 10:35",
+  "quote": "James and John, the sons of Zebedee, come unto him",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 11, the disciples found the colt tied by the door in a place where how many ways met?",
+  "choices": [
+   "Three",
+   "Two",
+   "Four",
+   "Seven"
+  ],
+  "answer": 1,
+  "ref": "Mark 11:4",
+  "quote": "found the colt tied by the door without in a place where two ways met",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 11, why did Jesus find nothing but leaves on the fig tree?",
+  "choices": [
+   "It was dried up from the roots",
+   "The birds had eaten the figs",
+   "The time of figs was not yet",
+   "The owner had gathered them"
+  ],
+  "answer": 2,
+  "ref": "Mark 11:13",
+  "quote": "he found nothing but leaves; for the time of figs was not yet",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 11, when Jesus cleansed the temple, what would he not suffer any man to carry through the temple?",
+  "choices": [
+   "Any money",
+   "Any sheep",
+   "Any weapon",
+   "Any vessel"
+  ],
+  "answer": 3,
+  "ref": "Mark 11:16",
+  "quote": "would not suffer that any man should carry any vessel through the temple",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 11, which disciple called to remembrance that the fig tree Jesus cursed was withered away?",
+  "choices": [
+   "Peter",
+   "John",
+   "Thomas",
+   "Andrew"
+  ],
+  "answer": 0,
+  "ref": "Mark 11:21",
+  "quote": "Peter calling to remembrance saith unto him, Master, behold, the fig tree",
+  "level": "hard"
+ },
+ {
+  "q": "In the parable of the vineyard in Mark 12, the man set an hedge about it and digged a place for what?",
+  "choices": [
+   "A well",
+   "The winefat",
+   "A cistern",
+   "A threshingfloor"
+  ],
+  "answer": 1,
+  "ref": "Mark 12:1",
+  "quote": "digged a place for the winefat",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 12, the husbandmen cast stones at the second servant and wounded him where?",
+  "choices": [
+   "In the hand",
+   "In the side",
+   "In the head",
+   "In the feet"
+  ],
+  "answer": 2,
+  "ref": "Mark 12:4",
+  "quote": "at him they cast stones, and wounded him in the head",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 12, Jesus said the first of all the commandments begins with what words?",
+  "choices": [
+   "Thus saith the Lord",
+   "I am the Lord thy God",
+   "Remember the sabbath day",
+   "Hear, O Israel"
+  ],
+  "answer": 3,
+  "ref": "Mark 12:29",
+  "quote": "The first of all the commandments is, Hear, O Israel",
+  "level": "hard"
+ },
+ {
+  "q": "What did Jesus say to the scribe in Mark 12 who answered discreetly about the greatest commandments?",
+  "choices": [
+   "Thou art not far from the kingdom of God",
+   "Go, and do thou likewise",
+   "Thy faith hath made thee whole",
+   "Sell all that thou hast"
+  ],
+  "answer": 0,
+  "ref": "Mark 12:34",
+  "quote": "Thou art not far from the kingdom of God",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 12, the poor widow threw two mites into the treasury, which make what?",
+  "choices": [
+   "A penny",
+   "A farthing",
+   "A shekel",
+   "A drachma"
+  ],
+  "answer": 1,
+  "ref": "Mark 12:42",
+  "quote": "she threw in two mites, which make a farthing",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 12, Jesus warned of the scribes which love to go in what?",
+  "choices": [
+   "Soft raiment",
+   "Sackcloth",
+   "Long clothing",
+   "Purple and fine linen"
+  ],
+  "answer": 2,
+  "ref": "Mark 12:38",
+  "quote": "Beware of the scribes, which love to go in long clothing",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 13, which disciple asked Jesus privately on the mount of Olives along with Peter, James and John?",
+  "choices": [
+   "Thomas",
+   "Philip",
+   "Matthew",
+   "Andrew"
+  ],
+  "answer": 3,
+  "ref": "Mark 13:3",
+  "quote": "Peter and James and John and Andrew asked him privately",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 13, the man taking a far journey commanded whom to watch?",
+  "choices": [
+   "The porter",
+   "The steward",
+   "His son",
+   "The husbandman"
+  ],
+  "answer": 0,
+  "ref": "Mark 13:34",
+  "quote": "commanded the porter to watch",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, some said the ointment poured on Jesus might have been sold for more than how much?",
+  "choices": [
+   "Two hundred pence",
+   "Three hundred pence",
+   "Thirty pieces of silver",
+   "A thousand pence"
+  ],
+  "answer": 1,
+  "ref": "Mark 14:5",
+  "quote": "sold for more than three hundred pence",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, the woman at Bethany brought an alabaster box of ointment of what, very precious?",
+  "choices": [
+   "Myrrh",
+   "Frankincense",
+   "Spikenard",
+   "Aloes"
+  ],
+  "answer": 2,
+  "ref": "Mark 14:3",
+  "quote": "an alabaster box of ointment of spikenard very precious",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, Jesus told two disciples they would meet a man in the city bearing what?",
+  "choices": [
+   "A lamp",
+   "A basket of bread",
+   "A skin of wine",
+   "A pitcher of water"
+  ],
+  "answer": 3,
+  "ref": "Mark 14:13",
+  "quote": "there shall meet you a man bearing a pitcher of water",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, Jesus told Peter he would deny him thrice before the cock crowed how many times?",
+  "choices": [
+   "Twice",
+   "Once",
+   "Four times",
+   "Seven times"
+  ],
+  "answer": 0,
+  "ref": "Mark 14:30",
+  "quote": "before the cock crow twice",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark's account of Gethsemane, with what words did Jesus address God in prayer?",
+  "choices": [
+   "Holy Father",
+   "Abba, Father",
+   "Lord of hosts",
+   "Most High"
+  ],
+  "answer": 1,
+  "ref": "Mark 14:36",
+  "quote": "And he said, Abba, Father, all things are possible unto thee",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, what did the young man leave behind when the young men laid hold on him and he fled naked?",
+  "choices": [
+   "His sandals",
+   "His coat",
+   "The linen cloth",
+   "His girdle"
+  ],
+  "answer": 2,
+  "ref": "Mark 14:52",
+  "quote": "he left the linen cloth, and fled from them naked",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 14, the bystanders said Peter was surely one of them because he was what?",
+  "choices": [
+   "A Samaritan",
+   "A Nazarene",
+   "A fisherman",
+   "A Galilaean"
+  ],
+  "answer": 3,
+  "ref": "Mark 14:70",
+  "quote": "Surely thou art one of them: for thou art a Galilaean",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 15, with what did the soldiers clothe Jesus when they mocked him?",
+  "choices": [
+   "Purple",
+   "Scarlet",
+   "White raiment",
+   "Sackcloth"
+  ],
+  "answer": 0,
+  "ref": "Mark 15:17",
+  "quote": "they clothed him with purple",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 15, at Golgotha they gave Jesus wine mingled with what, which he received not?",
+  "choices": [
+   "Gall",
+   "Myrrh",
+   "Hyssop",
+   "Water"
+  ],
+  "answer": 1,
+  "ref": "Mark 15:23",
+  "quote": "they gave him to drink wine mingled with myrrh",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 15, at what hour did they crucify Jesus?",
+  "choices": [
+   "The sixth hour",
+   "The ninth hour",
+   "The third hour",
+   "The first hour"
+  ],
+  "answer": 2,
+  "ref": "Mark 15:25",
+  "quote": "it was the third hour, and they crucified him",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 15, what words did Jesus cry with a loud voice at the ninth hour?",
+  "choices": [
+   "Talitha cumi",
+   "Abba, Father",
+   "Maran atha",
+   "Eloi, Eloi, lama sabachthani"
+  ],
+  "answer": 3,
+  "ref": "Mark 15:34",
+  "quote": "Eloi, Eloi, lama sabachthani",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 15, among the women looking on afar off were Mary Magdalene, Mary the mother of James the less and of Joses, and whom?",
+  "choices": [
+   "Salome",
+   "Joanna",
+   "Susanna",
+   "Martha"
+  ],
+  "answer": 0,
+  "ref": "Mark 15:40",
+  "quote": "Mary the mother of James the less and of Joses, and Salome",
+  "level": "hard"
+ },
+ {
+  "q": "How does Mark 15 describe Joseph of Arimathaea?",
+  "choices": [
+   "A rich publican",
+   "An honourable counsellor",
+   "A ruler of the synagogue",
+   "A centurion"
+  ],
+  "answer": 1,
+  "ref": "Mark 15:43",
+  "quote": "Joseph of Arimathaea, an honourable counsellor",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 15, whom did Pilate call to ask whether Jesus had been any while dead?",
+  "choices": [
+   "The high priest",
+   "Joseph",
+   "The centurion",
+   "The soldiers"
+  ],
+  "answer": 2,
+  "ref": "Mark 15:44",
+  "quote": "calling unto him the centurion, he asked him whether he had been any while dead",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 16, what had Mary Magdalene, Mary the mother of James, and Salome bought to anoint Jesus?",
+  "choices": [
+   "Fine linen",
+   "Spikenard",
+   "Frankincense",
+   "Sweet spices"
+  ],
+  "answer": 3,
+  "ref": "Mark 16:1",
+  "quote": "had bought sweet spices, that they might come and anoint him",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 16, where was the young man in a long white garment sitting when the women entered the sepulchre?",
+  "choices": [
+   "On the right side",
+   "On the left side",
+   "Upon the stone",
+   "At the door"
+  ],
+  "answer": 0,
+  "ref": "Mark 16:5",
+  "quote": "they saw a young man sitting on the right side",
+  "level": "hard"
+ },
+ {
+  "q": "In Mark 16, the young man told the women to tell the disciples and which disciple by name?",
+  "choices": [
+   "John",
+   "Peter",
+   "Thomas",
+   "James"
+  ],
+  "answer": 1,
+  "ref": "Mark 16:7",
+  "quote": "tell his disciples and Peter",
+  "level": "hard"
+ },
+ {
+  "q": "According to Mark 16, how many devils had Jesus cast out of Mary Magdalene?",
+  "choices": [
+   "Three",
+   "Twelve",
+   "Seven",
+   "Five"
+  ],
+  "answer": 2,
+  "ref": "Mark 16:9",
+  "quote": "out of whom he had cast seven devils",
+  "level": "hard"
+ }
+]

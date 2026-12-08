@@ -85,7 +85,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   const up = (id: string, title: string, live = false) => ({
     id,
     snippet: { title, publishedAt: '2026-11-01T10:00:00Z', liveBroadcastContent: 'none' as const },
-    contentDetails: { duration: 'PT6M10S' },
+    contentDetails: { duration: live ? 'PT2H5M' : 'PT6M10S' },
     status: { privacyStatus: 'public', embeddable: true },
     ...(live ? { liveStreamingDetails: { actualStartTime: '2026-11-01T15:00:00Z', actualEndTime: '2026-11-01T17:00:00Z' } } : {}),
   });
@@ -100,7 +100,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   assert.equal(playlistDoc({ id: 'PLsongs', title: 'Worship Songs', thumbnail: '', itemCount: 3 }, 0).kind, 'song');
 });
 
-import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, pickDaily, points, questionId, seedQuestions, similarity, weekKey } from '../src/quiz';
+import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
 
 test('quiz bank: four choices, a valid answer, no repeats', () => {
   assert.ok(QUESTIONS.length >= 30);
@@ -175,4 +175,99 @@ test('quiz scoring and streaks', () => {
   assert.equal(nextStreak(undefined, 0, '2026-11-28'), 1);
   assert.equal(nextStreak('2026-11-27', 4, '2026-11-28'), 5);
   assert.equal(nextStreak('2026-11-25', 4, '2026-11-28'), 1);
+});
+
+test('answer scoring: 10 a right answer, the streak bonus once a day on the last question, capped at +10', () => {
+  const day = { total: 5, date: '2026-12-07' };
+  // Not the last question: just the answer, the streak stays as it was.
+  assert.deepEqual(scoreAnswer({ ...day, correct: true, done: 0, lastDate: '2026-12-06', lastStreak: 3 }), { done: 1, finished: false, streak: 3, earned: 10 });
+  assert.deepEqual(scoreAnswer({ ...day, correct: false, done: 2, lastStreak: 0 }), { done: 3, finished: false, streak: 0, earned: 0 });
+  // The last question: yesterday played, so the streak goes 3 → 4 and adds 2 × 3 = 6, right or wrong.
+  assert.deepEqual(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-06', lastStreak: 3 }), { done: 5, finished: true, streak: 4, earned: 16 });
+  assert.deepEqual(scoreAnswer({ ...day, correct: false, done: 4, lastDate: '2026-12-06', lastStreak: 3 }), { done: 5, finished: true, streak: 4, earned: 6 });
+  // A first day (or a missed day) starts again at 1: no bonus.
+  assert.equal(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-01', lastStreak: 9 }).earned, 10);
+  // A long streak: the bonus stops at +10.
+  assert.equal(scoreAnswer({ ...day, correct: true, done: 4, lastDate: '2026-12-06', lastStreak: 40 }).earned, 20);
+  assert.equal(scoreAnswer({ ...day, correct: false, done: 4, lastDate: '2026-12-06', lastStreak: 40 }).earned, 10);
+});
+
+test('answerQuiz input: a day, a question and a choice (or a pick-all bitmask), nothing else', () => {
+  assert.deepEqual(parseQuizAnswer({ date: '2026-12-07', index: 2, choice: 3 }), { date: '2026-12-07', index: 2, choice: 3 });
+  assert.deepEqual(parseQuizAnswer({ date: '2026-12-07', index: 4, choice: 0b1011 }), { date: '2026-12-07', index: 4, choice: 11 });
+  assert.equal(parseQuizAnswer(null), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07/../x', index: 0, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: -1, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: 1.5, choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: '1', choice: 0 }), null);
+  assert.equal(parseQuizAnswer({ date: '2026-12-07', index: 0, choice: 32 }), null);
+  assert.equal(rightPercent(0, 0), null);
+  assert.equal(rightPercent(3, 1), 33);
+  assert.equal(rightPercent(8, 8), 100);
+});
+
+// ---------------------------------------------------------------- security helpers
+import { limitId, nextWindow } from '../src/security';
+
+test('rate limit: allows up to max calls in a window, then refuses until the window passes', () => {
+  const hour = 3600_000;
+  let w = nextWindow(undefined, 0, 3, hour);
+  assert.deepEqual(w, { ok: true, start: 0, count: 1 });
+  w = nextWindow(w, 10, 3, hour);
+  w = nextWindow(w, 20, 3, hour);
+  assert.equal(w.count, 3);
+  assert.equal(nextWindow(w, 30, 3, hour).ok, false);
+  assert.deepEqual(nextWindow(w, hour, 3, hour), { ok: true, start: hour, count: 1 });
+});
+
+test('rate limit ids never contain a slash and do not reveal the caller', () => {
+  const id = limitId('gift-ip', '203.0.113.9/../../users');
+  assert.match(id, /^gift-ip_[0-9a-f]{32}$/);
+  assert.notEqual(limitId('gift-uid', 'a'), limitId('gift-uid', 'b'));
+});
+
+test('song or service: the description, tags, category, length and live timing all count', () => {
+  const none = new Map<string, { id: string; title: string }[]>();
+  const vid = (id: string, o: { title: string; description?: string; tags?: string[]; categoryId?: string; duration: string; live?: boolean }) => ({
+    id,
+    snippet: { title: o.title, description: o.description ?? '', tags: o.tags, categoryId: o.categoryId, publishedAt: '2026-12-02T18:00:00Z', liveBroadcastContent: 'none' as const },
+    contentDetails: { duration: o.duration },
+    status: { privacyStatus: 'public', embeddable: true },
+    ...(o.live ? { liveStreamingDetails: { actualStartTime: '2026-12-02T18:00:00Z', actualEndTime: '2026-12-02T18:06:00Z' } } : {}),
+  });
+  const c = (v: ReturnType<typeof vid>) => classifyVideo(v, none)!;
+  // A song premiere: YouTube marks it like a live stream, but every other clue says song.
+  const premiere = c(vid('prem00000001', { title: 'Yesu Raja', description: 'Lyrics & Tune: Bro. Paul\nSinger: Sis. Grace', categoryId: '10', duration: 'PT5M40S', live: true }));
+  assert.equal(premiere.type, 'song');
+  assert.equal(premiere.confidence, 'sure');
+  // Only the description says it is a song.
+  assert.equal(c(vid('desc00000001', { title: 'Nee Krupa', description: 'Music by Bethel Worship Team', duration: 'PT4M50S' })).type, 'song');
+  // Telugu description.
+  assert.equal(c(vid('desc00000002', { title: 'Nee Prema', description: 'రచన, సంగీతం: బ్రదర్ జాన్', duration: 'PT5M' })).type, 'song');
+  // A Sunday service whose description lists the songs sung is still a service.
+  const sunday = c(vid('serv00000001', { title: 'Sunday Worship Service | Dec 1', description: 'Songs: Yesu Raja, Nee Prema. Message by Bro. Moses', duration: 'PT2H10M', live: true }));
+  assert.equal(sunday.type, 'sermon');
+  assert.equal(sunday.confidence, 'sure');
+  // Unclear: a 9-minute upload with no words either way. Not a song, and an admin is asked.
+  const unclear = c(vid('uncl00000001', { title: 'Christmas 2026', duration: 'PT9M' }));
+  assert.equal(unclear.type, 'sermon');
+  assert.equal(unclear.confidence, 'unsure');
+});
+
+test('a song Premiere never becomes the LIVE service card', async () => {
+  const { pickLive: pick } = await import('../src/youtube');
+  const premiere = {
+    id: 'prem00000002',
+    snippet: { title: 'Nee Krupa | New Song', liveBroadcastContent: 'live' as const },
+    contentDetails: { duration: 'PT5M10S' },
+    liveStreamingDetails: { actualStartTime: '2026-12-02T18:00:00Z' },
+  };
+  const service = {
+    id: 'live00000009',
+    snippet: { title: 'Sunday Worship Service', liveBroadcastContent: 'live' as const },
+    contentDetails: { duration: 'P0D' },
+    liveStreamingDetails: { actualStartTime: '2026-12-06T21:00:00Z' },
+  };
+  assert.equal(pick([premiere]).status, 'none');
+  assert.equal(pick([premiere, service]).videoId, 'live00000009');
 });

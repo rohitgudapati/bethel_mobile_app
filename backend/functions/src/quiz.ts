@@ -6,6 +6,8 @@
 
 export interface QuizQuestion {
   q: string;
+  /** 'one' (the default), 'truefalse' or 'pickall'; see src/questions.ts. */
+  type?: 'one' | 'truefalse' | 'pickall';
   /** 'hard' or 'medium'. The daily five lean hard. */
   level?: 'hard' | 'medium';
   choices: [string, string, string, string];
@@ -221,10 +223,32 @@ function seeded(seed: string) {
 }
 
 /**
- * Picks the day's questions from the ones never used: mostly hard (3 of 5 when there are
- * enough), in a shuffled order. Returns fewer than [n] only when the bank runs dry.
+ * Picks the day's questions from the ones never used, in a shuffled order: one true-or-false
+ * and one pick-all-that-apply when the bank has them, the rest one-answer questions, mostly
+ * hard (3 of 5 when there are enough). Returns fewer than [n] only when the bank runs dry.
  */
-export function pickDaily(unused: { id: string; level?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
+export function pickDaily(unused: { id: string; level?: string; type?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
+  const rnd = seeded(`${date}:types`);
+  const of = (t: string) => unused.filter((q) => (q.type ?? 'one') === t);
+  const extra: string[] = [];
+  for (const t of ['truefalse', 'pickall']) {
+    const pool = of(t);
+    if (pool.length && extra.length < n - 1) extra.push(pool[Math.floor(rnd() * pool.length)].id);
+  }
+  const ones = pickOne(unused.filter((q) => !extra.includes(q.id) && (q.type ?? 'one') === 'one'), date, n - extra.length);
+  // Too few one-answer questions left: fill up with the other kinds rather than skip a day.
+  const rest = unused.filter((q) => !extra.includes(q.id) && !ones.includes(q.id)).map((q) => q.id);
+  const all = [...ones, ...extra, ...rest.slice(0, Math.max(0, n - ones.length - extra.length))];
+  const r2 = seeded(`${date}:order`);
+  for (let i = all.length - 1; i > 0; i--) {
+    const j = Math.floor(r2() * (i + 1));
+    [all[i], all[j]] = [all[j], all[i]];
+  }
+  return all;
+}
+
+/** [n] one-answer questions, mostly hard, in a shuffled order. */
+function pickOne(unused: { id: string; level?: string }[], date: string, n: number): string[] {
   const rnd = seeded(date);
   const shuffle = <T,>(xs: T[]) => {
     const a = [...xs];
@@ -252,4 +276,43 @@ export function nextStreak(lastDate: string | undefined, lastStreak: number, tod
   if (lastDate === today) return lastStreak;
   if (lastDate && addDays(lastDate, 1) === today) return lastStreak + 1;
   return 1;
+}
+
+/**
+ * Scores one answer, the same way for the answerQuiz call and the older onQuizAnswer trigger.
+ * [done] is how many of today's questions this member had answered before this one. The streak
+ * (and its bonus of 2 points a day, up to 10) counts once a day, when the last question is answered.
+ */
+export function scoreAnswer(o: {
+  correct: boolean;
+  done: number;
+  total: number;
+  date: string;
+  lastDate?: string;
+  lastStreak: number;
+}): { done: number; finished: boolean; streak: number; earned: number } {
+  const done = o.done + 1;
+  const finished = done >= o.total;
+  const streak = finished ? nextStreak(o.lastDate, o.lastStreak, o.date) : o.lastStreak;
+  const earned = (o.correct ? 10 : 0) + (finished ? points(true, streak) - 10 : 0);
+  return { done, finished, streak, earned };
+}
+
+/**
+ * What the app sends to answerQuiz, checked: a day (YYYY-MM-DD), the question's index and the
+ * choice (an index, or a bitmask of choices for pick all). The same limits as the security rules
+ * for quizAnswers. Null when anything is off.
+ */
+export function parseQuizAnswer(data: unknown): { date: string; index: number; choice: number } | null {
+  if (!data || typeof data !== 'object') return null;
+  const { date, index, choice } = data as Record<string, unknown>;
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (typeof index !== 'number' || !Number.isInteger(index) || index < 0 || index > 20) return null;
+  if (typeof choice !== 'number' || !Number.isInteger(choice) || choice < 0 || choice > 31) return null;
+  return { date, index, choice };
+}
+
+/** How much of the church got question [index] right, in whole percent (null before anyone has answered). */
+export function rightPercent(answered: number, right: number): number | null {
+  return answered > 0 ? Math.round((right * 100) / answered) : null;
 }

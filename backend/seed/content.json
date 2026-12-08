@@ -77,8 +77,8 @@
     {
       "id": "sisters-meeting",
       "name": "Sister's Meeting",
-      "schedule": "Every other Sunday",
-      "description": "Prayer gatherings and worship, mentoring and discipleship programs, and monthly fellowship events.",
+      "schedule": "Every Wednesday · 12:00 PM",
+      "description": "Sisters gather for prayer, worship and the Word, with time to share and encourage one another.",
       "image": "assets/picture1.png",
       "icon": "family",
       "order": 4

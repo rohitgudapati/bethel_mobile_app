@@ -9,12 +9,26 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
-import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, nextStreak, pickDaily, points, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { flagQuestion } from './quizFunctions';
+import { callable } from './security';
 import { syncChannel } from './sync';
 import { YouTubeClient } from './youtube';
 
+export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
+export { onAnnouncementCreated, onLiveChanged, onPrayedNotify, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
+export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
+export { nightlyCatalogs, onSongWritten } from './songCatalog';
+export { onCommentReported } from './commentFunctions';
+export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
+export { triviaInsights } from './triviaInsights';
+export { answerQuiz } from './quizFunctions';
+
 initializeApp();
-setGlobalOptions({ region: 'us-central1', maxInstances: 5 });
+// Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the
+// app after service) is served instead of queued. This is only a ceiling: a copy costs money only
+// while it runs, and none is kept warm except answerQuiz (minInstances: 1, in quizFunctions.ts).
+setGlobalOptions({ region: 'us-central1', maxInstances: 50 });
 
 /** YouTube Data API key, stored in Secret Manager: `firebase functions:secrets:set YOUTUBE_API_KEY`. */
 const youtubeApiKey = defineSecret('YOUTUBE_API_KEY');
@@ -61,7 +75,7 @@ export const syncYouTubeFull = onSchedule(
 );
 
 /** Admins can trigger a sync from the app (e.g. right after going live). */
-export const syncYouTubeNow = onCall({ secrets: [youtubeApiKey], timeoutSeconds: 540 }, async (req) => {
+export const syncYouTubeNow = onCall({ ...callable, secrets: [youtubeApiKey], timeoutSeconds: 540 }, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can run a sync.');
   return runSync(Boolean(req.data?.full));
 });
@@ -89,9 +103,10 @@ export const onVerseUnliked = onDocumentDeleted('verses/{id}/likes/{uid}', async
 // questionBank/{id}   every question with its answer; only the server reads it.
 // quiz/{date}         the day's five questions, without answers (public).
 // quizKeys/{date}     the day's answers (server only).
-// quizAnswers/{date}_{uid}_{i}  a member's answer to question i, created once; onQuizAnswer
-//                     checks it, fills in correct/answer/ref/points and adds the points to
-//                     leaderboards/{monday}/scores/{uid}.
+// quizAnswers/{date}_{uid}_{i}  a member's answer to question i, created once. The app calls
+//                     answerQuiz (quizFunctions.ts), which writes it already checked. Older app
+//                     builds create it themselves; onQuizAnswer then checks it, fills in
+//                     correct/answer/ref/points and adds the points to leaderboards/{monday}/scores/{uid}.
 // quizStats/{date}    how many answered / got each question right (public).
 // adminAlerts/quizBank  written when fewer than LOW_STOCK unused questions remain.
 
@@ -128,13 +143,13 @@ async function publishQuizDays(days: number) {
     const date = addDays(today, i);
     if ((await db.collection('quiz').doc(date).get()).exists) continue; // already published: never re-pick
     const unused = await db.collection('questionBank').where('status', '==', 'ready').where('usedOn', '==', null).get();
-    const ids = pickDaily(unused.docs.map((d) => ({ id: d.id, level: d.get('level') })), date);
+    const ids = pickDaily(unused.docs.map((d) => ({ id: d.id, level: d.get('level'), type: d.get('type') })), date);
     if (ids.length === 0) {
       logger.error('Question bank is empty: no quiz published', { date });
       break;
     }
     const byId = new Map(unused.docs.map((d) => [d.id, d.data()]));
-    const qs = ids.map((id) => ({ id, ...(byId.get(id) as { q: string; choices: string[]; answer: number; ref: string }) }));
+    const qs = ids.map((id) => ({ id, ...(byId.get(id) as { q: string; type?: string; choices: string[]; answer: number; ref: string }) }));
     const { opens, closes } = centralDayBounds(date);
     const batch = db.batch();
     for (const q of qs) batch.update(db.collection('questionBank').doc(q.id), { usedOn: date });
@@ -142,7 +157,8 @@ async function publishQuizDays(days: number) {
       date,
       week: weekKey(date),
       count: qs.length,
-      questions: qs.map((q) => ({ id: q.id, q: q.q, choices: q.choices })),
+      // type: 'one', 'truefalse' or 'pickall'. A pick-all answer (and the member's choice) is a bitmask of choices.
+      questions: qs.map((q) => ({ id: q.id, q: q.q, type: q.type ?? 'one', choices: q.choices })),
       opensAt: Timestamp.fromDate(opens),
       closesAt: Timestamp.fromDate(closes),
     });
@@ -169,16 +185,23 @@ export const publishQuiz = onSchedule({ schedule: 'every day 00:01', timeZone: '
 });
 
 /** Admins can publish right away (e.g. after the first deploy). */
-export const publishQuizNow = onCall(async (req) => {
+export const publishQuizNow = onCall(callable, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can do this.');
   await publishQuizDays(3);
   return { ok: true };
 });
 
+/**
+ * Older app builds (TestFlight 5 and 6) create the answer document themselves and this checks it.
+ * Answers from answerQuiz arrive already checked (via: 'answerQuiz'), so they are skipped here and
+ * never scored twice. TODO: delete once build 7 or later is everyone's version.
+ */
 export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) => {
   const snap = event.data;
   if (!snap) return;
-  const a = snap.data() as { uid: string; date: string; index: number; choice: number };
+  const a = snap.data() as { uid: string; date: string; index: number; choice: number; correct?: boolean; via?: string };
+  // Written (and scored) by answerQuiz. The rules don't let the app set these fields itself.
+  if (a.via === 'answerQuiz' || typeof a.correct === 'boolean') return;
   const db = getFirestore();
   const key = (await db.doc(`quizKeys/${a.date}`).get()).data() as { answers: number[]; refs: string[] } | undefined;
   if (!key || a.index < 0 || a.index >= key.answers.length) return;
@@ -203,17 +226,16 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
 
   const week = weekKey(a.date);
   const questionDocId = (key as { ids?: string[] }).ids?.[a.index];
-  await db.runTransaction(async (tx) => {
+  const scored = await db.runTransaction(async (tx) => {
     const progressRef = db.collection('quizProgress').doc(`${a.date}_${a.uid}`);
     const streakRef = db.collection('quizStreaks').doc(a.uid);
     const scoreRef = db.collection('leaderboards').doc(week).collection('scores').doc(a.uid);
-    const progress = (await tx.get(progressRef)).data() as { done?: number; right?: number; points?: number } | undefined;
-    const prev = (await tx.get(streakRef)).data() as { last?: string; streak?: number } | undefined;
-    const done = (progress?.done ?? 0) + 1;
-    const finished = done >= total;
-    // The streak (and its bonus) counts once a day, when the last question is answered.
-    const streak = finished ? nextStreak(prev?.last, prev?.streak ?? 0, a.date) : prev?.streak ?? 0;
-    const earned = (correct ? 10 : 0) + (finished ? points(true, streak) - 10 : 0);
+    const [answerNow, progressSnap, streakSnap] = await tx.getAll(snap.ref, progressRef, streakRef);
+    // Already checked (a repeated delivery of this event): never score it twice.
+    if (answerNow.get('checkedAt') != null) return false;
+    const progress = progressSnap.data() as { done?: number; right?: number; points?: number } | undefined;
+    const prev = streakSnap.data() as { last?: string; streak?: number } | undefined;
+    const { done, finished, streak, earned } = scoreAnswer({ correct, done: progress?.done ?? 0, total, date: a.date, lastDate: prev?.last, lastStreak: prev?.streak ?? 0 });
 
     tx.update(snap.ref, { correct, answer, ref: key.refs[a.index], points: member ? earned : 0, checkedAt: FieldValue.serverTimestamp() });
     tx.set(
@@ -222,9 +244,9 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       { merge: true },
     );
     tx.set(progressRef, { uid: a.uid, date: a.date, done, right: (progress?.right ?? 0) + (correct ? 1 : 0), points: (progress?.points ?? 0) + (member ? earned : 0), streak }, { merge: true });
-    if (!member) return;
+    if (!member) return true;
     if (finished) tx.set(streakRef, { last: a.date, streak }, { merge: true });
-    if (!listed) return;
+    if (!listed) return true;
     tx.set(
       scoreRef,
       {
@@ -237,35 +259,17 @@ export const onQuizAnswer = onDocumentCreated('quizAnswers/{id}', async (event) 
       },
       { merge: true },
     );
+    return true;
   });
 
   // Almost nobody right after many answers often means the marked answer is wrong: flag it.
-  if (questionDocId) {
+  if (scored && questionDocId) {
     const stats = (await db.doc(`quizStats/${a.date}`).get()).data() as { answered?: Record<string, number>; right?: Record<string, number> } | undefined;
     const answered = stats?.answered?.[a.index] ?? 0;
     const right = stats?.right?.[a.index] ?? 0;
     if (shouldFlagLowScore(answered, right)) await flagQuestion(questionDocId, `Only ${right} of ${answered} got it right`);
   }
 });
-
-/** Takes a question out of use (it will never be picked again) and tells the admins why. */
-async function flagQuestion(id: string, reason: string) {
-  const db = getFirestore();
-  const ref = db.collection('questionBank').doc(id);
-  const snap = await ref.get();
-  if (!snap.exists || snap.get('status') === 'reported') return;
-  await ref.update({ status: 'reported', reportedReason: reason, reportedAt: FieldValue.serverTimestamp() });
-  await db.doc(`adminAlerts/question_${id}`).set({
-    kind: 'question',
-    questionId: id,
-    q: snap.get('q'),
-    ref: snap.get('ref'),
-    reason,
-    message: `Trivia question taken out of use: ${reason}. Please check it against ${snap.get('ref')}.`,
-    at: FieldValue.serverTimestamp(),
-  });
-  logger.warn('Trivia question flagged', { id, reason });
-}
 
 /** "Report this question": counts reports; at 3 different members the question is flagged. */
 export const onQuizReport = onDocumentCreated('quizReports/{id}', async (event) => {
@@ -311,9 +315,20 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
     const docs = await db.collection(collection).where('uid', '==', uid).get();
     docs.forEach((d) => writer.delete(d.ref));
   };
-  writer.delete(db.collection('users').doc(uid));
+  // The profile with the member's own notes and library under it (users/{uid}/notes, /private).
+  await db.recursiveDelete(db.collection('users').doc(uid));
   writer.delete(db.collection('quizStreaks').doc(uid));
-  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts'].map(byUid));
+  writer.delete(db.collection('pushTokens').doc(uid));
+  await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'privatePrayers', 'serviceRequests'].map(byUid));
+  // Monthly gifts stop (never charge a deleted account). Past gifts stay for the church's tax records.
+  const monthly = await db.collection('monthlyGifts').where('uid', '==', uid).get();
+  monthly.forEach((d) => {
+    if (d.get('status') !== 'canceled') writer.update(d.ref, { status: 'canceled', canceledAt: FieldValue.serverTimestamp(), canceledReason: 'account deleted' });
+  });
+  // Event RSVPs and video comments by this member.
+  for (const event of await db.collection('events').listDocuments()) writer.delete(event.collection('rsvps').doc(uid));
+  const comments = await db.collectionGroup('comments').where('uid', '==', uid).get();
+  comments.forEach((d) => writer.delete(d.ref));
   // One leaderboard per week: remove this member's row from each.
   for (const week of await db.collection('leaderboards').listDocuments()) writer.delete(week.collection('scores').doc(uid));
   await writer.close();

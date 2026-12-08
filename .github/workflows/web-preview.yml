@@ -50,7 +50,7 @@ jobs:
       - name: Build web
         run: |
           set -o pipefail
-          flutter build web --release --no-tree-shake-icons --no-web-resources-cdn 2>&1 | tee build.txt
+          flutter build web --release --no-tree-shake-icons --no-web-resources-cdn --dart-define=DEMO_ADMIN=true --dart-define=BUILD_STAMP="CI · ${GITHUB_SHA::7}" 2>&1 | tee build.txt
 
       - name: Publish build to web/<branch>
         if: always()

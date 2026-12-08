@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { initializeApp } from 'firebase-admin/app';
+import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 
 type Json = Record<string, any>;
@@ -68,7 +68,7 @@ export function songBookDocs(bookId: string, entries: SongBookEntry[]): Json[] {
 export type SongBookFile = { bookId: string; entries: SongBookEntry[] };
 
 export async function seed(content: Json, projectId?: string, songBooks: SongBookFile | SongBookFile[] = []) {
-  initializeApp(projectId ? { projectId } : undefined);
+  if (!getApps().length) initializeApp(projectId ? { projectId } : undefined);
   const db = getFirestore();
   const writes: [string, string, Json][] = [];
   let n = 0;
@@ -136,6 +136,22 @@ export async function seed(content: Json, projectId?: string, songBooks: SongBoo
   return n;
 }
 
+/**
+ * Once admins edit content in the app (Church admin), seeding again would overwrite their
+ * work, so it refuses unless --force is passed.
+ */
+async function guardAdminEdits(check: boolean) {
+  if (!check) return;
+  const projectId = process.env.GCLOUD_PROJECT ?? process.env.GOOGLE_CLOUD_PROJECT;
+  if (!getApps().length) initializeApp(projectId ? { projectId } : undefined);
+  const info = await getFirestore().doc('church/info').get();
+  if (info.exists && info.get('updatedBy')) {
+    console.error('Refusing to seed: admins have edited content in the app (church/info was changed by ' +
+      `${info.get('updatedBy')}). Seeding would overwrite it. Pass --force only if you really mean to.`);
+    process.exit(1);
+  }
+}
+
 if (require.main === module) {
   const production = process.argv.includes('--production');
   if (!process.env.FIRESTORE_EMULATOR_HOST && !production) {
@@ -143,6 +159,7 @@ if (require.main === module) {
     process.exit(1);
   }
   const content = JSON.parse(readFileSync(join(__dirname, '..', '..', '..', 'seed', 'content.json'), 'utf8'));
+  const force = process.argv.includes('--force');
   const books: SongBookFile[] = [];
   process.argv.forEach((arg, i) => {
     const value = process.argv[i + 1];
@@ -152,7 +169,8 @@ if (require.main === module) {
       books.push({ bookId, entries: JSON.parse(readFileSync(file, 'utf8')) });
     }
   });
-  seed(content, process.env.GCLOUD_PROJECT ?? process.env.GOOGLE_CLOUD_PROJECT ?? 'demo-bethel', books)
+  guardAdminEdits(production && !force)
+    .then(() => seed(content, process.env.GCLOUD_PROJECT ?? process.env.GOOGLE_CLOUD_PROJECT ?? 'demo-bethel', books))
     .then((n) => console.log(`Seeded ${n} documents.`))
     .catch((e) => {
       console.error(e);

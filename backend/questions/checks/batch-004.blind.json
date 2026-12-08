@@ -1,0 +1,2630 @@
+[
+ {
+  "index": 0,
+  "q": "What was the name of the Shunammite damsel brought to cherish king David in his old age?",
+  "choices": [
+   "Abishag",
+   "Bathsheba",
+   "Abigail",
+   "Tamar"
+  ],
+  "ref": "1 Kings 1:3",
+  "passage": "So they sought for a fair damsel throughout all the coasts of Israel, and found Abishag a Shunammite, and brought her to the king."
+ },
+ {
+  "index": 1,
+  "q": "Upon whose mule was Solomon caused to ride when he was taken down to Gihon?",
+  "choices": [
+   "Zadok's mule",
+   "Nathan's mule",
+   "Benaiah's mule",
+   "King David's mule"
+  ],
+  "ref": "1 Kings 1:38",
+  "passage": "So Zadok the priest, and Nathan the prophet, and Benaiah the son of Jehoiada, and the Cherethites, and the Pelethites, went down, and caused Solomon to ride upon king David’s mule, and brought him to Gihon."
+ },
+ {
+  "index": 2,
+  "q": "Where was Joab buried after Benaiah slew him?",
+  "choices": [
+   "In the city of David",
+   "By the brook Kidron",
+   "In his own house in the wilderness",
+   "In the sepulchre of his father"
+  ],
+  "ref": "1 Kings 2:34",
+  "passage": "So Benaiah the son of Jehoiada went up, and fell upon him, and slew him: and he was buried in his own house in the wilderness."
+ },
+ {
+  "index": 3,
+  "q": "How many burnt offerings did Solomon offer upon the altar at Gibeon?",
+  "choices": [
+   "Twelve hundred",
+   "A thousand",
+   "An hundred",
+   "Seven hundred"
+  ],
+  "ref": "1 Kings 3:4",
+  "passage": "And the king went to Gibeon to sacrifice there; for that was the great high place: a thousand burnt offerings did Solomon offer upon that altar."
+ },
+ {
+  "index": 4,
+  "q": "According to 1 Kings 4, Solomon spake of trees from the cedar in Lebanon even unto what plant that springeth out of the wall?",
+  "choices": [
+   "The hyssop",
+   "The vine",
+   "The thistle",
+   "The bramble"
+  ],
+  "ref": "1 Kings 4:33",
+  "passage": "And he spake of trees, from the cedar tree that is in Lebanon even unto the hyssop that springeth out of the wall: he spake also of beasts, and of fowl, and of creeping things, and of fishes."
+ },
+ {
+  "index": 5,
+  "q": "What tools were not heard in the temple while it was in building?",
+  "choices": [
+   "Plane nor compass",
+   "Hammer nor axe",
+   "Mattock nor file",
+   "Saw nor chisel"
+  ],
+  "ref": "1 Kings 6:7",
+  "passage": "And the house, when it was in building, was built of stone made ready before it was brought thither: so that there was neither hammer nor axe nor any tool of iron heard in the house, while it was in building."
+ },
+ {
+  "index": 6,
+  "q": "Of what wood were the two cherubims within the oracle of Solomon's temple made?",
+  "choices": [
+   "Olive tree",
+   "Shittim wood",
+   "Cedar",
+   "Fir"
+  ],
+  "ref": "1 Kings 6:23",
+  "passage": "And within the oracle he made two cherubims of olive tree, each ten cubits high."
+ },
+ {
+  "index": 7,
+  "q": "What name did Hiram give to the cities in Galilee that Solomon gave him?",
+  "choices": [
+   "The land of Tob",
+   "The land of Nod",
+   "The land of Hepher",
+   "The land of Cabul"
+  ],
+  "ref": "1 Kings 9:13",
+  "passage": "And he said, What cities are these which thou hast given me, my brother? And he called them the land of Cabul unto this day."
+ },
+ {
+  "index": 8,
+  "q": "Which city did Pharaoh take and give as a present to his daughter, Solomon's wife?",
+  "choices": [
+   "Hazor",
+   "Megiddo",
+   "Gezer",
+   "Gath"
+  ],
+  "ref": "1 Kings 9:16",
+  "passage": "For Pharaoh king of Egypt had gone up, and taken Gezer, and burnt it with fire, and slain the Canaanites that dwelt in the city, and given it for a present unto his daughter, Solomon’s wife."
+ },
+ {
+  "index": 9,
+  "q": "Of what was Solomon's great throne made before it was overlaid with gold?",
+  "choices": [
+   "Silver",
+   "Brass",
+   "Ivory",
+   "Cedar"
+  ],
+  "ref": "1 Kings 10:18",
+  "passage": "Moreover the king made a great throne of ivory, and overlaid it with the best gold."
+ },
+ {
+  "index": 10,
+  "q": "Who was the Edomite whom the LORD stirred up as an adversary unto Solomon?",
+  "choices": [
+   "Rezon",
+   "Hadadezer",
+   "Hadad",
+   "Doeg"
+  ],
+  "ref": "1 Kings 11:14",
+  "passage": "And the LORD stirred up an adversary unto Solomon, Hadad the Edomite: he was of the king’s seed in Edom."
+ },
+ {
+  "index": 11,
+  "q": "What was the name of Jeroboam's mother, a widow woman?",
+  "choices": [
+   "Zeruah",
+   "Maachah",
+   "Zeruiah",
+   "Naamah"
+  ],
+  "ref": "1 Kings 11:26",
+  "passage": "And Jeroboam the son of Nebat, an Ephrathite of Zereda, Solomon’s servant, whose mother’s name was Zeruah, a widow woman, even he lifted up his hand against the king."
+ },
+ {
+  "index": 12,
+  "q": "To which king of Egypt did Jeroboam flee when Solomon sought to kill him?",
+  "choices": [
+   "Pharaoh-nechoh",
+   "So",
+   "Hophra",
+   "Shishak"
+  ],
+  "ref": "1 Kings 11:40",
+  "passage": "Solomon sought therefore to kill Jeroboam. And Jeroboam arose, and fled into Egypt, unto Shishak king of Egypt, and was in Egypt until the death of Solomon."
+ },
+ {
+  "index": 13,
+  "q": "Whom did king Rehoboam send, who was over the tribute, and all Israel stoned him?",
+  "choices": [
+   "Jeroboam",
+   "Abijah",
+   "Shemaiah",
+   "Adoram"
+  ],
+  "ref": "1 Kings 12:18",
+  "passage": "Then king Rehoboam sent Adoram, who was over the tribute; and all Israel stoned him with stones, that he died. Therefore king Rehoboam made speed to get him up to his chariot, to flee to Jerusalem."
+ },
+ {
+  "index": 14,
+  "q": "What king did the man of God from Judah foretell by name would be born unto the house of David?",
+  "choices": [
+   "Josiah",
+   "Jehoshaphat",
+   "Hezekiah",
+   "Asa"
+  ],
+  "ref": "1 Kings 13:2",
+  "passage": "And he cried against the altar in the word of the LORD , and said, O altar, altar, thus saith the LORD ; Behold, a child shall be born unto the house of David, Josiah by name; and upon thee shall he offer the priests of the high places that burn incense upon thee, and men’s bones shall be burnt upon thee."
+ },
+ {
+  "index": 15,
+  "q": "To which city did Jeroboam send his disguised wife to inquire of Ahijah the prophet?",
+  "choices": [
+   "Shiloh",
+   "Beth-el",
+   "Shechem",
+   "Tirzah"
+  ],
+  "ref": "1 Kings 14:2",
+  "passage": "And Jeroboam said to his wife, Arise, I pray thee, and disguise thyself, that thou be not known to be the wife of Jeroboam; and get thee to Shiloh: behold, there is Ahijah the prophet, which told me that I should be king over this people."
+ },
+ {
+  "index": 16,
+  "q": "What did Rehoboam make in place of the golden shields that Shishak took away?",
+  "choices": [
+   "Wooden shields",
+   "Iron shields",
+   "Brasen shields",
+   "Silver shields"
+  ],
+  "ref": "1 Kings 14:27",
+  "passage": "And king Rehoboam made in their stead brasen shields, and committed them unto the hands of the chief of the guard, which kept the door of the king’s house."
+ },
+ {
+  "index": 17,
+  "q": "By which brook did Asa burn the idol that his mother Maachah had made in a grove?",
+  "choices": [
+   "The brook Besor",
+   "The brook Kishon",
+   "The brook Cherith",
+   "The brook Kidron"
+  ],
+  "ref": "1 Kings 15:13",
+  "passage": "And also Maachah his mother, even her he removed from being queen, because she had made an idol in a grove; and Asa destroyed her idol, and burnt it by the brook Kidron."
+ },
+ {
+  "index": 18,
+  "q": "At what Philistine town did Baasha smite Nadab the son of Jeroboam?",
+  "choices": [
+   "Gibbethon",
+   "Gath",
+   "Ekron",
+   "Ziklag"
+  ],
+  "ref": "1 Kings 15:27",
+  "passage": "And Baasha the son of Ahijah, of the house of Issachar, conspired against him; and Baasha smote him at Gibbethon, which belonged to the Philistines; for Nadab and all Israel laid siege to Gibbethon."
+ },
+ {
+  "index": 19,
+  "q": "In whose house was Elah drinking himself drunk when Zimri conspired against him?",
+  "choices": [
+   "Omri",
+   "Shemer",
+   "Arza",
+   "Tibni"
+  ],
+  "ref": "1 Kings 16:9",
+  "passage": "And his servant Zimri, captain of half his chariots, conspired against him, as he was in Tirzah, drinking himself drunk in the house of Arza steward of his house in Tirzah."
+ },
+ {
+  "index": 20,
+  "q": "From whom did Omri buy the hill Samaria?",
+  "choices": [
+   "Shemer",
+   "Tibni",
+   "Arza",
+   "Ginath"
+  ],
+  "ref": "1 Kings 16:24",
+  "passage": "And he bought the hill Samaria of Shemer for two talents of silver, and built on the hill, and called the name of the city which he built, after the name of Shemer, owner of the hill, Samaria."
+ },
+ {
+  "index": 21,
+  "q": "Who was the Beth-elite who built Jericho in the days of Ahab?",
+  "choices": [
+   "Segub",
+   "Abiram",
+   "Ahijah",
+   "Hiel"
+  ],
+  "ref": "1 Kings 16:34",
+  "passage": "In his days did Hiel the Beth-elite build Jericho: he laid the foundation thereof in Abiram his firstborn, and set up the gates thereof in his youngest son Segub, according to the word of the LORD , which he spake by Joshua the son of Nun."
+ },
+ {
+  "index": 22,
+  "q": "Who was the governor of Ahab's house that feared the LORD greatly?",
+  "choices": [
+   "Micaiah",
+   "Jehu",
+   "Obadiah",
+   "Naboth"
+  ],
+  "ref": "1 Kings 18:3",
+  "passage": "And Ahab called Obadiah, which was the governor of his house. (Now Obadiah feared the LORD greatly:"
+ },
+ {
+  "index": 23,
+  "q": "How many prophets of the groves ate at Jezebel's table?",
+  "choices": [
+   "Four hundred and fifty",
+   "Two hundred",
+   "Four hundred",
+   "Seven hundred"
+  ],
+  "ref": "1 Kings 18:19",
+  "passage": "Now therefore send, and gather to me all Israel unto mount Carmel, and the prophets of Baal four hundred and fifty, and the prophets of the groves four hundred, which eat at Jezebel’s table."
+ },
+ {
+  "index": 24,
+  "q": "From what place was Elisha the son of Shaphat?",
+  "choices": [
+   "Tekoa",
+   "Anathoth",
+   "Abel-meholah",
+   "Tishbe"
+  ],
+  "ref": "1 Kings 19:16",
+  "passage": "And Jehu the son of Nimshi shalt thou anoint to be king over Israel: and Elisha the son of Shaphat of Abel-meholah shalt thou anoint to be prophet in thy room."
+ },
+ {
+  "index": 25,
+  "q": "How many kings were with Ben-hadad when he besieged Samaria?",
+  "choices": [
+   "Twelve kings",
+   "Seven kings",
+   "Forty kings",
+   "Thirty and two kings"
+  ],
+  "ref": "1 Kings 20:1",
+  "passage": "And Ben-hadad the king of Syria gathered all his host together: and there were thirty and two kings with him, and horses, and chariots: and he went up and besieged Samaria, and warred against it."
+ },
+ {
+  "index": 26,
+  "q": "How many men did a wall fall upon at Aphek after the Syrians fled there?",
+  "choices": [
+   "Ten thousand",
+   "Twelve thousand",
+   "Twenty and seven thousand",
+   "An hundred thousand"
+  ],
+  "ref": "1 Kings 20:30",
+  "passage": "But the rest fled to Aphek, into the city; and there a wall fell upon twenty and seven thousand of the men that were left. And Ben-hadad fled, and came into the city, into an inner chamber."
+ },
+ {
+  "index": 27,
+  "q": "What did Jezebel write in her letters that the elders should proclaim before Naboth was accused?",
+  "choices": [
+   "A solemn assembly",
+   "A fast",
+   "A feast",
+   "A sabbath"
+  ],
+  "ref": "1 Kings 21:9",
+  "passage": "And she wrote in the letters, saying, Proclaim a fast, and set Naboth on high among the people:"
+ },
+ {
+  "index": 28,
+  "q": "Who was the father of the prophet Micaiah?",
+  "choices": [
+   "Hanani",
+   "Shaphat",
+   "Imlah",
+   "Chenaanah"
+  ],
+  "ref": "1 Kings 22:8",
+  "passage": "And the king of Israel said unto Jehoshaphat, There is yet one man, Micaiah the son of Imlah, by whom we may enquire of the LORD : but I hate him; for he doth not prophesy good concerning me, but evil. And Jehoshaphat said, Let not the king say so."
+ },
+ {
+  "index": 29,
+  "q": "Where were Jehoshaphat's ships of Tharshish broken before they could go to Ophir?",
+  "choices": [
+   "Ezion-geber",
+   "Joppa",
+   "Eloth",
+   "Tarshish"
+  ],
+  "ref": "1 Kings 22:48",
+  "passage": "Jehoshaphat made ships of Tharshish to go to Ophir for gold: but they went not; for the ships were broken at Ezion-geber."
+ },
+ {
+  "index": 30,
+  "q": "Which god of Ekron did king Ahaziah send to enquire of after he fell through a lattice?",
+  "choices": [
+   "Baal-zebub",
+   "Dagon",
+   "Milcom",
+   "Chemosh"
+  ],
+  "ref": "2 Kings 1:2",
+  "passage": "And Ahaziah fell down through a lattice in his upper chamber that was in Samaria, and was sick: and he sent messengers, and said unto them, Go, enquire of Baal-zebub the god of Ekron whether I shall recover of this disease."
+ },
+ {
+  "index": 31,
+  "q": "With what did Elijah smite the waters of Jordan so that he and Elisha went over on dry ground?",
+  "choices": [
+   "His staff",
+   "His girdle",
+   "His rod",
+   "His mantle"
+  ],
+  "ref": "2 Kings 2:8",
+  "passage": "And Elijah took his mantle, and wrapped it together, and smote the waters, and they were divided hither and thither, so that they two went over on dry ground."
+ },
+ {
+  "index": 32,
+  "q": "What did Elisha ask of Elijah before he was taken away?",
+  "choices": [
+   "A double portion of thy spirit",
+   "The staff of thy hand",
+   "The blessing of thy God",
+   "The mantle of thy shoulders"
+  ],
+  "ref": "2 Kings 2:9",
+  "passage": "And it came to pass, when they were gone over, that Elijah said unto Elisha, Ask what I shall do for thee, before I be taken away from thee. And Elisha said, I pray thee, let a double portion of thy spirit be upon me."
+ },
+ {
+  "index": 33,
+  "q": "What was Mesha king of Moab by occupation?",
+  "choices": [
+   "A husbandman",
+   "A vinedresser",
+   "An herdman",
+   "A sheepmaster"
+  ],
+  "ref": "2 Kings 3:4",
+  "passage": "And Mesha king of Moab was a sheepmaster, and rendered unto the king of Israel an hundred thousand lambs, and an hundred thousand rams, with the wool."
+ },
+ {
+  "index": 34,
+  "q": "Whom did Elisha ask to be brought before the hand of the LORD came upon him in the war against Moab?",
+  "choices": [
+   "A seer",
+   "A scribe",
+   "A priest",
+   "A minstrel"
+  ],
+  "ref": "2 Kings 3:15",
+  "passage": "But now bring me a minstrel. And it came to pass, when the minstrel played, that the hand of the LORD came upon him."
+ },
+ {
+  "index": 35,
+  "q": "Whom did the king of Moab offer for a burnt offering upon the wall?",
+  "choices": [
+   "His brother",
+   "His youngest son",
+   "His daughter",
+   "His eldest son"
+  ],
+  "ref": "2 Kings 3:27",
+  "passage": "Then he took his eldest son that should have reigned in his stead, and offered him for a burnt offering upon the wall. And there was great indignation against Israel: and they departed from him, and returned to their own land."
+ },
+ {
+  "index": 36,
+  "q": "What did one of the sons of the prophets gather from a wild vine and shred into the pot of pottage?",
+  "choices": [
+   "Wild grapes",
+   "Wild figs",
+   "Bitter herbs",
+   "Wild gourds"
+  ],
+  "ref": "2 Kings 4:39",
+  "passage": "And one went out into the field to gather herbs, and found a wild vine, and gathered thereof wild gourds his lap full, and came and shred them into the pot of pottage: for they knew them not."
+ },
+ {
+  "index": 37,
+  "q": "How many pieces of gold did Naaman take with him to the king of Israel?",
+  "choices": [
+   "Three thousand pieces of gold",
+   "Six thousand pieces of gold",
+   "Two thousand pieces of gold",
+   "Ten thousand pieces of gold"
+  ],
+  "ref": "2 Kings 5:5",
+  "passage": "And the king of Syria said, Go to, go, and I will send a letter unto the king of Israel. And he departed, and took with him ten talents of silver, and six thousand pieces of gold, and ten changes of raiment."
+ },
+ {
+  "index": 38,
+  "q": "Which rivers of Damascus did Naaman say were better than all the waters of Israel?",
+  "choices": [
+   "Jabbok and Arnon",
+   "Kishon and Kidron",
+   "Pison and Gihon",
+   "Abana and Pharpar"
+  ],
+  "ref": "2 Kings 5:12",
+  "passage": "Are not Abana and Pharpar, rivers of Damascus, better than all the waters of Israel? may I not wash in them, and be clean? So he turned and went away in a rage."
+ },
+ {
+  "index": 39,
+  "q": "In the house of which god did Naaman's master worship?",
+  "choices": [
+   "Nisroch",
+   "Baal",
+   "Rimmon",
+   "Dagon"
+  ],
+  "ref": "2 Kings 5:18",
+  "passage": "In this thing the LORD pardon thy servant, that when my master goeth into the house of Rimmon to worship there, and he leaneth on my hand, and I bow myself in the house of Rimmon: when I bow down myself in the house of Rimmon, the LORD pardon thy servant in this thing."
+ },
+ {
+  "index": 40,
+  "q": "Why was the son of the prophet distressed when the axe head fell into the water?",
+  "choices": [
+   "It was new",
+   "It was his father's",
+   "It was borrowed",
+   "It was made of gold"
+  ],
+  "ref": "2 Kings 6:5",
+  "passage": "But as one was felling a beam, the axe head fell into the water: and he cried, and said, Alas, master! for it was borrowed."
+ },
+ {
+  "index": 41,
+  "q": "In what city was Elisha when the king of Syria sent horses and chariots to fetch him?",
+  "choices": [
+   "Shunem",
+   "Gilgal",
+   "Samaria",
+   "Dothan"
+  ],
+  "ref": "2 Kings 6:13",
+  "passage": "And he said, Go and spy where he is , that I may send and fetch him. And it was told him, saying, Behold, he is in Dothan."
+ },
+ {
+  "index": 42,
+  "q": "When the LORD opened the eyes of Elisha's young man, what was the mountain full of?",
+  "choices": [
+   "Pillars of cloud",
+   "Lions and bears",
+   "Horses and chariots of fire",
+   "Angels with drawn swords"
+  ],
+  "ref": "2 Kings 6:17",
+  "passage": "And Elisha prayed, and said, LORD , I pray thee, open his eyes, that he may see. And the LORD opened the eyes of the young man; and he saw: and, behold, the mountain was full of horses and chariots of fire round about Elisha."
+ },
+ {
+  "index": 43,
+  "q": "During the famine in besieged Samaria, for how much was an ass's head sold?",
+  "choices": [
+   "Fifty pieces of silver",
+   "Thirty pieces of silver",
+   "Fourscore pieces of silver",
+   "Five pieces of silver"
+  ],
+  "ref": "2 Kings 6:25",
+  "passage": "And there was a great famine in Samaria: and, behold, they besieged it, until an ass’s head was sold for fourscore pieces of silver, and the fourth part of a cab of dove’s dung for five pieces of silver."
+ },
+ {
+  "index": 44,
+  "q": "The Syrians thought the king of Israel had hired the kings of the Egyptians and the kings of which people against them?",
+  "choices": [
+   "The Medes",
+   "The Philistines",
+   "The Amorites",
+   "The Hittites"
+  ],
+  "ref": "2 Kings 7:6",
+  "passage": "For the Lord had made the host of the Syrians to hear a noise of chariots, and a noise of horses, even the noise of a great host: and they said one to another, Lo, the king of Israel hath hired against us the kings of the Hittites, and the kings of the Egyptians, to come upon us."
+ },
+ {
+  "index": 45,
+  "q": "How many camels' burden did Hazael take as a present to Elisha?",
+  "choices": [
+   "Ten camels' burden",
+   "Forty camels' burden",
+   "Twenty camels' burden",
+   "Seventy camels' burden"
+  ],
+  "ref": "2 Kings 8:9",
+  "passage": "So Hazael went to meet him, and took a present with him, even of every good thing of Damascus, forty camels’ burden, and came and stood before him, and said, Thy son Ben-hadad king of Syria hath sent me to thee, saying, Shall I recover of this disease?"
+ },
+ {
+  "index": 46,
+  "q": "What did Hazael dip in water and spread on Ben-hadad's face so that he died?",
+  "choices": [
+   "A mantle",
+   "A thick cloth",
+   "A linen ephod",
+   "A pillow"
+  ],
+  "ref": "2 Kings 8:15",
+  "passage": "And it came to pass on the morrow, that he took a thick cloth, and dipped it in water, and spread it on his face, so that he died: and Hazael reigned in his stead."
+ },
+ {
+  "index": 47,
+  "q": "To which city did Ahaziah king of Judah flee after being smitten by Jehu's men, and die there?",
+  "choices": [
+   "Ibleam",
+   "Samaria",
+   "Jezreel",
+   "Megiddo"
+  ],
+  "ref": "2 Kings 9:27",
+  "passage": "But when Ahaziah the king of Judah saw this , he fled by the way of the garden house. And Jehu followed after him, and said, Smite him also in the chariot. And they did so at the going up to Gur, which is by Ibleam. And he fled to Megiddo, and died there."
+ },
+ {
+  "index": 48,
+  "q": "What remained of Jezebel when they went to bury her?",
+  "choices": [
+   "The skull, and the feet, and the palms of her hands",
+   "Nothing at all",
+   "Her head and her crown",
+   "Her bones and her hair"
+  ],
+  "ref": "2 Kings 9:35",
+  "passage": "And they went to bury her: but they found no more of her than the skull, and the feet, and the palms of her hands."
+ },
+ {
+  "index": 49,
+  "q": "How many sons did Ahab have in Samaria when Jehu wrote letters to the rulers?",
+  "choices": [
+   "Thirty",
+   "Forty",
+   "Seventy",
+   "Twelve"
+  ],
+  "ref": "2 Kings 10:1",
+  "passage": "And Ahab had seventy sons in Samaria. And Jehu wrote letters, and sent to Samaria, unto the rulers of Jezreel, to the elders, and to them that brought up Ahab’s children , saying,"
+ },
+ {
+  "index": 50,
+  "q": "Whom did Jehu take up into his chariot after asking, Is thine heart right?",
+  "choices": [
+   "Jehonadab the son of Rechab",
+   "Elisha the prophet",
+   "Bidkar his captain",
+   "Hazael the Syrian"
+  ],
+  "ref": "2 Kings 10:15",
+  "passage": "And when he was departed thence, he lighted on Jehonadab the son of Rechab coming to meet him: and he saluted him, and said to him, Is thine heart right, as my heart is with thy heart? And Jehonadab answered, It is. If it be, give me thine hand. And he gave him his hand; and he took him up to him into the chariot."
+ },
+ {
+  "index": 51,
+  "q": "Who hid the young Joash from Athaliah in the bedchamber?",
+  "choices": [
+   "Jehoiada",
+   "Jehosheba",
+   "Zibiah",
+   "Maachah"
+  ],
+  "ref": "2 Kings 11:2",
+  "passage": "But Jehosheba, the daughter of king Joram, sister of Ahaziah, took Joash the son of Ahaziah, and stole him from among the king’s sons which were slain; and they hid him, even him and his nurse, in the bedchamber from Athaliah, so that he was not slain."
+ },
+ {
+  "index": 52,
+  "q": "What did Athaliah cry when she saw the young king standing by a pillar?",
+  "choices": [
+   "Alas, alas",
+   "Treason, Treason",
+   "Is it peace",
+   "Woe is me"
+  ],
+  "ref": "2 Kings 11:14",
+  "passage": "And when she looked, behold, the king stood by a pillar, as the manner was , and the princes and the trumpeters by the king, and all the people of the land rejoiced, and blew with trumpets: and Athaliah rent her clothes, and cried, Treason, Treason."
+ },
+ {
+  "index": 53,
+  "q": "How many times did Elisha say Joash should have smitten the ground to consume Syria?",
+  "choices": [
+   "Five or six times",
+   "Ten times",
+   "Twelve times",
+   "Seven times"
+  ],
+  "ref": "2 Kings 13:19",
+  "passage": "And the man of God was wroth with him, and said, Thou shouldest have smitten five or six times; then hadst thou smitten Syria till thou hadst consumed it: whereas now thou shalt smite Syria but thrice."
+ },
+ {
+  "index": 54,
+  "q": "What happened when a dead man was cast into Elisha's sepulchre and touched his bones?",
+  "choices": [
+   "The bones turned to dust",
+   "He revived, and stood up on his feet",
+   "Fire came out of the tomb",
+   "The sepulchre was shaken"
+  ],
+  "ref": "2 Kings 13:21",
+  "passage": "And it came to pass, as they were burying a man, that, behold, they spied a band of men; and they cast the man into the sepulchre of Elisha: and when the man was let down, and touched the bones of Elisha, he revived, and stood up on his feet."
+ },
+ {
+  "index": 55,
+  "q": "What name did Amaziah give to Selah after taking it by war?",
+  "choices": [
+   "Kadesh",
+   "Petra",
+   "Joktheel",
+   "Sela-hammahlekoth"
+  ],
+  "ref": "2 Kings 14:7",
+  "passage": "He slew of Edom in the valley of salt ten thousand, and took Selah by war, and called the name of it Joktheel unto this day."
+ },
+ {
+  "index": 56,
+  "q": "In Jehoash's parable to Amaziah, what did the thistle in Lebanon send to?",
+  "choices": [
+   "The oak",
+   "The cedar",
+   "The fir tree",
+   "The bramble"
+  ],
+  "ref": "2 Kings 14:9",
+  "passage": "And Jehoash the king of Israel sent to Amaziah king of Judah, saying, The thistle that was in Lebanon sent to the cedar that was in Lebanon, saying, Give thy daughter to my son to wife: and there passed by a wild beast that was in Lebanon, and trode down the thistle."
+ },
+ {
+  "index": 57,
+  "q": "To which city did Amaziah flee from the conspiracy in Jerusalem?",
+  "choices": [
+   "Libnah",
+   "Lachish",
+   "Gath",
+   "Hebron"
+  ],
+  "ref": "2 Kings 14:19",
+  "passage": "Now they made a conspiracy against him in Jerusalem: and he fled to Lachish; but they sent after him to Lachish, and slew him there."
+ },
+ {
+  "index": 58,
+  "q": "From what town was Jonah the son of Amittai the prophet?",
+  "choices": [
+   "Anathoth",
+   "Tekoa",
+   "Gath-hepher",
+   "Moresheth"
+  ],
+  "ref": "2 Kings 14:25",
+  "passage": "He restored the coast of Israel from the entering of Hamath unto the sea of the plain, according to the word of the LORD God of Israel, which he spake by the hand of his servant Jonah, the son of Amittai, the prophet, which was of Gath-hepher."
+ },
+ {
+  "index": 59,
+  "q": "Who conspired against Zachariah king of Israel and slew him before the people?",
+  "choices": [
+   "Hoshea the son of Elah",
+   "Menahem the son of Gadi",
+   "Shallum the son of Jabesh",
+   "Pekah the son of Remaliah"
+  ],
+  "ref": "2 Kings 15:10",
+  "passage": "And Shallum the son of Jabesh conspired against him, and smote him before the people, and slew him, and reigned in his stead."
+ },
+ {
+  "index": 60,
+  "q": "To which priest did king Ahaz send the pattern of the altar he saw at Damascus?",
+  "choices": [
+   "Urijah",
+   "Azariah",
+   "Hilkiah",
+   "Jehoiada"
+  ],
+  "ref": "2 Kings 16:10",
+  "passage": "And king Ahaz went to Damascus to meet Tiglath-pileser king of Assyria, and saw an altar that was at Damascus: and king Ahaz sent to Urijah the priest the fashion of the altar, and the pattern of it, according to all the workmanship thereof."
+ },
+ {
+  "index": 61,
+  "q": "To which king of Egypt did Hoshea send messengers, provoking the king of Assyria?",
+  "choices": [
+   "Shishak",
+   "Pharaoh-nechoh",
+   "Tirhakah",
+   "So"
+  ],
+  "ref": "2 Kings 17:4",
+  "passage": "And the king of Assyria found conspiracy in Hoshea: for he had sent messengers to So king of Egypt, and brought no present to the king of Assyria, as he had done year by year: therefore the king of Assyria shut him up, and bound him in prison."
+ },
+ {
+  "index": 62,
+  "q": "What did the LORD send among the foreign settlers in Samaria because they feared not the LORD?",
+  "choices": [
+   "Lions",
+   "Locusts",
+   "Serpents",
+   "Bears"
+  ],
+  "ref": "2 Kings 17:25",
+  "passage": "And so it was at the beginning of their dwelling there, that they feared not the LORD : therefore the LORD sent lions among them, which slew some of them."
+ },
+ {
+  "index": 63,
+  "q": "Which god did the men of Cuth make in Samaria?",
+  "choices": [
+   "Succoth-benoth",
+   "Ashima",
+   "Nergal",
+   "Nibhaz"
+  ],
+  "ref": "2 Kings 17:30",
+  "passage": "And the men of Babylon made Succoth-benoth, and the men of Cuth made Nergal, and the men of Hamath made Ashima,"
+ },
+ {
+  "index": 64,
+  "q": "By what did Rab-shakeh and his companions stand when they came to Jerusalem?",
+  "choices": [
+   "The conduit of the upper pool",
+   "The brook Kidron",
+   "The gate of Ephraim",
+   "The pool of Siloam"
+  ],
+  "ref": "2 Kings 18:17",
+  "passage": "And the king of Assyria sent Tartan and Rabsaris and Rab-shakeh from Lachish to king Hezekiah with a great host against Jerusalem. And they went up and came to Jerusalem. And when they were come up, they came and stood by the conduit of the upper pool, which is in the highway of the fuller’s field."
+ },
+ {
+  "index": 65,
+  "q": "Which king of Ethiopia was reported to be coming out to fight against Sennacherib?",
+  "choices": [
+   "Shishak",
+   "So",
+   "Tirhakah",
+   "Zerah"
+  ],
+  "ref": "2 Kings 19:9",
+  "passage": "And when he heard say of Tirhakah king of Ethiopia, Behold, he is come out to fight against thee: he sent messengers again unto Hezekiah, saying,"
+ },
+ {
+  "index": 66,
+  "q": "In the house of which god was Sennacherib worshipping when his sons slew him?",
+  "choices": [
+   "Merodach",
+   "Nisroch",
+   "Nergal",
+   "Rimmon"
+  ],
+  "ref": "2 Kings 19:37",
+  "passage": "And it came to pass, as he was worshipping in the house of Nisroch his god, that Adrammelech and Sharezer his sons smote him with the sword: and they escaped into the land of Armenia. And Esar-haddon his son reigned in his stead."
+ },
+ {
+  "index": 67,
+  "q": "Into which land did Sennacherib's sons Adrammelech and Sharezer escape?",
+  "choices": [
+   "Armenia",
+   "Egypt",
+   "Elam",
+   "Media"
+  ],
+  "ref": "2 Kings 19:37",
+  "passage": "And it came to pass, as he was worshipping in the house of Nisroch his god, that Adrammelech and Sharezer his sons smote him with the sword: and they escaped into the land of Armenia. And Esar-haddon his son reigned in his stead."
+ },
+ {
+  "index": 68,
+  "q": "Which king of Babylon sent letters and a present to Hezekiah after his sickness?",
+  "choices": [
+   "Evil-merodach",
+   "Esar-haddon",
+   "Berodach-baladan",
+   "Nebuchadnezzar"
+  ],
+  "ref": "2 Kings 20:12",
+  "passage": "At that time Berodach-baladan, the son of Baladan, king of Babylon, sent letters and a present unto Hezekiah: for he had heard that Hezekiah had been sick."
+ },
+ {
+  "index": 69,
+  "q": "What was the name of Manasseh's mother?",
+  "choices": [
+   "Hephzi-bah",
+   "Meshullemeth",
+   "Jedidah",
+   "Hamutal"
+  ],
+  "ref": "2 Kings 21:1",
+  "passage": "Manasseh was twelve years old when he began to reign, and reigned fifty and five years in Jerusalem. And his mother’s name was Hephzi-bah."
+ },
+ {
+  "index": 70,
+  "q": "What was the name of Josiah's mother?",
+  "choices": [
+   "Jedidah",
+   "Hephzi-bah",
+   "Nehushta",
+   "Hamutal"
+  ],
+  "ref": "2 Kings 22:1",
+  "passage": "Josiah was eight years old when he began to reign, and he reigned thirty and one years in Jerusalem. And his mother’s name was Jedidah, the daughter of Adaiah of Boscath."
+ },
+ {
+  "index": 71,
+  "q": "Which place in the valley of the children of Hinnom did Josiah defile?",
+  "choices": [
+   "Tirzah",
+   "Topheth",
+   "Tophel",
+   "Tekoa"
+  ],
+  "ref": "2 Kings 23:10",
+  "passage": "And he defiled Topheth, which is in the valley of the children of Hinnom, that no man might make his son or his daughter to pass through the fire to Molech."
+ },
+ {
+  "index": 72,
+  "q": "What name did Pharaoh-nechoh give to Eliakim the son of Josiah?",
+  "choices": [
+   "Jehoahaz",
+   "Zedekiah",
+   "Jehoiachin",
+   "Jehoiakim"
+  ],
+  "ref": "2 Kings 23:34",
+  "passage": "And Pharaoh-nechoh made Eliakim the son of Josiah king in the room of Josiah his father, and turned his name to Jehoiakim, and took Jehoahaz away: and he came to Egypt, and died there."
+ },
+ {
+  "index": 73,
+  "q": "What was Zedekiah's name before the king of Babylon changed it?",
+  "choices": [
+   "Shallum",
+   "Eliakim",
+   "Jeconiah",
+   "Mattaniah"
+  ],
+  "ref": "2 Kings 24:17",
+  "passage": "And the king of Babylon made Mattaniah his father’s brother king in his stead, and changed his name to Zedekiah."
+ },
+ {
+  "index": 74,
+  "q": "Whom did Nebuchadnezzar make ruler over the people who remained in Judah?",
+  "choices": [
+   "Gedaliah the son of Ahikam",
+   "Ishmael the son of Nethaniah",
+   "Johanan the son of Kareah",
+   "Seraiah the chief priest"
+  ],
+  "ref": "2 Kings 25:22",
+  "passage": "And as for the people that remained in the land of Judah, whom Nebuchadnezzar king of Babylon had left, even over them he made Gedaliah the son of Ahikam, the son of Shaphan, ruler."
+ },
+ {
+  "index": 75,
+  "q": "Which king of Babylon lifted up the head of Jehoiachin out of prison?",
+  "choices": [
+   "Merodach-baladan",
+   "Evil-merodach",
+   "Belshazzar",
+   "Nebuchadnezzar"
+  ],
+  "ref": "2 Kings 25:27",
+  "passage": "And it came to pass in the seven and thirtieth year of the captivity of Jehoiachin king of Judah, in the twelfth month, on the seven and twentieth day of the month, that Evil-merodach king of Babylon in the year that he began to reign did lift up the head of Jehoiachin king of Judah out of prison;"
+ },
+ {
+  "index": 76,
+  "q": "According to 1 Chronicles, who was the son of Cush that began to be mighty upon the earth?",
+  "choices": [
+   "Asshur",
+   "Havilah",
+   "Seba",
+   "Nimrod"
+  ],
+  "ref": "1 Chronicles 1:10",
+  "passage": "And Cush begat Nimrod: he began to be mighty upon the earth."
+ },
+ {
+  "index": 77,
+  "q": "Who is called the troubler of Israel, who transgressed in the thing accursed, in 1 Chronicles 2?",
+  "choices": [
+   "Ahab",
+   "Achish",
+   "Achar",
+   "Zimri"
+  ],
+  "ref": "1 Chronicles 2:7",
+  "passage": "And the sons of Carmi; Achar, the troubler of Israel, who transgressed in the thing accursed."
+ },
+ {
+  "index": 78,
+  "q": "Why did Jabez's mother give him his name?",
+  "choices": [
+   "Because I bare him with sorrow",
+   "Because I asked him of the LORD",
+   "Because God hath heard me",
+   "Because the LORD hath remembered me"
+  ],
+  "ref": "1 Chronicles 4:9",
+  "passage": "And Jabez was more honourable than his brethren: and his mother called his name Jabez, saying, Because I bare him with sorrow."
+ },
+ {
+  "index": 79,
+  "q": "To whose sons was Reuben's birthright given because he defiled his father's bed?",
+  "choices": [
+   "The sons of Benjamin",
+   "The sons of Judah",
+   "The sons of Joseph",
+   "The sons of Levi"
+  ],
+  "ref": "1 Chronicles 5:1",
+  "passage": "Now the sons of Reuben the firstborn of Israel, (for he was the firstborn; but, forasmuch as he defiled his father’s bed, his birthright was given unto the sons of Joseph the son of Israel: and the genealogy is not to be reckoned after the birthright."
+ },
+ {
+  "index": 80,
+  "q": "Which people were delivered into the hand of the Reubenites, Gadites and half Manasseh because they cried to God in the battle?",
+  "choices": [
+   "The Moabites",
+   "The Hagarites",
+   "The Midianites",
+   "The Amalekites"
+  ],
+  "ref": "1 Chronicles 5:20",
+  "passage": "And they were helped against them, and the Hagarites were delivered into their hand, and all that were with them: for they cried to God in the battle, and he was intreated of them; because they put their trust in him."
+ },
+ {
+  "index": 81,
+  "q": "According to 1 Chronicles 10, in the temple of which god did the Philistines fasten Saul's head?",
+  "choices": [
+   "Chemosh",
+   "Dagon",
+   "Baal",
+   "Ashtaroth"
+  ],
+  "ref": "1 Chronicles 10:10",
+  "passage": "And they put his armour in the house of their gods, and fastened his head in the temple of Dagon."
+ },
+ {
+  "index": 82,
+  "q": "What was Jerusalem called when David and all Israel went to take it?",
+  "choices": [
+   "Salem",
+   "Zion",
+   "Jebus",
+   "Moriah"
+  ],
+  "ref": "1 Chronicles 11:4",
+  "passage": "And David and all Israel went to Jerusalem, which is Jebus; where the Jebusites were , the inhabitants of the land."
+ },
+ {
+  "index": 83,
+  "q": "From which well did the three mighty men draw water for David by breaking through the Philistines?",
+  "choices": [
+   "The well of Beth-lehem",
+   "The well of Sirah",
+   "The well of Beer-sheba",
+   "The well of Harod"
+  ],
+  "ref": "1 Chronicles 11:18",
+  "passage": "And the three brake through the host of the Philistines, and drew water out of the well of Beth-lehem, that was by the gate, and took it , and brought it to David: but David would not drink of it, but poured it out to the LORD ,"
+ },
+ {
+  "index": 84,
+  "q": "In what kind of weather did Benaiah the son of Jehoiada slay a lion in a pit?",
+  "choices": [
+   "A hot day",
+   "A rainy day",
+   "A stormy night",
+   "A snowy day"
+  ],
+  "ref": "1 Chronicles 11:22",
+  "passage": "Benaiah the son of Jehoiada, the son of a valiant man of Kabzeel, who had done many acts; he slew two lionlike men of Moab: also he went down and slew a lion in a pit in a snowy day."
+ },
+ {
+  "index": 85,
+  "q": "How tall was the Egyptian whom Benaiah slew with his own spear, according to 1 Chronicles?",
+  "choices": [
+   "Four cubits",
+   "Five cubits",
+   "Seven cubits",
+   "Six cubits"
+  ],
+  "ref": "1 Chronicles 11:23",
+  "passage": "And he slew an Egyptian, a man of great stature, five cubits high; and in the Egyptian’s hand was a spear like a weaver’s beam; and he went down to him with a staff, and plucked the spear out of the Egyptian’s hand, and slew him with his own spear."
+ },
+ {
+  "index": 86,
+  "q": "The Gadites who joined David had faces like the faces of what?",
+  "choices": [
+   "Eagles",
+   "Leopards",
+   "Bears",
+   "Lions"
+  ],
+  "ref": "1 Chronicles 12:8",
+  "passage": "And of the Gadites there separated themselves unto David into the hold to the wilderness men of might, and men of war fit for the battle, that could handle shield and buckler, whose faces were like the faces of lions, and were as swift as the roes upon the mountains;"
+ },
+ {
+  "index": 87,
+  "q": "Which tribe's men had understanding of the times, to know what Israel ought to do?",
+  "choices": [
+   "Asher",
+   "Naphtali",
+   "Zebulun",
+   "Issachar"
+  ],
+  "ref": "1 Chronicles 12:32",
+  "passage": "And of the children of Issachar, which were men that had understanding of the times, to know what Israel ought to do; the heads of them were two hundred; and all their brethren were at their commandment."
+ },
+ {
+  "index": 88,
+  "q": "Who drove the new cart carrying the ark out of the house of Abinadab, with Uzza?",
+  "choices": [
+   "Eleazar",
+   "Ahio",
+   "Obed-edom",
+   "Abiathar"
+  ],
+  "ref": "1 Chronicles 13:7",
+  "passage": "And they carried the ark of God in a new cart out of the house of Abinadab: and Uzza and Ahio drave the cart."
+ },
+ {
+  "index": 89,
+  "q": "Who was chief of the Levites for song because he was skilful?",
+  "choices": [
+   "Chenaniah",
+   "Asaph",
+   "Jeduthun",
+   "Heman"
+  ],
+  "ref": "1 Chronicles 15:22",
+  "passage": "And Chenaniah, chief of the Levites, was for song: he instructed about the song, because he was skilful."
+ },
+ {
+  "index": 90,
+  "q": "What instrument did Asaph make a sound with before the ark?",
+  "choices": [
+   "Trumpets",
+   "Psalteries",
+   "Harps",
+   "Cymbals"
+  ],
+  "ref": "1 Chronicles 16:5",
+  "passage": "Asaph the chief, and next to him Zechariah, Jeiel, and Shemiramoth, and Jehiel, and Mattithiah, and Eliab, and Benaiah, and Obed-edom: and Jeiel with psalteries and with harps; but Asaph made a sound with cymbals;"
+ },
+ {
+  "index": 91,
+  "q": "At what city was the man of great stature with four and twenty fingers and toes?",
+  "choices": [
+   "Gath",
+   "Ekron",
+   "Gaza",
+   "Gob"
+  ],
+  "ref": "1 Chronicles 20:6",
+  "passage": "And yet again there was war at Gath, where was a man of great stature, whose fingers and toes were four and twenty, six on each hand , and six on each foot: and he also was the son of the giant."
+ },
+ {
+  "index": 92,
+  "q": "What was Ornan doing when he turned back and saw the angel?",
+  "choices": [
+   "Winnowing barley",
+   "Gathering grapes",
+   "Feeding his flocks",
+   "Threshing wheat"
+  ],
+  "ref": "1 Chronicles 21:20",
+  "passage": "And Ornan turned back, and saw the angel; and his four sons with him hid themselves. Now Ornan was threshing wheat."
+ },
+ {
+  "index": 93,
+  "q": "How many sons of Ornan hid themselves when they saw the angel?",
+  "choices": [
+   "Two",
+   "Three",
+   "Four",
+   "Seven"
+  ],
+  "ref": "1 Chronicles 21:20",
+  "passage": "And Ornan turned back, and saw the angel; and his four sons with him hid themselves. Now Ornan was threshing wheat."
+ },
+ {
+  "index": 94,
+  "q": "What did the angel do when the LORD commanded him after David's sacrifice?",
+  "choices": [
+   "He put up his sword again into the sheath",
+   "He spread his wings",
+   "He stretched out his hand",
+   "He departed into heaven"
+  ],
+  "ref": "1 Chronicles 21:27",
+  "passage": "And the LORD commanded the angel; and he put up his sword again into the sheath thereof."
+ },
+ {
+  "index": 95,
+  "q": "What kind of man did God say Solomon would be?",
+  "choices": [
+   "A man of rest",
+   "A man of wisdom",
+   "A man of sorrows",
+   "A man of war"
+  ],
+  "ref": "1 Chronicles 22:9",
+  "passage": "Behold, a son shall be born to thee, who shall be a man of rest; and I will give him rest from all his enemies round about: for his name shall be Solomon, and I will give peace and quietness unto Israel in his days."
+ },
+ {
+  "index": 96,
+  "q": "To whom did the first lot of the priests' courses come forth?",
+  "choices": [
+   "Harim",
+   "Abijah",
+   "Jedaiah",
+   "Jehoiarib"
+  ],
+  "ref": "1 Chronicles 24:7",
+  "passage": "Now the first lot came forth to Jehoiarib, the second to Jedaiah,"
+ },
+ {
+  "index": 97,
+  "q": "How many men were in each monthly course that served king David?",
+  "choices": [
+   "Twelve thousand",
+   "Twenty and four thousand",
+   "Forty thousand",
+   "Thirty thousand"
+  ],
+  "ref": "1 Chronicles 27:1",
+  "passage": "Now the children of Israel after their number, to wit , the chief fathers and captains of thousands and hundreds, and their officers that served the king in any matter of the courses, which came in and went out month by month throughout all the months of the year, of every course were twenty and four thousand."
+ },
+ {
+  "index": 98,
+  "q": "How many drams of gold did the chief fathers give for the service of the house of God?",
+  "choices": [
+   "Ten thousand drams",
+   "Five thousand drams",
+   "Six thousand drams",
+   "Twenty thousand drams"
+  ],
+  "ref": "1 Chronicles 29:7",
+  "passage": "And gave for the service of the house of God of gold five thousand talents and ten thousand drams, and of silver ten thousand talents, and of brass eighteen thousand talents, and one hundred thousand talents of iron."
+ },
+ {
+  "index": 99,
+  "q": "Besides Samuel the seer and Gad the seer, in whose book are the acts of David written?",
+  "choices": [
+   "Jehu the son of Hanani",
+   "Ahijah the Shilonite",
+   "Nathan the prophet",
+   "Iddo the seer"
+  ],
+  "ref": "1 Chronicles 29:29",
+  "passage": "Now the acts of David the king, first and last, behold, they are written in the book of Samuel the seer, and in the book of Nathan the prophet, and in the book of Gad the seer,"
+ },
+ {
+  "index": 100,
+  "q": "What did Solomon ask God to give him at Gibeon, according to 2 Chronicles 1?",
+  "choices": [
+   "Long life",
+   "Wisdom and knowledge",
+   "Riches and honour",
+   "The life of his enemies"
+  ],
+  "ref": "2 Chronicles 1:10",
+  "passage": "Give me now wisdom and knowledge, that I may go out and come in before this people: for who can judge this thy people, that is so great?"
+ },
+ {
+  "index": 101,
+  "q": "To which port did Hiram promise to bring the wood from Lebanon in floats by sea?",
+  "choices": [
+   "Tyre",
+   "Joppa",
+   "Ezion-geber",
+   "Gaza"
+  ],
+  "ref": "2 Chronicles 2:16",
+  "passage": "And we will cut wood out of Lebanon, as much as thou shalt need: and we will bring it to thee in floats by sea to Joppa; and thou shalt carry it up to Jerusalem."
+ },
+ {
+  "index": 102,
+  "q": "Why did Solomon say Pharaoh's daughter should not dwell in the house of David?",
+  "choices": [
+   "She worshipped idols",
+   "The places are holy",
+   "The house was too small",
+   "She was a stranger"
+  ],
+  "ref": "2 Chronicles 8:11",
+  "passage": "And Solomon brought up the daughter of Pharaoh out of the city of David unto the house that he had built for her: for he said, My wife shall not dwell in the house of David king of Israel, because the places are holy, whereunto the ark of the LORD hath come."
+ },
+ {
+  "index": 103,
+  "q": "In whose visions against Jeroboam are the rest of the acts of Solomon written?",
+  "choices": [
+   "Gad the seer",
+   "Hanani the seer",
+   "Shemaiah the prophet",
+   "Iddo the seer"
+  ],
+  "ref": "2 Chronicles 9:29",
+  "passage": "Now the rest of the acts of Solomon, first and last, are they not written in the book of Nathan the prophet, and in the prophecy of Ahijah the Shilonite, and in the visions of Iddo the seer against Jeroboam the son of Nebat?"
+ },
+ {
+  "index": 104,
+  "q": "Which daughter of Absalom did Rehoboam love above all his wives and concubines?",
+  "choices": [
+   "Maachah",
+   "Abihail",
+   "Mahalath",
+   "Tamar"
+  ],
+  "ref": "2 Chronicles 11:21",
+  "passage": "And Rehoboam loved Maachah the daughter of Absalom above all his wives and his concubines: (for he took eighteen wives, and threescore concubines; and begat twenty and eight sons, and threescore daughters.)"
+ },
+ {
+  "index": 105,
+  "q": "Abijah said the LORD gave the kingdom over Israel to David and his sons by a covenant of what?",
+  "choices": [
+   "Oil",
+   "Peace",
+   "Blood",
+   "Salt"
+  ],
+  "ref": "2 Chronicles 13:5",
+  "passage": "Ought ye not to know that the LORD God of Israel gave the kingdom over Israel to David for ever, even to him and to his sons by a covenant of salt?"
+ },
+ {
+  "index": 106,
+  "q": "Who came out against Asa with an host of a thousand thousand?",
+  "choices": [
+   "Shishak king of Egypt",
+   "Ben-hadad king of Syria",
+   "Zerah the Ethiopian",
+   "Baasha king of Israel"
+  ],
+  "ref": "2 Chronicles 14:9",
+  "passage": "And there came out against them Zerah the Ethiopian with an host of a thousand thousand, and three hundred chariots; and came unto Mareshah."
+ },
+ {
+  "index": 107,
+  "q": "In which valley did Asa set the battle in array against Zerah?",
+  "choices": [
+   "The valley of Berachah",
+   "The valley of Zephathah",
+   "The valley of Elah",
+   "The valley of salt"
+  ],
+  "ref": "2 Chronicles 14:10",
+  "passage": "Then Asa went out against him, and they set the battle in array in the valley of Zephathah at Mareshah."
+ },
+ {
+  "index": 108,
+  "q": "Upon whom did the Spirit of God come to encourage Asa, in 2 Chronicles 15?",
+  "choices": [
+   "Jehu the son of Hanani",
+   "Hanani the seer",
+   "Azariah the son of Oded",
+   "Shemaiah the man of God"
+  ],
+  "ref": "2 Chronicles 15:1",
+  "passage": "And the Spirit of God came upon Azariah the son of Oded:"
+ },
+ {
+  "index": 109,
+  "q": "Which seer rebuked Asa for relying on the king of Syria?",
+  "choices": [
+   "Oded",
+   "Iddo",
+   "Hanani",
+   "Azariah"
+  ],
+  "ref": "2 Chronicles 16:7",
+  "passage": "And at that time Hanani the seer came to Asa king of Judah, and said unto him, Because thou hast relied on the king of Syria, and not relied on the LORD thy God, therefore is the host of the king of Syria escaped out of thine hand."
+ },
+ {
+  "index": 110,
+  "q": "In his disease, to whom did Asa seek instead of the LORD?",
+  "choices": [
+   "The physicians",
+   "The priests",
+   "The prophets of Baal",
+   "The magicians"
+  ],
+  "ref": "2 Chronicles 16:12",
+  "passage": "And Asa in the thirty and ninth year of his reign was diseased in his feet, until his disease was exceeding great: yet in his disease he sought not to the LORD , but to the physicians."
+ },
+ {
+  "index": 111,
+  "q": "With what was Asa's burial bed filled?",
+  "choices": [
+   "Sweet odours and divers kinds of spices",
+   "Gold and silver",
+   "Myrrh and aloes",
+   "Fine linen and purple"
+  ],
+  "ref": "2 Chronicles 16:14",
+  "passage": "And they buried him in his own sepulchres, which he had made for himself in the city of David, and laid him in the bed which was filled with sweet odours and divers kinds of spices prepared by the apothecaries’ art: and they made a very great burning for him."
+ },
+ {
+  "index": 112,
+  "q": "Which seer's son went out to rebuke Jehoshaphat for helping the ungodly?",
+  "choices": [
+   "Micaiah the son of Imlah",
+   "Jahaziel the son of Zechariah",
+   "Jehu the son of Hanani",
+   "Eliezer the son of Dodavah"
+  ],
+  "ref": "2 Chronicles 19:2",
+  "passage": "And Jehu the son of Hanani the seer went out to meet him, and said to king Jehoshaphat, Shouldest thou help the ungodly, and love them that hate the LORD ? therefore is wrath upon thee from before the LORD ."
+ },
+ {
+  "index": 113,
+  "q": "In which valley did Jehoshaphat's people assemble and bless the LORD on the fourth day?",
+  "choices": [
+   "The valley of Achor",
+   "The valley of Zephathah",
+   "The valley of Berachah",
+   "The valley of Rephaim"
+  ],
+  "ref": "2 Chronicles 20:26",
+  "passage": "And on the fourth day they assembled themselves in the valley of Berachah; for there they blessed the LORD : therefore the name of the same place was called, The valley of Berachah, unto this day."
+ },
+ {
+  "index": 114,
+  "q": "From which prophet did a writing come to Jehoram king of Judah?",
+  "choices": [
+   "Obadiah",
+   "Elisha",
+   "Isaiah",
+   "Elijah"
+  ],
+  "ref": "2 Chronicles 21:12",
+  "passage": "And there came a writing to him from Elijah the prophet, saying, Thus saith the LORD God of David thy father, Because thou hast not walked in the ways of Jehoshaphat thy father, nor in the ways of Asa king of Judah,"
+ },
+ {
+  "index": 115,
+  "q": "Whose wife was Jehoshabeath, who hid Joash from Athaliah?",
+  "choices": [
+   "Hilkiah the priest",
+   "Zadok the priest",
+   "Jehoiada the priest",
+   "Azariah the priest"
+  ],
+  "ref": "2 Chronicles 22:11",
+  "passage": "But Jehoshabeath, the daughter of the king, took Joash the son of Ahaziah, and stole him from among the king’s sons that were slain, and put him and his nurse in a bedchamber. So Jehoshabeath, the daughter of king Jehoram, the wife of Jehoiada the priest, (for she was the sister of Ahaziah,) hid him from Athaliah, so that she slew him not."
+ },
+ {
+  "index": 116,
+  "q": "How old was Jehoiada when he died?",
+  "choices": [
+   "An hundred and twenty years",
+   "An hundred and thirty years",
+   "An hundred and ten years",
+   "Fourscore years"
+  ],
+  "ref": "2 Chronicles 24:15",
+  "passage": "But Jehoiada waxed old, and was full of days when he died; an hundred and thirty years old was he when he died."
+ },
+ {
+  "index": 117,
+  "q": "Where was Zechariah the son of Jehoiada stoned at the king's commandment?",
+  "choices": [
+   "At the king's palace",
+   "In the valley of Hinnom",
+   "In the court of the house of the LORD",
+   "Without the city gate"
+  ],
+  "ref": "2 Chronicles 24:21",
+  "passage": "And they conspired against him, and stoned him with stones at the commandment of the king in the court of the house of the LORD ."
+ },
+ {
+  "index": 118,
+  "q": "For how many talents of silver did Amaziah hire mighty men of valour out of Israel?",
+  "choices": [
+   "An hundred talents",
+   "Ten talents",
+   "Fifty talents",
+   "A thousand talents"
+  ],
+  "ref": "2 Chronicles 25:6",
+  "passage": "He hired also an hundred thousand mighty men of valour out of Israel for an hundred talents of silver."
+ },
+ {
+  "index": 119,
+  "q": "Whose gods did Amaziah bring home and set up to be his gods after slaying the Edomites?",
+  "choices": [
+   "The Philistines",
+   "The Moabites",
+   "The children of Ammon",
+   "The children of Seir"
+  ],
+  "ref": "2 Chronicles 25:14",
+  "passage": "Now it came to pass, after that Amaziah was come from the slaughter of the Edomites, that he brought the gods of the children of Seir, and set them up to be his gods, and bowed down himself before them, and burned incense unto them."
+ },
+ {
+  "index": 120,
+  "q": "Which of these walls did Uzziah break down when he warred against the Philistines?",
+  "choices": [
+   "The wall of Ashkelon",
+   "The wall of Ekron",
+   "The wall of Gaza",
+   "The wall of Jabneh"
+  ],
+  "ref": "2 Chronicles 26:6",
+  "passage": "And he went forth and warred against the Philistines, and brake down the wall of Gath, and the wall of Jabneh, and the wall of Ashdod, and built cities about Ashdod, and among the Philistines."
+ },
+ {
+  "index": 121,
+  "q": "Why did Uzziah have husbandmen and vine dressers in the mountains and in Carmel?",
+  "choices": [
+   "He loved wine",
+   "He feared famine",
+   "He loved husbandry",
+   "He loved cattle"
+  ],
+  "ref": "2 Chronicles 26:10",
+  "passage": "Also he built towers in the desert, and digged many wells: for he had much cattle, both in the low country, and in the plains: husbandmen also , and vine dressers in the mountains, and in Carmel: for he loved husbandry."
+ },
+ {
+  "index": 122,
+  "q": "What did Uzziah make in Jerusalem, invented by cunning men, to shoot arrows and great stones?",
+  "choices": [
+   "Engines",
+   "Bows of steel",
+   "Slings",
+   "Battering rams"
+  ],
+  "ref": "2 Chronicles 26:15",
+  "passage": "And he made in Jerusalem engines, invented by cunning men, to be on the towers and upon the bulwarks, to shoot arrows and great stones withal. And his name spread far abroad; for he was marvellously helped, till he was strong."
+ },
+ {
+  "index": 123,
+  "q": "Where did the leprosy rise up on Uzziah when he was wroth with the priests?",
+  "choices": [
+   "In his face",
+   "In his feet",
+   "In his hand",
+   "In his forehead"
+  ],
+  "ref": "2 Chronicles 26:19",
+  "passage": "Then Uzziah was wroth, and had a censer in his hand to burn incense: and while he was wroth with the priests, the leprosy even rose up in his forehead before the priests in the house of the LORD , from beside the incense altar."
+ },
+ {
+  "index": 124,
+  "q": "Which prophet of the LORD met the host returning to Samaria with captives from Judah?",
+  "choices": [
+   "Hanani",
+   "Oded",
+   "Azariah",
+   "Elijah"
+  ],
+  "ref": "2 Chronicles 28:9",
+  "passage": "But a prophet of the LORD was there, whose name was Oded: and he went out before the host that came to Samaria, and said unto them, Behold, because the LORD God of your fathers was wroth with Judah, he hath delivered them into your hand, and ye have slain them in a rage that reacheth up unto heaven."
+ },
+ {
+  "index": 125,
+  "q": "To which city, called the city of palm trees, were the captives of Judah brought back?",
+  "choices": [
+   "Zoar",
+   "Jericho",
+   "Tamar",
+   "En-gedi"
+  ],
+  "ref": "2 Chronicles 28:15",
+  "passage": "And the men which were expressed by name rose up, and took the captives, and with the spoil clothed all that were naked among them, and arrayed them, and shod them, and gave them to eat and to drink, and anointed them, and carried all the feeble of them upon asses, and brought them to Jericho, the city of palm trees, to their brethren: then they returned to Samaria."
+ },
+ {
+  "index": 126,
+  "q": "Why did the Levites help the priests flay the burnt offerings in Hezekiah's time?",
+  "choices": [
+   "The priests were unclean",
+   "The priests had fled",
+   "The priests were too few",
+   "The priests were sick"
+  ],
+  "ref": "2 Chronicles 29:34",
+  "passage": "But the priests were too few, so that they could not flay all the burnt offerings: wherefore their brethren the Levites did help them, till the work was ended, and until the other priests had sanctified themselves: for the Levites were more upright in heart to sanctify themselves than the priests."
+ },
+ {
+  "index": 127,
+  "q": "How did many in Ephraim and Manasseh respond to Hezekiah's posts inviting them to the passover?",
+  "choices": [
+   "They stoned them",
+   "They laughed them to scorn",
+   "They imprisoned them",
+   "They wept"
+  ],
+  "ref": "2 Chronicles 30:10",
+  "passage": "So the posts passed from city to city through the country of Ephraim and Manasseh even unto Zebulun: but they laughed them to scorn, and mocked them."
+ },
+ {
+  "index": 128,
+  "q": "Which watercourse did Hezekiah stop and bring straight down to the west side of the city of David?",
+  "choices": [
+   "The waters of Shiloah",
+   "The pool of Siloam",
+   "The upper watercourse of Gihon",
+   "The brook Kidron"
+  ],
+  "ref": "2 Chronicles 32:30",
+  "passage": "This same Hezekiah also stopped the upper watercourse of Gihon, and brought it straight down to the west side of the city of David. And Hezekiah prospered in all his works."
+ },
+ {
+  "index": 129,
+  "q": "Among what were the Assyrian captains said to take Manasseh?",
+  "choices": [
+   "The tombs",
+   "The reeds",
+   "The thorns",
+   "The rocks"
+  ],
+  "ref": "2 Chronicles 33:11",
+  "passage": "Wherefore the LORD brought upon them the captains of the host of the king of Assyria, which took Manasseh among the thorns, and bound him with fetters, and carried him to Babylon."
+ },
+ {
+  "index": 130,
+  "q": "In what year of his reign did Josiah begin to seek after the God of David his father?",
+  "choices": [
+   "The eighth year",
+   "The first year",
+   "The eighteenth year",
+   "The twelfth year"
+  ],
+  "ref": "2 Chronicles 34:3",
+  "passage": "For in the eighth year of his reign, while he was yet young, he began to seek after the God of David his father: and in the twelfth year he began to purge Judah and Jerusalem from the high places, and the groves, and the carved images, and the molten images."
+ },
+ {
+  "index": 131,
+  "q": "Against which city by Euphrates did Necho king of Egypt come up to fight when Josiah went out against him?",
+  "choices": [
+   "Hamath",
+   "Carchemish",
+   "Riblah",
+   "Haran"
+  ],
+  "ref": "2 Chronicles 35:20",
+  "passage": "After all this, when Josiah had prepared the temple, Necho king of Egypt came up to fight against Carchemish by Euphrates: and Josiah went out against him."
+ },
+ {
+  "index": 132,
+  "q": "What did Josiah do so that he might fight with Necho?",
+  "choices": [
+   "Hid himself",
+   "Fasted",
+   "Disguised himself",
+   "Sent messengers"
+  ],
+  "ref": "2 Chronicles 35:22",
+  "passage": "Nevertheless Josiah would not turn his face from him, but disguised himself, that he might fight with him, and hearkened not unto the words of Necho from the mouth of God, and came to fight in the valley of Megiddo."
+ },
+ {
+  "index": 133,
+  "q": "Which prophet lamented for Josiah?",
+  "choices": [
+   "Jeremiah",
+   "Habakkuk",
+   "Zephaniah",
+   "Ezekiel"
+  ],
+  "ref": "2 Chronicles 35:25",
+  "passage": "And Jeremiah lamented for Josiah: and all the singing men and the singing women spake of Josiah in their lamentations to this day, and made them an ordinance in Israel: and, behold, they are written in the lamentations."
+ },
+ {
+  "index": 134,
+  "q": "By the hand of which treasurer did Cyrus bring forth the vessels of the house of the LORD?",
+  "choices": [
+   "Mithredath",
+   "Tabeel",
+   "Bishlam",
+   "Sheshbazzar"
+  ],
+  "ref": "Ezra 1:8",
+  "passage": "Even those did Cyrus king of Persia bring forth by the hand of Mithredath the treasurer, and numbered them unto Sheshbazzar, the prince of Judah."
+ },
+ {
+  "index": 135,
+  "q": "Who is called the prince of Judah, to whom Cyrus numbered the vessels of the house of the LORD?",
+  "choices": [
+   "Zerubbabel",
+   "Sheshbazzar",
+   "Nehemiah",
+   "Jeshua"
+  ],
+  "ref": "Ezra 1:8",
+  "passage": "Even those did Cyrus king of Persia bring forth by the hand of Mithredath the treasurer, and numbered them unto Sheshbazzar, the prince of Judah."
+ },
+ {
+  "index": 136,
+  "q": "How many vessels of gold and of silver did Sheshbazzar bring up from Babylon?",
+  "choices": [
+   "Four thousand and five hundred",
+   "Five thousand and four hundred",
+   "Seven thousand and three hundred",
+   "Three thousand and six hundred"
+  ],
+  "ref": "Ezra 1:11",
+  "passage": "All the vessels of gold and of silver were five thousand and four hundred. All these did Sheshbazzar bring up with them of the captivity that were brought up from Babylon unto Jerusalem."
+ },
+ {
+  "index": 137,
+  "q": "How many was the whole congregation of returning exiles together in Ezra 2?",
+  "choices": [
+   "Thirty and two thousand",
+   "Forty and two thousand three hundred and threescore",
+   "Fifty thousand",
+   "Forty and nine thousand six hundred"
+  ],
+  "ref": "Ezra 2:64",
+  "passage": "The whole congregation together was forty and two thousand three hundred and threescore,"
+ },
+ {
+  "index": 138,
+  "q": "Who was the father of Jeshua the priest who stood up with Zerubbabel to build the altar?",
+  "choices": [
+   "Jozadak",
+   "Hilkiah",
+   "Shealtiel",
+   "Seraiah"
+  ],
+  "ref": "Ezra 3:2",
+  "passage": "Then stood up Jeshua the son of Jozadak, and his brethren the priests, and Zerubbabel the son of Shealtiel, and his brethren, and builded the altar of the God of Israel, to offer burnt offerings thereon, as it is written in the law of Moses the man of God."
+ },
+ {
+  "index": 139,
+  "q": "Who was the father of Zerubbabel?",
+  "choices": [
+   "Jozadak",
+   "Pedaiah",
+   "Shealtiel",
+   "Hachaliah"
+  ],
+  "ref": "Ezra 3:2",
+  "passage": "Then stood up Jeshua the son of Jozadak, and his brethren the priests, and Zerubbabel the son of Shealtiel, and his brethren, and builded the altar of the God of Israel, to offer burnt offerings thereon, as it is written in the law of Moses the man of God."
+ },
+ {
+  "index": 140,
+  "q": "What did the ancient men who had seen the first house do when the foundation of the new house was laid?",
+  "choices": [
+   "Fell on their faces",
+   "Rent their clothes",
+   "Sang with trumpets",
+   "Wept with a loud voice"
+  ],
+  "ref": "Ezra 3:12",
+  "passage": "But many of the priests and Levites and chief of the fathers, who were ancient men, that had seen the first house, when the foundation of this house was laid before their eyes, wept with a loud voice; and many shouted aloud for joy:"
+ },
+ {
+  "index": 141,
+  "q": "In what tongue was the letter of Bishlam, Mithredath and Tabeel to Artaxerxes written?",
+  "choices": [
+   "The Persian tongue",
+   "The Syrian tongue",
+   "The Chaldean tongue",
+   "The Hebrew tongue"
+  ],
+  "ref": "Ezra 4:7",
+  "passage": "And in the days of Artaxerxes wrote Bishlam, Mithredath, Tabeel, and the rest of their companions, unto Artaxerxes king of Persia; and the writing of the letter was written in the Syrian tongue, and interpreted in the Syrian tongue."
+ },
+ {
+  "index": 142,
+  "q": "Unto what year of Darius did the work of the house of God at Jerusalem cease?",
+  "choices": [
+   "The seventh year",
+   "The second year",
+   "The sixth year",
+   "The first year"
+  ],
+  "ref": "Ezra 4:24",
+  "passage": "Then ceased the work of the house of God which is at Jerusalem. So it ceased unto the second year of the reign of Darius king of Persia."
+ },
+ {
+  "index": 143,
+  "q": "At which palace in the province of the Medes was the roll of Cyrus's decree found?",
+  "choices": [
+   "Shushan",
+   "Babylon",
+   "Achmetha",
+   "Persepolis"
+  ],
+  "ref": "Ezra 6:2",
+  "passage": "And there was found at Achmetha, in the palace that is in the province of the Medes, a roll, and therein was a record thus written:"
+ },
+ {
+  "index": 144,
+  "q": "According to Darius's decree, what was to be made of the house of whoever altered his word?",
+  "choices": [
+   "A heap of stones",
+   "A ruin",
+   "A desolation",
+   "A dunghill"
+  ],
+  "ref": "Ezra 6:11",
+  "passage": "Also I have made a decree, that whosoever shall alter this word, let timber be pulled down from his house, and being set up, let him be hanged thereon; and let his house be made a dunghill for this."
+ },
+ {
+  "index": 145,
+  "q": "In which month was the second temple finished in the sixth year of Darius?",
+  "choices": [
+   "Chisleu",
+   "Elul",
+   "Nisan",
+   "Adar"
+  ],
+  "ref": "Ezra 6:15",
+  "passage": "And this house was finished on the third day of the month Adar, which was in the sixth year of the reign of Darius the king."
+ },
+ {
+  "index": 146,
+  "q": "Who was Ezra's father?",
+  "choices": [
+   "Seraiah",
+   "Azariah",
+   "Shallum",
+   "Hilkiah"
+  ],
+  "ref": "Ezra 7:1",
+  "passage": "Now after these things, in the reign of Artaxerxes king of Persia, Ezra the son of Seraiah, the son of Azariah, the son of Hilkiah,"
+ },
+ {
+  "index": 147,
+  "q": "What kind of scribe in the law of Moses was Ezra called?",
+  "choices": [
+   "A chief scribe",
+   "A wise scribe",
+   "A faithful scribe",
+   "A ready scribe"
+  ],
+  "ref": "Ezra 7:6",
+  "passage": "This Ezra went up from Babylon; and he was a ready scribe in the law of Moses, which the LORD God of Israel had given: and the king granted him all his request, according to the hand of the LORD his God upon him."
+ },
+ {
+  "index": 148,
+  "q": "On what day of the fifth month did Ezra come to Jerusalem?",
+  "choices": [
+   "The fifteenth day",
+   "The tenth day",
+   "The first day",
+   "The twelfth day"
+  ],
+  "ref": "Ezra 7:9",
+  "passage": "For upon the first day of the first month began he to go up from Babylon, and on the first day of the fifth month came he to Jerusalem, according to the good hand of his God upon him."
+ },
+ {
+  "index": 149,
+  "q": "At which river did Ezra gather the people and proclaim a fast?",
+  "choices": [
+   "Ahava",
+   "Ulai",
+   "Chebar",
+   "Euphrates"
+  ],
+  "ref": "Ezra 8:21",
+  "passage": "Then I proclaimed a fast there, at the river of Ahava, that we might afflict ourselves before our God, to seek of him a right way for us, and for our little ones, and for all our substance."
+ },
+ {
+  "index": 150,
+  "q": "What did Ezra pluck off when he heard the people had mingled with the peoples of the lands?",
+  "choices": [
+   "The hair of my head and of my beard",
+   "My garments",
+   "My shoes",
+   "My crown"
+  ],
+  "ref": "Ezra 9:3",
+  "passage": "And when I heard this thing, I rent my garment and my mantle, and plucked off the hair of my head and of my beard, and sat down astonied."
+ },
+ {
+  "index": 151,
+  "q": "Besides trembling because of the matter, why else did the people sit trembling in the street of the house of God in Ezra 10?",
+  "choices": [
+   "The cold",
+   "The great rain",
+   "The enemy",
+   "The earthquake"
+  ],
+  "ref": "Ezra 10:9",
+  "passage": "Then all the men of Judah and Benjamin gathered themselves together unto Jerusalem within three days. It was the ninth month, on the twentieth day of the month; and all the people sat in the street of the house of God, trembling because of this matter, and for the great rain."
+ },
+ {
+  "index": 152,
+  "q": "Who was the father of Nehemiah?",
+  "choices": [
+   "Hanani",
+   "Hachaliah",
+   "Hananiah",
+   "Hilkiah"
+  ],
+  "ref": "Nehemiah 1:1",
+  "passage": "The words of Nehemiah the son of Hachaliah. And it came to pass in the month Chisleu, in the twentieth year, as I was in Shushan the palace,"
+ },
+ {
+  "index": 153,
+  "q": "In which month was Nehemiah in Shushan the palace when he heard of Jerusalem's affliction?",
+  "choices": [
+   "Elul",
+   "Chisleu",
+   "Nisan",
+   "Adar"
+  ],
+  "ref": "Nehemiah 1:1",
+  "passage": "The words of Nehemiah the son of Hachaliah. And it came to pass in the month Chisleu, in the twentieth year, as I was in Shushan the palace,"
+ },
+ {
+  "index": 154,
+  "q": "What office did Nehemiah hold for the king?",
+  "choices": [
+   "Cupbearer",
+   "Chamberlain",
+   "Treasurer",
+   "Scribe"
+  ],
+  "ref": "Nehemiah 1:11",
+  "passage": "O Lord, I beseech thee, let now thine ear be attentive to the prayer of thy servant, and to the prayer of thy servants, who desire to fear thy name: and prosper, I pray thee, thy servant this day, and grant him mercy in the sight of this man. For I was the king’s cupbearer."
+ },
+ {
+  "index": 155,
+  "q": "Who was sitting by the king when he asked Nehemiah how long his journey would be?",
+  "choices": [
+   "The chamberlain",
+   "Haman",
+   "Ezra",
+   "The queen"
+  ],
+  "ref": "Nehemiah 2:6",
+  "passage": "And the king said unto me, (the queen also sitting by him,) For how long shall thy journey be? and when wilt thou return? So it pleased the king to send me; and I set him a time."
+ },
+ {
+  "index": 156,
+  "q": "What was Sanballat called in Nehemiah?",
+  "choices": [
+   "The Arabian",
+   "The Ashdodite",
+   "The Horonite",
+   "The Ammonite"
+  ],
+  "ref": "Nehemiah 2:10",
+  "passage": "When Sanballat the Horonite, and Tobiah the servant, the Ammonite, heard of it , it grieved them exceedingly that there was come a man to seek the welfare of the children of Israel."
+ },
+ {
+  "index": 157,
+  "q": "Near which well did Nehemiah pass by night when he viewed the walls of Jerusalem?",
+  "choices": [
+   "The well of Beth-lehem",
+   "The dragon well",
+   "The king's pool",
+   "The fountain of Siloah"
+  ],
+  "ref": "Nehemiah 2:13",
+  "passage": "And I went out by night by the gate of the valley, even before the dragon well, and to the dung port, and viewed the walls of Jerusalem, which were broken down, and the gates thereof were consumed with fire."
+ },
+ {
+  "index": 158,
+  "q": "Who was the Arabian who laughed Nehemiah's builders to scorn?",
+  "choices": [
+   "Sanballat",
+   "Shemaiah",
+   "Tobiah",
+   "Geshem"
+  ],
+  "ref": "Nehemiah 2:19",
+  "passage": "But when Sanballat the Horonite, and Tobiah the servant, the Ammonite, and Geshem the Arabian, heard it , they laughed us to scorn, and despised us, and said, What is this thing that ye do? will ye rebel against the king?"
+ },
+ {
+  "index": 159,
+  "q": "Which gate did Eliashib the high priest and his brethren build?",
+  "choices": [
+   "The horse gate",
+   "The fish gate",
+   "The sheep gate",
+   "The water gate"
+  ],
+  "ref": "Nehemiah 3:1",
+  "passage": "Then Eliashib the high priest rose up with his brethren the priests, and they builded the sheep gate; they sanctified it, and set up the doors of it; even unto the tower of Meah they sanctified it, unto the tower of Hananeel."
+ },
+ {
+  "index": 160,
+  "q": "Which gate did the sons of Hassenaah build?",
+  "choices": [
+   "The sheep gate",
+   "The dung gate",
+   "The fish gate",
+   "The old gate"
+  ],
+  "ref": "Nehemiah 3:3",
+  "passage": "But the fish gate did the sons of Hassenaah build, who also laid the beams thereof, and set up the doors thereof, the locks thereof, and the bars thereof."
+ },
+ {
+  "index": 161,
+  "q": "What animal did Tobiah say would break down the wall if it went up on it?",
+  "choices": [
+   "A jackal",
+   "A dog",
+   "A goat",
+   "A fox"
+  ],
+  "ref": "Nehemiah 4:3",
+  "passage": "Now Tobiah the Ammonite was by him, and he said, Even that which they build, if a fox go up, he shall even break down their stone wall."
+ },
+ {
+  "index": 162,
+  "q": "While building the wall, what did the burden-bearers hold in their other hand?",
+  "choices": [
+   "A shield",
+   "A torch",
+   "A trowel",
+   "A weapon"
+  ],
+  "ref": "Nehemiah 4:17",
+  "passage": "They which builded on the wall, and they that bare burdens, with those that laded, every one with one of his hands wrought in the work, and with the other hand held a weapon."
+ },
+ {
+  "index": 163,
+  "q": "What did Nehemiah and his brethren not eat for twelve years while he was governor?",
+  "choices": [
+   "The fat of the land",
+   "The bread of the governor",
+   "Flesh",
+   "The king's meat"
+  ],
+  "ref": "Nehemiah 5:14",
+  "passage": "Moreover from the time that I was appointed to be their governor in the land of Judah, from the twentieth year even unto the two and thirtieth year of Artaxerxes the king, that is , twelve years, I and my brethren have not eaten the bread of the governor."
+ },
+ {
+  "index": 164,
+  "q": "How many choice sheep were prepared daily for Nehemiah?",
+  "choices": [
+   "Ten",
+   "Seven",
+   "Six",
+   "Four"
+  ],
+  "ref": "Nehemiah 5:18",
+  "passage": "Now that which was prepared for me daily was one ox and six choice sheep; also fowls were prepared for me, and once in ten days store of all sorts of wine: yet for all this required not I the bread of the governor, because the bondage was heavy upon this people."
+ },
+ {
+  "index": 165,
+  "q": "In the plain of what place did Sanballat and Geshem ask Nehemiah to meet them?",
+  "choices": [
+   "Gibeon",
+   "Sharon",
+   "Ono",
+   "Jericho"
+  ],
+  "ref": "Nehemiah 6:2",
+  "passage": "That Sanballat and Geshem sent unto me, saying, Come, let us meet together in some one of the villages in the plain of Ono. But they thought to do me mischief."
+ },
+ {
+  "index": 166,
+  "q": "What did Sanballat's servant carry in his hand when sent the fifth time?",
+  "choices": [
+   "A sealed roll",
+   "A present",
+   "A sword",
+   "An open letter"
+  ],
+  "ref": "Nehemiah 6:5",
+  "passage": "Then sent Sanballat his servant unto me in like manner the fifth time with an open letter in his hand;"
+ },
+ {
+  "index": 167,
+  "q": "Who urged Nehemiah to shut themselves within the temple because men would come to slay him?",
+  "choices": [
+   "Hananiah the ruler of the palace",
+   "Eliashib the high priest",
+   "Shemaiah the son of Delaiah",
+   "Tobiah the Ammonite"
+  ],
+  "ref": "Nehemiah 6:10",
+  "passage": "Afterward I came unto the house of Shemaiah the son of Delaiah the son of Mehetabeel, who was shut up; and he said, Let us meet together in the house of God, within the temple, and let us shut the doors of the temple: for they will come to slay thee; yea, in the night will they come to slay thee."
+ },
+ {
+  "index": 168,
+  "q": "Which brother of Nehemiah was given charge over Jerusalem?",
+  "choices": [
+   "Hananiah",
+   "Hanani",
+   "Hachaliah",
+   "Hashum"
+  ],
+  "ref": "Nehemiah 7:2",
+  "passage": "That I gave my brother Hanani, and Hananiah the ruler of the palace, charge over Jerusalem: for he was a faithful man, and feared God above many."
+ },
+ {
+  "index": 169,
+  "q": "Upon what did Ezra the scribe stand to read the law?",
+  "choices": [
+   "A pulpit of wood",
+   "A pillar",
+   "A brasen scaffold",
+   "The steps of the altar"
+  ],
+  "ref": "Nehemiah 8:4",
+  "passage": "And Ezra the scribe stood upon a pulpit of wood, which they had made for the purpose; and beside him stood Mattithiah, and Shema, and Anaiah, and Urijah, and Hilkiah, and Maaseiah, on his right hand; and on his left hand, Pedaiah, and Mishael, and Malchiah, and Hashum, and Hashbadana, Zechariah, and Meshullam."
+ },
+ {
+  "index": 170,
+  "q": "What proportion of the people were brought by lot to dwell in Jerusalem the holy city?",
+  "choices": [
+   "One of ten",
+   "Half of them",
+   "One of three",
+   "One of seven"
+  ],
+  "ref": "Nehemiah 11:1",
+  "passage": "And the rulers of the people dwelt at Jerusalem: the rest of the people also cast lots, to bring one of ten to dwell in Jerusalem the holy city, and nine parts to dwell in other cities."
+ },
+ {
+  "index": 171,
+  "q": "Men of which city brought fish and sold on the sabbath in Jerusalem?",
+  "choices": [
+   "Tyre",
+   "Joppa",
+   "Ashdod",
+   "Sidon"
+  ],
+  "ref": "Nehemiah 13:16",
+  "passage": "There dwelt men of Tyre also therein, which brought fish, and all manner of ware, and sold on the sabbath unto the children of Judah, and in Jerusalem."
+ },
+ {
+  "index": 172,
+  "q": "In the speech of which city did the children of the mixed marriages speak half?",
+  "choices": [
+   "Gaza",
+   "Moab",
+   "Ammon",
+   "Ashdod"
+  ],
+  "ref": "Nehemiah 13:24",
+  "passage": "And their children spake half in the speech of Ashdod, and could not speak in the Jews’ language, but according to the language of each people."
+ },
+ {
+  "index": 173,
+  "q": "To whom was a grandson of Eliashib the high priest son in law, so that Nehemiah chased him away?",
+  "choices": [
+   "Tobiah the Ammonite",
+   "Geshem the Arabian",
+   "Sanballat the Horonite",
+   "Noadiah the prophetess"
+  ],
+  "ref": "Nehemiah 13:28",
+  "passage": "And one of the sons of Joiada, the son of Eliashib the high priest, was son in law to Sanballat the Horonite: therefore I chased him from me."
+ },
+ {
+  "index": 174,
+  "q": "For how many days did Ahasuerus shew the riches of his glorious kingdom?",
+  "choices": [
+   "An hundred and twenty days",
+   "Threescore days",
+   "An hundred and fourscore days",
+   "Seven days"
+  ],
+  "ref": "Esther 1:4",
+  "passage": "When he shewed the riches of his glorious kingdom and the honour of his excellent majesty many days, even an hundred and fourscore days."
+ },
+ {
+  "index": 175,
+  "q": "What were the pillars made of in the court of Ahasuerus's garden palace?",
+  "choices": [
+   "Cedar",
+   "Marble",
+   "Brass",
+   "Gold"
+  ],
+  "ref": "Esther 1:6",
+  "passage": "Where were white, green, and blue, hangings , fastened with cords of fine linen and purple to silver rings and pillars of marble: the beds were of gold and silver, upon a pavement of red, and blue, and white, and black, marble."
+ },
+ {
+  "index": 176,
+  "q": "According to the king's letters after Vashti refused, every man should bear rule where?",
+  "choices": [
+   "In his own house",
+   "In his own field",
+   "In the king's gate",
+   "In his own city"
+  ],
+  "ref": "Esther 1:22",
+  "passage": "For he sent letters into all the king’s provinces, into every province according to the writing thereof, and to every people after their language, that every man should bear rule in his own house, and that it should be published according to the language of every people."
+ },
+ {
+  "index": 177,
+  "q": "Who was Mordecai's father?",
+  "choices": [
+   "Kish",
+   "Jair",
+   "Shimei",
+   "Abihail"
+  ],
+  "ref": "Esther 2:5",
+  "passage": "Now in Shushan the palace there was a certain Jew, whose name was Mordecai, the son of Jair, the son of Shimei, the son of Kish, a Benjamite;"
+ },
+ {
+  "index": 178,
+  "q": "For how many months were the maids purified with oil of myrrh before going in to Ahasuerus?",
+  "choices": [
+   "Three months",
+   "Ten months",
+   "Six months",
+   "Twelve months"
+  ],
+  "ref": "Esther 2:12",
+  "passage": "Now when every maid’s turn was come to go in to king Ahasuerus, after that she had been twelve months, according to the manner of the women, (for so were the days of their purifications accomplished, to wit , six months with oil of myrrh, and six months with sweet odours, and with other things for the purifying of the women;)"
+ },
+ {
+  "index": 179,
+  "q": "In which month was Esther taken unto king Ahasuerus into his house royal?",
+  "choices": [
+   "Tebeth",
+   "Sivan",
+   "Nisan",
+   "Adar"
+  ],
+  "ref": "Esther 2:16",
+  "passage": "So Esther was taken unto king Ahasuerus into his house royal in the tenth month, which is the month Tebeth, in the seventh year of his reign."
+ },
+ {
+  "index": 180,
+  "q": "Which two chamberlains sought to lay hand on king Ahasuerus?",
+  "choices": [
+   "Hatach and Hegai",
+   "Mehuman and Biztha",
+   "Harbonah and Bigtha",
+   "Bigthan and Teresh"
+  ],
+  "ref": "Esther 2:21",
+  "passage": "In those days, while Mordecai sat in the king’s gate, two of the king’s chamberlains, Bigthan and Teresh, of those which kept the door, were wroth, and sought to lay hand on the king Ahasuerus."
+ },
+ {
+  "index": 181,
+  "q": "What was cast before Haman from day to day to choose a day?",
+  "choices": [
+   "Urim",
+   "Pur",
+   "Lots of stone",
+   "Dice"
+  ],
+  "ref": "Esther 3:7",
+  "passage": "In the first month, that is , the month Nisan, in the twelfth year of king Ahasuerus, they cast Pur, that is , the lot, before Haman from day to day, and from month to month, to the twelfth month , that is , the month Adar."
+ },
+ {
+  "index": 182,
+  "q": "How many talents of silver did Haman offer to pay into the king's treasuries?",
+  "choices": [
+   "Ten thousand talents",
+   "A thousand talents",
+   "An hundred talents",
+   "Five thousand talents"
+  ],
+  "ref": "Esther 3:9",
+  "passage": "If it please the king, let it be written that they may be destroyed: and I will pay ten thousand talents of silver to the hands of those that have the charge of the business, to bring it into the king’s treasuries."
+ },
+ {
+  "index": 183,
+  "q": "Which of the king's chamberlains did Esther send to Mordecai to learn what was wrong?",
+  "choices": [
+   "Hatach",
+   "Hegai",
+   "Harbonah",
+   "Shaashgaz"
+  ],
+  "ref": "Esther 4:5",
+  "passage": "Then called Esther for Hatach, one of the king’s chamberlains, whom he had appointed to attend upon her, and gave him a commandment to Mordecai, to know what it was , and why it was ."
+ },
+ {
+  "index": 184,
+  "q": "How many days had Esther not been called to come in unto the king?",
+  "choices": [
+   "Seven days",
+   "Three days",
+   "Forty days",
+   "Thirty days"
+  ],
+  "ref": "Esther 4:11",
+  "passage": "All the king’s servants, and the people of the king’s provinces, do know, that whosoever, whether man or woman, shall come unto the king into the inner court, who is not called, there is one law of his to put him to death, except such to whom the king shall hold out the golden sceptre, that he may live: but I have not been called to come in unto the king these thirty days."
+ },
+ {
+  "index": 185,
+  "q": "What did Esther touch when the king held out the golden sceptre?",
+  "choices": [
+   "The hem of his robe",
+   "The top of the sceptre",
+   "The crown royal",
+   "The king's hand"
+  ],
+  "ref": "Esther 5:2",
+  "passage": "And it was so, when the king saw Esther the queen standing in the court, that she obtained favour in his sight: and the king held out to Esther the golden sceptre that was in his hand. So Esther drew near, and touched the top of the sceptre."
+ },
+ {
+  "index": 186,
+  "q": "What was the name of Haman's wife?",
+  "choices": [
+   "Abihail",
+   "Vashti",
+   "Hadassah",
+   "Zeresh"
+  ],
+  "ref": "Esther 5:10",
+  "passage": "Nevertheless Haman refrained himself: and when he came home, he sent and called for his friends, and Zeresh his wife."
+ },
+ {
+  "index": 187,
+  "q": "How high was the gallows that Haman's wife and friends advised him to make?",
+  "choices": [
+   "An hundred cubits",
+   "Twenty cubits",
+   "Fifty cubits",
+   "Thirty cubits"
+  ],
+  "ref": "Esther 5:14",
+  "passage": "Then said Zeresh his wife and all his friends unto him, Let a gallows be made of fifty cubits high, and to morrow speak thou unto the king that Mordecai may be hanged thereon: then go thou in merrily with the king unto the banquet. And the thing pleased Haman; and he caused the gallows to be made."
+ },
+ {
+  "index": 188,
+  "q": "What did king Ahasuerus command to be brought when he could not sleep?",
+  "choices": [
+   "The minstrels",
+   "The wise men",
+   "The book of the law",
+   "The book of records of the chronicles"
+  ],
+  "ref": "Esther 6:1",
+  "passage": "On that night could not the king sleep, and he commanded to bring the book of records of the chronicles; and they were read before the king."
+ },
+ {
+  "index": 189,
+  "q": "How did Haman go to his house after leading Mordecai through the city?",
+  "choices": [
+   "Mourning, and having his head covered",
+   "Rejoicing and merry",
+   "In sackcloth and ashes",
+   "Weeping and rent his clothes"
+  ],
+  "ref": "Esther 6:12",
+  "passage": "And Mordecai came again to the king’s gate. But Haman hasted to his house mourning, and having his head covered."
+ },
+ {
+  "index": 190,
+  "q": "Which chamberlain told the king about the gallows standing in Haman's house?",
+  "choices": [
+   "Bigthan",
+   "Harbonah",
+   "Hatach",
+   "Hegai"
+  ],
+  "ref": "Esther 7:9",
+  "passage": "And Harbonah, one of the chamberlains, said before the king, Behold also, the gallows fifty cubits high, which Haman had made for Mordecai, who had spoken good for the king, standeth in the house of Haman. Then the king said, Hang him thereon."
+ },
+ {
+  "index": 191,
+  "q": "What did the king give to Mordecai that he had taken from Haman?",
+  "choices": [
+   "His horse",
+   "His ring",
+   "His house",
+   "His robe"
+  ],
+  "ref": "Esther 8:2",
+  "passage": "And the king took off his ring, which he had taken from Haman, and gave it unto Mordecai. And Esther set Mordecai over the house of Haman."
+ },
+ {
+  "index": 192,
+  "q": "In which month were the king's scribes called to write Mordecai's decree?",
+  "choices": [
+   "Nisan",
+   "Adar",
+   "Tebeth",
+   "Sivan"
+  ],
+  "ref": "Esther 8:9",
+  "passage": "Then were the king’s scribes called at that time in the third month, that is , the month Sivan, on the three and twentieth day thereof; and it was written according to all that Mordecai commanded unto the Jews, and to the lieutenants, and the deputies and rulers of the provinces which are from India unto Ethiopia, an hundred twenty and seven provinces, unto every province according to the writing thereof, and unto every people after their language, and to the Jews according to their writing, and according to their language."
+ },
+ {
+  "index": 193,
+  "q": "With a crown of what did Mordecai go out from the presence of the king?",
+  "choices": [
+   "Silver",
+   "Myrtle",
+   "Gold",
+   "Fine linen"
+  ],
+  "ref": "Esther 8:15",
+  "passage": "And Mordecai went out from the presence of the king in royal apparel of blue and white, and with a great crown of gold, and with a garment of fine linen and purple: and the city of Shushan rejoiced and was glad."
+ },
+ {
+  "index": 194,
+  "q": "Which of these was one of the ten sons of Haman?",
+  "choices": [
+   "Parshandatha",
+   "Memucan",
+   "Mehuman",
+   "Carshena"
+  ],
+  "ref": "Esther 9:7",
+  "passage": "And Parshandatha, and Dalphon, and Aspatha,"
+ },
+ {
+  "index": 195,
+  "q": "What did the Jews not lay their hand on when they slew the ten sons of Haman?",
+  "choices": [
+   "The women",
+   "The children",
+   "The spoil",
+   "The house of Haman"
+  ],
+  "ref": "Esther 9:10",
+  "passage": "The ten sons of Haman the son of Hammedatha, the enemy of the Jews, slew they; but on the spoil laid they not their hand."
+ },
+ {
+  "index": 196,
+  "q": "How many of their foes did the Jews in the king's provinces slay?",
+  "choices": [
+   "Five hundred",
+   "Seventy and five thousand",
+   "Fifty thousand",
+   "Fifteen thousand"
+  ],
+  "ref": "Esther 9:16",
+  "passage": "But the other Jews that were in the king’s provinces gathered themselves together, and stood for their lives, and had rest from their enemies, and slew of their foes seventy and five thousand, but they laid not their hands on the prey,"
+ },
+ {
+  "index": 197,
+  "q": "Who was Esther's father?",
+  "choices": [
+   "Mordecai",
+   "Abihail",
+   "Jair",
+   "Kish"
+  ],
+  "ref": "Esther 9:29",
+  "passage": "Then Esther the queen, the daughter of Abihail, and Mordecai the Jew, wrote with all authority, to confirm this second letter of Purim."
+ },
+ {
+  "index": 198,
+  "q": "Where did Satan say he came from when the LORD asked, Whence comest thou?",
+  "choices": [
+   "From going to and fro in the earth",
+   "From the ends of heaven",
+   "From the land of Uz",
+   "From the depths of the sea"
+  ],
+  "ref": "Job 1:7",
+  "passage": "And the LORD said unto Satan, Whence comest thou? Then Satan answered the LORD , and said, From going to and fro in the earth, and from walking up and down in it."
+ },
+ {
+  "index": 199,
+  "q": "What burned up Job's sheep and servants?",
+  "choices": [
+   "A great drought",
+   "The fire of God",
+   "Lightning",
+   "The Chaldeans"
+  ],
+  "ref": "Job 1:16",
+  "passage": "While he was yet speaking, there came also another, and said, The fire of God is fallen from heaven, and hath burned up the sheep, and the servants, and consumed them; and I only am escaped alone to tell thee."
+ },
+ {
+  "index": 200,
+  "q": "Who made out three bands and fell upon Job's camels?",
+  "choices": [
+   "The Syrians",
+   "The Sabeans",
+   "The Chaldeans",
+   "The Edomites"
+  ],
+  "ref": "Job 1:17",
+  "passage": "While he was yet speaking, there came also another, and said, The Chaldeans made out three bands, and fell upon the camels, and have carried them away, yea, and slain the servants with the edge of the sword; and I only am escaped alone to tell thee."
+ },
+ {
+  "index": 201,
+  "q": "With what did Job scrape himself as he sat among the ashes?",
+  "choices": [
+   "A stone",
+   "A shell",
+   "A potsherd",
+   "A knife"
+  ],
+  "ref": "Job 2:8",
+  "passage": "And he took him a potsherd to scrape himself withal; and he sat down among the ashes."
+ },
+ {
+  "index": 202,
+  "q": "Eliphaz said man is born unto trouble as what fly upward?",
+  "choices": [
+   "The sparks",
+   "The birds",
+   "The arrows",
+   "The smoke"
+  ],
+  "ref": "Job 5:7",
+  "passage": "Yet man is born unto trouble, as the sparks fly upward."
+ },
+ {
+  "index": 203,
+  "q": "Job said his days are swifter than what?",
+  "choices": [
+   "A post",
+   "A weaver's shuttle",
+   "An eagle",
+   "A shadow"
+  ],
+  "ref": "Job 7:6",
+  "passage": "My days are swifter than a weaver’s shuttle, and are spent without hope."
+ },
+ {
+  "index": 204,
+  "q": "Which of these is named in Job 9 among the stars that God maketh?",
+  "choices": [
+   "Venus",
+   "Mazzaroth",
+   "Sirius",
+   "Arcturus"
+  ],
+  "ref": "Job 9:9",
+  "passage": "Which maketh Arcturus, Orion, and Pleiades, and the chambers of the south."
+ },
+ {
+  "index": 205,
+  "q": "What did Job call his friends in Job 16?",
+  "choices": [
+   "Forgers of lies",
+   "Miserable comforters",
+   "Vain talkers",
+   "Physicians of no value"
+  ],
+  "ref": "Job 16:2",
+  "passage": "I have heard many such things: miserable comforters are ye all."
+ },
+ {
+  "index": 206,
+  "q": "With the skin of what did Job say he had escaped?",
+  "choices": [
+   "My hands",
+   "My bones",
+   "My teeth",
+   "My face"
+  ],
+  "ref": "Job 19:20",
+  "passage": "My bone cleaveth to my skin and to my flesh, and I am escaped with the skin of my teeth."
+ },
+ {
+  "index": 207,
+  "q": "Upon what does God hang the earth, according to Job?",
+  "choices": [
+   "Foundations of stone",
+   "The waters",
+   "Nothing",
+   "Pillars"
+  ],
+  "ref": "Job 26:7",
+  "passage": "He stretcheth out the north over the empty place, and hangeth the earth upon nothing."
+ },
+ {
+  "index": 208,
+  "q": "Job said the price of wisdom is above what?",
+  "choices": [
+   "Rubies",
+   "Sapphires",
+   "Gold",
+   "Silver"
+  ],
+  "ref": "Job 28:18",
+  "passage": "No mention shall be made of coral, or of pearls: for the price of wisdom is above rubies."
+ },
+ {
+  "index": 209,
+  "q": "With what did Job say he made a covenant, so as not to think upon a maid?",
+  "choices": [
+   "My heart",
+   "Mine eyes",
+   "My mouth",
+   "My God"
+  ],
+  "ref": "Job 31:1",
+  "passage": "I made a covenant with mine eyes; why then should I think upon a maid?"
+ },
+ {
+  "index": 210,
+  "q": "Who was the father of Elihu the Buzite?",
+  "choices": [
+   "Barachel",
+   "Eliphaz",
+   "Ram",
+   "Buz"
+  ],
+  "ref": "Job 32:2",
+  "passage": "Then was kindled the wrath of Elihu the son of Barachel the Buzite, of the kindred of Ram: against Job was his wrath kindled, because he justified himself rather than God."
+ },
+ {
+  "index": 211,
+  "q": "In God's speech to Job, what sang together when the foundations of the earth were laid?",
+  "choices": [
+   "The angels",
+   "The hills",
+   "The seraphims",
+   "The morning stars"
+  ],
+  "ref": "Job 38:7",
+  "passage": "When the morning stars sang together, and all the sons of God shouted for joy?"
+ },
+ {
+  "index": 212,
+  "q": "God asked Job if he could bind the sweet influences of which constellation?",
+  "choices": [
+   "Mazzaroth",
+   "Orion",
+   "Pleiades",
+   "Arcturus"
+  ],
+  "ref": "Job 38:31",
+  "passage": "Canst thou bind the sweet influences of Pleiades, or loose the bands of Orion?"
+ },
+ {
+  "index": 213,
+  "q": "Which creature did God describe as eating grass as an ox?",
+  "choices": [
+   "Behemoth",
+   "The unicorn",
+   "Leviathan",
+   "The wild ass"
+  ],
+  "ref": "Job 40:15",
+  "passage": "Behold now behemoth, which I made with thee; he eateth grass as an ox."
+ },
+ {
+  "index": 214,
+  "q": "God asked Job if he could draw out leviathan with what?",
+  "choices": [
+   "A rope",
+   "An hook",
+   "A spear",
+   "A net"
+  ],
+  "ref": "Job 41:1",
+  "passage": "Canst thou draw out leviathan with an hook? or his tongue with a cord which thou lettest down?"
+ },
+ {
+  "index": 215,
+  "q": "To which of Job's friends did the LORD say, My wrath is kindled against thee?",
+  "choices": [
+   "Bildad the Shuhite",
+   "Zophar the Naamathite",
+   "Elihu the Buzite",
+   "Eliphaz the Temanite"
+  ],
+  "ref": "Job 42:7",
+  "passage": "And it was so , that after the LORD had spoken these words unto Job, the LORD said to Eliphaz the Temanite, My wrath is kindled against thee, and against thy two friends: for ye have not spoken of me the thing that is right, as my servant Job hath ."
+ },
+ {
+  "index": 216,
+  "q": "When did the LORD turn the captivity of Job?",
+  "choices": [
+   "When he offered burnt offerings",
+   "When he prayed for his friends",
+   "When he repented in dust",
+   "When his friends departed"
+  ],
+  "ref": "Job 42:10",
+  "passage": "And the LORD turned the captivity of Job, when he prayed for his friends: also the LORD gave Job twice as much as he had before."
+ },
+ {
+  "index": 217,
+  "q": "How many camels did Job have in his latter end?",
+  "choices": [
+   "Six thousand",
+   "Three thousand",
+   "Seven thousand",
+   "Twelve thousand"
+  ],
+  "ref": "Job 42:12",
+  "passage": "So the LORD blessed the latter end of Job more than his beginning: for he had fourteen thousand sheep, and six thousand camels, and a thousand yoke of oxen, and a thousand she asses."
+ },
+ {
+  "index": 218,
+  "q": "What was the name of the third daughter of Job born after his restoration?",
+  "choices": [
+   "Kezia",
+   "Jemima",
+   "Adah",
+   "Keren-happuch"
+  ],
+  "ref": "Job 42:14",
+  "passage": "And he called the name of the first, Jemima; and the name of the second, Kezia; and the name of the third, Keren-happuch."
+ }
+]

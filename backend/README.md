@@ -134,3 +134,82 @@ While the emulators run, the admin console at <http://127.0.0.1:4000> shows the 
 | `users/{uid}` | name, email, saved songs (owner only) |
 
 Security rules are in `firestore.rules` and covered by `functions/test/rules.emulator.test.ts`.
+
+## Giving (Stripe)
+
+Functions in `functions/src/givingFunctions.ts`: `createGift`, `stripeWebhook`, `chargeMonthlyGifts`, `manageMonthlyGift`.
+Card details never reach the app's code or Firebase; Stripe's payment sheet sends them to Stripe.
+Monthly gifts are charged by `chargeMonthlyGifts` on the same day each month (no Stripe Billing fee).
+
+Setup (test mode first, then live):
+1. Stripe dashboard → Developers → API keys. Put the **secret key** in Firebase (never in code or chat):
+   `firebase functions:secrets:set STRIPE_SECRET_KEY`
+2. Deploy: `firebase deploy --only functions,firestore:rules`
+3. Stripe dashboard → Developers → Webhooks → Add endpoint:
+   `https://us-central1-bethel-prayer-house-eb47e.cloudfunctions.net/stripeWebhook`,
+   events `payment_intent.succeeded` and `payment_intent.payment_failed`. Copy its signing secret:
+   `firebase functions:secrets:set STRIPE_WEBHOOK_SECRET`, then deploy again.
+4. Build the app with the **publishable key**: `--dart-define=STRIPE_PUBLISHABLE_KEY=pk_test_…`
+   (and `--dart-define=APPLE_MERCHANT_ID=merchant.…` once Apple Pay is set up).
+5. Stripe dashboard → Settings → Customer emails → turn on **Successful payments** (receipts).
+
+Without a publishable key (demo, web preview) the app shows a stand-in payment sheet and takes no money.
+
+## Event banners (Special Meetings, Christmas, New Year)
+
+Admins add them in the app: **More › Admin › Add a banner** (only for accounts with the `admin`
+claim: `npm run make-admin -- someone@example.com`). The image goes to Storage `banners/`, the
+event to `events/{id}`:
+
+| Field | Example |
+|---|---|
+| `title` | Special Meetings 2026 |
+| `date`, `endDate` | Dec 5, Dec 8 (timestamps) |
+| `showFrom` | Nov 21: the banner shows on Home from this day (default two weeks before) |
+| `banner`, `image` | Storage download URL |
+| `speakerTitle`, `speakers` | Man of God, [Bro. David Aravindam] |
+| `theme` | One thing I have desired of the Lord |
+| `sessions` | [{title: Session 1, start: Dec 5 7:00 PM}, …] |
+| `albumId` | id of the song book in `albums/` ("Songs for these meetings") |
+| `notify` | true: push when it appears and the evening before |
+
+Home shows it under the verse before the event, at the top on its days (the live card while
+YouTube is live), and drops it after the last day by itself.
+
+## Push notifications
+
+- Topics: `live` ("We're live", any hour), `events`, `announcements`. Prayer updates go to the
+  member's phones (`pushTokens/{uid}`) at 1, 3, 5, 10, 25… prayers.
+- An announcement: add `announcements/{id}` with `title`, `body` (admins only).
+- Quiet hours 9 PM–7 AM Central: everything but "We're live" waits until 7 AM.
+- iPhone: upload an APNs key (Apple Developer › Keys) in Firebase › Project settings › Cloud
+  Messaging, and in Xcode turn on Push Notifications and Background Modes › Remote notifications.
+- Deploy: `firebase deploy --only functions,firestore:rules,storage`.
+
+## Church admin (run the church from the app)
+
+Admins open **More › Admin › Church admin**. Everything there writes to Firestore with a
+history line (`adminLog`), and deletes go to Recently deleted (`deleted`, kept 30 days):
+
+| Area | Firestore |
+|---|---|
+| Banners and events | `events` |
+| Song books, songs, albums | `songBooks`, `songs` (`<bookId>-<number>`), `albums` |
+| Services | `services` (the app writes `schedule` from day/time pickers) |
+| Verse of the day | `verses/day-YYYY-MM-DD` {date, reference} |
+| Trivia | `questionBank` (fix, retire, add); insights from `triviaInsights` |
+| Prayer wall | `prayerRequests` (`held`, `hidden`, `needsReview`); `church/info.prayerApproval` |
+| Announcements | `announcements` (now, or `sendAt` + `status: scheduled`) |
+| Admins | callables `listAdmins`, `setAdmin` (email or phone) |
+| Church details | `church/info` (address, links, Give funds, Sunday time, elders intro) |
+| Ministries, elders, books | `ministries`, `elders`, `books` |
+| Photo gallery | `galleryAlbums` {title, date, cover, eventId, photoCount, auto}, `galleryPhotos` {albumId, url, thumb, order} |
+
+After deploying this version once:
+
+1. `firebase deploy --only functions,firestore:rules,firestore:indexes,storage`
+2. `GOOGLE_CLOUD_PROJECT=bethel-prayer-house-eb47e npm run build-catalogs` (song book files, once)
+3. From then on, nobody needs the code: admins change content in the app.
+
+`npm run seed -- --production` now refuses once admins have edited content (it would overwrite
+their work); pass `--force` only if you really mean to.

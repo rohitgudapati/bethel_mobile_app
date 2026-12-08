@@ -49,19 +49,19 @@ void main() {
     await tester.tap(find.text('New note'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Peace that guards your heart');
-    await tester.enterText(find.widgetWithText(TextField, 'Write your note'), 'Peace is a guard at the door.');
+    await tester.enterText(find.byKey(const ValueKey('note-body')), 'Peace is a guard at the door.');
     await tester.tap(find.text('Add speaker'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Name'), 'Bro. Moses Polugari');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Add passage'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'John 3:16'), 'philippians 4:6-7');
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Done').last);
     await tester.pumpAndSettle();
     expect(find.text('Philippians 4:6–7'), findsOneWidget, reason: 'passage is tidied');
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Done')); // saved as you type; Done just closes
     await tester.pumpAndSettle();
 
     expect(state.notes, hasLength(2));

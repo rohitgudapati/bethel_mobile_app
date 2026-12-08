@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'log.dart';
 
 /// Small key-value store on the phone for things that must survive a restart:
 /// Bible position, highlights, reading plan progress and notes (until they sync to Firebase).
@@ -11,7 +12,8 @@ class LocalStore {
   static Future<LocalStore> open() async {
     try {
       return LocalStore._(await SharedPreferences.getInstance());
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('local_store:14', err, st);
       return LocalStore._(null); // Nothing is saved, but the app still runs.
     }
   }
@@ -24,7 +26,8 @@ class LocalStore {
     if (raw == null) return null;
     try {
       return jsonDecode(raw);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('local_store:27', err, st);
       return null;
     }
   }
@@ -32,4 +35,11 @@ class LocalStore {
   Future<void> write(String key, Object? value) async {
     await _prefs?.setString(key, jsonEncode(value));
   }
+
+  Future<void> remove(String key) async {
+    await _prefs?.remove(key);
+  }
+
+  /// Every saved key that starts with [prefix].
+  Iterable<String> keysStartingWith(String prefix) => (_prefs?.getKeys() ?? const <String>{}).where((k) => k.startsWith(prefix));
 }

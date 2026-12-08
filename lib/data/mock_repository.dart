@@ -2,18 +2,29 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../admin/admin_store.dart';
+import '../app/account_sync.dart';
+import '../app/church_settings.dart';
 import '../app/clock.dart';
+import '../prayer/prayer_safety.dart';
+import '../prayer/private_prayer.dart';
 import '../app/config.dart';
+import '../home/home_videos.dart';
 import '../app/launch.dart';
 import 'church_content.dart';
 import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
+import '../app/log.dart';
 
 /// Sample content for demo mode. Dates are relative to "now" so the demo
 /// always looks current. Scripture is KJV (public domain).
 class MockRepository implements BethelRepository {
+  @override
+  BethelRepository? get phoneCopy => null;
+
   MockRepository() {
+    adminChanges.addListener(_onAdminChange);
     _wall = [
       PrayerRequest(
         id: 1,
@@ -79,7 +90,8 @@ class MockRepository implements BethelRepository {
   /// Demo: no text is sent; any 6-digit code works.
   @override
   Future<void> sendPhoneCode(String phone) {
-    if (phone.replaceAll(RegExp(r'\D'), '').length < 10) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '').length;
+    if (digits < 8 || digits > 15) {
       return Future.error('Please enter a valid phone number.');
     }
     _pendingPhone = phone;
@@ -162,32 +174,198 @@ class MockRepository implements BethelRepository {
       _delay([for (var i = 0; i < 14; i++) builtInVerse(_day(-i))]);
 
   @override
-  Future<ChurchInfo> churchInfo() => _delay(const ChurchInfo(
-        name: AppConfig.churchName,
-        address: AppConfig.churchAddress,
-        country: 'United States',
-        phone: '(818) 610-9650 · (630) 854-7335',
-        email: 'info@bethelph.com',
-      ));
+  Future<ChurchInfo> churchInfo() async {
+    final c = ChurchSettings.fromMap(await churchSettings());
+    return _delay(ChurchInfo(name: c.name, address: c.address, country: 'United States', phone: c.phone, email: c.email));
+  }
 
-  final Map<int, List<SermonComment>> _comments = {
-    1: [
-      SermonComment(
-          name: 'Grace',
-          text: 'This message was exactly what I needed this week. Thank you, Pastor!',
-          at: _now.subtract(const Duration(days: 2))),
-      SermonComment(
-          name: 'Daniel', text: 'Sharing this with my small group.', at: _now.subtract(const Duration(days: 1))),
-    ],
-  };
+  /// The demo's Church admin: changes stay on this phone until the app restarts.
+  @override
+  late final AdminStore admin = MemoryAdminStore(me: 'You (demo)', admins: const [
+    // Two demo elders, so the prayer form can say who reads a private request.
+    AdminPerson(uid: 'pastor-john', name: 'Pastor John', contact: 'john@example.com', elder: true),
+    AdminPerson(uid: 'samuel-raju', name: 'Samuel Raju', contact: 'samuel@example.com', elder: true),
+  ], seeds: {
+    'privatePrayers': () => [
+          AdminDoc('pp-demo-1', {
+            'uid': 'other',
+            'name': 'Mary Thomas',
+            'request': 'Please pray for my husband. He lost his job and we are struggling to pay rent this month.',
+            'category': 'Family',
+            'phone': '+1 630 555 0142',
+            'audience': 'elders',
+            'createdAt': _now.subtract(const Duration(hours: 2)),
+          }),
+          AdminDoc('pp-demo-2', {
+            'uid': 'other',
+            'name': 'Anonymous',
+            'request': 'Struggling with anxiety and sleep. Please pray for peace.',
+            'category': 'Healing',
+            'audience': 'elders',
+            'createdAt': _now.subtract(const Duration(days: 1)),
+            'prayedBy': ['pastor-john'],
+          }),
+        ],
+    'videos': () => [
+          for (final v in _recentBase().take(30))
+            AdminDoc(v.id, {
+              'title': v.title,
+              'thumbnail': v.thumbnail,
+              'kind': v.type,
+              'confidence': v.needsLabel ? 'unsure' : 'sure',
+              'isStreamRecording': v.liveRecording,
+              'publishedAt': v.published,
+              'durationSec': videoLength(v.duration).inSeconds,
+            }),
+        ],
+    'services': () => [
+          for (final (i, s) in churchServices.indexed)
+            AdminDoc('service-${s.id}', {
+              'name': s.name,
+              'description': s.description,
+              'schedule': s.schedule,
+              'image': s.image,
+              'icon': s.icon.name,
+              'joinUrl': s.joinUrl,
+              'order': i,
+            }),
+        ],
+    'prayerRequests': () => [
+          for (final p in _wall)
+            AdminDoc('p${p.id}', {
+              'uid': 'other',
+              'name': p.name,
+              'request': p.request,
+              'category': p.category,
+              'createdAt': p.createdAt,
+              'prayedCount': p.prayedCount,
+              'public': true,
+            }),
+        ],
+    'questionBank': () => [
+          const AdminDoc('demo-q1', {
+            'q': 'How many years did Solomon spend building the temple?',
+            'type': 'one',
+            'choices': ['Seven', 'Thirteen', 'Twenty', 'Forty'],
+            'answer': 0,
+            'ref': '1 Kings 6:38',
+            'level': 'medium',
+            'status': 'reported',
+            'reportedReason': '“The answer looks wrong” · 2 reports',
+          }),
+        ],
+    'ministries': () => [
+          for (final (i, m) in churchMinistries.indexed)
+            AdminDoc('ministry-${m.id}', {'name': m.name, 'info': m.info, 'image': m.image, 'meets': m.meets, 'order': i}),
+        ],
+    'elders': () => [
+          for (final (i, e) in churchElders.indexed)
+            AdminDoc('elder-${e.id}', {'name': e.name, 'role': e.role, 'bio': e.bio, 'image': e.image, 'phone': e.phone, 'order': i}),
+        ],
+    'books': () => [
+          for (final (i, b) in _demoBooks.indexed)
+            AdminDoc('book-${b.id}', {'title': b.title, 'author': b.author, 'image': b.image, 'description': b.description, 'order': i}),
+        ],
+    'galleryAlbums': () => [
+          AdminDoc('church-family-2026', {'title': 'Church family photo', 'date': DateTime(2026, 9, 13), 'cover': 'assets/picture1.png', 'photoCount': 3}),
+          AdminDoc('kids-camp-2026', {'title': 'Kids camp', 'date': DateTime(2026, 7, 18), 'cover': 'assets/ministriesimage.png', 'photoCount': 2}),
+          AdminDoc('moments-2026', {'title': 'Moments 2026', 'date': DateTime(2026, 1, 1), 'cover': 'assets/pray.png', 'photoCount': 2, 'auto': true}),
+          AdminDoc('worship-night-2025', {'title': 'Night of worship', 'date': DateTime(2025, 5, 10), 'cover': 'assets/live_event.jpeg', 'photoCount': 2}),
+          AdminDoc('christmas-2025', {'title': 'Christmas Service', 'date': DateTime(2025, 12, 24), 'cover': 'assets/church/sanctuary.jpg', 'photoCount': 2}),
+        ],
+    'galleryPhotos': () => [
+          for (final (i, (album, img)) in [
+            ('church-family-2026', 'assets/picture1.png'),
+            ('church-family-2026', 'assets/church/building.jpg'),
+            ('church-family-2026', 'assets/church/worship.jpg'),
+            ('kids-camp-2026', 'assets/ministriesimage.png'),
+            ('kids-camp-2026', 'assets/church/worship.jpg'),
+            ('moments-2026', 'assets/pray.png'),
+            ('moments-2026', 'assets/church.jpg'),
+            ('worship-night-2025', 'assets/live_event.jpeg'),
+            ('worship-night-2025', 'assets/church/worship.jpg'),
+            ('christmas-2025', 'assets/church/sanctuary.jpg'),
+            ('christmas-2025', 'assets/church/building.jpg'),
+          ].indexed)
+            AdminDoc('photo-$i', {'albumId': album, 'url': img, 'order': i}),
+        ],
+    'songBooks': _seedSongBooks,
+    'songs': _seedSongs,
+    'albums': _seedAlbums,
+    'church': () => [
+          AdminDoc('info', {
+            ...const ChurchSettings().toMap(),
+            'phone': '(818) 610-9650 · (630) 854-7335',
+            'email': 'info@bethelph.com',
+          }),
+        ],
+  });
 
   @override
-  Future<List<SermonComment>> sermonComments(int sermonId) => _delay(List.of(_comments[sermonId] ?? const []));
+  Future<Map<String, dynamic>> churchSettings() async => (await admin.get('church', 'info'))?.data ?? const {};
+
+  // Comments live in the demo's admin store (videos/s{id}/comments), so Church admin ›
+  // Video comments can list, hide and delete them like the live app.
+  static String _commentsOf(int sermonId) => 'videos/s$sermonId/comments';
+  bool _commentsSeeded = false;
+
+  Future<void> _seedComments() async {
+    if (_commentsSeeded) return;
+    _commentsSeeded = true;
+    await _store.put(_commentsOf(1), 'c-grace', {
+      'uid': 'grace',
+      'name': 'Grace',
+      'text': 'This message was exactly what I needed this week. Thank you, Pastor!',
+      'createdAt': _now.subtract(const Duration(days: 2)),
+    });
+    await _store.put(_commentsOf(1), 'c-daniel', {
+      'uid': 'daniel',
+      'name': 'Daniel',
+      'text': 'Sharing this with my small group.',
+      'createdAt': _now.subtract(const Duration(days: 1)),
+    });
+  }
+
+  @override
+  Future<List<SermonComment>> sermonComments(int sermonId) async {
+    await _seedComments();
+    final docs = await admin.list(_commentsOf(sermonId), orderBy: 'createdAt');
+    return _delay([
+      for (final d in docs)
+        if (!d.flag('hidden'))
+          SermonComment(
+              id: d.id, name: d.str('name', 'Member'), text: d.str('text'), at: d.date('createdAt') ?? _now, isMine: d.str('uid') == 'me'),
+    ]);
+  }
 
   @override
   Future<void> addSermonComment(int sermonId, String text) async {
-    (_comments[sermonId] ??= []).insert(0, SermonComment(name: _current?.name ?? 'You', text: text, at: DateTime.now()));
+    await _seedComments();
+    await _store.put(_commentsOf(sermonId), 'c${_nextId++}',
+        {'uid': 'me', 'name': _current?.name ?? 'You', 'text': text, 'createdAt': DateTime.now()});
   }
+
+  final Map<String, int> _commentReports = {};
+
+  @override
+  Future<void> reportSermonComment(int sermonId, String commentId) async {
+    final n = _commentReports[commentId] = (_commentReports[commentId] ?? 0) + 1;
+    await _store.put(_commentsOf(sermonId), commentId, {
+      'reportCount': n,
+      'needsReview': true,
+      'videoTitle': 'Demo message',
+      if (n >= reportsToHide) ...{'hidden': true, 'hiddenReason': 'Hidden after $n reports'},
+    });
+  }
+
+  @override
+  Future<void> hideSermonComment(int sermonId, SermonComment comment) => admin.save(
+      _commentsOf(sermonId), comment.id, {'hidden': true, 'hiddenReason': 'Hidden by an admin', 'needsReview': false},
+      summary: 'Hid a comment from ${comment.name}');
+
+  @override
+  Future<void> deleteSermonComment(int sermonId, SermonComment comment) =>
+      admin.remove(_commentsOf(sermonId), comment.id, summary: 'Deleted a comment from ${comment.name}');
 
   @override
   Future<List<MediaItem>> shorts() => _delay(const [
@@ -236,7 +414,19 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<ChurchService>> services() => _delay(churchServices);
+  Future<List<ChurchService>> services() async => _delay([
+        for (final d in await admin.list('services', orderBy: 'order'))
+          if (!d.flag('paused'))
+            ChurchService(
+              id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
+              name: d.str('name'),
+              description: d.str('description'),
+              schedule: d.str('schedule'),
+              image: d.str('image', 'assets/church.jpg'),
+              icon: IconDataRef.values.firstWhere((i) => i.name == d.str('icon'), orElse: () => IconDataRef.prayer),
+              joinUrl: d.str('joinUrl'),
+            ),
+      ]);
 
   @override
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note}) =>
@@ -256,7 +446,7 @@ class MockRepository implements BethelRepository {
       ChannelVideo(liveRecording: true, id: 'svc1115', title: 'Walking in the light', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 11, 15, 15), duration: '1:58:40', preacher: 'Bro. Vinod Somepalli'),
       ChannelVideo(liveRecording: true, id: 'svc1108', title: 'Peace that guards your heart', thumbnail: 'assets/church.jpg', published: DateTime(2026, 11, 8, 15), duration: '2:02:11', preacher: 'Bro. Moses Polugari'),
       ChannelVideo(liveRecording: true, id: 'svc1101', title: 'Thanksgiving service', thumbnail: 'assets/picture3.png', published: DateTime(2026, 11, 1, 15), duration: '2:20:30'),
-      ChannelVideo(liveRecording: true, id: 'svc1025', title: 'Communion Sunday', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 10, 25, 15), duration: '2:05:10'),
+      ChannelVideo(liveRecording: true, id: 'svc1025', title: 'Communion Sunday', thumbnail: 'assets/ministriesimage.png', published: DateTime(2025, 10, 26, 15), duration: '2:05:10'),
     ],
     'PLtel': [
       ChannelVideo(id: 'tel1030', title: 'దేవుని ప్రేమ', thumbnail: 'assets/sermon-hero.png', published: DateTime(2026, 10, 30), duration: '48:12'),
@@ -281,7 +471,50 @@ class MockRepository implements BethelRepository {
       _delay((_playlistVideos[playlistId] ?? const <ChannelVideo>[]).take(limit).toList());
 
   @override
-  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) {
+  Future<List<ChannelVideo>> liveRecordings({int limit = 60}) => _delay(_recordings().take(limit).toList());
+
+  /// The demo's newest videos: the services, the uploads, and a new song released as a YouTube
+  /// Premiere yesterday (YouTube marks a Premiere like a live stream; it must still say "New song").
+  /// Church admin › Videos labels and hides are applied.
+  List<ChannelVideo> _recentBase() {
+    final now = appNow();
+    final premiere = ChannelVideo(
+      type: 'song',
+      liveRecording: true,
+      id: 'song-premiere',
+      title: 'Nee Krupa · New Telugu worship song',
+      thumbnail: 'assets/picture3.png',
+      published: DateTime(now.year, now.month, now.day - 1, 18),
+      duration: '5:10',
+      preacher: 'Bethel Worship Team',
+    );
+    return [premiere, ..._recordings(), ..._uploads]..sort((a, b) => b.published.compareTo(a.published));
+  }
+
+  @override
+  Future<List<ChannelVideo>> recentVideos({int limit = 12}) async {
+    final labels = {for (final d in await admin.list('videos')) d.id: d};
+    return _delay([
+      for (final v in _recentBase().take(limit))
+        if (labels[v.id]?.flag('hidden') != true)
+          labels[v.id]?.str('typeOverride').isNotEmpty == true
+              ? ChannelVideo(
+                  id: v.id,
+                  title: v.title,
+                  thumbnail: v.thumbnail,
+                  published: v.published,
+                  duration: v.duration,
+                  description: v.description,
+                  preacher: v.preacher,
+                  embeddable: v.embeddable,
+                  type: labels[v.id]!.str('typeOverride'),
+                  liveRecording: v.liveRecording,
+                )
+              : v,
+    ]);
+  }
+
+  List<ChannelVideo> _recordings() {
     // The most recent Sunday service that has finished (3:02 PM, 2 h 10 min), by the demo clock.
     final now = appNow();
     var sunday = DateTime(now.year, now.month, now.day - (now.weekday % 7), 15, 2);
@@ -302,7 +535,7 @@ class MockRepository implements BethelRepository {
           if (v.liveRecording && v.published.isBefore(sunday)) v.id: v,
     }.values.toList()
       ..sort((a, b) => b.published.compareTo(a.published));
-    return _delay(all.take(limit).toList());
+    return all;
   }
 
   static final _uploads = <ChannelVideo>[
@@ -369,7 +602,9 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<ChurchEvent>> events() {
+  Future<List<ChurchEvent>> events() async {
+    // Deleted in Church admin and not put back from Recently deleted.
+    final gone = {for (final id in _deletedEvents) if (await admin.get('events', id) == null) id};
     // Regular meetings from the church website, on their next dates.
     final nextFriday = _day(((5 - _now.weekday) % 7) == 0 ? 7 : (5 - _now.weekday) % 7);
     var firstFriday = DateTime(_now.year, _now.month, 1);
@@ -415,18 +650,26 @@ class MockRepository implements BethelRepository {
         image: 'assets/church/building.jpg',
         category: 'Prayer',
       ),
-      for (var n = 1; n <= 3; n++)
-        ChurchEvent(
-          id: 20 + n,
-          title: 'Special Meetings · Night $n',
-          date: DateTime(2026, 12, 3 + n),
-          time: '7:00 PM',
-          venue: AppConfig.churchName,
-          description: 'Three nights of worship and the Word. Everyone is welcome.',
-          image: 'assets/church/building.jpg',
-          speakers: const ['Bro. Samuel Raju'],
-          category: 'Special',
-        ),
+      // Special Meetings 2026: a multi-day event with a banner on Home, sessions and its song book.
+      ChurchEvent(
+        id: 20,
+        docId: 'special-meetings-2026',
+        title: 'Special Meetings 2026',
+        date: DateTime(2026, 12, 5),
+        endDate: DateTime(2026, 12, 8),
+        time: '7:00 PM',
+        venue: AppConfig.churchName,
+        description: 'Four sessions of worship and the Word. Everyone is welcome.',
+        image: 'assets/events/special_meetings_2026.jpg',
+        banner: 'assets/events/special_meetings_2026.jpg',
+        showFrom: DateTime(2026, 11, 21),
+        speakers: const ['Bro. David Aravindam'],
+        speakerTitle: 'Man of God',
+        theme: 'One thing I have desired of the Lord',
+        category: 'Special',
+        albumId: 'special-meetings-2026',
+        sessions: [for (var n = 1; n <= 4; n++) EventSession(title: 'Session $n', start: DateTime(2026, 12, 4 + n, 19))],
+      ),
       // Sample only (not real data): something for "Coming up" after this week.
       ChurchEvent(
         id: 30,
@@ -438,7 +681,15 @@ class MockRepository implements BethelRepository {
         image: 'assets/church/building.jpg',
         category: 'Special',
       ),
-    ]..sort((a, b) => a.date.compareTo(b.date)));
+      ..._addedEvents,
+    ]
+        // Demo admin changes: edited built-in events are replaced, deleted ones leave,
+        // and banners taken off Home stay off.
+        .where((e) => e.docId.isEmpty || !gone.contains(e.docId))
+        .where((e) => e.id >= 900 || e.docId.isEmpty || !_addedEvents.any((a) => a.docId == e.docId))
+        .map((e) => _hiddenBanners.contains(e.docId) && e.docId.isNotEmpty ? e.withBannerHidden(true) : e)
+        .toList()
+      ..sort((a, b) => a.date.compareTo(b.date)));
   }
 
   @override
@@ -447,13 +698,13 @@ class MockRepository implements BethelRepository {
   /// YouTube check. Otherwise nothing is streaming and the app shows the next service.
   Future<List<LiveStream>> liveStreams() {
     final now = appNow();
-    final start = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour);
+    final start = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour, AppConfig.sundayServiceMinute);
     final duringService = now.weekday == DateTime.sunday &&
         !now.isBefore(start) &&
         now.isBefore(start.add(const Duration(hours: 2, minutes: 30)));
     if (!duringService && !LaunchOptions.forceLive) return _delay(const <LiveStream>[]);
     return _delay([
-      const LiveStream(
+      LiveStream(
         id: 1,
         title: 'Sunday Worship Service – Live',
         description: '87 watching now',
@@ -465,10 +716,47 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<List<Ministry>> ministries() => _delay(churchMinistries);
+  Future<List<Ministry>> ministries() async => _delay([
+        for (final d in await admin.list('ministries', orderBy: 'order'))
+          Ministry(id: d.id.hashCode & 0x7fffffff, name: d.str('name'), info: d.str('info'), image: d.str('image', 'assets/ministriesimage.png'), meets: d.str('meets')),
+      ]);
 
   @override
-  Future<List<Elder>> elders() => _delay(churchElders);
+  Future<List<Elder>> elders() async => _delay([
+        for (final d in await admin.list('elders', orderBy: 'order'))
+          Elder(
+            id: d.id.hashCode & 0x7fffffff,
+            name: d.str('name'),
+            role: d.str('role', 'Elder'),
+            bio: d.str('bio'),
+            image: d.str('image', 'assets/church/logo.png'),
+            phone: d.str('phone'),
+          ),
+      ]);
+
+  @override
+  Future<List<GalleryAlbum>> galleryAlbums() async {
+    final docs = await admin.list('galleryAlbums', orderBy: 'date', descending: true);
+    return _delay([
+      for (final d in docs)
+        if (!d.flag('hidden'))
+          GalleryAlbum(
+            id: d.id,
+            title: d.str('title'),
+            date: d.date('date') ?? DateTime.now(),
+            cover: d.str('cover'),
+            eventId: d.str('eventId'),
+            photoCount: d.integer('photoCount'),
+            auto: d.flag('auto'),
+          ),
+    ]);
+  }
+
+  @override
+  Future<List<GalleryPhoto>> galleryPhotos(String albumId) async => _delay([
+        for (final d in await admin.list('galleryPhotos', where: {'albumId': albumId}, orderBy: 'order'))
+          GalleryPhoto(id: d.id, url: d.str('url'), thumb: d.str('thumb'), caption: d.str('caption')),
+      ]);
 
   @override
   Future<List<Album>> albums() async => _delay([
@@ -489,16 +777,7 @@ class MockRepository implements BethelRepository {
               language: 'English',
               songCount: (await _bundledBook(_bethelEnglish)).length,
               isSongBook: true),
-        Album(
-            id: 3,
-            title: 'Special Meetings 2026',
-            image: '',
-            artist: 'Bethel Prayer House',
-            dates: 'Dec 4–6, 2026',
-            isNew: true,
-            addedOn: DateTime(2026, 11, 20)),
-        Album(id: 1, title: 'Sunday Praise', image: 'assets/live_event.jpeg', artist: 'Bethel Worship', addedOn: DateTime(2026, 6, 1)),
-        Album(id: 2, title: 'Kids Worship', image: 'assets/ministriesimage.png', artist: 'Children\'s Ministry', addedOn: DateTime(2026, 3, 1)),
+        ...await _adminAlbums(),
       ]);
 
   static const _zion = 10;
@@ -539,8 +818,56 @@ class MockRepository implements BethelRepository {
     _bethelEnglish: ('assets/songs/bethel_english.json', 'Bethel English Songs', 200000),
   };
 
+  /// Set once an admin changes something: from then on members read the books from the demo's
+  /// admin store (seeded from the bundled files), so added, edited and deleted songs show.
+  bool _adminSongs = false;
+
+  void _onAdminChange() {
+    _adminSongs = true;
+    _bookCache.clear();
+    _recountBooks().ignore();
+  }
+
+  /// Keeps each book's song count right in Church admin (the live server does this).
+  Future<void> _recountBooks() async {
+    // Every book, so books an admin adds (and songs copied into them) are counted too.
+    for (final b in await admin.list('songBooks')) {
+      final n = (await admin.list('songs', where: {'bookId': b.id}, limit: 5000)).length;
+      if (b.integer('songCount') != n) await (admin as MemoryAdminStore).put('songBooks', b.id, {'songCount': n});
+    }
+  }
+
   Future<List<Song>> _bundledBook(int bookId) async {
     final cached = _bookCache[bookId];
+    if (cached != null) return cached;
+    final (_, title, idBase) = _bundledBooks[bookId]!;
+    if (_adminSongs) {
+      final docs = await admin.list('songs', where: {'bookId': _bookDocIds[bookId]}, orderBy: 'number', limit: 5000);
+      return _bookCache[bookId] = [
+        for (final d in docs)
+          Song(
+            id: idBase + d.integer('number'),
+            number: d.integer('number'),
+            title: d.str('title'),
+            altTitle: d.str('altTitle'),
+            reference: d.str('reference'),
+            artist: '',
+            lyricist: d.str('lyricist'),
+            image: 'assets/church/worship.jpg',
+            albumId: bookId,
+            albumTitle: title,
+            lyrics: {for (final e in (d.data['lyrics'] is Map ? d.data['lyrics'] as Map : const {}).entries) '${e.key}': '${e.value}'},
+          ),
+      ];
+    }
+    return _bookCache[bookId] = await _fileBook(bookId);
+  }
+
+  final Map<int, List<Song>> _fileCache = {};
+
+  /// A book exactly as bundled in assets/songs/ (what the demo's admin store is seeded from).
+  Future<List<Song>> _fileBook(int bookId) async {
+    final cached = _fileCache[bookId];
     if (cached != null) return cached;
     final (file, title, idBase) = _bundledBooks[bookId]!;
     List<Song> songs;
@@ -572,10 +899,11 @@ class MockRepository implements BethelRepository {
             },
           ),
       ];
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('mock_repository:901', err, st);
       songs = _songs.where((s) => s.albumId == bookId).toList();
     }
-    return _bookCache[bookId] = songs;
+    return _fileCache[bookId] = songs;
   }
 
   Future<List<Song>> _zionSongs() => _bundledBook(_zion);
@@ -594,15 +922,139 @@ class MockRepository implements BethelRepository {
     ]);
   }
 
+  // ---------------------------------------------------------------- demo albums
+  // Albums live in the demo's admin store, so ones an admin adds or changes in Church admin
+  // show in the Songs tab straight away (until the app restarts).
+
+  static const _bookDocIds = {_zion: 'songs-of-zion', _bethelEnglish: 'bethel-english'};
+  final Map<int, String> _albumDocIds = {};
+
+  Future<List<Album>> _adminAlbums() async {
+    final out = <Album>[];
+    for (final d in await admin.list('albums')) {
+      if (d.flag('hidden')) continue;
+      final id = d.id.hashCode & 0x7fffffff;
+      _albumDocIds[id] = d.id;
+      final start = d.date('startDate'), end = d.date('endDate') ?? start;
+      out.add(Album(
+        id: id,
+        docId: d.id,
+        title: d.str('title'),
+        image: d.str('image'),
+        artist: d.str('subtitle'),
+        songCount: d.strings('songIds').length,
+        isNew: d.data['isNew'] as bool? ?? (end != null && appNow().isBefore(end.add(const Duration(days: 7)))),
+        dates: start == null ? '' : _range(start, end ?? start),
+        addedOn: d.date('addedOn'),
+      ));
+    }
+    return out;
+  }
+
+  static const _monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static String _range(DateTime a, DateTime b) {
+    final m1 = _monthNames[a.month - 1], m2 = _monthNames[b.month - 1];
+    if (a.year == b.year && a.month == b.month) return a.day == b.day ? '$m1 ${a.day}, ${a.year}' : '$m1 ${a.day}–${b.day}, ${a.year}';
+    if (a.year == b.year) return '$m1 ${a.day} – $m2 ${b.day}, ${a.year}';
+    return '$m1 ${a.day}, ${a.year} – $m2 ${b.day}, ${b.year}';
+  }
+
+  /// An album's songs in order: book songs keep their usual ids (so Saved songs match);
+  /// songs that live only in the album come from the admin store.
+  Future<List<Song>> _albumSongs(String albumDocId) async {
+    final ids = (await admin.get('albums', albumDocId))?.strings('songIds') ?? const [];
+    final out = <Song>[];
+    for (final id in ids) {
+      Song? song;
+      for (final e in _bookDocIds.entries) {
+        final prefix = '${e.value}-';
+        if (id.startsWith(prefix)) {
+          final n = int.tryParse(id.substring(prefix.length));
+          song = (await _bundledBook(e.key)).where((s) => s.number == n).firstOrNull;
+        }
+      }
+      if (song == null) {
+        final d = await admin.get('songs', id);
+        if (d != null) {
+          song = Song(
+            id: id.hashCode & 0x7fffffff,
+            number: d.integer('number'),
+            title: d.str('title'),
+            altTitle: d.str('altTitle'),
+            artist: '',
+            lyricist: d.str('lyricist'),
+            reference: d.str('reference'),
+            image: 'assets/church.jpg',
+            lyrics: {
+              for (final e in (d.data['lyrics'] is Map ? d.data['lyrics'] as Map : const {}).entries) '${e.key}': '${e.value}',
+            },
+          );
+        }
+      }
+      if (song != null) out.add(song);
+    }
+    return out;
+  }
+
+  /// The demo's song books as admin documents (Church admin › Song books).
+  Future<List<AdminDoc>> _seedSongBooks() async => [
+        for (final (i, e) in _bookDocIds.entries.indexed)
+          AdminDoc(e.value, {
+            'title': _bundledBooks[e.key]!.$2,
+            'language': e.key == _zion ? 'Telugu' : 'English',
+            'order': i,
+            'songCount': (await _fileBook(e.key)).length,
+          }),
+      ];
+
+  Future<List<AdminDoc>> _seedSongs() async => [
+        for (final e in _bookDocIds.entries)
+          for (final s in await _fileBook(e.key))
+            AdminDoc('${e.value}-${s.number}', {
+              'bookId': e.value,
+              'number': s.number,
+              'title': s.title,
+              'altTitle': s.altTitle,
+              'lyricist': s.lyricist,
+              'reference': s.reference,
+              'lyrics': s.lyrics,
+            }),
+      ];
+
+  static List<AdminDoc> _seedAlbums() => [
+        AdminDoc('special-meetings-2026', {
+          'title': 'Special Meetings 2026',
+          'subtitle': 'Bethel Prayer House',
+          'image': '',
+          'startDate': DateTime(2026, 12, 5),
+          'endDate': DateTime(2026, 12, 8),
+          'addedOn': DateTime(2026, 11, 20),
+          'isNew': true,
+          'songIds': ['songs-of-zion-1', 'songs-of-zion-2', 'bethel-english-1', 'bethel-english-2', 'bethel-english-3'],
+        }),
+        AdminDoc('sunday-praise', {
+          'title': 'Sunday Praise',
+          'subtitle': 'Bethel Worship',
+          'image': 'assets/live_event.jpeg',
+          'addedOn': DateTime(2026, 6, 1),
+          'isNew': false,
+          'songIds': [for (var n = 1; n <= 5; n++) 'bethel-english-$n'],
+        }),
+        AdminDoc('kids-worship', {
+          'title': 'Kids Worship',
+          'subtitle': 'Children’s Ministry',
+          'image': 'assets/ministriesimage.png',
+          'addedOn': DateTime(2026, 3, 1),
+          'isNew': false,
+          'songIds': [for (var n = 6; n <= 10; n++) 'bethel-english-$n'],
+        }),
+      ];
+
   @override
   Future<List<Song>> songsForAlbum(int albumId) async {
     if (_bundledBooks.containsKey(albumId)) return _delay(await _bundledBook(albumId));
-    if (albumId == 3) {
-      // Special meetings: songs from both books, in the order they'll be sung.
-      final zion = await _zionSongs();
-      final english = await _bundledBook(_bethelEnglish);
-      return _delay([...zion.take(2), ...english.take(3)]);
-    }
+    final albumDoc = _albumDocIds[albumId];
+    if (albumDoc != null) return _delay(await _albumSongs(albumDoc));
     final list = _songs.where((s) => s.albumId == albumId).toList();
     // Albums that aren't song books reuse a few Bethel English songs in the demo.
     return _delay(list.isEmpty ? (await _bundledBook(_bethelEnglish)).take(5).toList() : list);
@@ -616,7 +1068,12 @@ class MockRepository implements BethelRepository {
       ].firstWhere((s) => s.id == song.id, orElse: () => song));
 
   @override
-  Future<List<Book>> books() => _delay(const [
+  Future<List<Book>> books() async => _delay([
+        for (final d in await admin.list('books', orderBy: 'order'))
+          Book(id: d.id.hashCode & 0x7fffffff, title: d.str('title'), author: d.str('author'), image: d.str('image', 'assets/bookimage3.png'), description: d.str('description')),
+      ]);
+
+  static const _demoBooks = [
         Book(
             id: 1,
             title: 'Uncle John',
@@ -629,7 +1086,7 @@ class MockRepository implements BethelRepository {
             author: 'F. E. Henderson',
             image: 'assets/bookimage2.png',
             description: 'A biography from the church library.'),
-      ]);
+      ];
 
   @override
   Future<List<GalleryPicture>> pictures() => _delay(const [
@@ -652,15 +1109,36 @@ class MockRepository implements BethelRepository {
     ('Which disciple was also called Didymus?', ['Thomas', 'Bartholomew', 'Thaddaeus', 'James'], 0, 'John 11:16'),
     ('How many times did Naaman dip himself in the Jordan?', ['Three', 'Five', 'Seven', 'Twelve'], 2, '2 Kings 5:14'),
   ];
+  static const _demoTrueFalse = [
+    ('Ruth was one of the women of Moab.', 0, 'Ruth 1:4'),
+    ('Shamgar slew six hundred Philistines with a jawbone.', 1, 'Judges 3:31'),
+    ('Enoch walked with God after he begat Methuselah.', 0, 'Genesis 5:22'),
+  ];
+  static const _demoPickAll = [
+    ('Which of these were sons of Leah?', ['Reuben', 'Joseph', 'Levi', 'Benjamin', 'Judah'], 0x15, 'Genesis 35:23'),
+    ('Which of these were sons of Noah?', ['Shem', 'Enoch', 'Ham', 'Japheth'], 0xD, 'Genesis 6:10'),
+  ];
+
+  /// The demo's five for a day: one-answer questions with one true-or-false (2nd) and one
+  /// pick-all (4th), so the first is always a one-answer question.
+  List<(QuizType, String, List<String>, int, String)> _todaysPicks(DateTime now) {
+    final day = now.difference(DateTime(2024)).inDays;
+    final one = [for (var i = 0; i < 3; i++) _demoQuiz[(day * 3 + i) % _demoQuiz.length]];
+    final tf = _demoTrueFalse[day % _demoTrueFalse.length];
+    final pick = _demoPickAll[day % _demoPickAll.length];
+    return [
+      (QuizType.one, one[0].$1, one[0].$2, one[0].$3, one[0].$4),
+      (QuizType.trueFalse, tf.$1, const ['True', 'False'], tf.$2, tf.$3),
+      (QuizType.one, one[1].$1, one[1].$2, one[1].$3, one[1].$4),
+      (QuizType.pickAll, pick.$1, pick.$2, pick.$3, pick.$4),
+      (QuizType.one, one[2].$1, one[2].$2, one[2].$3, one[2].$4),
+    ];
+  }
+
   final Map<String, Map<int, QuizAnswer>> _quizAnswers = {};
   int _myPoints = 0;
 
   String _dateKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
-
-  List<int> _todaysPicks(DateTime now) {
-    final start = now.difference(DateTime(2024)).inDays * 5;
-    return [for (var i = 0; i < 5; i++) (start + i) % _demoQuiz.length];
-  }
 
   @override
   Future<DailyQuiz?> dailyQuiz() {
@@ -669,7 +1147,9 @@ class MockRepository implements BethelRepository {
     return _delay(DailyQuiz(
       date: _dateKey(now),
       week: 'demo',
-      items: [for (final i in picks) QuizItem(id: 'demo$i', question: _demoQuiz[i].$1, choices: _demoQuiz[i].$2)],
+      items: [
+        for (var i = 0; i < picks.length; i++) QuizItem(id: 'demo$i', question: picks[i].$2, choices: picks[i].$3, type: picks[i].$1),
+      ],
       answers: Map.of(_quizAnswers[_dateKey(now)] ?? const {}),
       players: 38,
     ));
@@ -686,14 +1166,15 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<QuizAnswer> answerQuiz(DailyQuiz quiz, int index, int choice) {
-    final q = _demoQuiz[_todaysPicks(appNow())[index]];
-    final correct = choice == q.$3;
+    final q = _todaysPicks(appNow())[index];
+    final correct = choice == q.$4;
     final done = (_quizAnswers[quiz.date]?.length ?? 0) + 1;
     final pts = (correct ? 10 : 0) + (done >= quiz.total ? 4 : 0);
-    final a = QuizAnswer(choice: choice, correct: correct, answer: q.$3, ref: q.$4, points: pts, rightPercent: 30 + (index * 13) % 50);
+    final a = QuizAnswer(choice: choice, correct: correct, answer: q.$4, ref: q.$5, points: pts, rightPercent: 30 + (index * 13) % 50);
     (_quizAnswers[quiz.date] ??= {})[index] = a;
     _myPoints += pts;
-    return _delay(a);
+    // Checked right here on the phone: the result shows at once, like the real call at its best.
+    return Future.value(a);
   }
 
   @override
@@ -720,7 +1201,26 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<List<PrayerRequest>> prayerWall() => _delay(List.of(_wall));
+  Future<List<PrayerRequest>> prayerWall() async {
+    final docs = await admin.list('prayerRequests');
+    final out = [
+      for (final d in docs)
+        if (d.flag('public') || d.str('uid') == 'me')
+          PrayerRequest(
+            id: int.tryParse(d.id.substring(1)) ?? d.id.hashCode,
+            name: d.str('name', 'Anonymous'),
+            request: d.str('request'),
+            category: d.str('category', 'Other'),
+            createdAt: d.date('createdAt') ?? DateTime.now(),
+            prayedCount: d.integer('prayedCount'),
+            isMine: d.str('uid') == 'me',
+            held: d.flag('held') && !d.flag('public'),
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return _delay(out);
+  }
+
+  MemoryAdminStore get _store => admin as MemoryAdminStore;
 
   @override
   Future<PrayerRequest> submitPrayer({
@@ -731,6 +1231,21 @@ class MockRepository implements BethelRepository {
     required String category,
     required bool shareOnWall,
   }) {
+    if (!shareOnWall) {
+      // "Private: only the elders" (or the admins while there are none), never on the wall.
+      final p = PrayerRequest(id: _nextId++, name: name.trim().isEmpty ? 'Anonymous' : name.trim(), request: request.trim(), category: category, createdAt: DateTime.now(), isMine: true);
+      _store.put('privatePrayers', 'pp${p.id}', {
+        'uid': 'me',
+        'name': p.name,
+        'request': p.request,
+        'category': category,
+        if (phone.trim().isNotEmpty) 'phone': phone.trim(),
+        'audience': _store.elderNames().isEmpty ? 'admins' : 'elders',
+        'createdAt': p.createdAt,
+      });
+      return _delay(p);
+    }
+    final reason = ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request);
     final p = PrayerRequest(
       id: _nextId++,
       name: shareOnWall && name.trim().isNotEmpty ? name.trim().split(RegExp(r'\s+')).first : 'Anonymous',
@@ -738,15 +1253,93 @@ class MockRepository implements BethelRepository {
       category: category,
       createdAt: DateTime.now(),
       isMine: true,
+      held: reason != null,
     );
-    if (shareOnWall) _wall = [p, ..._wall];
+    _store.put('prayerRequests', 'p${p.id}', {
+      'uid': 'me',
+      'name': p.name,
+      'request': p.request,
+      'category': p.category,
+      'createdAt': p.createdAt,
+      'prayedCount': 0,
+      'public': shareOnWall && reason == null,
+      if (reason != null) ...{'held': true, 'heldReason': reason, 'needsReview': true},
+    });
     return _delay(p);
   }
 
   @override
-  Future<void> prayFor(int prayerId) async {
-    _wall = [for (final p in _wall) p.id == prayerId ? p.copyWith(prayedCount: p.prayedCount + 1) : p];
+  Future<List<String>> prayerElders() async => _delay(_store.elderNames());
+
+  @override
+  Future<bool> isElder() async => AppConfig.demoAdmin && _store.isElder('me');
+
+  /// The same as the rules: elders read requests for the elders and for the admins; other
+  /// admins only those sent when there were no elders.
+  @override
+  Future<List<PrivatePrayer>> privatePrayers() async {
+    final elder = await isElder();
+    final canAdmin = await isAdmin();
+    final out = [
+      for (final d in await admin.list('privatePrayers'))
+        if ((elder && d.str('audience') == 'elders') || (canAdmin && d.str('audience') == 'admins'))
+          PrivatePrayer(
+            id: d.id,
+            name: d.str('name', 'Anonymous'),
+            request: d.str('request'),
+            category: d.str('category', 'Other'),
+            createdAt: d.date('createdAt') ?? DateTime.now(),
+            phone: d.str('phone'),
+            audience: d.str('audience') == 'admins' ? PrivateAudience.admins : PrivateAudience.elders,
+            prayedByMe: d.strings('prayedBy').contains('me'),
+            prayedCount: d.strings('prayedBy').length,
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return _delay(out);
   }
+
+  @override
+  Future<void> setPrivatePrayed(String id, bool prayed) async {
+    final d = await admin.get('privatePrayers', id);
+    if (d == null) return;
+    final by = d.strings('prayedBy')..remove('me');
+    await _store.put('privatePrayers', id, {'prayedBy': [...by, if (prayed) 'me']});
+  }
+
+  @override
+  Future<void> prayFor(int prayerId) async {
+    final d = await admin.get('prayerRequests', 'p$prayerId');
+    if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
+  }
+
+  final Map<int, int> _reports = {};
+
+  @override
+  Future<void> reportPrayer(int prayerId) async {
+    final n = _reports[prayerId] = (_reports[prayerId] ?? 0) + 1;
+    if (n >= reportsToHide) {
+      await _store.put('prayerRequests', 'p$prayerId', {'public': false, 'hidden': true, 'needsReview': true, 'hiddenReason': 'Hidden after $n reports'});
+    }
+  }
+
+  @override
+  Future<MyTriviaStats> myTriviaStats() async => _delay(const MyTriviaStats(
+        points: 1240,
+        answered: 312,
+        right: 253,
+        streak: 5,
+        bestStreak: 21,
+        weekRank: 4,
+        weekPoints: 86,
+        lastDays: [true, false, true, true, true, true, true],
+        parts: [
+          TriviaPart('Gospels', 54, 60),
+          TriviaPart('Law (Gen–Deut)', 42, 50),
+          TriviaPart('Psalms & wisdom', 23, 30),
+          TriviaPart('Letters', 25, 40),
+          TriviaPart('Prophets', 22, 40),
+        ],
+      ));
 
   @override
   Future<List<BiblePassage>> readingPlan() => _delay(const [
@@ -775,14 +1368,183 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<NotificationItem>> notifications() {
-    final now = DateTime.now();
+  Future<List<NotificationItem>> notifications() async {
+    final now = appNow();
+    // Announcements sent from Church admin show here too (as they do in the live app).
+    final sent = [
+      for (final d in await admin.list('announcements'))
+        if (d.str('status') != 'scheduled' || !(d.date('sendAt')?.isAfter(now) ?? false))
+          NotificationItem(
+            id: 1000 + (d.id.hashCode & 0xffff),
+            title: d.str('title'),
+            detail: d.str('body'),
+            at: d.date('sendAt') ?? d.date('createdAt') ?? now,
+            kind: switch (d.str('route')) { 'watch' => 'sermon', 'prayer' => 'prayer', _ => 'event' },
+          ),
+    ];
+    // Church-wide sample messages, worded from today's date (nothing personal: guests see these too).
+    final friday = now.add(Duration(days: (DateTime.friday - now.weekday) % 7 == 0 ? 7 : (DateTime.friday - now.weekday) % 7));
+    final daysToFriday = DateTime(friday.year, friday.month, friday.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final when = daysToFriday == 1 ? 'is tomorrow' : 'is on Friday';
     return _delay([
-      NotificationItem(id: 1, title: 'Church Prayer Meeting is tomorrow', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
+      ...sent..sort((a, b) => b.at.compareTo(a.at)),
+      NotificationItem(id: 1, title: 'Church Prayer Meeting $when', detail: 'Fri · 7:30 PM', at: now.subtract(const Duration(hours: 1)), kind: 'event'),
       NotificationItem(id: 2, title: 'New message: Peace That Guards Your Heart', detail: 'Associate Pastor', at: now.subtract(const Duration(hours: 3)), kind: 'sermon'),
-      NotificationItem(id: 3, title: '12 people prayed for your request', detail: 'Prayer wall', at: now.subtract(const Duration(days: 2)), kind: 'prayer'),
-      NotificationItem(id: 4, title: 'Day 3 of your reading plan is ready', detail: 'Peace and Strength', at: now.subtract(const Duration(days: 2)), kind: 'reading'),
       NotificationItem(id: 5, title: 'Sunday Worship Service starts in 1 hour', detail: 'Sunday · 3:00 PM', at: now.subtract(const Duration(days: 4)), kind: 'service'),
     ]);
+  }
+
+  // ------------------------------------------------------------ notifications and admin (demo)
+  @override
+  Future<void> savePushToken(String token, {bool prayer = true}) async {}
+
+  @override
+  Future<TestPushResult> sendTestPush() async => const TestPushResult(sent: 1);
+
+  /// In the demo every signed-in member is an admin, so the Admin section can be tried.
+  @override
+  Future<bool> isAdmin() async => AppConfig.demoAdmin;
+
+  @override
+  String? currentAccountId() => null;
+
+  /// The demo's "accounts": kept in memory, by account, so a second phone (a second AppState on
+  /// the same repository) sees the same notes and favourites.
+  final Map<String, Map<String, Object?>> _accountLibrary = {};
+  final Map<String, Map<String, Map<String, Object?>>> _accountNotes = {};
+
+  @override
+  Future<AccountData?> loadAccountData(String account) async {
+    if (account == 'guest') return null;
+    return AccountData(
+      library: _accountLibrary[account] == null ? null : Map.of(_accountLibrary[account]!),
+      notes: [for (final n in (_accountNotes[account] ?? const {}).values) Map.of(n)],
+    );
+  }
+
+  @override
+  Future<void> saveAccountLibrary(String account, Map<String, Object?> library) async {
+    if (account != 'guest') _accountLibrary[account] = Map.of(library);
+  }
+
+  @override
+  Future<void> saveAccountNote(String account, Map<String, Object?> note) async {
+    if (account != 'guest') (_accountNotes[account] ??= {})['${note['id']}'] = Map.of(note);
+  }
+
+  @override
+  Future<UserProfile?> currentUser() async => null;
+
+  @override
+  Future<void> signOut({String? pushToken}) async {}
+
+  @override
+  Future<String> uploadBanner(List<int> bytes, {required String fileName}) async => 'assets/events/special_meetings_2026.jpg';
+
+  final List<ChurchEvent> _addedEvents = [];
+
+  final Set<String> _deletedEvents = {};
+  final Set<String> _hiddenBanners = {};
+
+  @override
+  Future<String> saveEvent(String docId, Map<String, Object?> data) async {
+    // "Take off Home" / "Show on Home again" only changes that one flag.
+    if (data.keys.every((k) => k == 'bannerHidden')) {
+      final hide = data['bannerHidden'] == true;
+      hide ? _hiddenBanners.add(docId) : _hiddenBanners.remove(docId);
+      final title = await _eventTitle(docId);
+      // Through the admin store, so it shows in History like it does live.
+      await admin.save('events', docId, {'title': title, 'bannerHidden': hide}, summary: hide ? 'Took $title off Home' : 'Put $title back on Home');
+      return docId;
+    }
+    final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
+    await admin.save('events', id, {'title': '${data['title'] ?? 'Event'}'},
+        summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
+    _addedEvents.removeWhere((e) => e.docId == id);
+    DateTime d(Object? v) => v is DateTime ? v : DateTime.now();
+    _addedEvents.add(ChurchEvent(
+      id: 900 + _addedEvents.length,
+      docId: id,
+      title: '${data['title'] ?? 'Event'}',
+      date: d(data['date']),
+      endDate: data['endDate'] as DateTime?,
+      showFrom: data['showFrom'] as DateTime?,
+      time: '${data['time'] ?? ''}',
+      venue: AppConfig.churchName,
+      description: '${data['description'] ?? ''}',
+      image: '${data['banner'] ?? ''}',
+      banner: '${data['banner'] ?? ''}',
+      speakers: [for (final x in (data['speakers'] as List? ?? const [])) '$x'],
+      speakerTitle: '${data['speakerTitle'] ?? ''}',
+      theme: '${data['theme'] ?? ''}',
+      albumId: '${data['albumId'] ?? ''}',
+      category: 'Special',
+      sessions: [
+        for (final x in (data['sessions'] as List? ?? const []))
+          if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),
+      ],
+    ));
+    adminChanged();
+    return id;
+  }
+
+  Future<String> _eventTitle(String docId) async =>
+      (await admin.get('events', docId))?.str('title') ??
+      _addedEvents.where((e) => e.docId == docId).firstOrNull?.title ??
+      (docId == 'special-meetings-2026' ? 'Special Meetings 2026' : 'the banner');
+
+  /// Goes to Recently deleted (and History) like it does live; putting it back brings it back.
+  @override
+  Future<void> deleteEvent(String docId) async {
+    final title = await _eventTitle(docId);
+    await (admin as MemoryAdminStore).put('events', docId, {'title': title});
+    _deletedEvents.add(docId);
+    await admin.remove('events', docId, summary: 'Deleted the banner $title');
+  }
+
+  // ------------------------------------------------------------ giving (demo)
+  // A little history so My giving has something to show; new demo gifts are added on top.
+  late final List<Gift> _gifts = [
+    Gift(id: 'g3', amountCents: 10000, fund: 'Tithe', method: 'Visa ending 4242', date: _now.subtract(const Duration(days: 29)), monthly: true),
+    Gift(id: 'g2', amountCents: 4000, fund: 'Offering', method: 'Apple Pay', date: _now.subtract(const Duration(days: 37))),
+    Gift(id: 'g1', amountCents: 20000, fund: 'Missions', method: 'Visa ending 4242', date: _now.subtract(const Duration(days: 72))),
+  ];
+  late final List<MonthlyGift> _monthly = [
+    MonthlyGift(id: 'm1', amountCents: 10000, fund: 'Tithe', method: 'Visa ending 4242', nextDate: DateTime(_now.year, _now.month + 1, 1)),
+  ];
+  int _giftSeq = 0;
+
+  @override
+  Future<GiftCheckout> startGift({required int amountCents, required String fund, required bool monthly}) =>
+      _delay(GiftCheckout(id: 'demo_${++_giftSeq}', clientSecret: 'demo', needsEmail: false, demo: true));
+
+  @override
+  Future<void> giftCompleted(GiftCheckout checkout, {required int amountCents, required String fund, required bool monthly}) async {
+    _gifts.insert(0, Gift(id: checkout.id, amountCents: amountCents, fund: fund, method: 'Visa ending 4242', date: _now, monthly: monthly));
+    if (monthly) {
+      _monthly.add(MonthlyGift(
+          id: 'm${checkout.id}', amountCents: amountCents, fund: fund, method: 'Visa ending 4242', nextDate: DateTime(_now.year, _now.month + 1, _now.day.clamp(1, 28))));
+    }
+  }
+
+  @override
+  Future<List<Gift>> myGifts() => _delay(List.of(_gifts));
+
+  @override
+  Future<List<MonthlyGift>> myMonthlyGifts() => _delay(_monthly.where((m) => m.status != MonthlyStatus.canceled).toList());
+
+  @override
+  Future<void> manageMonthlyGift(String id, String action, {int? amountCents}) async {
+    final i = _monthly.indexWhere((m) => m.id == id);
+    if (i < 0) return;
+    final m = _monthly[i];
+    _monthly[i] = MonthlyGift(
+      id: m.id,
+      amountCents: action == 'amount' && amountCents != null ? amountCents : m.amountCents,
+      fund: m.fund,
+      method: m.method,
+      nextDate: m.nextDate,
+      status: switch (action) { 'pause' => MonthlyStatus.paused, 'cancel' => MonthlyStatus.canceled, 'resume' => MonthlyStatus.active, _ => m.status },
+    );
   }
 }

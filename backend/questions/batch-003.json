@@ -1,0 +1,2771 @@
+[
+ {
+  "q": "With what did Rahab hide the two spies on the roof of her house?",
+  "choices": [
+   "Skins of goats",
+   "Stalks of flax",
+   "Bundles of reeds",
+   "Sheaves of barley"
+  ],
+  "answer": 1,
+  "ref": "Joshua 2:6",
+  "quote": "hid them with the stalks of flax",
+  "level": "hard"
+ },
+ {
+  "q": "What did the spies tell Rahab to bind in the window she let them down by?",
+  "choices": [
+   "Line of scarlet thread",
+   "Girdle of purple",
+   "Napkin of linen",
+   "Cord of blue"
+  ],
+  "answer": 0,
+  "ref": "Joshua 2:18",
+  "quote": "bind this line of scarlet thread in the window",
+  "level": "hard"
+ },
+ {
+  "q": "From what place did Joshua and Israel remove when they came to Jordan to pass over?",
+  "choices": [
+   "Kadesh",
+   "Shittim",
+   "Gilgal",
+   "Rephidim"
+  ],
+  "answer": 1,
+  "ref": "Joshua 3:1",
+  "quote": "they removed from Shittim, and came to Jordan",
+  "level": "hard"
+ },
+ {
+  "q": "What space were the people to keep between themselves and the ark when crossing Jordan?",
+  "choices": [
+   "Two thousand cubits",
+   "Four thousand cubits",
+   "Three thousand cubits",
+   "Five hundred cubits"
+  ],
+  "answer": 0,
+  "ref": "Joshua 3:4",
+  "quote": "about two thousand cubits by measure",
+  "level": "hard"
+ },
+ {
+  "q": "About how many of Reuben, Gad and half Manasseh, prepared for war, passed over Jordan before the LORD?",
+  "choices": [
+   "Thirty thousand",
+   "Forty thousand",
+   "Sixty thousand",
+   "Twenty thousand"
+  ],
+  "answer": 1,
+  "ref": "Joshua 4:13",
+  "quote": "About forty thousand prepared for war passed over",
+  "level": "hard"
+ },
+ {
+  "q": "On what day did the people come up out of Jordan and encamp in Gilgal?",
+  "choices": [
+   "The fourteenth day of the first month",
+   "The tenth day of the first month",
+   "The first day of the seventh month",
+   "The tenth day of the seventh month"
+  ],
+  "answer": 1,
+  "ref": "Joshua 4:19",
+  "quote": "on the tenth day of the first month",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Joshua circumcise the children of Israel with sharp knives the second time?",
+  "choices": [
+   "The valley of Achor",
+   "The hill of Moreh",
+   "The hill of the foreskins",
+   "Mount Ebal"
+  ],
+  "answer": 2,
+  "ref": "Joshua 5:3",
+  "quote": "circumcised the children of Israel at the hill of the foreskins",
+  "level": "hard"
+ },
+ {
+  "q": "The manna ceased on the morrow after Israel had eaten of what?",
+  "choices": [
+   "The old corn of the land",
+   "The figs of Jericho",
+   "The quails of the camp",
+   "The grapes of Eshcol"
+  ],
+  "answer": 0,
+  "ref": "Joshua 5:12",
+  "quote": "after they had eaten of the old corn of the land",
+  "level": "hard"
+ },
+ {
+  "q": "Who did the man with a drawn sword by Jericho tell Joshua he was?",
+  "choices": [
+   "Angel of the covenant",
+   "Captain of the host of the LORD",
+   "Keeper of the gate of heaven",
+   "Prince of the kingdom of Persia"
+  ],
+  "answer": 1,
+  "ref": "Joshua 5:14",
+  "quote": "as captain of the host of the LORD am I now come",
+  "level": "hard"
+ },
+ {
+  "q": "By Joshua's curse, in whom would the man who rebuilt Jericho set up its gates?",
+  "choices": [
+   "His youngest son",
+   "His servant",
+   "His brother",
+   "His wife"
+  ],
+  "answer": 0,
+  "ref": "Joshua 6:26",
+  "quote": "in his youngest son shall he set up the gates of it",
+  "level": "hard"
+ },
+ {
+  "q": "Whose son was Achan, who took of the accursed thing at Jericho?",
+  "choices": [
+   "Carmi",
+   "Hur",
+   "Hezron",
+   "Pallu"
+  ],
+  "answer": 0,
+  "ref": "Joshua 7:1",
+  "quote": "for Achan, the son of Carmi",
+  "level": "hard"
+ },
+ {
+  "q": "Into which valley was Achan brought with all that he had?",
+  "choices": [
+   "The valley of Aijalon",
+   "The valley of Achor",
+   "The valley of Hinnom",
+   "The valley of Elah"
+  ],
+  "answer": 1,
+  "ref": "Joshua 7:24",
+  "quote": "brought them unto the valley of Achor",
+  "level": "hard"
+ },
+ {
+  "q": "Ai, which Joshua sent men to view, was beside which place?",
+  "choices": [
+   "Beth-horon",
+   "Beth-aven",
+   "Beth-peor",
+   "Beth-shemesh"
+  ],
+  "answer": 1,
+  "ref": "Joshua 7:2",
+  "quote": "Ai, which is beside Beth-aven",
+  "level": "hard"
+ },
+ {
+  "q": "What did the LORD tell Joshua to stretch out toward Ai?",
+  "choices": [
+   "The spear",
+   "His sword",
+   "A banner",
+   "His rod"
+  ],
+  "answer": 0,
+  "ref": "Joshua 8:18",
+  "quote": "Stretch out the spear that is in thy hand toward Ai",
+  "level": "hard"
+ },
+ {
+  "q": "On which mount did Joshua build an altar of whole stones after the taking of Ai?",
+  "choices": [
+   "Ebal",
+   "Gerizim",
+   "Carmel",
+   "Nebo"
+  ],
+  "answer": 0,
+  "ref": "Joshua 8:30",
+  "quote": "built an altar unto the LORD God of Israel in mount Ebal",
+  "level": "hard"
+ },
+ {
+  "q": "What was the bread of the Gibeonites' provision like when they came to Joshua?",
+  "choices": [
+   "Burnt and black",
+   "Leavened and sour",
+   "Hard and bitter",
+   "Dry and mouldy"
+  ],
+  "answer": 3,
+  "ref": "Joshua 9:5",
+  "quote": "all the bread of their provision was dry and mouldy",
+  "level": "hard"
+ },
+ {
+  "q": "What did the princes of Israel say the Gibeonites should be unto all the congregation?",
+  "choices": [
+   "Hewers of wood and drawers of water",
+   "Bearers of burdens and masons",
+   "Keepers of the gates and porters",
+   "Tillers of the ground and vinedressers"
+  ],
+  "answer": 0,
+  "ref": "Joshua 9:21",
+  "quote": "let them be hewers of wood and drawers of water unto all the congregation",
+  "level": "hard"
+ },
+ {
+  "q": "Who was king of Jerusalem when the Gibeonites made peace with Israel?",
+  "choices": [
+   "Jabin",
+   "Hoham",
+   "Japhia",
+   "Adoni-zedek"
+  ],
+  "answer": 3,
+  "ref": "Joshua 10:1",
+  "quote": "Adoni-zedek king of Jerusalem",
+  "level": "hard"
+ },
+ {
+  "q": "What did the LORD cast down from heaven on the Amorites fleeing in the going down to Beth-horon?",
+  "choices": [
+   "Fire and brimstone",
+   "Great stones",
+   "Coals of fire",
+   "Flies"
+  ],
+  "answer": 1,
+  "ref": "Joshua 10:11",
+  "quote": "the LORD cast down great stones from heaven upon them",
+  "level": "hard"
+ },
+ {
+  "q": "In which valley did Joshua command the moon to stand still?",
+  "choices": [
+   "Eshcol",
+   "Rephaim",
+   "Elah",
+   "Ajalon"
+  ],
+  "answer": 3,
+  "ref": "Joshua 10:12",
+  "quote": "thou, Moon, in the valley of Ajalon",
+  "level": "hard"
+ },
+ {
+  "q": "Upon what part of the five kings did Joshua tell his captains to put their feet?",
+  "choices": [
+   "The necks",
+   "The backs",
+   "The thumbs",
+   "The heads"
+  ],
+  "answer": 0,
+  "ref": "Joshua 10:24",
+  "quote": "put your feet upon the necks of these kings",
+  "level": "hard"
+ },
+ {
+  "q": "Which king of Hazor sent to Jobab king of Madon to fight against Joshua?",
+  "choices": [
+   "Jabin",
+   "Og",
+   "Adoni-zedek",
+   "Sihon"
+  ],
+  "answer": 0,
+  "ref": "Joshua 11:1",
+  "quote": "Jabin king of Hazor had heard those things , that he sent to Jobab king of Madon",
+  "level": "hard"
+ },
+ {
+  "q": "At what waters did the northern kings pitch together to fight against Joshua?",
+  "choices": [
+   "Merom",
+   "Marah",
+   "Megiddo",
+   "Meribah"
+  ],
+  "answer": 0,
+  "ref": "Joshua 11:5",
+  "quote": "pitched together at the waters of Merom",
+  "level": "hard"
+ },
+ {
+  "q": "In which of these cities did some of the Anakims remain after Joshua cut them off?",
+  "choices": [
+   "Anab",
+   "Hebron",
+   "Debir",
+   "Gath"
+  ],
+  "answer": 3,
+  "ref": "Joshua 11:22",
+  "quote": "only in Gaza, in Gath, and in Ashdod, there remained",
+  "level": "hard"
+ },
+ {
+  "q": "How old was Caleb when Moses sent him from Kadesh-barnea to espy out the land?",
+  "choices": [
+   "Thirty years old",
+   "Forty years old",
+   "Twenty years old",
+   "Fifty years old"
+  ],
+  "answer": 1,
+  "ref": "Joshua 14:7",
+  "quote": "Forty years old was I when Moses the servant of the LORD sent me",
+  "level": "hard"
+ },
+ {
+  "q": "Which of these was one of the three sons of Anak whom Caleb drove out of Hebron?",
+  "choices": [
+   "Ahiman",
+   "Sippai",
+   "Saph",
+   "Lahmi"
+  ],
+  "answer": 0,
+  "ref": "Joshua 15:14",
+  "quote": "Sheshai, and Ahiman, and Talmai, the children of Anak",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Caleb promise as a wife to the man who smote and took Kirjath-sepher?",
+  "choices": [
+   "Abigail",
+   "Merab",
+   "Michal",
+   "Achsah"
+  ],
+  "answer": 3,
+  "ref": "Joshua 15:16",
+  "quote": "to him will I give Achsah my daughter to wife",
+  "level": "hard"
+ },
+ {
+  "q": "Besides a south land, what did Achsah ask her father Caleb to give her?",
+  "choices": [
+   "Flocks of sheep",
+   "A vineyard",
+   "A field of barley",
+   "Springs of water"
+  ],
+  "answer": 3,
+  "ref": "Joshua 15:19",
+  "quote": "give me also springs of water",
+  "level": "hard"
+ },
+ {
+  "q": "What did the children of Joseph complain the Canaanites of the valley had?",
+  "choices": [
+   "Chariots of iron",
+   "Walls of brass",
+   "Horses of fire",
+   "Spears of gold"
+  ],
+  "answer": 0,
+  "ref": "Joshua 17:16",
+  "quote": "dwell in the land of the valley have chariots of iron",
+  "level": "hard"
+ },
+ {
+  "q": "Where did the whole congregation of Israel set up the tabernacle of the congregation in Joshua's day?",
+  "choices": [
+   "Gilgal",
+   "Bethel",
+   "Nob",
+   "Shiloh"
+  ],
+  "answer": 3,
+  "ref": "Joshua 18:1",
+  "quote": "assembled together at Shiloh, and set up the tabernacle",
+  "level": "hard"
+ },
+ {
+  "q": "How many tribes remained that had not yet received their inheritance when the tabernacle was set up at Shiloh?",
+  "choices": [
+   "Seven tribes",
+   "Nine tribes",
+   "Five tribes",
+   "Three tribes"
+  ],
+  "answer": 0,
+  "ref": "Joshua 18:2",
+  "quote": "there remained among the children of Israel seven tribes",
+  "level": "hard"
+ },
+ {
+  "q": "What city in mount Ephraim did Israel give to Joshua at his asking, which he built and dwelt in?",
+  "choices": [
+   "Timnath-serah",
+   "Shechem",
+   "Kirjath-jearim",
+   "Shiloh"
+  ],
+  "answer": 0,
+  "ref": "Joshua 19:50",
+  "quote": "even Timnath-serah in mount Ephraim",
+  "level": "hard"
+ },
+ {
+  "q": "Which city of refuge was assigned out of the tribe of Reuben?",
+  "choices": [
+   "Golan",
+   "Shechem",
+   "Kedesh",
+   "Bezer"
+  ],
+  "answer": 3,
+  "ref": "Joshua 20:8",
+  "quote": "Bezer in the wilderness upon the plain out of the tribe of Reuben",
+  "level": "hard"
+ },
+ {
+  "q": "Until whose death was the slayer to dwell in the city of refuge before returning home?",
+  "choices": [
+   "The king",
+   "The high priest",
+   "The elder of the city",
+   "The judge"
+  ],
+  "answer": 1,
+  "ref": "Joshua 20:6",
+  "quote": "until the death of the high priest",
+  "level": "hard"
+ },
+ {
+  "q": "How many princes went with Phinehas to the Reubenites about the altar by Jordan?",
+  "choices": [
+   "Ten princes",
+   "Five princes",
+   "Seven princes",
+   "Twelve princes"
+  ],
+  "answer": 0,
+  "ref": "Joshua 22:14",
+  "quote": "with him ten princes",
+  "level": "hard"
+ },
+ {
+  "q": "In Joshua's farewell to Israel, how many did he say one man of them would chase?",
+  "choices": [
+   "An hundred",
+   "A thousand",
+   "Fifty",
+   "Ten thousand"
+  ],
+  "answer": 1,
+  "ref": "Joshua 23:10",
+  "quote": "One man of you shall chase a thousand",
+  "level": "hard"
+ },
+ {
+  "q": "Joshua warned the remaining nations would be scourges in Israel's sides and thorns in their what?",
+  "choices": [
+   "Feet",
+   "Hands",
+   "Eyes",
+   "Hearts"
+  ],
+  "answer": 2,
+  "ref": "Joshua 23:13",
+  "quote": "scourges in your sides, and thorns in your eyes",
+  "level": "hard"
+ },
+ {
+  "q": "In Joshua's last address, what did the LORD say he sent before Israel to drive out the two kings of the Amorites?",
+  "choices": [
+   "Locusts",
+   "The hornet",
+   "Flies",
+   "The pestilence"
+  ],
+  "answer": 1,
+  "ref": "Joshua 24:12",
+  "quote": "I sent the hornet before you",
+  "level": "hard"
+ },
+ {
+  "q": "Under what tree did Joshua set up a great stone at Shechem as a witness?",
+  "choices": [
+   "A palm tree",
+   "A sycamore",
+   "A juniper",
+   "An oak"
+  ],
+  "answer": 3,
+  "ref": "Joshua 24:26",
+  "quote": "set it up there under an oak",
+  "level": "hard"
+ },
+ {
+  "q": "Eleazar the son of Aaron was buried in a hill that pertained to whom?",
+  "choices": [
+   "Caleb",
+   "Phinehas",
+   "Ithamar",
+   "Joshua"
+  ],
+  "answer": 1,
+  "ref": "Joshua 24:33",
+  "quote": "buried him in a hill that pertained to Phinehas his son",
+  "level": "hard"
+ },
+ {
+  "q": "What did Judah cut off from Adoni-bezek when they caught him?",
+  "choices": [
+   "His thumbs and his great toes",
+   "His nose and his ears",
+   "His right ear",
+   "His hair and his beard"
+  ],
+  "answer": 0,
+  "ref": "Judges 1:6",
+  "quote": "cut off his thumbs and his great toes",
+  "level": "hard"
+ },
+ {
+  "q": "Out of which city did the children of the Kenite, Moses' father in law, go up with the children of Judah?",
+  "choices": [
+   "The city of palm trees",
+   "The city of refuge",
+   "The city of salt",
+   "The city of David"
+  ],
+  "answer": 0,
+  "ref": "Judges 1:16",
+  "quote": "went up out of the city of palm trees",
+  "level": "hard"
+ },
+ {
+  "q": "In Judges, from which city did Ephraim not drive out the Canaanites?",
+  "choices": [
+   "Accho",
+   "Gezer",
+   "Kitron",
+   "Beth-anath"
+  ],
+  "answer": 1,
+  "ref": "Judges 1:29",
+  "quote": "Neither did Ephraim drive out the Canaanites that dwelt in Gezer",
+  "level": "hard"
+ },
+ {
+  "q": "How many years did Israel serve Eglon the king of Moab?",
+  "choices": [
+   "Eight years",
+   "Twenty years",
+   "Forty years",
+   "Eighteen years"
+  ],
+  "answer": 3,
+  "ref": "Judges 3:14",
+  "quote": "served Eglon the king of Moab eighteen years",
+  "level": "hard"
+ },
+ {
+  "q": "How long was the dagger with two edges that Ehud made?",
+  "choices": [
+   "A span",
+   "A cubit",
+   "Two cubits",
+   "A handbreadth"
+  ],
+  "answer": 1,
+  "ref": "Judges 3:16",
+  "quote": "a dagger which had two edges, of a cubit length",
+  "level": "hard"
+ },
+ {
+  "q": "About how many men of Moab did Israel slay at the fords of Jordan under Ehud?",
+  "choices": [
+   "Twenty thousand",
+   "Ten thousand",
+   "Three thousand",
+   "Six hundred"
+  ],
+  "answer": 1,
+  "ref": "Judges 3:29",
+  "quote": "slew of Moab at that time about ten thousand men",
+  "level": "hard"
+ },
+ {
+  "q": "How many chariots of iron did Jabin king of Canaan have when he oppressed Israel?",
+  "choices": [
+   "Seven hundred",
+   "Six hundred",
+   "Nine hundred",
+   "Thirty thousand"
+  ],
+  "answer": 2,
+  "ref": "Judges 4:3",
+  "quote": "he had nine hundred chariots of iron",
+  "level": "hard"
+ },
+ {
+  "q": "Between which two places was the palm tree of Deborah?",
+  "choices": [
+   "Mizpeh and Shen",
+   "Zorah and Eshtaol",
+   "Shiloh and Shechem",
+   "Ramah and Beth-el"
+  ],
+  "answer": 3,
+  "ref": "Judges 4:5",
+  "quote": "the palm tree of Deborah between Ramah and Beth-el",
+  "level": "hard"
+ },
+ {
+  "q": "Unto which plain had Heber the Kenite pitched his tent?",
+  "choices": [
+   "Moab",
+   "Jericho",
+   "Ono",
+   "Zaanaim"
+  ],
+  "answer": 3,
+  "ref": "Judges 4:11",
+  "quote": "pitched his tent unto the plain of Zaanaim",
+  "level": "hard"
+ },
+ {
+  "q": "For the divisions of which tribe were there great searchings of heart, according to the song of Deborah?",
+  "choices": [
+   "Dan",
+   "Asher",
+   "Benjamin",
+   "Reuben"
+  ],
+  "answer": 3,
+  "ref": "Judges 5:16",
+  "quote": "For the divisions of Reuben there were great searchings of heart",
+  "level": "hard"
+ },
+ {
+  "q": "In the song of Deborah, what fought from heaven against Sisera?",
+  "choices": [
+   "The winds of the east",
+   "The clouds of heaven",
+   "The angels of the LORD",
+   "The stars in their courses"
+  ],
+  "answer": 3,
+  "ref": "Judges 5:20",
+  "quote": "the stars in their courses fought against Sisera",
+  "level": "hard"
+ },
+ {
+  "q": "In the song of Deborah, who looked out at a window and asked why his chariot was so long in coming?",
+  "choices": [
+   "The sister of Sisera",
+   "The daughter of Jabin",
+   "The wife of Jabin",
+   "The mother of Sisera"
+  ],
+  "answer": 3,
+  "ref": "Judges 5:28",
+  "quote": "The mother of Sisera looked out at a window",
+  "level": "hard"
+ },
+ {
+  "q": "Where was the oak, pertaining to Joash the Abi-ezrite, under which the angel of the LORD sat?",
+  "choices": [
+   "Moreh",
+   "Ophrah",
+   "Shechem",
+   "Mamre"
+  ],
+  "answer": 1,
+  "ref": "Judges 6:11",
+  "quote": "sat under an oak which was in Ophrah",
+  "level": "hard"
+ },
+ {
+  "q": "With what did the angel of the LORD touch Gideon's flesh and unleavened cakes, so that fire rose out of the rock?",
+  "choices": [
+   "A live coal",
+   "His sword",
+   "The end of the staff",
+   "His finger"
+  ],
+  "answer": 2,
+  "ref": "Judges 6:21",
+  "quote": "put forth the end of the staff that was in his hand",
+  "level": "hard"
+ },
+ {
+  "q": "How many of his servants did Gideon take to throw down the altar of Baal by night?",
+  "choices": [
+   "Seven men",
+   "Three hundred men",
+   "Ten men",
+   "Twelve men"
+  ],
+  "answer": 2,
+  "ref": "Judges 6:27",
+  "quote": "Gideon took ten men of his servants",
+  "level": "hard"
+ },
+ {
+  "q": "Beside which well did Gideon and his people pitch before fighting the Midianites?",
+  "choices": [
+   "Sirah",
+   "Esek",
+   "Harod",
+   "Sitnah"
+  ],
+  "answer": 2,
+  "ref": "Judges 7:1",
+  "quote": "pitched beside the well of Harod",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of the servant with whom Gideon went down to the host of Midian by night?",
+  "choices": [
+   "Zebul",
+   "Ziba",
+   "Jether",
+   "Phurah"
+  ],
+  "answer": 3,
+  "ref": "Judges 7:11",
+  "quote": "Then went he down with Phurah his servant",
+  "level": "hard"
+ },
+ {
+  "q": "Gideon told Ephraim that their gleaning of the grapes was better than the vintage of whom?",
+  "choices": [
+   "Succoth",
+   "Joash",
+   "Manasseh",
+   "Abi-ezer"
+  ],
+  "answer": 3,
+  "ref": "Judges 8:2",
+  "quote": "better than the vintage of Abi-ezer",
+  "level": "hard"
+ },
+ {
+  "q": "In what place were Zebah and Zalmunna with their hosts when Gideon came upon them?",
+  "choices": [
+   "Kirjathaim",
+   "Kedemoth",
+   "Kadesh",
+   "Karkor"
+  ],
+  "answer": 3,
+  "ref": "Judges 8:10",
+  "quote": "Zebah and Zalmunna were in Karkor",
+  "level": "hard"
+ },
+ {
+  "q": "How many princes and elders of Succoth did the young man describe to Gideon?",
+  "choices": [
+   "Threescore and ten",
+   "Twoscore and two",
+   "Fourscore and five",
+   "Threescore and seventeen"
+  ],
+  "answer": 3,
+  "ref": "Judges 8:14",
+  "quote": "even threescore and seventeen men",
+  "level": "hard"
+ },
+ {
+  "q": "What did Gideon make of the golden earrings and put in his city Ophrah?",
+  "choices": [
+   "A molten image",
+   "A golden calf",
+   "A brasen serpent",
+   "An ephod"
+  ],
+  "answer": 3,
+  "ref": "Judges 8:27",
+  "quote": "Gideon made an ephod thereof",
+  "level": "hard"
+ },
+ {
+  "q": "How many pieces of silver did the men of Shechem give Abimelech out of the house of Baal-berith?",
+  "choices": [
+   "Thirty",
+   "Fifty",
+   "Eleven hundred",
+   "Threescore and ten"
+  ],
+  "answer": 3,
+  "ref": "Judges 9:4",
+  "quote": "gave him threescore and ten pieces of silver out of the house of Baal-berith",
+  "level": "hard"
+ },
+ {
+  "q": "On the top of which mount did Jotham stand to speak his parable to the men of Shechem?",
+  "choices": [
+   "Zalmon",
+   "Tabor",
+   "Gerizim",
+   "Ebal"
+  ],
+  "answer": 2,
+  "ref": "Judges 9:7",
+  "quote": "stood in the top of mount Gerizim",
+  "level": "hard"
+ },
+ {
+  "q": "To what place did Jotham flee for fear of Abimelech his brother?",
+  "choices": [
+   "Beer",
+   "Tob",
+   "Gath",
+   "Mizpeh"
+  ],
+  "answer": 0,
+  "ref": "Judges 9:21",
+  "quote": "fled, and went to Beer",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the ruler of Shechem whose anger was kindled at the words of Gaal?",
+  "choices": [
+   "Jotham",
+   "Zebul",
+   "Phurah",
+   "Hamor"
+  ],
+  "answer": 1,
+  "ref": "Judges 9:30",
+  "quote": "Zebul the ruler of the city heard the words of Gaal",
+  "level": "hard"
+ },
+ {
+  "q": "To which mount did Abimelech go up to cut down boughs to burn the hold of the tower of Shechem?",
+  "choices": [
+   "Zalmon",
+   "Tabor",
+   "Ebal",
+   "Gerizim"
+  ],
+  "answer": 0,
+  "ref": "Judges 9:48",
+  "quote": "Abimelech gat him up to mount Zalmon",
+  "level": "hard"
+ },
+ {
+  "q": "Of which tribe was Tola, who arose to defend Israel after Abimelech?",
+  "choices": [
+   "Zebulun",
+   "Issachar",
+   "Naphtali",
+   "Gad"
+  ],
+  "answer": 1,
+  "ref": "Judges 10:1",
+  "quote": "a man of Issachar",
+  "level": "hard"
+ },
+ {
+  "q": "What were the cities of Jair's sons in the land of Gilead called?",
+  "choices": [
+   "Havoth-jair",
+   "Ramoth-gilead",
+   "Kirjath-arba",
+   "Hazar-enan"
+  ],
+  "answer": 0,
+  "ref": "Judges 10:4",
+  "quote": "which are called Havoth-jair unto this day",
+  "level": "hard"
+ },
+ {
+  "q": "Who begat Jephthah, the son of an harlot?",
+  "choices": [
+   "Jair",
+   "Gilead",
+   "Tola",
+   "Machir"
+  ],
+  "answer": 1,
+  "ref": "Judges 11:1",
+  "quote": "Gilead begat Jephthah",
+  "level": "hard"
+ },
+ {
+  "q": "How long did Jephthah say Israel had dwelt in Heshbon and Aroer and along the coasts of Arnon?",
+  "choices": [
+   "Three hundred years",
+   "Forty years",
+   "An hundred years",
+   "Four hundred years"
+  ],
+  "answer": 0,
+  "ref": "Judges 11:26",
+  "quote": "by the coasts of Arnon, three hundred years",
+  "level": "hard"
+ },
+ {
+  "q": "How long did Jephthah's daughter ask to go upon the mountains to bewail her virginity?",
+  "choices": [
+   "Seven days",
+   "Two months",
+   "Thirty days",
+   "Three months"
+  ],
+  "answer": 1,
+  "ref": "Judges 11:37",
+  "quote": "let me alone two months",
+  "level": "hard"
+ },
+ {
+  "q": "How many years did Jephthah judge Israel?",
+  "choices": [
+   "Seven years",
+   "Eight years",
+   "Six years",
+   "Ten years"
+  ],
+  "answer": 2,
+  "ref": "Judges 12:7",
+  "quote": "Jephthah judged Israel six years",
+  "level": "hard"
+ },
+ {
+  "q": "Elon, who judged Israel ten years, was buried where?",
+  "choices": [
+   "Shamir",
+   "Camon",
+   "Aijalon",
+   "Pirathon"
+  ],
+  "answer": 2,
+  "ref": "Judges 12:12",
+  "quote": "buried in Aijalon in the country of Zebulun",
+  "level": "hard"
+ },
+ {
+  "q": "Of which city was Manoah, the father of Samson?",
+  "choices": [
+   "Timnath",
+   "Shamir",
+   "Gaza",
+   "Zorah"
+  ],
+  "answer": 3,
+  "ref": "Judges 13:2",
+  "quote": "a certain man of Zorah, of the family of the Danites, whose name was Manoah",
+  "level": "hard"
+ },
+ {
+  "q": "In what camp did the Spirit of the LORD begin to move Samson at times?",
+  "choices": [
+   "The camp of Benjamin",
+   "The camp of Judah",
+   "The camp of Dan",
+   "The camp of Ephraim"
+  ],
+  "answer": 2,
+  "ref": "Judges 13:25",
+  "quote": "in the camp of Dan between Zorah and Eshtaol",
+  "level": "hard"
+ },
+ {
+  "q": "How many companions did the Philistines bring to be with Samson at his feast?",
+  "choices": [
+   "Thirty",
+   "Forty",
+   "Twelve",
+   "Seven"
+  ],
+  "answer": 0,
+  "ref": "Judges 14:11",
+  "quote": "they brought thirty companions to be with him",
+  "level": "hard"
+ },
+ {
+  "q": "Samson said, If ye had not plowed with my what, ye had not found out my riddle?",
+  "choices": [
+   "Bullock",
+   "Ox",
+   "Heifer",
+   "Ass"
+  ],
+  "answer": 2,
+  "ref": "Judges 14:18",
+  "quote": "If ye had not plowed with my heifer",
+  "level": "hard"
+ },
+ {
+  "q": "What did Samson bring when he visited his wife in the time of wheat harvest?",
+  "choices": [
+   "A jewel of gold",
+   "A basket of figs",
+   "A lamb",
+   "A kid"
+  ],
+  "answer": 3,
+  "ref": "Judges 15:1",
+  "quote": "Samson visited his wife with a kid",
+  "level": "hard"
+ },
+ {
+  "q": "How many men of Judah went to the top of the rock Etam to bind Samson?",
+  "choices": [
+   "Three hundred",
+   "Six hundred",
+   "Three thousand",
+   "Ten thousand"
+  ],
+  "answer": 2,
+  "ref": "Judges 15:11",
+  "quote": "three thousand men of Judah went to the top of the rock Etam",
+  "level": "hard"
+ },
+ {
+  "q": "What did Samson call the place where God clave an hollow place and water came out?",
+  "choices": [
+   "En-dor",
+   "En-hakkore",
+   "En-rogel",
+   "En-gedi"
+  ],
+  "answer": 1,
+  "ref": "Judges 15:19",
+  "quote": "he called the name thereof En-hakkore",
+  "level": "hard"
+ },
+ {
+  "q": "How much silver did each lord of the Philistines promise Delilah to find Samson's strength?",
+  "choices": [
+   "Thirty pieces of silver",
+   "Two hundred shekels of silver",
+   "Fifty shekels of silver",
+   "Eleven hundred pieces of silver"
+  ],
+  "answer": 3,
+  "ref": "Judges 16:5",
+  "quote": "every one of us eleven hundred pieces of silver",
+  "level": "hard"
+ },
+ {
+  "q": "How many locks of Samson's head did Delilah cause a man to shave off?",
+  "choices": [
+   "Seven",
+   "Twelve",
+   "Three",
+   "Five"
+  ],
+  "answer": 0,
+  "ref": "Judges 16:19",
+  "quote": "shave off the seven locks of his head",
+  "level": "hard"
+ },
+ {
+  "q": "Between which two places was Samson buried in the buryingplace of Manoah?",
+  "choices": [
+   "Gibeah and Mizpeh",
+   "Zorah and Eshtaol",
+   "Ramah and Beth-el",
+   "Timnath and Ashkelon"
+  ],
+  "answer": 1,
+  "ref": "Judges 16:31",
+  "quote": "buried him between Zorah and Eshtaol",
+  "level": "hard"
+ },
+ {
+  "q": "How many shekels of silver did Micah's mother give to the founder to make a graven image?",
+  "choices": [
+   "An hundred",
+   "Fifty",
+   "Thirty",
+   "Two hundred"
+  ],
+  "answer": 3,
+  "ref": "Judges 17:4",
+  "quote": "his mother took two hundred shekels of silver, and gave them to the founder",
+  "level": "hard"
+ },
+ {
+  "q": "How many men did the children of Dan send from Zorah and Eshtaol to spy out the land?",
+  "choices": [
+   "Five men",
+   "Three men",
+   "Two men",
+   "Twelve men"
+  ],
+  "answer": 0,
+  "ref": "Judges 18:2",
+  "quote": "the children of Dan sent of their family five men",
+  "level": "hard"
+ },
+ {
+  "q": "What did the Danites call the place where they pitched behind Kirjath-jearim?",
+  "choices": [
+   "Mahanaim",
+   "Ramath-lehi",
+   "Havoth-jair",
+   "Mahaneh-dan"
+  ],
+  "answer": 3,
+  "ref": "Judges 18:12",
+  "quote": "they called that place Mahaneh-dan unto this day",
+  "level": "hard"
+ },
+ {
+  "q": "How long did the Levite's concubine stay at her father's house in Beth-lehem-judah before he went after her?",
+  "choices": [
+   "Four whole months",
+   "Two whole months",
+   "Six whole months",
+   "Seven whole months"
+  ],
+  "answer": 0,
+  "ref": "Judges 19:2",
+  "quote": "was there four whole months",
+  "level": "hard"
+ },
+ {
+  "q": "Where was the congregation of Israel gathered as one man, from Dan even to Beer-sheba, after the deed at Gibeah?",
+  "choices": [
+   "Gilgal",
+   "Shechem",
+   "Mizpeh",
+   "Shiloh"
+  ],
+  "answer": 2,
+  "ref": "Judges 20:1",
+  "quote": "unto the LORD in Mizpeh",
+  "level": "hard"
+ },
+ {
+  "q": "How many chosen lefthanded men of Benjamin could sling stones at an hair breadth and not miss?",
+  "choices": [
+   "Seven hundred",
+   "Six hundred",
+   "Four hundred",
+   "Three hundred"
+  ],
+  "answer": 0,
+  "ref": "Judges 20:16",
+  "quote": "seven hundred chosen men lefthanded",
+  "level": "hard"
+ },
+ {
+  "q": "How many Israelites did Benjamin destroy on the first day of battle at Gibeah?",
+  "choices": [
+   "Thirty thousand",
+   "Ten thousand",
+   "Twenty and two thousand",
+   "Twelve thousand"
+  ],
+  "answer": 2,
+  "ref": "Judges 20:21",
+  "quote": "destroyed down to the ground of the Israelites that day twenty and two thousand men",
+  "level": "hard"
+ },
+ {
+  "q": "To which rock did six hundred men of Benjamin flee and abide four months?",
+  "choices": [
+   "Selah",
+   "Oreb",
+   "Rimmon",
+   "Etam"
+  ],
+  "answer": 2,
+  "ref": "Judges 20:47",
+  "quote": "abode in the rock Rimmon four months",
+  "level": "hard"
+ },
+ {
+  "q": "From which city came none to the camp at Mizpeh, to the assembly against Benjamin?",
+  "choices": [
+   "Gibeah",
+   "Ramah",
+   "Jabesh-gilead",
+   "Meroz"
+  ],
+  "answer": 2,
+  "ref": "Judges 21:8",
+  "quote": "there came none to the camp from Jabesh-gilead to the assembly",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Naomi's husband, the man of Beth-lehem-judah who went to sojourn in Moab?",
+  "choices": [
+   "Obed",
+   "Nahshon",
+   "Salmon",
+   "Elimelech"
+  ],
+  "answer": 3,
+  "ref": "Ruth 1:2",
+  "quote": "the name of the man was Elimelech, and the name of his wife Naomi",
+  "level": "hard"
+ },
+ {
+  "q": "Which daughter in law kissed Naomi and went back unto her people?",
+  "choices": [
+   "Orpah",
+   "Peninnah",
+   "Ruth",
+   "Michal"
+  ],
+  "answer": 0,
+  "ref": "Ruth 1:14",
+  "quote": "Orpah kissed her mother in law",
+  "level": "hard"
+ },
+ {
+  "q": "When Naomi returned to Beth-lehem, what did she ask to be called instead of Naomi?",
+  "choices": [
+   "Hephzibah",
+   "Mara",
+   "Lo-ruhamah",
+   "Beulah"
+  ],
+  "answer": 1,
+  "ref": "Ruth 1:20",
+  "quote": "Call me not Naomi, call me Mara",
+  "level": "hard"
+ },
+ {
+  "q": "At what time of year did Naomi and Ruth come to Beth-lehem?",
+  "choices": [
+   "The beginning of wheat harvest",
+   "The feast of tabernacles",
+   "The time of the vintage",
+   "The beginning of barley harvest"
+  ],
+  "answer": 3,
+  "ref": "Ruth 1:22",
+  "quote": "in the beginning of barley harvest",
+  "level": "hard"
+ },
+ {
+  "q": "In what did Boaz tell Ruth to dip her morsel at mealtime?",
+  "choices": [
+   "The honey",
+   "The oil",
+   "The wine",
+   "The vinegar"
+  ],
+  "answer": 3,
+  "ref": "Ruth 2:14",
+  "quote": "dip thy morsel in the vinegar",
+  "level": "hard"
+ },
+ {
+  "q": "How much barley did Ruth beat out after gleaning in Boaz's field until even?",
+  "choices": [
+   "A cab",
+   "An homer",
+   "An ephah",
+   "An omer"
+  ],
+  "answer": 2,
+  "ref": "Ruth 2:17",
+  "quote": "it was about an ephah of barley",
+  "level": "hard"
+ },
+ {
+  "q": "What did Ruth ask Boaz to spread over his handmaid at the threshingfloor?",
+  "choices": [
+   "Thy mantle",
+   "Thy skirt",
+   "Thy veil",
+   "Thy girdle"
+  ],
+  "answer": 1,
+  "ref": "Ruth 3:9",
+  "quote": "spread therefore thy skirt over thine handmaid",
+  "level": "hard"
+ },
+ {
+  "q": "How many measures of barley did Boaz lay on Ruth in her vail?",
+  "choices": [
+   "Three measures",
+   "Six measures",
+   "Ten measures",
+   "Seven measures"
+  ],
+  "answer": 1,
+  "ref": "Ruth 3:15",
+  "quote": "he measured six measures of barley",
+  "level": "hard"
+ },
+ {
+  "q": "How many men of the elders of the city did Boaz take to sit at the gate?",
+  "choices": [
+   "Seven men",
+   "Seventy men",
+   "Twelve men",
+   "Ten men"
+  ],
+  "answer": 3,
+  "ref": "Ruth 4:2",
+  "quote": "he took ten men of the elders of the city",
+  "level": "hard"
+ },
+ {
+  "q": "What did the nearer kinsman draw off to confirm that Boaz should buy Elimelech's land?",
+  "choices": [
+   "His mantle",
+   "His shoe",
+   "His girdle",
+   "His ring"
+  ],
+  "answer": 1,
+  "ref": "Ruth 4:8",
+  "quote": "So he drew off his shoe",
+  "level": "hard"
+ },
+ {
+  "q": "Ruth the Moabitess, whom Boaz purchased to be his wife, had been the wife of whom?",
+  "choices": [
+   "Mahlon",
+   "Elimelech",
+   "Chilion",
+   "Obed"
+  ],
+  "answer": 0,
+  "ref": "Ruth 4:10",
+  "quote": "Ruth the Moabitess, the wife of Mahlon",
+  "level": "hard"
+ },
+ {
+  "q": "The people at the gate wished Boaz's house to be like the house of whom, whom Tamar bare unto Judah?",
+  "choices": [
+   "Shelah",
+   "Zarah",
+   "Hezron",
+   "Pharez"
+  ],
+  "answer": 3,
+  "ref": "Ruth 4:12",
+  "quote": "like the house of Pharez, whom Tamar bare unto Judah",
+  "level": "hard"
+ },
+ {
+  "q": "The women told Naomi her daughter in law was better to her than how many sons?",
+  "choices": [
+   "Seven sons",
+   "Three sons",
+   "Twelve sons",
+   "Ten sons"
+  ],
+  "answer": 0,
+  "ref": "Ruth 4:15",
+  "quote": "which is better to thee than seven sons",
+  "level": "hard"
+ },
+ {
+  "q": "In the generations of Pharez at the end of Ruth, who begat Salmon?",
+  "choices": [
+   "Obed",
+   "Ram",
+   "Nahshon",
+   "Hezron"
+  ],
+  "answer": 2,
+  "ref": "Ruth 4:20",
+  "quote": "Nahshon begat Salmon",
+  "level": "hard"
+ },
+ {
+  "q": "Of which place was Elkanah, the father of Samuel?",
+  "choices": [
+   "Ramoth-gilead",
+   "Ramath-lehi",
+   "Ramathaim-zophim",
+   "Ramath-mizpeh"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 1:1",
+  "quote": "a certain man of Ramathaim-zophim, of mount Ephraim, and his name was Elkanah",
+  "level": "hard"
+ },
+ {
+  "q": "Elkanah asked Hannah, Am not I better to thee than how many sons?",
+  "choices": [
+   "Ten sons",
+   "Three sons",
+   "Seven sons",
+   "Twelve sons"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 1:8",
+  "quote": "am not I better to thee than ten sons",
+  "level": "hard"
+ },
+ {
+  "q": "With what was the child Samuel girded as he ministered before the LORD?",
+  "choices": [
+   "A girdle of gold",
+   "A linen ephod",
+   "A leathern girdle",
+   "A robe of blue"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 2:18",
+  "quote": "being a child, girded with a linen ephod",
+  "level": "hard"
+ },
+ {
+  "q": "After Samuel, how many more children did the LORD give Hannah?",
+  "choices": [
+   "Five sons",
+   "Four sons and one daughter",
+   "Three sons and two daughters",
+   "Two sons and three daughters"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 2:21",
+  "quote": "bare three sons and two daughters",
+  "level": "hard"
+ },
+ {
+  "q": "About how many men of Israel did the Philistines slay in the field in the first battle by Eben-ezer?",
+  "choices": [
+   "Ten thousand",
+   "Six thousand",
+   "Four thousand",
+   "Three thousand"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 4:2",
+  "quote": "they slew of the army in the field about four thousand men",
+  "level": "hard"
+ },
+ {
+  "q": "Of what tribe was the man who ran out of the army to Shiloh with his clothes rent after the ark was taken?",
+  "choices": [
+   "Ephraim",
+   "Judah",
+   "Dan",
+   "Benjamin"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 4:12",
+  "quote": "there ran a man of Benjamin out of the army",
+  "level": "hard"
+ },
+ {
+  "q": "To which city did the Philistines first bring the ark of God from Eben-ezer?",
+  "choices": [
+   "Ekron",
+   "Ashdod",
+   "Gaza",
+   "Gath"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 5:1",
+  "quote": "brought it from Eben-ezer unto Ashdod",
+  "level": "hard"
+ },
+ {
+  "q": "With what did the hand of the LORD smite them of Ashdod while the ark was there?",
+  "choices": [
+   "Blindness",
+   "Leprosy",
+   "Emerods",
+   "Boils"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 5:6",
+  "quote": "smote them with emerods",
+  "level": "hard"
+ },
+ {
+  "q": "Besides five golden emerods, what did the Philistines return as a trespass offering with the ark?",
+  "choices": [
+   "Five golden calves",
+   "Five golden bowls",
+   "Five golden mice",
+   "Five golden rings"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 6:4",
+  "quote": "Five golden emerods, and five golden mice",
+  "level": "hard"
+ },
+ {
+  "q": "Into whose field did the cart with the ark come, where there was a great stone?",
+  "choices": [
+   "Obed-edom, a Gittite",
+   "Joshua, a Beth-shemite",
+   "Boaz, a Beth-lehemite",
+   "Abinadab, a Gibeathite"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 6:14",
+  "quote": "the cart came into the field of Joshua, a Beth-shemite",
+  "level": "hard"
+ },
+ {
+  "q": "How long did the ark abide in Kirjath-jearim while all Israel lamented after the LORD?",
+  "choices": [
+   "Three years",
+   "Seven years",
+   "Forty years",
+   "Twenty years"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 7:2",
+  "quote": "for it was twenty years",
+  "level": "hard"
+ },
+ {
+  "q": "Unto what place did Israel pursue the Philistines from Mizpeh after the LORD thundered upon them?",
+  "choices": [
+   "Beth-horon",
+   "Beth-shemesh",
+   "Beth-aven",
+   "Beth-car"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 7:11",
+  "quote": "until they came under Beth-car",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Samuel's firstborn son?",
+  "choices": [
+   "Elihu",
+   "Abiah",
+   "Joel",
+   "Hophni"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 8:2",
+  "quote": "the name of his firstborn was Joel",
+  "level": "hard"
+ },
+ {
+  "q": "Kish, the father of Saul, was the son of whom?",
+  "choices": [
+   "Jeroham",
+   "Matri",
+   "Jesse",
+   "Abiel"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 9:1",
+  "quote": "Kish, the son of Abiel",
+  "level": "hard"
+ },
+ {
+  "q": "About how many persons were bidden in the parlour where Samuel made Saul sit in the chiefest place?",
+  "choices": [
+   "Thirty",
+   "Seventy",
+   "Twelve",
+   "An hundred"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 9:22",
+  "quote": "which were about thirty persons",
+  "level": "hard"
+ },
+ {
+  "q": "With what did Samuel anoint Saul to be captain over the LORD's inheritance?",
+  "choices": [
+   "A box of ointment",
+   "A horn of oil",
+   "A vial of oil",
+   "A cruse of oil"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 10:1",
+  "quote": "Samuel took a vial of oil, and poured it upon his head",
+  "level": "hard"
+ },
+ {
+  "q": "What proverb arose when Saul prophesied among the company of prophets?",
+  "choices": [
+   "Is Saul also a seer",
+   "Is Saul also among the prophets",
+   "Is Saul also a son of Belial",
+   "Is Saul also a Nazarite"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 10:12",
+  "quote": "Therefore it became a proverb, Is Saul also among the prophets",
+  "level": "hard"
+ },
+ {
+  "q": "Where had Saul hid himself when the lot fell on him at Mizpeh?",
+  "choices": [
+   "In the field",
+   "Behind the altar",
+   "Among the stuff",
+   "In a cave"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 10:22",
+  "quote": "he hath hid himself among the stuff",
+  "level": "hard"
+ },
+ {
+  "q": "How many days' respite did the elders of Jabesh ask of Nahash?",
+  "choices": [
+   "Thirty days",
+   "Ten days",
+   "Three days",
+   "Seven days"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 11:3",
+  "quote": "Give us seven days' respite",
+  "level": "hard"
+ },
+ {
+  "q": "How many men of Judah were numbered with Saul for the relief of Jabesh-gilead?",
+  "choices": [
+   "Three hundred thousand",
+   "Ten thousand",
+   "Forty thousand",
+   "Thirty thousand"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 11:8",
+  "quote": "the men of Judah thirty thousand",
+  "level": "hard"
+ },
+ {
+  "q": "How many chariots did the Philistines gather together to fight with Israel at Michmash?",
+  "choices": [
+   "Twenty thousand",
+   "Three thousand",
+   "Thirty thousand",
+   "Nine hundred"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 13:5",
+  "quote": "thirty thousand chariots",
+  "level": "hard"
+ },
+ {
+  "q": "Under what tree did Saul tarry in Migron in the uttermost part of Gibeah?",
+  "choices": [
+   "An oak",
+   "A juniper tree",
+   "A palm tree",
+   "A pomegranate tree"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 14:2",
+  "quote": "under a pomegranate tree which is in Migron",
+  "level": "hard"
+ },
+ {
+  "q": "About how many men fell in the first slaughter made by Jonathan and his armourbearer?",
+  "choices": [
+   "Six hundred",
+   "Twenty",
+   "An hundred",
+   "Fifty"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 14:14",
+  "quote": "that first slaughter, which Jonathan and his armourbearer made, was about twenty men",
+  "level": "hard"
+ },
+ {
+  "q": "From Michmash to which place did Israel smite the Philistines on the day Jonathan tasted honey?",
+  "choices": [
+   "Ekron",
+   "Gath",
+   "Gaza",
+   "Aijalon"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 14:31",
+  "quote": "from Michmash to Aijalon",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Saul's wife, the daughter of Ahimaaz?",
+  "choices": [
+   "Peninnah",
+   "Maacah",
+   "Abigail",
+   "Ahinoam"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 14:50",
+  "quote": "the name of Saul's wife was Ahinoam, the daughter of Ahimaaz",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Saul number the people before he went to smite Amalek?",
+  "choices": [
+   "Mizpeh",
+   "Gilgal",
+   "Bezek",
+   "Telaim"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 15:4",
+  "quote": "numbered them in Telaim",
+  "level": "hard"
+ },
+ {
+  "q": "Where did Saul set him up a place after smiting the Amalekites, before going down to Gilgal?",
+  "choices": [
+   "Hebron",
+   "Mizpeh",
+   "Ramah",
+   "Carmel"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 15:12",
+  "quote": "Saul came to Carmel, and, behold, he set him up a place",
+  "level": "hard"
+ },
+ {
+  "q": "Samuel told Saul that rebellion is as the sin of what?",
+  "choices": [
+   "Blasphemy",
+   "Witchcraft",
+   "Murder",
+   "Adultery"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 15:23",
+  "quote": "rebellion is as the sin of witchcraft",
+  "level": "hard"
+ },
+ {
+  "q": "What did the LORD tell Samuel to take with him to Beth-lehem, saying he came to sacrifice?",
+  "choices": [
+   "A ram",
+   "An heifer",
+   "A lamb",
+   "A kid"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 16:2",
+  "quote": "Take an heifer with thee",
+  "level": "hard"
+ },
+ {
+  "q": "What did David become to Saul when he first came and stood before him?",
+  "choices": [
+   "His recorder",
+   "His armourbearer",
+   "His scribe",
+   "His cupbearer"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 16:21",
+  "quote": "he became his armourbearer",
+  "level": "hard"
+ },
+ {
+  "q": "What was the weight of Goliath's coat of mail?",
+  "choices": [
+   "Five thousand shekels of brass",
+   "A talent of gold",
+   "Six hundred shekels of iron",
+   "Three thousand shekels of brass"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 17:5",
+  "quote": "the weight of the coat was five thousand shekels of brass",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the third of the three eldest sons of Jesse who followed Saul to the battle?",
+  "choices": [
+   "Nethaneel",
+   "Ozem",
+   "Shammah",
+   "Raddai"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 17:13",
+  "quote": "and the third Shammah",
+  "level": "hard"
+ },
+ {
+  "q": "By what did David tell Saul he caught the beast that arose against him when he kept his father's sheep?",
+  "choices": [
+   "His mane",
+   "His tail",
+   "His beard",
+   "His throat"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 17:35",
+  "quote": "I caught him by his beard",
+  "level": "hard"
+ },
+ {
+  "q": "By the way to which place did the wounded of the Philistines fall after Goliath was slain?",
+  "choices": [
+   "Azekah",
+   "Socoh",
+   "Shaaraim",
+   "Aphek"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 17:52",
+  "quote": "fell down by the way to Shaaraim",
+  "level": "hard"
+ },
+ {
+  "q": "What dowry did Saul say he desired of David for his daughter Michal?",
+  "choices": [
+   "An hundred foreskins of the Philistines",
+   "The head of Goliath",
+   "Fifty shekels of gold",
+   "Three hundred talents of silver"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 18:25",
+  "quote": "an hundred foreskins of the Philistines",
+  "level": "hard"
+ },
+ {
+  "q": "Where did David and Samuel go and dwell after David fled to Ramah?",
+  "choices": [
+   "Naioth",
+   "Gibeah",
+   "Hareth",
+   "Nob"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 19:18",
+  "quote": "he and Samuel went and dwelt in Naioth",
+  "level": "hard"
+ },
+ {
+  "q": "How many arrows did Jonathan say he would shoot as a sign to David?",
+  "choices": [
+   "Five",
+   "Three",
+   "Two",
+   "Seven"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 20:20",
+  "quote": "I will shoot three arrows on the side thereof",
+  "level": "hard"
+ },
+ {
+  "q": "How many loaves of bread did David ask of the priest at Nob?",
+  "choices": [
+   "Seven",
+   "Two",
+   "Ten",
+   "Five"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 21:3",
+  "quote": "give me five loaves of bread in mine hand",
+  "level": "hard"
+ },
+ {
+  "q": "Upon what did David scrabble when he feigned himself mad before the king of Gath?",
+  "choices": [
+   "The floor of the hall",
+   "The doors of the gate",
+   "The pillars of the house",
+   "The walls of the palace"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 21:13",
+  "quote": "scrabbled on the doors of the gate",
+  "level": "hard"
+ },
+ {
+  "q": "About how many men gathered to David at the cave, those in distress, in debt, and discontented?",
+  "choices": [
+   "Four hundred",
+   "Two hundred",
+   "A thousand",
+   "Three hundred"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 22:2",
+  "quote": "there were with him about four hundred men",
+  "level": "hard"
+ },
+ {
+  "q": "Into which forest did David come when he departed into the land of Judah?",
+  "choices": [
+   "Carmel",
+   "Lebanon",
+   "Ephraim",
+   "Hareth"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 22:5",
+  "quote": "came into the forest of Hareth",
+  "level": "hard"
+ },
+ {
+  "q": "Which son of Ahimelech escaped the slaughter of the priests and fled after David?",
+  "choices": [
+   "Abiathar",
+   "Jonathan",
+   "Zadok",
+   "Ahimaaz"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 22:20",
+  "quote": "named Abiathar, escaped, and fled after David",
+  "level": "hard"
+ },
+ {
+  "q": "Where did David dwell in strong holds after Saul turned back to fight the Philistines?",
+  "choices": [
+   "Adullam",
+   "Hareth",
+   "En-gedi",
+   "Ziklag"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 23:29",
+  "quote": "dwelt in strong holds at En-gedi",
+  "level": "hard"
+ },
+ {
+  "q": "What did David cut off privily from Saul in the cave?",
+  "choices": [
+   "Saul's girdle",
+   "Saul's sandal",
+   "The skirt of Saul's robe",
+   "A lock of Saul's hair"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 24:4",
+  "quote": "cut off the skirt of Saul's robe privily",
+  "level": "hard"
+ },
+ {
+  "q": "To which wilderness did David go down after Samuel died?",
+  "choices": [
+   "Maon",
+   "Ziph",
+   "Zin",
+   "Paran"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 25:1",
+  "quote": "went down to the wilderness of Paran",
+  "level": "hard"
+ },
+ {
+  "q": "How many young men did David send to greet Nabal in his name?",
+  "choices": [
+   "Twelve",
+   "Ten",
+   "Two",
+   "Five"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 25:5",
+  "quote": "David sent out ten young men",
+  "level": "hard"
+ },
+ {
+  "q": "About how many days after Abigail told him these things did the LORD smite Nabal that he died?",
+  "choices": [
+   "Ten days",
+   "Seven days",
+   "Three days",
+   "Forty days"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 25:38",
+  "quote": "about ten days after , that the LORD smote Nabal",
+  "level": "hard"
+ },
+ {
+  "q": "To whom had Saul given Michal, David's wife, while David was a fugitive?",
+  "choices": [
+   "Doeg",
+   "Phalti",
+   "Adriel",
+   "Ittai"
+  ],
+  "answer": 1,
+  "ref": "1 Samuel 25:44",
+  "quote": "to Phalti the son of Laish, which was of Gallim",
+  "level": "hard"
+ },
+ {
+  "q": "David said the king of Israel had come out to seek a flea, as when one doth hunt what in the mountains?",
+  "choices": [
+   "A partridge",
+   "A roe",
+   "An hart",
+   "A dove"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 26:20",
+  "quote": "as when one doth hunt a partridge in the mountains",
+  "level": "hard"
+ },
+ {
+  "q": "Achish king of Gath, to whom David passed over with six hundred men, was the son of whom?",
+  "choices": [
+   "Zippor",
+   "Nahash",
+   "Maoch",
+   "Beor"
+  ],
+  "answer": 2,
+  "ref": "1 Samuel 27:2",
+  "quote": "unto Achish, the son of Maoch, king of Gath",
+  "level": "hard"
+ },
+ {
+  "q": "What did Achish say he would make David for ever, before the battle against Israel?",
+  "choices": [
+   "Keeper of mine head",
+   "Captain of my host",
+   "Ruler over my house",
+   "Lord of Ziklag"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 28:2",
+  "quote": "will I make thee keeper of mine head for ever",
+  "level": "hard"
+ },
+ {
+  "q": "With what did the woman at Endor say the old man that came up was covered?",
+  "choices": [
+   "A mantle",
+   "A shroud",
+   "A linen ephod",
+   "Sackcloth"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 28:14",
+  "quote": "he is covered with a mantle",
+  "level": "hard"
+ },
+ {
+  "q": "At which brook did two hundred of David's men stay behind, too faint to go over, when he pursued the Amalekites?",
+  "choices": [
+   "Besor",
+   "Cherith",
+   "Kidron",
+   "Kishon"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 30:10",
+  "quote": "could not go over the brook Besor",
+  "level": "hard"
+ },
+ {
+  "q": "How many young men of the Amalekites escaped David by riding upon camels?",
+  "choices": [
+   "Four hundred",
+   "Six hundred",
+   "Two hundred",
+   "An hundred"
+  ],
+  "answer": 0,
+  "ref": "1 Samuel 30:17",
+  "quote": "save four hundred young men, which rode upon camels",
+  "level": "hard"
+ },
+ {
+  "q": "In the house of which idol did the Philistines put Saul's armour?",
+  "choices": [
+   "Baal-zebub",
+   "Molech",
+   "Chemosh",
+   "Ashtaroth"
+  ],
+  "answer": 3,
+  "ref": "1 Samuel 31:10",
+  "quote": "they put his armour in the house of Ashtaroth",
+  "level": "hard"
+ },
+ {
+  "q": "What did the young man who brought news of Saul's death tell Saul he was?",
+  "choices": [
+   "An Amalekite",
+   "A Philistine",
+   "An Edomite",
+   "A Hittite"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 1:8",
+  "quote": "I answered him, I am an Amalekite",
+  "level": "hard"
+ },
+ {
+  "q": "In which book is it written that David bade them teach the children of Judah the use of the bow?",
+  "choices": [
+   "The book of the wars of the LORD",
+   "The book of Gad the seer",
+   "The book of Jasher",
+   "The book of Nathan the prophet"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 1:18",
+  "quote": "behold, it is written in the book of Jasher",
+  "level": "hard"
+ },
+ {
+  "q": "In David's lament, Saul and Jonathan were swifter than what?",
+  "choices": [
+   "Eagles",
+   "Roes",
+   "Hinds",
+   "Horses"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 1:23",
+  "quote": "they were swifter than eagles",
+  "level": "hard"
+ },
+ {
+  "q": "To which place did Abner bring Ish-bosheth the son of Saul to make him king?",
+  "choices": [
+   "Gibeah",
+   "Mizpeh",
+   "Jabesh",
+   "Mahanaim"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 2:8",
+  "quote": "took Ish-bosheth the son of Saul, and brought him over to Mahanaim",
+  "level": "hard"
+ },
+ {
+  "q": "How long was David king in Hebron over the house of Judah?",
+  "choices": [
+   "Six years",
+   "Thirty and three years",
+   "Seven years and six months",
+   "Forty years"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 2:11",
+  "quote": "was seven years and six months",
+  "level": "hard"
+ },
+ {
+  "q": "What was the place in Gibeon called where the young men of both sides fell down together?",
+  "choices": [
+   "Baal-perazim",
+   "Ramath-lehi",
+   "Sela-hammahlekoth",
+   "Helkath-hazzurim"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 2:16",
+  "quote": "that place was called Helkath-hazzurim",
+  "level": "hard"
+ },
+ {
+  "q": "With what did Abner smite Asahel under the fifth rib?",
+  "choices": [
+   "A dart",
+   "A stone from his sling",
+   "The hinder end of the spear",
+   "His sword"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 2:23",
+  "quote": "Abner with the hinder end of the spear smote him",
+  "level": "hard"
+ },
+ {
+  "q": "Besides Asahel, how many of David's servants were lacking after the battle at Gibeon?",
+  "choices": [
+   "Twenty",
+   "Thirty",
+   "Nineteen",
+   "Twelve"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 2:30",
+  "quote": "there lacked of David's servants nineteen men and Asahel",
+  "level": "hard"
+ },
+ {
+  "q": "Where was Asahel buried in the sepulchre of his father?",
+  "choices": [
+   "Ramah",
+   "Gibeon",
+   "Hebron",
+   "Beth-lehem"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 2:32",
+  "quote": "buried him in the sepulchre of his father, which was in Beth-lehem",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the mother of Adonijah, David's fourth son?",
+  "choices": [
+   "Haggith",
+   "Abital",
+   "Eglah",
+   "Maacah"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 3:4",
+  "quote": "Adonijah the son of Haggith",
+  "level": "hard"
+ },
+ {
+  "q": "When Ish-bosheth rebuked him, Abner asked, Am I a what?",
+  "choices": [
+   "A flea",
+   "A dead dog",
+   "A dog's head",
+   "A worm"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 3:8",
+  "quote": "Am I a dog's head",
+  "level": "hard"
+ },
+ {
+  "q": "How many men came with Abner to David at Hebron, for whom David made a feast?",
+  "choices": [
+   "Thirty",
+   "Twenty",
+   "Ten",
+   "Twelve"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 3:20",
+  "quote": "Abner came to David to Hebron, and twenty men with him",
+  "level": "hard"
+ },
+ {
+  "q": "Rechab and Baanah, captains who slew Ish-bosheth, were the sons of whom?",
+  "choices": [
+   "Kish",
+   "Ner",
+   "Rimmon",
+   "Zeruiah"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 4:2",
+  "quote": "the sons of Rimmon a Beerothite",
+  "level": "hard"
+ },
+ {
+  "q": "How many years did David reign in Jerusalem over all Israel and Judah?",
+  "choices": [
+   "Seven years",
+   "Thirty years",
+   "Thirty and three years",
+   "Forty years"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 5:5",
+  "quote": "in Jerusalem he reigned thirty and three years",
+  "level": "hard"
+ },
+ {
+  "q": "Which king of Tyre sent cedar trees, carpenters and masons to build David an house?",
+  "choices": [
+   "Achish",
+   "Hadadezer",
+   "Toi",
+   "Hiram"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 5:11",
+  "quote": "Hiram king of Tyre sent messengers to David, and cedar trees",
+  "level": "hard"
+ },
+ {
+  "q": "In which valley did the Philistines spread themselves when they came up to seek David after he was anointed?",
+  "choices": [
+   "Rephaim",
+   "Aijalon",
+   "Elah",
+   "Achor"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 5:18",
+  "quote": "spread themselves in the valley of Rephaim",
+  "level": "hard"
+ },
+ {
+  "q": "In the tops of what trees was David to hear the sound of a going before attacking the Philistines?",
+  "choices": [
+   "Mulberry trees",
+   "Oak trees",
+   "Cedar trees",
+   "Palm trees"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 5:24",
+  "quote": "the sound of a going in the tops of the mulberry trees",
+  "level": "hard"
+ },
+ {
+  "q": "How many chosen men of Israel did David gather together to bring up the ark from Baale of Judah?",
+  "choices": [
+   "Seventy thousand",
+   "Twenty thousand",
+   "Thirty thousand",
+   "Forty thousand"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 6:1",
+  "quote": "all the chosen men of Israel, thirty thousand",
+  "level": "hard"
+ },
+ {
+  "q": "How long did the ark of the LORD continue in the house of Obed-edom the Gittite?",
+  "choices": [
+   "Twenty years",
+   "Seven months",
+   "Three months",
+   "Three years"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 6:11",
+  "quote": "in the house of Obed-edom the Gittite three months",
+  "level": "hard"
+ },
+ {
+  "q": "Besides a cake of bread and a good piece of flesh, what did David deal to every one when the ark was brought in?",
+  "choices": [
+   "A cluster of raisins",
+   "A flagon of wine",
+   "A measure of corn",
+   "A cake of figs"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 6:19",
+  "quote": "to every one a cake of bread, and a good piece of flesh , and a flagon of wine",
+  "level": "hard"
+ },
+ {
+  "q": "From where did the LORD say through Nathan that he took David, from following the sheep?",
+  "choices": [
+   "The threshingfloor",
+   "The wilderness",
+   "The sheepcote",
+   "The winepress"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 7:8",
+  "quote": "I took thee from the sheepcote",
+  "level": "hard"
+ },
+ {
+  "q": "Hadadezer king of Zobah, whom David smote, was the son of whom?",
+  "choices": [
+   "Hanun",
+   "Nahash",
+   "Toi",
+   "Rehob"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 8:3",
+  "quote": "Hadadezer, the son of Rehob, king of Zobah",
+  "level": "hard"
+ },
+ {
+  "q": "Who was over both the Cherethites and the Pelethites in David's reign?",
+  "choices": [
+   "Ittai",
+   "Joab",
+   "Benaiah",
+   "Abishai"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 8:18",
+  "quote": "Benaiah the son of Jehoiada was over both the Cherethites and the Pelethites",
+  "level": "hard"
+ },
+ {
+  "q": "In which place was Jonathan's lame son living, in the house of Machir, when David sent for him?",
+  "choices": [
+   "Lo-debar",
+   "Gibeah",
+   "Mahanaim",
+   "Jabesh"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 9:4",
+  "quote": "in the house of Machir, the son of Ammiel, in Lo-debar",
+  "level": "hard"
+ },
+ {
+  "q": "How many sons had Ziba, Saul's servant?",
+  "choices": [
+   "Seven",
+   "Fifteen",
+   "Thirty",
+   "Twelve"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 9:10",
+  "quote": "Ziba had fifteen sons",
+  "level": "hard"
+ },
+ {
+  "q": "Which son of Nahash reigned over the children of Ammon when David sent comforters?",
+  "choices": [
+   "Hadadezer",
+   "Shobach",
+   "Toi",
+   "Hanun"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 10:2",
+  "quote": "I will shew kindness unto Hanun the son of Nahash",
+  "level": "hard"
+ },
+ {
+  "q": "Who was the captain of the host of Hadarezer that went before the Syrians to Helam?",
+  "choices": [
+   "Hanun",
+   "Rezon",
+   "Toi",
+   "Shobach"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 10:16",
+  "quote": "Shobach the captain of the host of Hadarezer went before them",
+  "level": "hard"
+ },
+ {
+  "q": "By whose hand did David send the letter to Joab ordering Uriah into the forefront of the battle?",
+  "choices": [
+   "Uriah",
+   "Ahimaaz",
+   "Hushai",
+   "Nathan"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 11:14",
+  "quote": "David wrote a letter to Joab, and sent it by the hand of Uriah",
+  "level": "hard"
+ },
+ {
+  "q": "In Nathan's parable, what did the poor man have, which he had bought and nourished up?",
+  "choices": [
+   "One heifer",
+   "One little ewe lamb",
+   "One turtledove",
+   "One young kid"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 12:3",
+  "quote": "save one little ewe lamb",
+  "level": "hard"
+ },
+ {
+  "q": "On which day did the child that Uriah's wife bare unto David die?",
+  "choices": [
+   "The third day",
+   "The eighth day",
+   "The fortieth day",
+   "The seventh day"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 12:18",
+  "quote": "on the seventh day, that the child died",
+  "level": "hard"
+ },
+ {
+  "q": "What did Joab say he had taken when he fought against Rabbah?",
+  "choices": [
+   "The city of salt",
+   "The city of palm trees",
+   "The city of waters",
+   "The city of David"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 12:27",
+  "quote": "have taken the city of waters",
+  "level": "hard"
+ },
+ {
+  "q": "What kind of garment was Tamar wearing, as the king's daughters that were virgins were apparelled?",
+  "choices": [
+   "A garment of divers colours",
+   "A robe of purple",
+   "A linen ephod",
+   "A veil of fine linen"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 13:18",
+  "quote": "she had a garment of divers colours upon her",
+  "level": "hard"
+ },
+ {
+  "q": "On what did the king's sons flee after Absalom's servants killed Amnon?",
+  "choices": [
+   "His camel",
+   "His horse",
+   "His chariot",
+   "His mule"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 13:29",
+  "quote": "every man gat him up upon his mule, and fled",
+  "level": "hard"
+ },
+ {
+  "q": "How long was Absalom in Geshur after he fled?",
+  "choices": [
+   "Three years",
+   "Five years",
+   "Two years",
+   "Seven years"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 13:38",
+  "quote": "went to Geshur, and was there three years",
+  "level": "hard"
+ },
+ {
+  "q": "What was the name of Absalom's daughter, a woman of a fair countenance?",
+  "choices": [
+   "Michal",
+   "Tamar",
+   "Merab",
+   "Abigail"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 14:27",
+  "quote": "one daughter, whose name was Tamar",
+  "level": "hard"
+ },
+ {
+  "q": "How many men did Absalom prepare to run before him, with chariots and horses?",
+  "choices": [
+   "Twelve",
+   "Fifty",
+   "Thirty",
+   "An hundred"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 15:1",
+  "quote": "and fifty men to run before him",
+  "level": "hard"
+ },
+ {
+  "q": "From which city did Absalom send for Ahithophel, David's counsellor?",
+  "choices": [
+   "Giloh",
+   "Gibeon",
+   "Gilgal",
+   "Gath"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 15:12",
+  "quote": "from his city, even from Giloh",
+  "level": "hard"
+ },
+ {
+  "q": "Which Gittite did David tell to return because he was a stranger and an exile?",
+  "choices": [
+   "Ittai",
+   "Shobi",
+   "Ziba",
+   "Hushai"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 15:19",
+  "quote": "said the king to Ittai the Gittite",
+  "level": "hard"
+ },
+ {
+  "q": "By the ascent of which mount did David go up weeping and barefoot as he fled Absalom?",
+  "choices": [
+   "Olivet",
+   "Zion",
+   "Carmel",
+   "Moriah"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 15:30",
+  "quote": "went up by the ascent of mount Olivet",
+  "level": "hard"
+ },
+ {
+  "q": "Who came out of Bahurim cursing David and casting stones at him?",
+  "choices": [
+   "Sheba",
+   "Shimei",
+   "Doeg",
+   "Ziba"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 16:5",
+  "quote": "whose name was Shimei, the son of Gera",
+  "level": "hard"
+ },
+ {
+  "q": "Hushai said David and his men were chafed in their minds as what in the field?",
+  "choices": [
+   "A wounded hart",
+   "A wild ass in the wilderness",
+   "A lion in the thicket",
+   "A bear robbed of her whelps"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 17:8",
+  "quote": "as a bear robbed of her whelps in the field",
+  "level": "hard"
+ },
+ {
+  "q": "What did the woman in Bahurim spread on the covering over the well where Jonathan and Ahimaaz hid?",
+  "choices": [
+   "Straw",
+   "Dried figs",
+   "Ground corn",
+   "Stalks of flax"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 17:19",
+  "quote": "spread ground corn thereon",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Absalom make captain of the host instead of Joab?",
+  "choices": [
+   "Abishai",
+   "Ahithophel",
+   "Shobach",
+   "Amasa"
+  ],
+  "answer": 3,
+  "ref": "2 Samuel 17:25",
+  "quote": "Absalom made Amasa captain of the host instead of Joab",
+  "level": "hard"
+ },
+ {
+  "q": "Besides Joab and Abishai, under whose hand did David send forth a third part of the people against Absalom?",
+  "choices": [
+   "Ittai the Gittite",
+   "Benaiah",
+   "Hushai the Archite",
+   "Amasa"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 18:2",
+  "quote": "a third part under the hand of Ittai the Gittite",
+  "level": "hard"
+ },
+ {
+  "q": "What did Joab say he would have given the man who saw Absalom hanged in an oak, had he smitten him?",
+  "choices": [
+   "A change of raiment",
+   "A field and a vineyard",
+   "Ten shekels of silver, and a girdle",
+   "Fifty shekels of gold"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 18:11",
+  "quote": "I would have given thee ten shekels of silver, and a girdle",
+  "level": "hard"
+ },
+ {
+  "q": "Where was the pillar that Absalom reared up for himself in his lifetime?",
+  "choices": [
+   "The plain of Jericho",
+   "The king's dale",
+   "The vale of Siddim",
+   "The valley of Hinnom"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 18:18",
+  "quote": "a pillar, which is in the king's dale",
+  "level": "hard"
+ },
+ {
+  "q": "By which way did Ahimaaz run so that he overran Cushi?",
+  "choices": [
+   "The way of the hill",
+   "The way of the sea",
+   "The way of the plain",
+   "The way of the wilderness"
+  ],
+  "answer": 2,
+  "ref": "2 Samuel 18:23",
+  "quote": "Ahimaaz ran by the way of the plain, and overran Cushi",
+  "level": "hard"
+ },
+ {
+  "q": "Whom did Barzillai ask the king to take over Jordan in his stead?",
+  "choices": [
+   "Chimham",
+   "Ittai",
+   "Machir",
+   "Shobi"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 19:38",
+  "quote": "Chimham shall go over with me",
+  "level": "hard"
+ },
+ {
+  "q": "In which city did Joab besiege Sheba the son of Bichri?",
+  "choices": [
+   "Abel of Beth-maachah",
+   "Abel-meholah",
+   "Gibeah of Saul",
+   "Beth-shemesh"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 20:15",
+  "quote": "besieged him in Abel of Beth-maachah",
+  "level": "hard"
+ },
+ {
+  "q": "For how many years, year after year, was there a famine in David's days because of Saul and the Gibeonites?",
+  "choices": [
+   "Three years",
+   "Four years",
+   "Two years",
+   "Ten years"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 21:1",
+  "quote": "there was a famine in the days of David three years, year after year",
+  "level": "hard"
+ },
+ {
+  "q": "What did Rizpah spread for her upon the rock to watch over the bodies of her sons?",
+  "choices": [
+   "A tent",
+   "Sackcloth",
+   "A mantle",
+   "Ashes"
+  ],
+  "answer": 1,
+  "ref": "2 Samuel 21:10",
+  "quote": "took sackcloth, and spread it for her upon the rock",
+  "level": "hard"
+ },
+ {
+  "q": "Which son of the giant, whose spear weighed three hundred shekels of brass, thought to have slain David?",
+  "choices": [
+   "Ishbi-benob",
+   "Lahmi",
+   "Goliath",
+   "Saph"
+  ],
+  "answer": 0,
+  "ref": "2 Samuel 21:16",
+  "quote": "Ishbi-benob, which was of the sons of the giant",
+  "level": "hard"
+ }
+]

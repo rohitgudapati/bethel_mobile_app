@@ -11,6 +11,8 @@ import '../notifications/notification_service.dart';
 import 'live_banner.dart';
 import 'notes_screen.dart';
 import 'video_screen.dart';
+import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Watch: the church's YouTube channel, grouped the way YouTube groups it —
 /// Live (services), Playlists, and Videos (songs, testimonies, messages, shorts).
@@ -57,7 +59,8 @@ class _WatchScreenState extends State<WatchScreen> {
     Future<T> safe<T>(Future<T> Function() f, T fallback) async {
       try {
         return await f();
-      } catch (_) {
+      } catch (err, st) {
+        logQuietly('watch_screen:61', err, st);
         failures++;
         return fallback;
       }
@@ -421,7 +424,7 @@ class _PlaylistScreenState extends State<PlaylistScreen> {
     final t = Theme.of(context);
     final p = widget.playlist;
     return Scaffold(
-      appBar: AppBar(actions: [
+      appBar: BethelAppBar(actions: [
         IconButton(
           tooltip: 'Share playlist',
           icon: const Icon(Icons.ios_share_rounded),
@@ -508,7 +511,7 @@ class _VideoSearchScreenState extends State<_VideoSearchScreen> {
         ? const <ChannelVideo>[]
         : widget.data.allVideos.where((v) => v.title.toLowerCase().contains(q) || v.preacher.toLowerCase().contains(q)).toList();
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         title: TextField(
           autofocus: true,
           onChanged: (v) => setState(() => _q = v),
@@ -602,6 +605,9 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
   final List<SermonComment> _posted = [];
   bool _posting = false;
 
+  /// Comments an admin hid or deleted on this visit.
+  final Set<String> _removed = {};
+
   @override
   void dispose() {
     _note.dispose();
@@ -663,13 +669,71 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
     }
   }
 
+  Future<bool> _confirm({required String title, required String message, required String action}) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(action)),
+          ],
+        ),
+      ) ==
+      true;
+
+  Future<void> _report(SermonComment c) async {
+    final state = AppScope.read(context);
+    if (state.user == null) {
+      showSignInPrompt(context, title: 'Sign in to report a comment', icon: Icons.flag_outlined);
+      return;
+    }
+    if (!await _confirm(
+        title: 'Report this comment?',
+        message: 'It disappears for you now, and the church’s admins take a look. Thank you for helping keep comments kind.',
+        action: 'Report')) {
+      return;
+    }
+    if (!mounted) return;
+    try {
+      await state.reportComment(widget.sermon.id, c.id);
+      if (mounted) showBethelToast(context, 'Thanks. An admin will take a look.', icon: Icons.check_rounded);
+    } catch (err, st) {
+      logQuietly('watch_screen:700', err, st);
+      // It stays hidden on this phone; the church didn't get the report.
+      if (mounted) showBethelToast(context, 'Couldn’t send your report. Try again later.', icon: Icons.error_outline_rounded);
+    }
+  }
+
+  Future<void> _moderate(SermonComment c, {required bool delete}) async {
+    final ok = await _confirm(
+      title: delete ? 'Delete this comment?' : 'Hide this comment?',
+      message: delete
+          ? 'It’s removed for everyone. You can put it back from Church admin › Recently deleted for 30 days.'
+          : 'It’s hidden from everyone. You can put it back from Church admin › Video comments.',
+      action: delete ? 'Delete' : 'Hide',
+    );
+    if (!ok || !mounted) return;
+    final repo = AppScope.read(context).repo;
+    try {
+      delete ? await repo.deleteSermonComment(widget.sermon.id, c) : await repo.hideSermonComment(widget.sermon.id, c);
+      if (!mounted) return;
+      setState(() => _removed.add(c.id));
+      showBethelToast(context, delete ? 'Comment deleted' : 'Comment hidden', icon: Icons.check_rounded);
+    } catch (err, st) {
+      logQuietly('watch_screen:721', err, st);
+      if (mounted) showBethelToast(context, 'Couldn’t change that comment. Try again.', icon: Icons.error_outline_rounded);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = widget.sermon;
     final t = Theme.of(context);
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Message')),
+      appBar: BethelAppBar(title: const Text('Message')),
       body: Column(children: [
         Expanded(
           child: ListView(
@@ -770,7 +834,11 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
                       ]),
                     );
                   }
-                  final list = [..._posted, ...?snap.data];
+                  final list = [
+                    ..._posted,
+                    for (final c in snap.data ?? const <SermonComment>[])
+                      if (!_removed.contains(c.id) && !state.reportedComments.contains(c.id)) c,
+                  ];
                   if (list.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -778,7 +846,16 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
                           style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
                     );
                   }
-                  return Column(children: [for (final c in list) _CommentRow(comment: c)]);
+                  return Column(children: [
+                    for (final c in list)
+                      _CommentRow(
+                        comment: c,
+                        // Comments without an id (the old API, or just posted) can't be reported or moderated.
+                        onReport: c.id.isEmpty || c.isMine ? null : () => _report(c),
+                        onHide: c.id.isEmpty || !state.isAdmin ? null : () => _moderate(c, delete: false),
+                        onDelete: c.id.isEmpty || !state.isAdmin ? null : () => _moderate(c, delete: true),
+                      ),
+                  ]);
                 },
               ),
             ],
@@ -790,9 +867,15 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
   }
 }
 
+enum _CommentAction { report, hide, delete }
+
 class _CommentRow extends StatelessWidget {
-  const _CommentRow({required this.comment});
+  const _CommentRow({required this.comment, this.onReport, this.onHide, this.onDelete});
   final SermonComment comment;
+  final VoidCallback? onReport;
+
+  /// Admins only.
+  final VoidCallback? onHide, onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -825,6 +908,21 @@ class _CommentRow extends StatelessWidget {
             Text(comment.text, style: t.textTheme.bodyMedium?.copyWith(height: 1.45)),
           ]),
         ),
+        if (onReport != null || onHide != null || onDelete != null)
+          PopupMenuButton<_CommentAction>(
+            tooltip: 'More for $name’s comment',
+            icon: Icon(Icons.more_horiz_rounded, size: 20, color: t.colorScheme.onSurfaceVariant),
+            onSelected: (a) => switch (a) {
+              _CommentAction.report => onReport?.call(),
+              _CommentAction.hide => onHide?.call(),
+              _CommentAction.delete => onDelete?.call(),
+            },
+            itemBuilder: (_) => [
+              if (onReport != null) const PopupMenuItem(value: _CommentAction.report, child: Text('Report')),
+              if (onHide != null) const PopupMenuItem(value: _CommentAction.hide, child: Text('Hide (admin)')),
+              if (onDelete != null) const PopupMenuItem(value: _CommentAction.delete, child: Text('Delete (admin)')),
+            ],
+          ),
       ]),
     );
   }
@@ -891,7 +989,7 @@ class MediaListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: BethelAppBar(title: Text(title)),
         body: AsyncView<List<MediaItem>>(
           load: load,
           builder: (context, items) => items.isEmpty

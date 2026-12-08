@@ -12,7 +12,11 @@ import '../screens/church_screens.dart';
 import '../screens/events_screen.dart';
 import '../screens/shell.dart';
 import '../widgets/common.dart';
+import 'meetings.dart';
 import 'schedule.dart';
+
+export 'meetings.dart';
+import 'home_videos.dart';
 
 /// The next service with a known day, from the services' written schedules.
 ({ChurchService service, Occurrence when})? nextService(List<ChurchService> services, DateTime now,
@@ -183,18 +187,20 @@ class EventTodayCard extends StatelessWidget {
   }
 }
 
-/// "Missed it? Watch today's service": for 24 hours after a stream ends.
+/// A video on Home, with words that say what it is: "MISSED IT? · Watch tonight’s Bible Study"
+/// for a service recording, "NEW SONG · <title>" for a new song (home_videos.dart decides).
 class ReplayCard extends StatelessWidget {
-  const ReplayCard({super.key, required this.video, required this.onTap});
-  final ChannelVideo video;
+  const ReplayCard({super.key, required this.item, required this.onTap});
+  final HomeVideo item;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
+    final video = item.video;
     return Pressable(
-      semanticLabel: 'Watch today’s service: ${video.title}',
+      semanticLabel: '${item.label.toLowerCase()} ${item.headline}. ${item.detail}',
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -224,9 +230,9 @@ class ReplayCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('MISSED IT?', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
-              Text('Watch today’s service', style: t.textTheme.titleSmall),
-              Text(video.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
+              Text(item.label, style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 0.8, fontWeight: FontWeight.w700)),
+              Text(item.headline, maxLines: 2, overflow: TextOverflow.ellipsis, style: t.textTheme.titleSmall),
+              Text(item.detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.bodySmall),
             ]),
           ),
         ]),
@@ -274,9 +280,16 @@ class PlanBehindCard extends StatelessWidget {
 
 /// One thing on this week's calendar: a service's next time, or an event.
 class WeekItem {
-  const WeekItem({required this.start, required this.hasTime, required this.title, required this.icon, this.isEvent = false, this.isOnline = false, this.onTap});
+  const WeekItem(
+      {required this.start, required this.hasTime, required this.title, required this.icon, this.end, this.isEvent = false, this.isOnline = false, this.onTap});
   final bool isOnline;
   final DateTime start;
+
+  /// When it's over (the tile then leaves Home). Null: the end of its day.
+  final DateTime? end;
+
+  /// Started and not over yet: the tile says NOW.
+  bool isOn(DateTime now) => !now.isBefore(start) && hasTime && now.isBefore(end ?? DateTime(start.year, start.month, start.day + 1));
   final bool hasTime;
   final String title;
   final IconData icon;
@@ -284,19 +297,44 @@ class WeekItem {
   final VoidCallback? onTap;
 }
 
-/// Services and events in the next 7 days, in time order (services from their written
-/// schedules; events not already covered by a service). [exclude] leaves out the service
-/// already shown in Home's top card, so it isn't repeated.
+/// How long a meeting runs, for taking its tile off Home once it's over: Zoom meetings 90
+/// minutes, all-night prayer until 6 AM, everything else 2 hours (3 for one-off events).
+Duration meetingLength(String name, {bool online = false, bool event = false}) {
+  if (online) return const Duration(minutes: 90);
+  if (name.toLowerCase().contains('night')) return const Duration(hours: 8);
+  return Duration(hours: event ? 3 : 2);
+}
+
+/// When an event is over: an all-night one at 6 AM, a timed one after [meetingLength], a
+/// multi-day or all-day one at midnight after its last day.
+DateTime eventEnd(ChurchEvent e) {
+  final start = eventStart(e);
+  final multiDay = e.lastDay.isAfter(e.firstDay);
+  final timed = start != e.firstDay;
+  if (multiDay || !timed) return e.lastDay.add(const Duration(days: 1));
+  if (e.title.toLowerCase().contains('night')) {
+    final morning = DateTime(start.year, start.month, start.day + 1, 6);
+    return start.hour >= 18 ? morning : start.add(const Duration(hours: 3));
+  }
+  return start.add(meetingLength(e.title, event: true));
+}
+
+/// What's coming up in the next 7 days, soonest first: each service's next time (one that's
+/// over is replaced by its next date) and events not already covered by a service. A meeting
+/// stays while it's happening (NOW) and leaves once it's over. [exclude] leaves out the
+/// service already shown in Home's top card, so it isn't repeated.
 List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, List<ChurchEvent> events, DateTime now,
     {ChurchService? exclude, Set<int> excludeEvents = const {}}) {
-  final end = DateTime(now.year, now.month, now.day + 7);
+  // 7 days from now, so a meeting that just ended comes back with next week's date.
+  final end = now.add(const Duration(days: 7));
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   final items = <WeekItem>[
     for (final s in services)
       if (s.id != exclude?.id && s.name != exclude?.name)
-      if (nextOccurrence(s.schedule, now) case final o? when o.start.isBefore(end))
+      if (nextOwnOccurrence(s, now, services, events, grace: meetingLength(s.name, online: s.isOnline)) case final o? when o.start.isBefore(end))
         WeekItem(
           start: o.start,
+          end: o.hasTime ? o.start.add(meetingLength(s.name, online: s.isOnline)) : null,
           hasTime: o.hasTime,
           title: s.name,
           icon: s.isOnline ? Icons.videocam_outlined : serviceIcon(s.icon),
@@ -304,29 +342,28 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
-      if (!excludeEvents.contains(e.id) &&
-          !names.contains(e.title.toLowerCase()) &&
-          !DateTime(e.date.year, e.date.month, e.date.day).isBefore(DateTime(now.year, now.month, now.day)) &&
-          e.date.isBefore(end))
-        WeekItem(
-          start: eventStart(e),
-          hasTime: eventStart(e) != DateTime(e.date.year, e.date.month, e.date.day),
-          title: e.title,
-          icon: Icons.event_outlined,
-          isEvent: true,
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: e))),
-        ),
+      if (!excludeEvents.contains(e.id) && !names.contains(e.title.toLowerCase()) && now.isBefore(eventEnd(e)) && e.date.isBefore(end))
+        _eventItem(context, e, now),
   ]..sort((a, b) => a.start.compareTo(b.start));
   return items;
 }
 
-/// When an event starts: its date plus the time written in [ChurchEvent.time] ("7:00 PM"), or midnight.
-DateTime eventStart(ChurchEvent e) {
-  final m = RegExp(r'(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m', caseSensitive: false).firstMatch(e.time);
-  if (m == null) return DateTime(e.date.year, e.date.month, e.date.day);
-  final h = int.parse(m.group(1)!) % 12 + (m.group(3)!.toLowerCase() == 'p' ? 12 : 0);
-  return DateTime(e.date.year, e.date.month, e.date.day, h, int.tryParse(m.group(2) ?? '0') ?? 0);
+/// A multi-day event already under way shows today (with NOW), not its first day.
+WeekItem _eventItem(BuildContext context, ChurchEvent e, DateTime now) {
+  final start = eventStart(e);
+  final ongoingDays = e.lastDay.isAfter(e.firstDay) && start.isBefore(now);
+  final timed = start != e.firstDay;
+  return WeekItem(
+    start: ongoingDays ? DateTime(now.year, now.month, now.day, start.hour, start.minute) : start,
+    end: eventEnd(e),
+    hasTime: timed,
+    title: e.title,
+    icon: Icons.event_outlined,
+    isEvent: true,
+    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: e))),
+  );
 }
+
 
 /// Events happening today that aren't regular services.
 List<ChurchEvent> eventsToday(List<ChurchService> services, List<ChurchEvent> events, DateTime now) {

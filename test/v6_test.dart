@@ -5,6 +5,7 @@ import 'package:bethelprayerhouse/app/theme.dart';
 import 'package:bethelprayerhouse/data/church_content.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
+import 'package:bethelprayerhouse/give/give_screen.dart';
 import 'package:bethelprayerhouse/home/home_sections.dart';
 import 'package:bethelprayerhouse/home/trivia.dart';
 import 'package:bethelprayerhouse/home/v6_home.dart';
@@ -14,6 +15,7 @@ import 'package:bethelprayerhouse/screens/songs_screen.dart';
 import 'package:bethelprayerhouse/songs/catalog.dart';
 import 'package:bethelprayerhouse/songs/topics.dart';
 import 'package:bethelprayerhouse/widgets/bethel_ui.dart';
+import 'package:bethelprayerhouse/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,7 +49,7 @@ void main() {
   });
 
   test('the demo schedule is the real one', () {
-    expect(churchServices.map((s) => s.name), ['Sunday Worship Service', 'Bible Study', 'Church Prayer Meeting']);
+    expect(churchServices.map((s) => s.name), ['Sunday Worship Service', 'Bible Study', 'Sister’s Meeting', 'Church Prayer Meeting']);
     expect(churchServices.firstWhere((s) => s.name == 'Bible Study').isOnline, isTrue);
   });
 
@@ -140,6 +142,10 @@ void main() {
 
   testWidgets('trivia: after answering, Report this question sends a report once', (tester) async {
     phone(tester);
+    // Pinned to a day whose first demo question is a plain one-answer question (some days
+    // start with pick-all, where a tap only ticks a box): the test failed from Dec 4 on.
+    setTestNow(DateTime(2026, 12, 3, 10));
+    addTearDown(() => setTestNow(null));
     final repo = MockRepository();
     final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
     late DailyQuiz quiz;
@@ -159,6 +165,69 @@ void main() {
     expect(repo.reports, ['${quiz.date}#0: The answer looks wrong']);
     expect(find.text('Reported'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('trivia: true or false and pick all that apply', (tester) async {
+    phone(tester);
+    // Dec 1, 2026: the demo's true-or-false is about Ruth (true), its pick-all about Noah's sons.
+    setTestNow(DateTime(2026, 12, 1, 10));
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
+    late DailyQuiz quiz;
+    await tester.runAsync(() async => quiz = (await repo.dailyQuiz())!);
+    expect(quiz.items.map((i) => i.type), [QuizType.one, QuizType.trueFalse, QuizType.one, QuizType.pickAll, QuizType.one]);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: TriviaScreen(quiz: quiz))));
+    await tester.pumpAndSettle();
+
+    Future<void> settle() async {
+      await tester.pump(const Duration(seconds: 2));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> next() async {
+      await tester.ensureVisible(find.text('Next question'));
+      await tester.tap(find.text('Next question'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.text('ONE ANSWER'), findsOneWidget);
+    await tester.tap(find.text(quiz.items[0].choices.first));
+    await settle();
+    await next();
+
+    expect(find.text('TRUE OR FALSE'), findsOneWidget);
+    expect(find.text('Ruth was one of the women of Moab.'), findsOneWidget);
+    await tester.tap(find.text('True'));
+    await settle();
+    expect(find.text('Right! +10 points'), findsOneWidget);
+    await next();
+
+    await tester.tap(find.text(quiz.items[2].choices.first));
+    await settle();
+    await next();
+
+    expect(find.text('PICK ALL THAT APPLY'), findsOneWidget);
+    final check = find.widgetWithText(FilledButton, 'Check answer');
+    expect(tester.widget<FilledButton>(check).onPressed, isNull, reason: 'nothing ticked yet');
+    await tester.tap(find.text('Shem'));
+    await tester.tap(find.text('Ham'));
+    await tester.pump();
+    expect(find.text('2 ticked'), findsOneWidget);
+    await tester.ensureVisible(check);
+    await tester.tap(check);
+    await settle();
+    expect(find.text('Almost. You found 2 of 3.'), findsOneWidget);
+    expect(find.textContaining('you missed this'), findsOneWidget);
+    expect(quiz.items[3].choices.length, 4);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('pick-all answers travel as bitmasks', () {
+    expect(quizMask({0, 2, 3}), 13);
+    expect(quizPicks(13), {0, 2, 3});
+    expect(QuizType.parse('pickall'), QuizType.pickAll);
+    expect(QuizType.parse('truefalse'), QuizType.trueFalse);
+    expect(QuizType.parse(null), QuizType.one);
   });
 
   testWidgets('Songs of Zion: text-only topic tiles, all 24, and search inside the book', (tester) async {
@@ -214,20 +283,23 @@ void main() {
     final state = AppState(repository: MockRepository())..continueAsGuest();
     final study = churchServices.firstWhere((s) => s.isOnline);
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: ServiceDetailScreen(service: study))));
+    await tester.pump(const Duration(seconds: 1)); // the other services and events load
     await tester.pumpAndSettle();
     expect(find.text('Wednesday, Dec 9 · 7:30 PM'), findsOneWidget);
     expect(find.text('Join on Zoom'), findsOneWidget);
     expect(find.text('At church'), findsNothing);
   });
 
-  testWidgets('More: profile card, then Edit profile saves the name and leaderboard choice', (tester) async {
+  testWidgets('Profile icon opens You: profile card, then Edit profile saves the name and leaderboard choice', (tester) async {
     phone(tester);
     final repo = MockRepository();
     final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: '', phone: '+16305550123'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('SR').first);
     await tester.pumpAndSettle();
+    expect(find.text('You'), findsWidgets);
+    expect(find.text('My giving'), findsOneWidget);
     expect(find.text('Samuel Raju'), findsOneWidget);
     expect(find.text('+1 (630) 555-0123'), findsOneWidget);
     expect(find.text('day streak'), findsOneWidget);
@@ -249,7 +321,7 @@ void main() {
     final details = repo.profileDetails();
     await tester.pump(const Duration(seconds: 2));
     expect((await details).showOnLeaderboard, isFalse);
-    expect(find.text('Samuel K. Raju'), findsOneWidget, reason: 'back on More with the new name');
+    expect(find.text('Samuel K. Raju'), findsOneWidget, reason: 'back on You with the new name');
     expect(tester.takeException(), isNull);
   });
 
@@ -258,18 +330,96 @@ void main() {
     final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('More').last);
+    await tester.tap(find.text('RK').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit profile'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Delete my account'), 200,
-        scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
-    await tester.tap(find.text('Delete my account'));
+    // The You page behind it has the same button; this is Edit profile's (the top route).
+    final edit = find.byType(EditProfileScreen);
+    final button = find.descendant(of: edit, matching: find.text('Delete my account'));
+    await tester.scrollUntilVisible(button, 200,
+        scrollable: find.descendant(of: edit, matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);
+    await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);
-    await tester.tap(find.text('Delete account'));
+    await tester.tap(find.widgetWithText(TextButton, 'Delete account'));
+    await tester.pump(const Duration(seconds: 1)); // the demo takes a moment to delete
     await tester.pumpAndSettle();
     expect(state.user, isNull);
     expect(tester.takeException(), isNull);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('Give: More card, amount, demo payment, thank you, then My giving', (tester) async {
+    phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: 'samuel@example.com'));
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('More').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Give to Bethel'), findsOneWidget);
+    expect(find.text('day streak'), findsNothing, reason: 'the profile card moved to You');
+    expect(find.text('Sign out'), findsNothing, reason: 'sign out moved to You');
+
+    await tester.tap(find.byKey(const Key('give-now')));
+    await tester.pumpAndSettle();
+    expect(find.text('Give \$100'), findsOneWidget);
+    await tester.tap(find.text('\$50'));
+    await tester.pumpAndSettle();
+    expect(find.text('Give \$50'), findsOneWidget);
+    await tester.tap(find.text('Missions'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('give-button')));
+    await tester.tap(find.byKey(const Key('give-button')));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Donate with Apple Pay'), findsOneWidget);
+    expect(find.text('Demo: no real payment is made.'), findsOneWidget);
+    await tester.tap(find.text('Give \$50').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Thank you, Samuel'), findsOneWidget);
+    expect(find.text('\$50 to Missions'), findsOneWidget);
+
+    await tester.tap(find.text('See my giving'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('EVERY MONTH'), findsOneWidget);
+    expect(find.text('\$100 to Tithe'), findsOneWidget);
+    expect(find.text('Missions'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Guest: the profile icon offers sign in; monthly giving needs an account', (tester) async {
+    phone(tester);
+    final state = AppState(repository: MockRepository())..continueAsGuest();
+    await tester.pumpWidget(BethelApp(state: state));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Sign in').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to Bethel'), findsOneWidget);
+    await tester.tap(find.text('Not now'));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const GiveScreen())));
+    await tester.pumpAndSettle();
+    expect(find.text('My giving'), findsNothing);
+    await tester.tap(find.text('Every month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in to give every month'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('service page: on the first Friday, Next skips to the following Friday and says why', (tester) async {
+    phone(tester);
+    setTestNow(DateTime(2026, 12, 31, 10)); // Thu; Fri Jan 1 is the first Friday
+    final state = AppState(repository: MockRepository())..continueAsGuest();
+    final prayer = churchServices.firstWhere((s) => s.name.toLowerCase().contains('prayer meeting'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: ServiceDetailScreen(service: prayer))));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Jan 8'), findsWidgets);
+    expect(find.byKey(const ValueKey('service-replaced')), findsOneWidget);
   });
 }
+

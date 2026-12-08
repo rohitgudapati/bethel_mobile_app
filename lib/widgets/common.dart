@@ -1,8 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/theme.dart';
 import 'bethel_ui.dart';
+import 'motion.dart';
 
 export 'bethel_ui.dart';
 
@@ -14,6 +16,7 @@ class BethelImage extends StatelessWidget {
       this.radius = 0,
       this.width,
       this.height,
+      this.decodeWidth,
       this.alignment = Alignment.center});
 
   final String source;
@@ -22,6 +25,9 @@ class BethelImage extends StatelessWidget {
   final double? width;
   final double? height;
   final Alignment alignment;
+
+  /// Decode no wider than this (logical pixels) when [width] isn't set, e.g. grid thumbnails.
+  final double? decodeWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +41,7 @@ class BethelImage extends StatelessWidget {
     final Widget img = source.isEmpty
         ? placeholder
         : source.startsWith('http')
-            ? Image.network(source,
-                fit: fit, width: width, height: height, alignment: alignment, errorBuilder: (_, __, ___) => placeholder)
+            ? _network(context, placeholder)
             : Image.asset(source,
                 fit: fit,
                 width: width,
@@ -44,6 +49,30 @@ class BethelImage extends StatelessWidget {
                 alignment: alignment,
                 errorBuilder: (_, __, ___) => placeholder);
     return radius == 0 ? img : ClipRRect(borderRadius: BorderRadius.circular(radius), child: img);
+  }
+
+  /// Network pictures are kept on the phone (no download on the next visit) and decoded no
+  /// larger than they're shown, which keeps scrolling smooth and memory low.
+  Widget _network(BuildContext context, Widget placeholder) {
+    final mq = MediaQuery.maybeOf(context);
+    final screen = mq?.size.width ?? 400;
+    final w = width ?? decodeWidth;
+    final px = ((w != null && w.isFinite ? w.clamp(1, screen) : screen) * (mq?.devicePixelRatio ?? 2)).round();
+    if (!Motion.loops) {
+      // Under `flutter test` there's no disk cache.
+      return Image.network(source, fit: fit, width: width, height: height, alignment: alignment, cacheWidth: px, errorBuilder: (_, __, ___) => placeholder);
+    }
+    return CachedNetworkImage(
+      imageUrl: source,
+      fit: fit,
+      width: width,
+      height: height,
+      alignment: alignment,
+      memCacheWidth: px,
+      fadeInDuration: const Duration(milliseconds: 180),
+      placeholder: (_, __) => placeholder,
+      errorWidget: (_, __, ___) => placeholder,
+    );
   }
 }
 
@@ -153,7 +182,9 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 String fmtDate(DateTime d) => '${_months[d.month - 1]} ${d.day}, ${d.year}';
-String fmtShort(DateTime d) => '${_weekdays[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day}';
+/// "Sun, Nov 22"; from another year "Oct 26, 2025" so old videos don't look recent.
+String fmtShort(DateTime d) =>
+    d.year == DateTime.now().year ? '${_weekdays[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day}' : fmtDate(d);
 String fmtMonth(DateTime d) => _months[d.month - 1];
 
 String compactCount(int n) {
@@ -259,3 +290,7 @@ class PlayBadge extends StatelessWidget {
         child: Icon(Icons.play_arrow_rounded, color: BethelColors.forest, size: size * 0.6),
       );
 }
+
+/// How much bigger text is drawn than normal (the phone's setting times Appearance › Text size).
+/// For boxes with a fixed height: grow the part that holds text by this much.
+double textScaleOf(BuildContext context) => MediaQuery.textScalerOf(context).scale(100) / 100;

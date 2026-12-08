@@ -1,18 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../admin/admin_store.dart' show adminChanges;
 import '../app/app_state.dart';
+import '../app/refresh_on_resume.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../data/repository.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
+import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
+import '../home/home_videos.dart';
 import '../home/trivia.dart';
 import '../home/home_sections.dart';
 import '../home/schedule.dart';
 import '../home/v6_home.dart';
+import '../events/event_banner.dart';
 import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
@@ -20,41 +27,30 @@ import 'notifications_screen.dart';
 import 'prayer_screen.dart' show openPrayerRequest, openPrayerWall;
 import 'shell.dart';
 import 'video_screen.dart';
+import 'you_screen.dart';
 import 'watch_screen.dart' show PlaylistScreen;
+import '../app/log.dart';
 
-/// Everything Home shows, loaded together so the screen appears in one go.
+/// Everything Home shows. Each part fills in as soon as it arrives: first from the copy on the
+/// phone (instant), then fresh from the server.
 class _HomeData {
-  _HomeData({
-    required this.verse,
-    required this.events,
-    required this.streams,
-    required this.notifications,
-    required this.services,
-    required this.playlists,
-    required this.lastService,
-    required this.quiz,
-    required this.board,
-    required this.lastWeek,
-    required this.offline,
-  });
+  DailyVerse? verse;
+  List<ChurchEvent> events = const [];
+  List<LiveStream> streams = const [];
+  List<NotificationItem> notifications = const [];
+  List<ChurchService> services = const [];
+  List<VideoPlaylist> playlists = const [];
 
-  final DailyVerse? verse;
-  final List<ChurchEvent> events;
-  final List<LiveStream> streams;
-  final List<NotificationItem> notifications;
-  final List<ChurchService> services;
-  final List<VideoPlaylist> playlists;
-
-  /// The most recent recorded live stream (for "Missed it?").
-  final ChannelVideo? lastService;
-  final DailyQuiz? quiz;
-  final Leaderboard? board;
+  /// The channel's newest videos (Home picks "Missed it?" and "New song" from them).
+  List<ChannelVideo> videos = const [];
+  DailyQuiz? quiz;
+  Leaderboard? board;
 
   /// Last week's final standings (loaded on Mondays).
-  final Leaderboard? lastWeek;
+  Leaderboard? lastWeek;
 
   /// Nothing could be loaded: show the offline notice.
-  final bool offline;
+  bool offline = false;
 }
 
 /// Home: greeting, verse of the day, a live card while the service streams, what's coming up,
@@ -66,53 +62,113 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
-  late Future<_HomeData> _future = _load();
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, RefreshOnResume {
+  final _data = _HomeData();
 
-  Future<_HomeData> _load() async {
-    final repo = AppScope.read(context).repo;
+  /// Something has arrived (from the phone or the server): show Home instead of the skeleton.
+  bool _shown = false;
+
+  /// Each load gets a number; a slower, older load never overwrites a newer one.
+  int _generation = 0;
+  Future<void>? _loading;
+
+  @override
+  void initState() {
+    super.initState();
+    adminChanges.addListener(_adminChanged);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    adminChanges.removeListener(_adminChanged);
+    super.dispose();
+  }
+
+  /// An admin changed something (a banner, a service, the verse…): load Home again, quietly.
+  void _adminChanged() {
+    if (mounted) _refresh();
+  }
+
+  @override
+  void refreshOnResume() => _refresh();
+
+  /// Loads Home quietly: what's on screen stays and each card updates as its data arrives.
+  /// A change that comes in during a load (an admin edit) loads once more right after it.
+  Future<void> _refresh() {
+    final running = _loading;
+    if (running != null) {
+      _again = true;
+      return running;
+    }
+    return _loading = _load().whenComplete(() {
+      _loading = null;
+      if (_again && mounted) {
+        _again = false;
+        _refresh();
+      }
+    });
+  }
+
+  bool _again = false;
+
+  Future<void> _load() async {
+    final gen = ++_generation;
+    final state = AppScope.read(context);
+    final repo = state.repo;
+    final phone = repo.phoneCopy;
+    final monday = appNow().weekday == DateTime.monday;
     var failures = 0;
-    Future<T> safe<T>(Future<T> Function() load, T fallback) async {
+
+    void put(void Function(_HomeData d) set) {
+      if (!mounted || gen != _generation) return;
+      setState(() {
+        set(_data);
+        _shown = true;
+      });
+    }
+
+    // One part of Home: the phone's copy at once (unless the server is quicker), then the server's.
+    Future<void> part<T>(Future<T> Function(BethelRepository r) read, void Function(_HomeData d, T v) set) async {
+      var fresh = false;
+      if (phone != null) {
+        read(phone).then((v) {
+          if (!fresh) put((d) => set(d, v));
+        }, onError: (Object _) {}); // nothing on the phone yet: wait for the server
+      }
       try {
-        return await load();
-      } catch (_) {
+        final v = await read(repo);
+        fresh = true;
+        put((d) => set(d, v));
+      } catch (err, st) {
+        logQuietly('home_screen:142', err, st);
         failures++;
-        return fallback;
       }
     }
 
-    final monday = appNow().weekday == DateTime.monday;
-    final results = await Future.wait<Object?>([
-      safe<DailyVerse?>(() => repo.todayVerse(), null),
-      safe<List<ChurchEvent>>(() => repo.events(), const []),
-      safe<List<LiveStream>>(() => repo.liveStreams(), const []),
-      safe<List<NotificationItem>>(() => repo.notifications(), const []),
-      safe<List<ChurchService>>(() => repo.services(), const []),
-      safe<List<VideoPlaylist>>(() => repo.playlists(), const []),
-      safe<List<ChannelVideo>>(() => repo.liveRecordings(limit: 1), const []),
-      safe<DailyQuiz?>(() => repo.dailyQuiz(), null),
-      safe<Leaderboard?>(() => repo.leaderboard(limit: 10), null),
-      if (monday) safe<Leaderboard?>(() => repo.leaderboard(limit: 3, lastWeek: true), null),
+    await Future.wait([
+      part<DailyVerse?>((r) => r.todayVerse(), (d, v) => d.verse = v),
+      part<List<ChurchEvent>>((r) => r.events(), (d, v) => d.events = v),
+      part<List<LiveStream>>((r) => r.liveStreams(), (d, v) => d.streams = v),
+      part<List<NotificationItem>>((r) => r.notifications(), (d, v) => d.notifications = v),
+      part<List<ChurchService>>((r) => r.services(), (d, v) => d.services = v),
+      part<List<VideoPlaylist>>((r) => r.playlists(), (d, v) => d.playlists = v),
+      part<List<ChannelVideo>>((r) => r.recentVideos(limit: 12), (d, v) => d.videos = v),
+      part<DailyQuiz?>((r) => r.dailyQuiz(), (d, v) => d.quiz = v),
+      part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
+      if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
     ]);
-    return _HomeData(
-      verse: results[0] as DailyVerse?,
-      events: results[1] as List<ChurchEvent>,
-      streams: results[2] as List<LiveStream>,
-      notifications: results[3] as List<NotificationItem>,
-      services: results[4] as List<ChurchService>,
-      playlists: results[5] as List<VideoPlaylist>,
-      lastService: (results[6] as List<ChannelVideo>).firstOrNull,
-      quiz: results[7] as DailyQuiz?,
-      board: results[8] as Leaderboard?,
-      lastWeek: monday ? results[9] as Leaderboard? : null,
-      offline: failures >= 7,
-    );
-  }
-
-  Future<void> _refresh() async {
-    final f = _load();
-    setState(() { _future = f; });
-    await f;
+    if (!mounted || gen != _generation) return;
+    markLoaded();
+    setState(() {
+      _data.offline = failures >= 7;
+      if (!monday) _data.lastWeek = null;
+      _shown = true;
+    });
+    // Reminders the phone sets itself follow what Home just loaded.
+    state.scheduleServiceReminders(_data.services, events: _data.events).ignore();
+    state.scheduleTriviaReminder(_data.quiz).ignore();
+    if (!state.guest) state.askNotificationsOnce().ignore();
   }
 
   void _openNotification(String kind) {
@@ -122,10 +178,18 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'prayer':
         openPrayerWall(context);
       case 'reading':
-        _push(const ReadingPlanScreen());
+        _openPlan();
       default:
         _push(const EventsScreen());
     }
+  }
+
+  void _play(ChannelVideo v) => playVideo(context,
+      youtubeId: v.embeddable ? v.id : null, url: 'https://www.youtube.com/watch?v=${v.id}', title: v.title, subtitle: v.preacher);
+
+  void _openPlan() {
+    if (needsSignIn(context, 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined)) return;
+    _push(const ReadingPlanScreen());
   }
 
   void _push(Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
@@ -135,16 +199,18 @@ class _HomeScreenState extends State<HomeScreen> {
     final state = AppScope.of(context);
     return SafeArea(
       bottom: false,
-      child: FutureBuilder<_HomeData>(
-        future: _future,
-        builder: (context, snap) {
-          final data = snap.data;
+      child: Builder(
+        builder: (context) {
+          final data = _shown ? _data : null;
           final unread = data == null ? 0 : data.notifications.where((n) => !state.readNotifications.contains(n.id)).length;
           return RefreshIndicator(
             color: BethelColors.forest,
             onRefresh: _refresh,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
+              // Build (and keep) the whole Home up front: it's a dozen cards, and building them
+              // during a fast scroll is what made scrolling stutter.
+              cacheExtent: 4000,
               children: [
                 V6Greeting(
                   name: state.guest ? 'friend' : state.greetingName,
@@ -154,7 +220,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     items: data?.notifications ?? const [],
                     onOpen: _openNotification,
                   )),
-                  onAvatar: () => AppShell.goToTab(context, AppShell.more),
+                  // Signed in: You (profile, giving, plan, notes). Guest: sign in. More stays the church menu.
+                  onAvatar: () => state.guest
+                      ? showSignInPrompt(
+                          context,
+                          title: 'Sign in to Bethel',
+                          message: 'Trivia points and streaks, saved songs and notes are kept in your account.',
+                        )
+                      : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),
                 if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
                 if (data == null) ...[
@@ -178,7 +251,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Widget> _sections(AppState state, _HomeData data) {
     final now = appNow();
     final live = data.streams.where((s) => s.isLive).firstOrNull;
-    final next = nextService(data.services.where((s) => !s.isOnline).toList(), now);
+    // Monthly meetings take a weekly service's place on their day (first Friday: All Night Prayer).
+    final next = nextMeeting(data.services.where((s) => !s.isOnline).toList(), data.events, now);
     // Today's online meeting (Bible study on Zoom), counted until 90 minutes after it starts.
     ({ChurchService service, DateTime start})? online;
     for (final s in data.services.where((s) => s.isOnline)) {
@@ -191,10 +265,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final nextStart = [next?.when.hasTime == true ? next!.when.start : null, scheduled].whereType<DateTime>().fold<DateTime?>(
         null, (a, b) => a == null || b.isBefore(a) ? b : a);
     // Top card when nothing more urgent is on: the very next service, online ones included.
-    final upcoming = nextService(data.services, now, grace: Duration.zero);
-    final comingUp = comingUpEvent(data.services, data.events, now);
-    final today = eventsToday(data.services, data.events, now);
-    final last = data.lastService;
+    final upcoming = nextMeeting(data.services, data.events, now, grace: Duration.zero);
+    // An event with a banner is shown by its banner, not again as "today" or "coming up".
+    final banner = bannerEvent(data.events, now);
+    // "Take off Home" (Church admin › Banners) takes the event off Home completely: no banner,
+    // no "today" card, no tile. Its event page and the Events list keep it.
+    final events = data.events.where((e) => !identical(e, banner) && !e.bannerHidden).toList();
+    final comingUp = comingUpEvent(data.services, events, now);
+    // An event shown in the top card (All Night Prayer kept as an event) isn't shown again below.
+    final today = eventsToday(data.services, events, now)
+        .where((e) => !identical(e, upcoming?.event) && !identical(e, next?.event))
+        .toList();
+    // Only a recording of a real service is "Missed it?"; a new song says "New song" (home_videos.dart).
+    final replay = pickReplay(data.videos, services: data.services, events: data.events, now: now);
+    final fresh = pickNewVideo(data.videos, now: now, exceptId: replay?.video.id);
     final quiz = data.quiz;
     final plan = state.plan;
     var planStatus = PlanStatus.none;
@@ -217,7 +301,8 @@ class _HomeScreenState extends State<HomeScreen> {
       live: live != null,
       nextStart: nextStart,
       eventToday: today.isNotEmpty,
-      lastStreamEnded: last == null ? null : last.published.add(_parseDuration(last.duration)),
+      lastStreamEnded: replay == null ? null : replay.video.published.add(videoLength(replay.video.duration)),
+      newVideo: fresh != null,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -225,6 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
       onlineStart: online?.start,
       hasNext: upcoming != null,
       comingUp: comingUp != null,
+      banner: banner == null ? BannerPhase.none : banner.isOn(now) ? BannerPhase.during : BannerPhase.before,
     ));
     // The service in the top card is left out of "This week".
     final topService = order.contains(HomeSection.live) || order.contains(HomeSection.startingSoon)
@@ -241,7 +327,15 @@ class _HomeScreenState extends State<HomeScreen> {
       if (result != null && mounted) _refresh();
     }
 
+    void watchLive() {
+      if (live == null) return;
+      playVideo(context, youtubeId: live.youtubeId, url: live.youtubeUrl, title: live.title, subtitle: live.description, isLive: true);
+    }
+
     Widget? section(HomeSection s) => switch (s) {
+          HomeSection.eventBanner => banner == null
+              ? null
+              : EventBannerCard(event: banner, now: now, live: banner.isOn(now) ? live : null, onWatch: watchLive),
           HomeSection.live => LiveVideoCard(
               stream: live!,
               startedAt: next != null && next.when.hasTime && !next.when.start.isAfter(now) ? next.when.start : null,
@@ -254,23 +348,21 @@ class _HomeScreenState extends State<HomeScreen> {
           HomeSection.nextUp => upcoming == null ? null : TopServiceCard(service: upcoming.service, when: upcoming.when),
           HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
           HomeSection.eventToday => EventTodayCard(event: today.first),
-          HomeSection.replay => ReplayCard(
-              video: last!,
-              onTap: () => playVideo(context,
-                  youtubeId: last.embeddable ? last.id : null,
-                  url: 'https://www.youtube.com/watch?v=${last.id}',
-                  title: last.title,
-                  subtitle: last.preacher),
-            ),
+          HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
+          HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),
           HomeSection.finalDay => data.board == null
               ? null
               : FinalDayCard(board: data.board!, onPlay: openTrivia, canPlay: quiz != null && !quiz.finished),
           HomeSection.trivia => TriviaCard(quiz: quiz!, onChanged: (_) => _refresh()),
-          HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _push(const ReadingPlanScreen())),
-          HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _push(const ReadingPlanScreen())),
-          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, data.events, now,
-              exclude: topService, excludeEvents: order.contains(HomeSection.eventToday) ? {today.first.id} : const {})),
+          HomeSection.planBehind => PlanBehindCard(days: behindDays, onOpen: () => _openPlan()),
+          HomeSection.planToday || HomeSection.planStart => PlanCard(onOpen: () => _openPlan()),
+          HomeSection.thisWeek => WeekTiles(items: weekItems(context, data.services, events, now,
+              exclude: topService,
+              excludeEvents: {
+                if (order.contains(HomeSection.eventToday)) today.first.id,
+                if (topService != null && topService.id < 0) -1 - topService.id,
+              })),
           HomeSection.comingUp => comingUp == null ? null : ComingUpCard(event: comingUp),
           HomeSection.needPrayer => NeedPrayerRow(onTap: () => openPrayerRequest(context)),
           HomeSection.playlists => data.playlists.isEmpty
@@ -287,29 +379,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (quiz != null && quiz.finished) 'Trivia ${quiz.right}/${quiz.total}',
                 if (state.planProgress.streak(now) > 1) '${state.planProgress.streak(now)}-day streak',
               ],
-              onReview: () => quiz != null && quiz.finished ? openTrivia() : _push(const ReadingPlanScreen()),
+              onReview: () => quiz != null && quiz.finished ? openTrivia() : _openPlan(),
             ),
         };
 
+    // Cards you tap as a whole sink a little under the finger.
+    const pressable = {
+      HomeSection.eventBanner, HomeSection.live, HomeSection.startingSoon, HomeSection.nextUp, HomeSection.onlineToday,
+      HomeSection.eventToday, HomeSection.replay, HomeSection.newVideo, HomeSection.comingUp, HomeSection.needPrayer, HomeSection.planStart,
+    };
     final out = <Widget>[];
+    var n = 0;
     for (final s in order) {
       final w = section(s);
       if (w == null) continue;
       out
         ..add(SizedBox(height: out.isEmpty ? 24 : 32))
-        ..add(KeyedSubtree(key: ValueKey('home-${s.name}'), child: w));
+        ..add(KeyedSubtree(
+          key: ValueKey('home-${s.name}'),
+          child: EnterFade(index: n++, child: pressable.contains(s) ? PressScale(child: w) : w),
+        ));
     }
     return out;
   }
-}
-
-Duration _parseDuration(String d) {
-  final parts = d.split(':').map((p) => int.tryParse(p) ?? 0).toList();
-  var secs = 0;
-  for (final p in parts) {
-    secs = secs * 60 + p;
-  }
-  return Duration(seconds: secs);
 }
 
 class _SignInNudge extends StatelessWidget {
@@ -329,7 +421,8 @@ class _SignInNudge extends StatelessWidget {
         child: Row(children: [
           const RowIcon(Icons.person_outline_rounded),
           const SizedBox(width: 12),
-          const Expanded(child: Text('Sign in to save songs and notes')),
+          // The button's label already says this; don't read it twice.
+          const Expanded(child: ExcludeSemantics(child: Text('Sign in to save songs and notes'))),
           Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
         ]),
       ),
@@ -377,26 +470,55 @@ class VerseCard extends StatefulWidget {
 class _VerseCardState extends State<VerseCard> {
   bool _te = false;
   bool _forward = true;
-  late Future<(String?, String?)> _texts = _load();
+  late Future<String?> _english = _loadEnglish();
+
+  // The Telugu text loads only when someone asks for it (taps తెలుగు or swipes). Loading it
+  // meant unpacking the whole Telugu Bible on every app start, the biggest cost of opening
+  // the app, for a text most people don't switch to.
+  String? _telugu;
+  bool _loadingTe = false;
 
   @override
   void didUpdateWidget(VerseCard old) {
     super.didUpdateWidget(old);
-    if (old.verse.id != widget.verse.id || old.verse.reference != widget.verse.reference) _texts = _load();
+    if (old.verse.id != widget.verse.id || old.verse.reference != widget.verse.reference) {
+      _english = _loadEnglish();
+      _telugu = null;
+      _te = false;
+    }
   }
 
-  Future<(String?, String?)> _load() async {
+  /// The verse's own text when it has one (no Bible to open); otherwise from the KJV.
+  Future<String?> _loadEnglish() async {
     final v = widget.verse;
+    final own = (v.text?.trim().isNotEmpty ?? false) ? v.text!.trim() : null;
+    if (own != null) return own;
     final ref = parseBibleRef(v.reference);
-    String? en = (v.text?.trim().isNotEmpty ?? false) ? v.text!.trim() : null;
-    String? te;
-    if (ref != null) {
-      try {
-        en ??= await biblePassage(BibleVersion.kjv, ref);
-        te = await biblePassage(BibleVersion.te, ref);
-      } catch (_) {}
+    if (ref == null) return null;
+    try {
+      return await biblePassage(BibleVersion.kjv, ref);
+    } catch (err, st) {
+      logQuietly('home_screen:498', err, st);
+      return null;
     }
-    return (en, te);
+  }
+
+  Future<void> _loadTelugu() async {
+    final ref = parseBibleRef(widget.verse.reference);
+    if (ref == null || _loadingTe || _telugu != null) return;
+    setState(() => _loadingTe = true);
+    String? te;
+    try {
+      te = await biblePassage(BibleVersion.te, ref);
+    } catch (err, st) {
+      logQuietly('home_screen:510', err, st);
+    }
+    if (!mounted) return;
+    setState(() {
+      _loadingTe = false;
+      _telugu = te;
+      if (te == null) _te = false; // couldn't load: stay in English
+    });
   }
 
   void _show(bool te) {
@@ -405,6 +527,7 @@ class _VerseCardState extends State<VerseCard> {
       _forward = te;
       _te = te;
     });
+    if (te && _telugu == null) _loadTelugu();
   }
 
   String _teRef(BibleRef r) => '${bibleBooks[r.book].teName} ${r.chapter}:${r.from}${r.to > r.from ? '–${r.to}' : ''}';
@@ -417,13 +540,14 @@ class _VerseCardState extends State<VerseCard> {
     final parsed = parseBibleRef(ref);
     final liked = state.isVerseLiked(verse.id);
     final likes = verse.likes + (liked ? 1 : 0);
-    return FutureBuilder<(String?, String?)>(
-      future: _texts,
+    return FutureBuilder<String?>(
+      future: _english,
       builder: (context, snap) {
-        final en = snap.data?.$1 ?? ((verse.text?.trim().isNotEmpty ?? false) ? verse.text!.trim() : null);
-        final te = snap.data?.$2;
-        final hasTe = te != null;
-        final showTe = _te && hasTe;
+        final en = snap.data ?? ((verse.text?.trim().isNotEmpty ?? false) ? verse.text!.trim() : null);
+        final te = _telugu;
+        // Every verse with a Bible reference has a Telugu text: offer the switch straight away.
+        final hasTe = parsed != null;
+        final showTe = _te && te != null;
         final text = showTe ? te : en;
         // English / తెలుగు segmented toggle on a light wash.
         Widget lang(String label, bool isTe) => Semantics(
@@ -466,7 +590,15 @@ class _VerseCardState extends State<VerseCard> {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: BorderRadius.circular(10)),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [lang('English', false), lang('తెలుగు', true)]),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        lang('English', false),
+                        lang('తెలుగు', true),
+                        if (_loadingTe)
+                          const Padding(
+                            padding: EdgeInsets.only(left: 4, right: 4),
+                            child: SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.5, color: BethelColors.verseInk)),
+                          ),
+                      ]),
                     ),
                 ]),
               ),
@@ -524,14 +656,16 @@ class _VerseCardState extends State<VerseCard> {
                   label: liked ? 'Liked, $likes likes' : 'Like, $likes likes',
                   child: InkWell(
                     borderRadius: BorderRadius.circular(10),
-                    onTap: () => state.toggleVerseLike(verse.id),
+                    onTap: () => needsSignIn(context, 'Sign in to like the verse', icon: Icons.favorite_border_rounded) ? null : state.toggleVerseLike(verse.id),
                     child: SizedBox(
                       height: 44,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: ExcludeSemantics(
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 18, color: BethelColors.verseInk),
+                            PopSwitch(
+                                child: Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                    key: ValueKey(liked), size: 18, color: BethelColors.verseInk)),
                             if (likes > 0) ...[
                               const SizedBox(width: 6),
                               Text('$likes',

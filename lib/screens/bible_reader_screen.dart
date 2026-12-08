@@ -10,6 +10,8 @@ import '../bible/books.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'reading_plan_screen.dart';
+import '../widgets/bethel_app_bar.dart';
+import '../widgets/sign_in_prompt.dart';
 
 /// The Bible: one chapter at a time, KJV or Telugu, optionally both verse by verse.
 /// Tap verses to highlight, copy, share or compare them.
@@ -123,10 +125,15 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
     final day = plan?.dayFor(now) ?? 0;
     final dueToday = widget.asTab && plan != null && day >= 1 && day <= plan.days && !s.planProgress.dayComplete(plan, day);
     return Scaffold(
-      appBar: AppBar(
+      appBar: BethelAppBar(
         automaticallyImplyLeading: !widget.asTab,
         titleSpacing: widget.asTab ? 16 : 0,
-        title: InkWell(
+        title: Semantics(
+          button: true,
+          label: 'Choose book and chapter, now ${bibleRef(s.bibleBook, s.bibleChapter)}',
+          excludeSemantics: true,
+          onTap: () => _pick(s),
+          child: InkWell(
           onTap: () => _pick(s),
           borderRadius: BorderRadius.circular(8),
           child: Padding(
@@ -140,6 +147,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               Icon(Icons.expand_more_rounded, size: 20, color: t.colorScheme.onSurfaceVariant),
             ]),
           ),
+        ),
         ),
         actions: [
           Padding(
@@ -170,7 +178,9 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingPlanScreen())),
+                onTap: () => needsSignIn(context, 'Sign in to follow a reading plan', icon: Icons.menu_book_outlined)
+                    ? null
+                    : Navigator.push(context, MaterialPageRoute(builder: (_) => const ReadingPlanScreen())),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Row(children: [
@@ -269,10 +279,22 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
           _ActionBar(
             count: _selected.length,
             onHighlight: () {
+              if (needsSignIn(context, 'Sign in to highlight verses', icon: Icons.border_color_outlined)) return;
               s.toggleHighlights(_selected.map((n) => _key(s, n)));
               setState(_selected.clear);
             },
+            saved: _selected.isNotEmpty && _selected.every((n) => s.savedVerses.containsKey(_key(s, n))),
+            onSave: () {
+              if (needsSignIn(context, 'Sign in to save verses', icon: Icons.bookmark_border_rounded)) return;
+              final keys = _selected.map((n) => _key(s, n)).toList();
+              final removing = keys.every(s.savedVerses.containsKey);
+              s.toggleSavedVerses(keys);
+              setState(_selected.clear);
+              showBethelToast(context, removing ? 'Removed from Saved verses' : 'Saved · in You › Saved verses',
+                  icon: removing ? Icons.bookmark_remove_outlined : Icons.bookmark_rounded);
+            },
             onNote: () {
+              if (needsSignIn(context, 'Sign in to write notes', icon: Icons.edit_note_rounded)) return;
               final nums = _selected.toList()..sort();
               setState(_selected.clear);
               Navigator.push(context, MaterialPageRoute(builder: (_) => NoteEditScreen(passage: bibleRef(s.bibleBook, s.bibleChapter, verses: nums))));
@@ -368,6 +390,8 @@ class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.count,
     required this.onHighlight,
+    required this.saved,
+    required this.onSave,
     required this.onNote,
     required this.onCopy,
     required this.onShare,
@@ -375,7 +399,10 @@ class _ActionBar extends StatelessWidget {
     required this.onClear,
   });
   final int count;
-  final VoidCallback onHighlight, onNote, onCopy, onShare, onCompare, onClear;
+
+  /// Every selected verse is saved already: the button removes them.
+  final bool saved;
+  final VoidCallback onHighlight, onSave, onNote, onCopy, onShare, onCompare, onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -401,6 +428,7 @@ class _ActionBar extends StatelessWidget {
         decoration: BoxDecoration(color: BethelColors.ink, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           action(Icons.border_color_outlined, 'Highlight', onHighlight),
+          action(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, saved ? 'Saved' : 'Save', onSave),
           action(Icons.edit_note_rounded, 'Note', onNote),
           action(Icons.copy_rounded, 'Copy', onCopy),
           action(Icons.ios_share_rounded, 'Share', onShare),
@@ -469,7 +497,13 @@ class _TextSizeSheet extends StatelessWidget {
       Row(children: [
         const Text('A', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 15)),
         Expanded(
-          child: Slider(value: s.bibleScale, min: 0.8, max: 1.6, divisions: 8, onChanged: s.setBibleScale),
+          child: Slider(
+              value: s.bibleScale,
+              min: 0.8,
+              max: 1.6,
+              divisions: 8,
+              onChanged: (v) => s.setBibleScale(v, save: false),
+              onChangeEnd: s.setBibleScale),
         ),
         const Text('A', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 26)),
       ]),
@@ -499,7 +533,7 @@ class _BiblePickerScreenState extends State<BiblePickerScreen> {
     final tk = BethelTokens.of(context);
     final books = bibleBooks.where((b) => b.oldTestament == _old).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Go to')),
+      appBar: BethelAppBar(title: const Text('Go to')),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

@@ -3,16 +3,18 @@ import 'package:flutter/material.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import 'events_screen.dart';
 import 'video_screen.dart';
 
-/// The Sunday service: every Sunday at 3:00 PM (Central time).
+/// The Sunday service: every Sunday at 3:00 PM (Central time) unless an admin changed the time.
 DateTime nextSundayService([DateTime? from]) {
   final now = from ?? DateTime.now();
-  var d = DateTime(now.year, now.month, now.day, AppConfig.sundayServiceHour);
+  final h = AppConfig.sundayServiceHour, m = AppConfig.sundayServiceMinute;
+  var d = DateTime(now.year, now.month, now.day, h, m);
   while (d.weekday != DateTime.sunday || !d.isAfter(now.subtract(const Duration(hours: 2)))) {
-    d = DateTime(d.year, d.month, d.day + 1, AppConfig.sundayServiceHour);
+    d = DateTime(d.year, d.month, d.day + 1, h, m);
   }
   return d;
 }
@@ -118,10 +120,7 @@ class _Hero extends StatelessWidget {
                 left: 20,
                 top: 20,
                 child: Row(children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(color: Color(0xFFE5484D), shape: BoxShape.circle),
-                    child: SizedBox(width: 8, height: 8),
-                  ),
+                  PulseDot(),
                   SizedBox(width: 8),
                   Text('Live now',
                       style: TextStyle(color: BethelColors.ivory, fontSize: BethelType.caption, fontWeight: FontWeight.w500)),

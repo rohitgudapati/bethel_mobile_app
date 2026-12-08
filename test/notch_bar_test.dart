@@ -1,0 +1,49 @@
+import 'package:bethelprayerhouse/app/theme.dart';
+import 'package:bethelprayerhouse/widgets/notch_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  const tabs = [
+    NotchTab(icon: Icons.library_music_outlined, selectedIcon: Icons.library_music_rounded, label: 'Songs'),
+    NotchTab(icon: Icons.play_circle_outline, selectedIcon: Icons.play_circle_rounded, label: 'Watch'),
+    NotchTab(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+    NotchTab(icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded, label: 'Bible'),
+    NotchTab(icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view_rounded, label: 'More'),
+  ];
+
+  Widget bar(int index, ValueChanged<int> onSelect, {double text = 1}) => MaterialApp(
+        theme: BethelTheme.light(),
+        home: MediaQuery(
+          data: MediaQueryData(size: const Size(390, 844), textScaler: TextScaler.linear(text)),
+          child: Scaffold(body: const SizedBox.expand(), bottomNavigationBar: NotchBar(tabs: tabs, index: index, onSelect: onSelect)),
+        ),
+      );
+
+  testWidgets('every tab shows its name; the open one sits in the gold circle', (tester) async {
+    await tester.pumpWidget(bar(2, (_) {}));
+    for (final t in tabs) {
+      expect(find.text(t.label), findsOneWidget);
+    }
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget, reason: 'Home’s filled icon is in the circle');
+    expect(tester.getSemantics(find.bySemanticsLabel('Home tab')), matchesSemantics(isButton: true, hasSelectedState: true, isSelected: true, hasTapAction: true, label: 'Home tab'));
+  });
+
+  testWidgets('tapping a name selects it and the circle glides there', (tester) async {
+    var index = 2;
+    await tester.pumpWidget(StatefulBuilder(builder: (context, set) => bar(index, (i) => set(() => index = i))));
+    final before = tester.getCenter(find.byIcon(Icons.home_rounded)).dx;
+    await tester.tap(find.text('More'));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(index, 4);
+    await tester.pumpAndSettle();
+    final after = tester.getCenter(find.byIcon(Icons.grid_view_rounded)).dx;
+    expect(after, greaterThan(before + 100), reason: 'the circle moved right to More');
+    expect(tester.getCenter(find.text('More')).dx, closeTo(after, 1), reason: 'centred over its tab');
+  });
+
+  testWidgets('large text still fits', (tester) async {
+    await tester.pumpWidget(bar(0, (_) {}, text: 2));
+    expect(tester.takeException(), isNull);
+  });
+}

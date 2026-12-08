@@ -30,7 +30,7 @@ Check: `git --version`, `node -v` (v22+), `firebase --version`, `gcloud --versio
 
 ```powershell
 mkdir C:\Bethel; cd C:\Bethel
-git clone -b claude/redesign-demo https://github.com/rohitgudapati/bethel_mobile_app.git
+git clone https://github.com/rohitgudapati/bethel_mobile_app.git
 cd bethel_mobile_app
 ```
 

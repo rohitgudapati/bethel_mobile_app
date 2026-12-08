@@ -7,11 +7,14 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
+import '../home/meetings.dart';
 import '../home/schedule.dart';
 import '../notifications/notification_service.dart';
 import '../widgets/common.dart';
 import 'home_screen.dart' show shareVerse;
 import 'video_screen.dart' show playVideo;
+import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 IconData serviceIcon(IconDataRef ref) => switch (ref) {
       IconDataRef.prayer => Icons.volunteer_activism_rounded,
@@ -71,7 +74,7 @@ class ServicesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Services')),
+      appBar: BethelAppBar(title: const Text('Services')),
       body: AsyncView<List<ChurchService>>(
         load: state.repo.services,
         builder: (context, list) => list.isEmpty
@@ -122,6 +125,33 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   Duration get _length => _s.isOnline ? const Duration(hours: 1, minutes: 30) : const Duration(hours: 2);
 
+  /// The other services and events, so "Next" skips a day another meeting takes (the first
+  /// Friday's All Night Prayer replaces the Church Prayer Meeting). The phone's copy answers first.
+  List<ChurchService>? _services;
+  List<ChurchEvent>? _events;
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = AppScope.read(context).repo;
+    for (final r in [if (repo.phoneCopy != null) repo.phoneCopy!, repo]) {
+      Future.wait([r.services(), r.events()]).then((v) {
+        if (!mounted) return;
+        setState(() {
+          _services = v[0] as List<ChurchService>;
+          _events = v[1] as List<ChurchEvent>;
+        });
+      }, onError: (Object _) {});
+    }
+  }
+
+  /// Replaced on the next date by: e.g. All Night Prayer on the first Friday (shown under Next).
+  NextMeeting? _replacedBy(DateTime now) {
+    final plain = nextOccurrence(_s.schedule, now, grace: Duration.zero);
+    if (plain == null || _services == null || _events == null) return null;
+    return replacementOn(_s, plain.start, _services!, _events!);
+  }
+
   Future<void> _remind(Occurrence o) async {
     final state = AppScope.read(context);
     final lead = _s.isOnline ? const Duration(minutes: 10) : const Duration(minutes: 30);
@@ -156,7 +186,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final now = appNow();
-    final next = nextOccurrence(_s.schedule, now, grace: Duration.zero);
+    final next = _services == null || _events == null
+        ? nextOccurrence(_s.schedule, now, grace: Duration.zero)
+        : nextOwnOccurrence(_s, now, _services!, _events!, grace: Duration.zero);
+    final replaced = _replacedBy(now);
     final online = _s.isOnline;
     Widget row({required IconData icon, required String title, required String sub, String? action, VoidCallback? onTap}) => Material(
           type: MaterialType.transparency,
@@ -208,6 +241,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ].join(' · '),
                     style: t.textTheme.bodySmall,
                   ),
+                  if (replaced != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${_weekdays[replaced.when.start.weekday - 1]}, ${_months[replaced.when.start.month - 1]} ${replaced.when.start.day}: '
+                      '${replaced.service.name} instead',
+                      key: const ValueKey('service-replaced'),
+                      style: t.textTheme.bodySmall?.copyWith(color: tk.brassText),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Row(children: [
                     Expanded(
@@ -265,6 +307,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                       row(icon: Icons.child_care_outlined, title: 'Sunday School', sub: 'Children’s classes at the same time'),
                     ],
+                    // No Give row here: the church never asks anyone to give. Giving lives only in More.
                   ]),
                 ),
                 if (_s.description.isNotEmpty) ...[
@@ -388,7 +431,7 @@ class VerseArchiveScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Verse of the day')),
+      appBar: BethelAppBar(title: const Text('Verse of the day')),
       body: AsyncView<List<DailyVerse>>(
         load: () => _loadVerses(state),
         builder: (context, verses) => verses.isEmpty
@@ -412,10 +455,13 @@ class VerseArchiveScreen extends StatelessWidget {
     var past = <DailyVerse>[];
     try {
       today = await state.repo.todayVerse();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('church_screens:457', err, st);
+    }
     try {
       past = await state.repo.verseArchive();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('church_screens:460', err, st);
       if (today == null) rethrow;
     }
     final hasToday = today != null && past.any((v) => DateUtils.isSameDay(v.date, today!.date));
@@ -659,7 +705,7 @@ class EldersScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Our elders')),
+      appBar: BethelAppBar(title: const Text('Our elders')),
       body: AsyncView<List<Elder>>(
         load: state.repo.elders,
         builder: (context, list) => ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [

@@ -3,23 +3,33 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import '../app/config.dart';
 import '../app/launch.dart';
+import '../app/refresh_on_resume.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../songs/catalog.dart';
+import '../songs/catalog_store.dart';
+import '../songs/lyrics_view.dart';
+import '../songs/stanzas.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../home/v6_home.dart' show RingsPainter;
+import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Songs tab: the newest album, the song books, albums, and search by title, lyrics or number.
 class SongsScreen extends StatefulWidget {
-  const SongsScreen({super.key});
+  const SongsScreen({super.key, this.store});
+
+  /// Where the last catalog is kept. Defaults to the phone (live app) or memory (demo).
+  final SongCatalogStore? store;
 
   @override
   State<SongsScreen> createState() => _SongsScreenState();
 }
 
-class _SongsScreenState extends State<SongsScreen> {
+class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, RefreshOnResume {
   final _search = TextEditingController();
   final _focus = FocusNode();
   bool _numbers = false;
@@ -27,13 +37,24 @@ class _SongsScreenState extends State<SongsScreen> {
   /// Search results replace the library while this is on. Tapping the field or typing
   /// turns it on; Cancel turns it off.
   bool _searchMode = false;
-  late Future<SongCatalog> _catalog = SongCatalog.load(AppScope.read(context).repo);
   bool _openedLaunchBook = false;
+
+  /// What's on screen: the copy kept on the phone first, then the fresh one from the server.
+  SongCatalog? _catalog;
+
+  /// Set when the server couldn't be reached and there's nothing to show.
+  bool _failed = false;
+  Future<void>? _loading;
+
+  static final _demoStore = MemorySongCatalogStore();
+  late final SongCatalogStore _store = widget.store ?? (AppConfig.isFirebase ? SongCatalogStore.device() : _demoStore);
 
   @override
   void initState() {
     super.initState();
     // Tapping the field or typing enters search; focus alone doesn't (it can come back on its own).
+    _showSaved();
+    _refresh();
   }
 
   @override
@@ -43,12 +64,34 @@ class _SongsScreenState extends State<SongsScreen> {
     super.dispose();
   }
 
-  void _reload() {
-    final c = SongCatalog.load(AppScope.read(context).repo);
-    setState(() {
-      _catalog = c;
-    });
+  /// The last catalog kept on the phone, shown at once (unless the server already answered).
+  Future<void> _showSaved() async {
+    final saved = await _store.read();
+    if (saved != null && mounted && _catalog == null) setState(() => _catalog = saved);
   }
+
+  /// Fetches the catalog from the server; what's on screen stays until it arrives.
+  /// Runs on open, when the app comes back after a while, and on pull-to-refresh.
+  Future<void> _refresh() => _loading ??= _fetch().whenComplete(() => _loading = null);
+
+  Future<void> _fetch() async {
+    final repo = AppScope.read(context).repo;
+    if (_failed) setState(() => _failed = false);
+    try {
+      final fresh = await SongCatalog.load(repo);
+      markLoaded();
+      if (!mounted) return;
+      setState(() => _catalog = fresh);
+      await _store.write(fresh);
+    } catch (err, st) {
+      logQuietly('songs_screen:85', err, st);
+      // Offline or the server is busy: keep showing the saved copy if there is one.
+      if (mounted && _catalog == null) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  void refreshOnResume() => _refresh();
 
   void _toggleNumbers() {
     // The focused field updates its keyboard in place when the type changes.
@@ -92,61 +135,69 @@ class _SongsScreenState extends State<SongsScreen> {
     final searching = _searchMode || _search.text.isNotEmpty;
     return SafeArea(
       bottom: false,
-      child: FutureBuilder<SongCatalog>(
-        future: _catalog,
-        builder: (context, snap) {
-          final c = snap.data;
+      child: Builder(
+        builder: (context) {
+          final c = _catalog;
           if (c != null) _maybeOpenLaunchBook(c);
-          return CustomScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag, slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              sliver: SliverList.list(children: [
-                if (!searching)
-                  ScreenTitle(
-                    'Songs',
-                    trailing: IconButton(
-                      tooltip: 'Saved songs',
-                      icon: const Icon(Icons.favorite_border_rounded),
-                      onPressed: c == null
-                          ? null
-                          : () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedSongsScreen(catalog: c))),
-                    ),
-                  ),
-                if (!searching) const SizedBox(height: 16),
-                // Keyed so the field (and the keyboard) survives the title disappearing above it.
-                Row(key: const ValueKey('song-search'), children: [
-                  Expanded(
-                    child: _SearchField(
-                      controller: _search,
-                      focus: _focus,
-                      numbers: _numbers,
-                      onChanged: () => setState(() => _searchMode = true),
-                      onTap: () => setState(() => _searchMode = true),
-                      onToggleNumbers: _toggleNumbers,
-                      onSubmitted: c == null ? null : () => _openFirst(c),
-                    ),
-                  ),
-                  if (searching) TextButton(onPressed: _cancelSearch, child: const Text('Cancel')),
-                ]),
-              ]),
+          // Pull down to check for new and changed songs.
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            notificationPredicate: (n) => n.depth == 0 && !searching,
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  sliver: SliverList.list(children: [
+                    if (!searching)
+                      ScreenTitle(
+                        'Songs',
+                        trailing: IconButton(
+                          tooltip: 'Saved songs',
+                          icon: const Icon(Icons.favorite_border_rounded),
+                          onPressed: c == null
+                              ? null
+                              : () => Navigator.push(context, MaterialPageRoute(builder: (_) => SavedSongsScreen(catalog: c))),
+                        ),
+                      ),
+                    if (!searching) const SizedBox(height: 16),
+                    // Keyed so the field (and the keyboard) survives the title disappearing above it.
+                    Row(key: const ValueKey('song-search'), children: [
+                      Expanded(
+                        child: _SearchField(
+                          controller: _search,
+                          focus: _focus,
+                          numbers: _numbers,
+                          onChanged: () => setState(() => _searchMode = true),
+                          onTap: () => setState(() => _searchMode = true),
+                          onToggleNumbers: _toggleNumbers,
+                          onSubmitted: c == null ? null : () => _openFirst(c),
+                        ),
+                      ),
+                      if (searching) TextButton(onPressed: _cancelSearch, child: const Text('Cancel')),
+                    ]),
+                  ]),
+                ),
+                if (c == null)
+                  SliverToBoxAdapter(
+                    child: _failed
+                        ? BethelEmptyState(
+                            icon: Icons.error_outline_rounded,
+                            title: 'Couldn’t load songs',
+                            message: 'Check your connection and try again',
+                            action: OutlinedButton(onPressed: _refresh, child: const Text('Try again')),
+                          )
+                        : const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
+                  )
+                else if (searching)
+                  ..._searchResults(c, _search.text.trim(), t)
+                else
+                  ..._library(c, t),
+                SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
+              ],
             ),
-            if (c == null)
-              SliverToBoxAdapter(
-                child: snap.hasError
-                    ? BethelEmptyState(
-                        icon: Icons.error_outline_rounded,
-                        title: 'Couldn’t load songs',
-                        message: 'Check your connection and try again',
-                        action: OutlinedButton(onPressed: _reload, child: const Text('Try again')),
-                      )
-                    : const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator())),
-              )
-            else if (searching)
-              ..._searchResults(c, _search.text.trim(), t)
-            else
-              ..._library(c, t),
-            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom)),
-          ]);
+          );
         },
       ),
     );
@@ -197,7 +248,8 @@ class _SongsScreenState extends State<SongsScreen> {
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           sliver: SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
+            // Taller with bigger text (Appearance › Text size), so the names never get cut off.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 32 + 100 * textScaleOf(context)),
             itemCount: topicBook.topics.length < 4 ? topicBook.topics.length : 4,
             itemBuilder: (_, i) => TopicTile(
               topic: topicBook.topics[i],
@@ -836,7 +888,7 @@ class _SongBookScreenState extends State<SongBookScreen> {
     final tabs = [if (b.topics.isNotEmpty) 'Topics', 'A–Z', 'By number'];
     final tab = b.topics.isEmpty ? _tab - 1 : _tab;
     return Scaffold(
-      appBar: AppBar(),
+      appBar: BethelAppBar(),
       body: CustomScrollView(slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -880,7 +932,8 @@ class _SongBookScreenState extends State<SongBookScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 116),
+              // Taller with bigger text (Appearance › Text size), so the names never get cut off.
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: 32 + 100 * textScaleOf(context)),
               itemCount: b.topics.length,
               itemBuilder: (_, i) => TopicTile(
                 topic: b.topics[i],
@@ -967,7 +1020,7 @@ class SongTopicScreen extends StatelessWidget {
     final tk = BethelTokens.of(context);
     final songs = book.inTopic(topic);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: BethelAppBar(),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
         if (topic.te.isNotEmpty) Text(topic.te, style: TextStyle(fontFamily: BethelFonts.telugu, fontSize: 15, color: tk.brassText)),
         Text(topic.en, style: t.textTheme.headlineMedium),
@@ -993,7 +1046,7 @@ class AlbumsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Albums')),
+      appBar: BethelAppBar(title: const Text('Albums')),
       body: GridView.builder(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 20, crossAxisSpacing: 16, childAspectRatio: 0.8),
@@ -1033,7 +1086,7 @@ class AlbumScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(actions: [
+      appBar: BethelAppBar(actions: [
         IconButton(
           tooltip: 'Share album',
           icon: const Icon(Icons.ios_share_rounded),
@@ -1119,7 +1172,7 @@ class SavedSongsScreen extends StatelessWidget {
     final saved = state.savedSongs.map((id) => all[id]).whereType<Song>().toList();
     final downloaded = state.downloadedSongs.map((id) => all[id]).whereType<Song>().toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Saved songs')),
+      appBar: BethelAppBar(title: const Text('Saved songs')),
       body: state.guest
           ? BethelEmptyState(
               icon: Icons.person_outline_rounded,
@@ -1212,7 +1265,7 @@ class _SongScreenState extends State<SongScreen> {
           if ((song.albumTitle ?? '').isNotEmpty) song.albumTitle!,
         ].join(' · ');
         return Scaffold(
-          appBar: AppBar(actions: [
+          appBar: BethelAppBar(trailTitle: song.title, actions: [
             IconButton(tooltip: 'Text size', onPressed: () => _textSize(song), icon: const Icon(Icons.format_size_rounded)),
             IconButton(
               tooltip: saved ? 'Saved' : 'Save',
@@ -1278,7 +1331,7 @@ class _SongScreenState extends State<SongScreen> {
                       ),
               )
             else
-              _Lyrics(text: lyrics, scale: state.lyricsScale, telugu: lang == 'Telugu'),
+              LyricsView(text: lyrics, scale: state.lyricsScale, telugu: lang == 'Telugu'),
           ]),
         );
       },
@@ -1307,7 +1360,8 @@ class _TextSizeSheet extends StatelessWidget {
             max: 1.8,
             divisions: 10,
             label: '${(state.lyricsScale * 100).round()}%',
-            onChanged: state.setLyricsScale,
+            onChanged: (v) => state.setLyricsScale(v, save: false),
+            onChangeEnd: state.setLyricsScale,
           ),
         ),
         const Text('A', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 26)),
@@ -1322,51 +1376,6 @@ class _TextSizeSheet extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
-    ]);
-  }
-}
-
-/// Lyrics on the page, one block per stanza, in the reading serif.
-///
-/// Song books like Songs of Zion write their own verse numbers ("1.") and refrain labels
-/// ("Pallavi :", "పల్లవి :"), so labels are only added to songs that have none: "Verse 1", "Verse 2".
-/// Refrains get a short brass rule so they are easy to find while singing.
-class _Lyrics extends StatelessWidget {
-  const _Lyrics({required this.text, required this.scale, required this.telugu});
-  final String text;
-  final double scale;
-  final bool telugu;
-
-  static final _numbered = RegExp(r'^\s*\d+\s*[.)]');
-  static final _refrain = RegExp(
-      r'^\s*(pallavi|anupallavi|a\.?\s*p\.?|chorus|refrain|పల్లవి|అనుపల్లవి|అ\.?\s*ప\.?)\s*:',
-      caseSensitive: false);
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final stanzas = text.split(RegExp(r'\n\s*\n')).map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
-    final labelled = stanzas.any((s) => _numbered.hasMatch(s) || _refrain.hasMatch(s));
-    final style = TextStyle(
-      fontFamily: telugu ? BethelFonts.telugu : BethelFonts.display,
-      fontSize: (telugu ? 18 : BethelType.title) * scale,
-      height: telugu ? 1.8 : 1.6,
-      color: t.colorScheme.onSurface,
-    );
-    final label = t.textTheme.bodySmall;
-    var verse = 0;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      for (final s in stanzas)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (_refrain.hasMatch(s))
-              const Padding(padding: EdgeInsets.only(bottom: 8, top: 8), child: BrassRule(width: 24))
-            else if (!labelled)
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('Verse ${++verse}', style: label)),
-            Text(s, style: style),
-          ]),
-        ),
     ]);
   }
 }
@@ -1441,7 +1450,7 @@ class _PresentScreenState extends State<PresentScreen> {
     for (final song in widget.queue ?? [widget.song])
       ...() {
         final lang = song.lyrics.containsKey(widget.language) ? widget.language : song.lyrics.keys.firstOrNull;
-        final parts = (song.lyrics[lang] ?? '').split(RegExp(r'\n\s*\n')).map((x) => x.trim()).where((x) => x.isNotEmpty).toList();
+        final parts = splitStanzas(song.lyrics[lang] ?? '');
         return [
           for (var i = 0; i < parts.length; i++) (song: song, text: parts[i], telugu: lang == 'Telugu', verse: i + 1, verses: parts.length)
         ];

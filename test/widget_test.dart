@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/daily_verses.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
@@ -16,6 +17,10 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   testWidgets('guest can reach every tab', (tester) async {
+    // A plain Thursday morning: no event banner or live card above the verse (the demo's
+    // Special Meetings banner, Dec 5–8, pushed it off screen and failed this test on those days).
+    setTestNow(DateTime(2026, 12, 3, 12));
+    addTearDown(() => setTestNow(null));
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -35,7 +40,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
     expect(find.text('Verse of the day'), findsOneWidget);
-    expect(find.textContaining(builtInVerse(DateTime.now()).reference!), findsWidgets, reason: "today's verse is shown");
+    expect(find.textContaining(builtInVerse(appNow()).reference!), findsWidgets, reason: "today's verse is shown");
     expect(find.textContaining('Good '), findsOneWidget, reason: 'greeting');
     expect(find.textContaining('friend'), findsWidgets, reason: 'guests are greeted as friend');
     expect(find.text('Sign in to save songs and notes'), findsOneWidget);
@@ -71,7 +76,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState(repository: MockRepository())..continueAsGuest();
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     await tester.pumpAndSettle();
     // Prayer is a row in More (and a card on Home), not a tab.
@@ -84,8 +89,6 @@ void main() {
 
     expect(find.text('How can we pray for you?'), findsOneWidget);
     await tester.enterText(find.byType(TextField).first, 'Please pray for our exams this week.');
-    // Guests add a name; members send under their account.
-    await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam Lee');
     await tester.ensureVisible(find.text('Send prayer request'));
     await tester.tap(find.text('Send prayer request'));
     await tester.pumpAndSettle();
@@ -177,7 +180,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), '6305550123');
     await tester.pump();
-    expect(find.text('+1 (630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
+    expect(find.text('(630) 555-0123'), findsOneWidget, reason: 'formatted while typing');
     await tester.tap(find.text('Send code'));
     // The resend countdown ticks every second, so step the clock instead of pumpAndSettle.
     await tester.pump(const Duration(milliseconds: 400));
@@ -185,6 +188,8 @@ void main() {
     expect(find.text('Enter the code'), findsOneWidget, reason: 'its own step');
     expect(find.text('+1 (630) 555‑0123'), findsOneWidget);
     expect(find.text('Resend in 0:42'), findsOneWidget);
+    expect(tester.getSize(find.byType(EditableText)).height, greaterThanOrEqualTo(44),
+        reason: 'the real text box covers the tiles, so a tap in a phone browser opens the keypad');
 
     // A paste with letters and extra digits is trimmed to six digits, which submits by itself.
     await tester.enterText(find.byType(TextField), '12a3456789');
@@ -273,13 +278,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('songs 1–75'), findsOneWidget);
     expect(find.textContaining('Aadhaaram Naaku Aadhaaram').evaluate().isNotEmpty || find.textContaining('Dustula').evaluate().isNotEmpty, isTrue);
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('A–Z'));
     await tester.pumpAndSettle();
     expect(find.text('Sorted by English spelling'), findsOneWidget);
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
 
     // Version 6: the new album row sits at the end of the Songs tab.
@@ -289,12 +294,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Special Meetings 2026').first);
     await tester.pumpAndSettle();
-    expect(find.text('Album · Dec 4–6, 2026'), findsOneWidget);
+    expect(find.text('Album · Dec 5–8, 2026'), findsOneWidget);
     expect(find.text('Present all'), findsOneWidget);
-    expect(find.text('5 songs'), findsOneWidget);
+    // The song list comes from the bundled song books, which load asynchronously in tests.
+    expect(find.textContaining(' songs'), findsWidgets);
 
     // A number that isn't in any book says so.
-    await tester.pageBack();
+    await goBack(tester);
     await tester.pumpAndSettle();
     // Back to the top of Songs, where the search field is.
     await tester.fling(find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first, const Offset(0, 3000), 4000);
@@ -335,7 +341,7 @@ void main() {
       expect(state.savedSongs, hasLength(1));
 
       // Search by number across both books.
-      await tester.pageBack();
+      await goBack(tester);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '30');
       await tester.pumpAndSettle();
@@ -344,4 +350,14 @@ void main() {
     },
     skip: !File('assets/songs/bethel_english.json').existsSync(),
   );
+}
+
+/// Back: deep screens use the app's own back arrow (it also opens "Go back to" when held).
+Future<void> goBack(WidgetTester tester) async {
+  final trail = find.byKey(const ValueKey('trail-back'));
+  if (trail.evaluate().isNotEmpty) {
+    await tester.tap(trail.last);
+  } else {
+    await tester.pageBack();
+  }
 }

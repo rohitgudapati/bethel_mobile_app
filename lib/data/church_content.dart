@@ -1,3 +1,4 @@
+import '../app/church_settings.dart';
 import 'models.dart';
 
 /// Content from bethelprayerhouse.org, used by the demo build.
@@ -24,6 +25,13 @@ const churchServices = <ChurchService>[
     image: 'assets/church/sanctuary.jpg',
     icon: IconDataRef.bible,
     joinUrl: 'https://zoom.us/join',
+  ),
+  ChurchService(
+    id: 7,
+    name: 'Sister’s Meeting',
+    schedule: 'Every Wednesday · 12:00 PM',
+    description: 'Sisters gather for prayer, worship and the Word, with time to share and encourage one another.',
+    image: 'assets/picture1.png',
   ),
   ChurchService(
     id: 2,
@@ -99,6 +107,5 @@ const churchElders = <Elder>[
   ),
 ];
 
-const eldersIntro = 'Bethel Prayer House is lovingly guided by elders who serve with wisdom and humility. These '
-    'dedicated leaders are called to shepherd the congregation, embodying servant leadership as they teach God\'s Word '
-    'and provide spiritual care for our church family.';
+/// The elders page intro: admins change it in Church admin › Church details.
+String get eldersIntro => ChurchSettings.current.eldersIntro;

@@ -1,21 +1,26 @@
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app/app_state.dart';
-import '../app/clock.dart';
+import 'appearance_screen.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/church_content.dart';
 import '../data/models.dart';
+import '../admin/admin_hub.dart' deferred as admin_hub;
+import '../give/give_card.dart';
+import 'gallery_screen.dart';
 import '../widgets/common.dart';
-import 'notes_screen.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
-import 'profile_screen.dart';
-import 'reading_plan_screen.dart';
 import 'church_screens.dart';
 import 'events_screen.dart';
+import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
-/// More tab: who's signed in, the elders, then everything else as a plain list.
+/// More tab: Give first, then the church (prayer, services, ministries…) and settings.
+/// Personal things (profile, giving history, reading plan, notes, sign out) live in You.
 class MoreScreen extends StatefulWidget {
   const MoreScreen({super.key});
 
@@ -28,11 +33,12 @@ class _MoreScreenState extends State<MoreScreen> {
   late final Future<List<Elder>> _elders =
       AppScope.read(context).repo.elders().catchError((Object _) => const <Elder>[]);
 
-  /// For the profile card's trivia rank and streak.
-  late Future<Leaderboard?> _board = _loadBoard();
-
-  Future<Leaderboard?> _loadBoard() =>
-      AppScope.read(context).repo.leaderboard(limit: 3).then<Leaderboard?>((b) => b).catchError((Object _) => null);
+  @override
+  void initState() {
+    super.initState();
+    // Picks up an admin role given since the app started (make-admin), without signing out.
+    AppScope.read(context).refreshAdmin();
+  }
 
   void _push(BuildContext context, Widget page) => Navigator.push(context, MaterialPageRoute(builder: (_) => page));
 
@@ -69,56 +75,17 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  Future<void> _appearance(BuildContext context) {
-    final state = AppScope.read(context);
-    final t = Theme.of(context);
-    const options = [(ThemeMode.system, 'Match iPhone setting'), (ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark')];
-    return showBethelSheet<void>(
-      context,
-      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Appearance', style: t.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        for (final (mode, label) in options)
-          HairlineRow(
-            title: label,
-            showChevron: false,
-            trailing: state.themeMode == mode ? Icon(Icons.check_rounded, color: t.colorScheme.primary) : null,
-            onTap: () {
-              state.setThemeMode(mode);
-              Navigator.pop(ctx);
-            },
-          ),
-        const SizedBox(height: 8),
-      ]),
-    );
-  }
-
-  Future<void> _signOut(BuildContext context) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text('Your saved songs and notes stay in your account'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: BethelTokens.of(ctx).error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sign out'),
-          ),
-        ],
-      ),
-    );
-    if (yes == true && context.mounted) AppScope.read(context).signOut();
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final user = state.user;
-    final mode = switch (state.themeMode) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Automatic' };
+    final mode = [
+      AppState.textSizeNames[AppState.textSizes.indexOf(state.textSize).clamp(0, 3)],
+      if (state.boldText) 'Bold',
+      switch (state.themeMode) { ThemeMode.light => 'Light', ThemeMode.dark => 'Dark', _ => 'Automatic' },
+    ].join(', ');
     return SafeArea(
       bottom: false,
       child: FutureBuilder<List<Elder>>(
@@ -128,9 +95,13 @@ class _MoreScreenState extends State<MoreScreen> {
           final guest = user == null;
           return ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 32), children: [
           const ScreenTitle('More'),
+          const SizedBox(height: 16),
+          // Give is the first thing in More, the same for guests and members (wireframe 10a).
+          const GiveCard(),
+          if (guest) ...[const SizedBox(height: 16), const _GuestCard()],
           // Guests are usually visitors: where we are and when we meet comes first.
           if (guest) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 28),
             Text('NEW HERE? YOU’RE WELCOME', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1, fontWeight: FontWeight.w700)),
             Text('Come as you are. Services are in Telugu and English.', style: t.textTheme.bodySmall),
             const SizedBox(height: 16),
@@ -138,51 +109,11 @@ class _MoreScreenState extends State<MoreScreen> {
             const SizedBox(height: 10),
             const FindUsCard(mapHeight: 170),
           ],
-          const SizedBox(height: 20),
-          if (guest)
-            _Profile(user: user, onSignIn: state.signOut)
-          else
-            FutureBuilder<Leaderboard?>(
-              future: _board,
-              builder: (context, board) => ProfileCard(
-                user: user,
-                streak: board.data?.me?.streak ?? 0,
-                rank: board.data?.myRank,
-                saved: state.savedSongs.length,
-                onEdit: () async {
-                  await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
-                  if (!mounted) return;
-                  final board = _loadBoard();
-                  setState(() {
-                    _board = board;
-                  });
-                },
-              ),
-            ),
           if (guest && elders.isNotEmpty) ...[
             const SizedBox(height: 32),
-            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            V6SectionTitle('Our elders', action: 'About', onAction: () => _push(context, EldersScreen(intro: eldersIntro))),
             const SizedBox(height: 16),
             EldersRow(elders: elders.take(2).toList()),
-          ],
-          if (!guest) ...[
-            const SizedBox(height: 32),
-            const V6SectionTitle('Yours'),
-            const SizedBox(height: 4),
-            _V6Row(
-                icon: Icons.event_note_outlined,
-                title: 'Reading plan',
-                subtitle: state.plan == null
-                    ? 'Read the whole Bible'
-                    : state.plan!.dayFor(appNow()) > state.plan!.days
-                        ? 'Finished'
-                        : 'Day ${state.plan!.dayFor(appNow()).clamp(1, state.plan!.days)} of ${state.plan!.days}',
-                onTap: () => _push(context, const ReadingPlanScreen())),
-            _V6Row(
-                icon: Icons.edit_note_rounded,
-                title: 'Notes',
-                subtitle: state.notes.isEmpty ? null : '${state.notes.length} ${state.notes.length == 1 ? 'note' : 'notes'}',
-                onTap: () => _push(context, const NotesScreen())),
           ],
           const SizedBox(height: 32),
           const V6SectionTitle('Church'),
@@ -196,7 +127,7 @@ class _MoreScreenState extends State<MoreScreen> {
           _V6Row(icon: Icons.event_outlined, title: 'Events', onTap: () => _push(context, const EventsScreen())),
           _V6Row(icon: Icons.groups_outlined, title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
           if (!guest && elders.isNotEmpty)
-            _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, const EldersScreen(intro: eldersIntro))),
+            _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, EldersScreen(intro: eldersIntro))),
           _V6Row(icon: Icons.photo_library_outlined, title: 'Photo gallery', onTap: () => _push(context, const GalleryScreen())),
           _V6Row(icon: Icons.auto_stories_outlined, title: 'Books', onTap: () => _push(context, const BooksScreen())),
           if (!guest) ...[
@@ -217,19 +148,38 @@ class _MoreScreenState extends State<MoreScreen> {
           _V6Row(
             icon: Icons.dark_mode_outlined,
             title: 'Appearance',
-            subtitle: 'Light, dark or system · $mode',
-            onTap: () => _appearance(context),
+            subtitle: 'Text size, bold text, light or dark · $mode',
+            onTap: () => _push(context, const AppearanceScreen()),
           ),
-          if (user != null)
-            HairlineRow(
-              leading: RowIcon(Icons.logout_rounded, color: tk.error),
-              title: 'Sign out',
-              titleStyle: t.textTheme.titleSmall?.copyWith(color: tk.error),
-              showChevron: false,
-              onTap: () => _signOut(context),
+          // Church admins only (custom claim `admin`). Firestore and Storage rules check it too.
+          if (state.isAdmin && !guest) ...[
+            const SizedBox(height: 32),
+            const V6SectionTitle('Admin'),
+            const SizedBox(height: 4),
+            _V6Row(
+              icon: Icons.admin_panel_settings_outlined,
+              title: 'Church admin',
+              subtitle: 'Songs, services, prayer wall, gallery, admins and more',
+              onTap: () async {
+                // Loaded only when an admin opens it, so members never pay for it.
+                await admin_hub.loadLibrary();
+                if (context.mounted) _push(context, admin_hub.AdminHubScreen());
+              },
             ),
+          ],
           const SizedBox(height: 24),
-          Center(child: Text(AppConfig.isDemo ? 'Version 2.0 · Demo data' : 'Version 2.0', style: t.textTheme.bodySmall)),
+          Center(
+            child: Text(
+              [
+                'Version 2.0',
+                if (AppConfig.isDemo) 'Demo data',
+                if (AppConfig.buildStamp.isNotEmpty) AppConfig.buildStamp,
+              ].join(' · '),
+              key: const Key('build-stamp'),
+              textAlign: TextAlign.center,
+              style: t.textTheme.bodySmall,
+            ),
+          ),
         ]);
         },
       ),
@@ -275,77 +225,192 @@ class _V6Row extends StatelessWidget {
   }
 }
 
-class _Profile extends StatelessWidget {
-  const _Profile({required this.user, required this.onSignIn});
-  final UserProfile? user;
-  final VoidCallback onSignIn;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final tk = BethelTokens.of(context);
-    final u = user;
-    return Row(children: [
-      Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: u == null ? tk.raised : BethelColors.forest, shape: BoxShape.circle),
-        child: u == null
-            ? Icon(Icons.person_outline_rounded, color: t.colorScheme.onSurfaceVariant)
-            : Text(u.name.trim().isEmpty ? '?' : u.name.trim().characters.first.toUpperCase(),
-                style: const TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.title, color: BethelColors.ivory)),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(u == null ? 'Guest' : u.name, style: t.textTheme.titleSmall),
-          Text(u == null ? 'Sign in to save songs, notes and comments' : u.contact, style: t.textTheme.bodySmall),
-        ]),
-      ),
-      if (u == null) TextButton(onPressed: onSignIn, child: const Text('Sign in')),
-    ]);
-  }
-}
-
-class NotificationSettingsScreen extends StatelessWidget {
+/// Settings › Notifications (wireframe 11d). Pushes from the church, and reminders this phone
+/// sets itself. The reading plan has its own reminder settings on its screen.
+class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
-  static const _details = {
-    'Service reminders': 'An hour before Sunday worship and prayer meetings',
-    'New messages': 'When a sermon or testimony is posted',
-    'Prayer updates': 'When someone prays for your request',
-    'Events': 'New events and changes to ones you’re going to',
+  static const _fromBethel = {
+    'live': ('We’re live', 'When a service starts on YouTube'),
+    'events': ('Special events', 'When a new event is announced, and on its days'),
+    'announcements': ('Announcements', 'Short news from the church'),
+    'prayer': ('Prayer', 'When people pray for your request'),
   };
+  static const _onPhone = {
+    'services': ('Services', '30 minutes before each service'),
+    'trivia': ('Trivia streak', 'At 7:00 PM if you haven’t played yet'),
+  };
+
+  @override
+  State<NotificationSettingsScreen> createState() => _NotificationSettingsScreenState();
+}
+
+class _NotificationSettingsScreenState extends State<NotificationSettingsScreen> with WidgetsBindingObserver {
+  static const _fromBethel = NotificationSettingsScreen._fromBethel;
+  static const _onPhone = NotificationSettingsScreen._onPhone;
+
+  /// Allowed (true), turned off in the phone's Settings (false), never asked (null).
+  bool? _allowed = true;
+  bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // Back from the phone's Settings: look again.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final a = await AppScope.read(context).notifications.permissionStatus();
+    if (mounted) setState(() => _allowed = a);
+  }
+
+  Future<void> _turnOn() async {
+    final ok = await AppScope.read(context).turnOnNotifications();
+    if (!mounted) return;
+    await _check();
+    if (!mounted) return;
+    if (!ok) showToast(context, 'Notifications are still off. You can allow them in your phone’s Settings › Bethel.');
+  }
+
+  Future<void> _openSettings() async {
+    if (!await launchUrl(Uri.parse('app-settings:')) && mounted) {
+      showToast(context, 'Open Settings › Bethel › Notifications.');
+    }
+  }
+
+  Future<void> _sendTest() async {
+    setState(() => _sending = true);
+    String title, message;
+    try {
+      final r = await AppScope.read(context).sendTestNotification();
+      if (r.sent > 0) {
+        title = 'Sent';
+        message = 'It should arrive on this phone in a few seconds. If it doesn’t, check the phone’s Settings › Bethel › Notifications.';
+      } else if (r.problem == 'no-token') {
+        title = 'This phone isn’t registered yet';
+        message = 'Allow notifications for Bethel on this phone. On an iPhone, the church’s Apple push key (APNs) must also be uploaded in '
+            'Firebase › Project settings › Cloud Messaging. Then close the app completely, open it again and try once more.';
+      } else {
+        title = 'Couldn’t send';
+        message = 'Firebase answered: ${r.problem ?? 'unknown'}. On an iPhone this usually means the Apple push key in Firebase is missing or wrong.';
+      }
+    } catch (e) {
+      title = 'Couldn’t send';
+      message = '$e';
+    }
+    if (!mounted) return;
+    setState(() => _sending = false);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-        for (final e in _details.entries)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
-            child: MergeSemantics(
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(e.key, style: t.textTheme.titleSmall),
-                    const SizedBox(height: 2),
-                    Text(e.value, style: t.textTheme.bodySmall),
-                  ]),
-                ),
-                const SizedBox(width: 16),
-                Switch(value: state.notificationPrefs[e.key] ?? false, onChanged: (v) => state.setNotificationPref(e.key, v)),
-              ]),
-            ),
+    Widget row(String key, (String, String) label) => Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+          child: MergeSemantics(
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label.$1, style: t.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(label.$2, style: t.textTheme.bodySmall),
+                ]),
+              ),
+              const SizedBox(width: 16),
+              Switch(
+                value: state.notify[key] ?? false,
+                onChanged: (v) {
+                  state.setNotify(key, v);
+                  if (v) state.askNotificationsOnce();
+                },
+              ),
+            ]),
           ),
-        const SizedBox(height: 16),
-        Text('If these are on but nothing arrives, allow notifications for Bethel in iPhone Settings.', style: t.textTheme.bodySmall),
+        );
+    Widget heading(String s) => Padding(
+          padding: const EdgeInsets.only(top: 20, bottom: 4),
+          child: Text(s, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant, letterSpacing: 1.2)),
+        );
+    return Scaffold(
+      appBar: BethelAppBar(title: const Text('Notifications')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+        if (_allowed != true && !state.guest)
+          Container(
+            key: const ValueKey('notifications-off'),
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+            decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.notifications_off_outlined, color: t.colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(child: Text(_allowed == false ? 'Notifications are off for Bethel' : 'Turn on notifications', style: t.textTheme.titleSmall)),
+              ]),
+              const SizedBox(height: 6),
+              Text(
+                _allowed == false
+                    ? 'Your phone is blocking them, so the switches below can’t work. Allow them in your phone’s Settings › Bethel › Notifications.'
+                    : 'Get service reminders, “We’re live” and news from the church.',
+                style: t.textTheme.bodySmall,
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: _allowed == false && !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+                    ? TextButton(onPressed: _openSettings, child: const Text('Open Settings'))
+                    : TextButton(onPressed: _turnOn, child: Text(_allowed == false ? 'Try again' : 'Turn on')),
+              ),
+            ]),
+          ),
+        heading('FROM BETHEL'),
+        for (final e in _fromBethel.entries) row(e.key, e.value),
+        heading('REMINDERS ON THIS PHONE'),
+        for (final e in _onPhone.entries) row(e.key, e.value),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(16)),
+          child: Text('Quiet hours: Bethel sends nothing between 9:00 PM and 7:00 AM, except when a service is live.',
+              style: t.textTheme.bodySmall),
+        ),
+        const SizedBox(height: 12),
+        Text('If these are on but nothing arrives, allow notifications for Bethel in your phone’s Settings.', style: t.textTheme.bodySmall),
+        if (state.isAdmin && !state.guest) ...[
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            key: const ValueKey('send-test-notification'),
+            onPressed: _sending ? null : _sendTest,
+            icon: _sending
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.send_outlined),
+            label: const Text('Send me a test notification'),
+          ),
+          const SizedBox(height: 6),
+          Text('Admins: sends one notification to this phone only, to check that notifications work.', style: t.textTheme.bodySmall),
+        ],
       ]),
     );
   }
@@ -358,7 +423,7 @@ class MinistriesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ministries')),
+      appBar: BethelAppBar(title: const Text('Ministries')),
       body: AsyncView<List<Ministry>>(
         load: state.repo.ministries,
         builder: (context, list) => list.isEmpty
@@ -378,41 +443,6 @@ class MinistriesScreen extends StatelessWidget {
   }
 }
 
-class GalleryScreen extends StatelessWidget {
-  const GalleryScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Gallery')),
-      body: AsyncView<List<GalleryPicture>>(
-        load: state.repo.pictures,
-        builder: (context, pics) => pics.isEmpty
-            ? const BethelEmptyState(icon: Icons.photo_library_outlined, title: 'No photos yet', message: 'Photos from church life appear here')
-            : GridView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 12, crossAxisSpacing: 12),
-                itemCount: pics.length,
-                itemBuilder: (_, i) => Pressable(
-                  semanticLabel: pics[i].caption,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => Scaffold(
-                        backgroundColor: Colors.black,
-                        appBar: AppBar(backgroundColor: Colors.black, foregroundColor: Colors.white, title: Text(pics[i].caption)),
-                        body: Center(child: InteractiveViewer(child: BethelImage(pics[i].image, fit: BoxFit.contain))),
-                      ),
-                    ),
-                  ),
-                  child: BethelImage(pics[i].image, radius: 12),
-                ),
-              ),
-      ),
-    );
-  }
-}
 
 class BooksScreen extends StatelessWidget {
   const BooksScreen({super.key});
@@ -423,7 +453,7 @@ class BooksScreen extends StatelessWidget {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Books')),
+      appBar: BethelAppBar(title: const Text('Books')),
       body: AsyncView<List<Book>>(
         load: state.repo.books,
         builder: (context, books) => books.isEmpty
@@ -473,10 +503,14 @@ class _FindUsCardState extends State<FindUsCard> {
     var services = const <ChurchService>[];
     try {
       info = await repo.churchInfo();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('more_screen:505', err, st);
+    }
     try {
       services = await repo.services();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('more_screen:508', err, st);
+    }
     return (info, services);
   }();
 
@@ -618,4 +652,31 @@ class _MapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MapPainter old) => old.dark != dark;
+}
+
+/// More for guests (wireframe 13c): what an account adds, and a way to sign in.
+class _GuestCard extends StatelessWidget {
+  const _GuestCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('YOU’RE BROWSING AS A GUEST',
+            style: t.textTheme.labelSmall?.copyWith(color: const Color(0xFFD8C08E), letterSpacing: 1.4, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text('Sign in to write notes, play trivia, send prayer requests and save songs.',
+            style: t.textTheme.bodyMedium?.copyWith(color: const Color(0xFFF5F2EB))),
+        const SizedBox(height: 12),
+        FilledButton(
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFFF5F2EB), foregroundColor: BethelColors.forest),
+          onPressed: () => AppScope.read(context).signOut(),
+          child: const Text('Sign in'),
+        ),
+      ]),
+    );
+  }
 }

@@ -1,43 +1,65 @@
+import 'package:flutter/foundation.dart';
+
+import 'church_settings.dart';
+
 /// App-wide configuration.
 ///
 /// Pass values at build time, for example:
-///   flutter run --dart-define=API_BASE_URL=https://your-api-host
+///   flutter run --dart-define=BACKEND=firebase
 ///
-/// When [apiBaseUrl] is empty the app runs in demo mode with built-in
-/// sample content (see `lib/data/mock_repository.dart`).
+/// Without BACKEND=firebase a debug run or the web preview uses the demo with built-in
+/// sample content (see `lib/data/mock_repository.dart`). Phone release builds always use Firebase.
 class AppConfig {
-  /// `firebase` to use Firebase. Otherwise the old .NET API is used when [apiBaseUrl] is set, else built-in samples.
-  static const String backend = String.fromEnvironment('BACKEND', defaultValue: 'demo');
+  /// Stripe publishable key (pk_test_… or pk_live_…): safe to ship in the app. Empty = giving
+  /// runs as a demo with a stand-in payment sheet. Build with --dart-define=STRIPE_PUBLISHABLE_KEY=pk_…
+  static const String stripePublishableKey = String.fromEnvironment('STRIPE_PUBLISHABLE_KEY');
+
+  /// Apple Pay merchant id from the Apple developer account (e.g. merchant.com.bethelprayerhouse).
+  static const String appleMerchantId = String.fromEnvironment('APPLE_MERCHANT_ID', defaultValue: 'merchant.com.bethelprayerhouse');
+
+  /// `firebase` to use Firebase, otherwise the built-in demo samples.
+  ///
+  /// A release build for a phone always uses the live Firebase backend, so a store build can never
+  /// ship the demo (where any code works and anyone can open Church admin). The demo stays for
+  /// debug runs and the web preview.
+  static const String backend = kReleaseMode && !kIsWeb ? 'firebase' : _backendFlag;
+  static const String _backendFlag = String.fromEnvironment('BACKEND', defaultValue: 'demo');
+
+  /// Whether the demo shows Church admin. Off in the public preview link (strangers can't look around
+  /// the admin screens); on in debug runs, tests, and the CI preview built with --dart-define=DEMO_ADMIN=true.
+  /// The live app never uses this: there, admin is a server-set claim checked by the rules.
+  static const bool demoAdmin = kDebugMode || bool.fromEnvironment('DEMO_ADMIN');
+
+  /// When and from which commit this build was made ("Dec 2, 5:30 PM · 1a2b3c4"), shown at the
+  /// bottom of More so anyone can tell which version they have. Set by tools/update-preview.sh and CI.
+  static const String buildStamp = String.fromEnvironment('BUILD_STAMP');
 
   /// Use the local Firebase emulators (see backend/README.md) instead of the live project.
   static const bool useFirebaseEmulator = bool.fromEnvironment('USE_FIREBASE_EMULATOR');
   static const String emulatorHost = String.fromEnvironment('EMULATOR_HOST', defaultValue: '127.0.0.1');
 
-  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL', defaultValue: '');
-
-  /// Church id used by album/song endpoints (`GetAlbumsByChurchId?id=`).
-  static const int churchId = int.fromEnvironment('CHURCH_ID', defaultValue: 1);
+  // Church details below come from Church admin › Church details (Firestore church/info),
+  // with the values that used to be written here as defaults. See church_settings.dart.
+  static ChurchSettings get _c => ChurchSettings.current;
 
   /// The church's YouTube channel.
-  static const String youtubeChannelUrl =
-      String.fromEnvironment('YOUTUBE_URL', defaultValue: 'https://www.youtube.com/@bethelprayerhousenaperville');
+  static String get youtubeChannelUrl => _c.youtubeUrl;
 
-  /// The church's other pages, shown under "Follow us" on Home (from bethelprayerhouse.org).
-  static const String facebookUrl =
-      String.fromEnvironment('FACEBOOK_URL', defaultValue: 'https://www.facebook.com/BethelPrayerHouse');
-  static const String instagramUrl =
-      String.fromEnvironment('INSTAGRAM_URL', defaultValue: 'https://www.instagram.com/BethelPrayerHouse');
-  static const String websiteUrl = String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://bethelprayerhouse.org');
+  /// The church's other pages, shown under "Follow us" on Home.
+  static String get facebookUrl => _c.facebookUrl;
+  static String get instagramUrl => _c.instagramUrl;
+  static String get websiteUrl => _c.websiteUrl;
 
   /// Opens whatever the channel is streaming now (or its next scheduled stream).
   static String get youtubeLiveUrl => '$youtubeChannelUrl/live';
 
-  /// Sunday worship starts at 3:00 PM.
-  static const int sundayServiceHour = 15;
+  /// Sunday worship start (3:00 PM unless an admin changes it).
+  static int get sundayServiceHour => _c.sundayHour;
+  static int get sundayServiceMinute => _c.sundayMinute;
 
-  static const String churchName = 'Bethel Prayer House';
-  static const String churchCity = 'Naperville, IL';
-  static const String churchAddress = '7S201 South River Rd, Naperville, IL 60540';
+  static String get churchName => _c.name;
+  static String get churchCity => _c.city;
+  static String get churchAddress => _c.address;
 
   /// Google Maps Static API key for the map on Home (`--dart-define=MAPS_API_KEY=...`).
   /// Without it, Home shows a photo of the church instead of the map.
@@ -48,9 +70,9 @@ class AppConfig {
       'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent('$churchName, $churchAddress')}';
 
   /// Privacy policy and terms pages linked from the welcome screen. Empty shows "Link not available yet".
-  static const String privacyUrl = String.fromEnvironment('PRIVACY_URL', defaultValue: '');
-  static const String termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: '');
+  static String get privacyUrl => _c.privacyUrl;
+  static String get termsUrl => _c.termsUrl;
 
   static bool get isFirebase => backend == 'firebase';
-  static bool get isDemo => !isFirebase && apiBaseUrl.isEmpty;
+  static bool get isDemo => !isFirebase;
 }

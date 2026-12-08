@@ -21,15 +21,9 @@ class DefaultFirebaseOptions {
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for android - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -58,6 +52,24 @@ class DefaultFirebaseOptions {
     messagingSenderId: '622092290651',
     projectId: 'bethel-prayer-house-eb47e',
     authDomain: 'bethel-prayer-house-eb47e.firebaseapp.com',
+    storageBucket: 'bethel-prayer-house-eb47e.firebasestorage.app',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBXI3FwMb1DrG-F6GztQoBvMbAqm24qFq0',
+    appId: '1:622092290651:ios:274ca481d11008c686cd7e',
+    messagingSenderId: '622092290651',
+    projectId: 'bethel-prayer-house-eb47e',
+    storageBucket: 'bethel-prayer-house-eb47e.firebasestorage.app',
+    iosClientId: '622092290651-noque99hjueef5ghh6mj1aristna3f2u.apps.googleusercontent.com',
+    iosBundleId: 'com.bethelprayerhouse.heits',
+  );
+
+  static const FirebaseOptions android = FirebaseOptions(
+    apiKey: 'AIzaSyAOZM1T0vAWdHOKb9R5lzQvCzud_SA4FLE',
+    appId: '1:622092290651:android:3be5c20d4aadb08686cd7e',
+    messagingSenderId: '622092290651',
+    projectId: 'bethel-prayer-house-eb47e',
     storageBucket: 'bethel-prayer-house-eb47e.firebasestorage.app',
   );
 }

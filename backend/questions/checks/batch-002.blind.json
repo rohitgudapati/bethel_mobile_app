@@ -1,0 +1,2978 @@
+[
+ {
+  "index": 0,
+  "q": "Which river of Eden compassed the whole land of Havilah?",
+  "choices": [
+   "Gihon",
+   "Euphrates",
+   "Pison",
+   "Hiddekel"
+  ],
+  "ref": "Genesis 2:11",
+  "passage": "The name of the first is Pison: that is it which compasseth the whole land of Havilah, where there is gold;"
+ },
+ {
+  "index": 1,
+  "q": "Which river of Eden went toward the east of Assyria?",
+  "choices": [
+   "Gihon",
+   "Pison",
+   "Hiddekel",
+   "Jordan"
+  ],
+  "ref": "Genesis 2:14",
+  "passage": "And the name of the third river is Hiddekel: that is it which goeth toward the east of Assyria. And the fourth river is Euphrates."
+ },
+ {
+  "index": 2,
+  "q": "Besides cherubims, what did God place at the east of the garden of Eden to keep the way of the tree of life?",
+  "choices": [
+   "A wall of brass",
+   "A pillar of fire",
+   "A great river",
+   "A flaming sword"
+  ],
+  "ref": "Genesis 3:24",
+  "passage": "So he drove out the man; and he placed at the east of the garden of Eden Cherubims, and a flaming sword which turned every way, to keep the way of the tree of life."
+ },
+ {
+  "index": 3,
+  "q": "What did Cain call the city that he built?",
+  "choices": [
+   "Irad",
+   "Mehujael",
+   "Nod",
+   "Enoch"
+  ],
+  "ref": "Genesis 4:17",
+  "passage": "And Cain knew his wife; and she conceived, and bare Enoch: and he builded a city, and called the name of the city, after the name of his son, Enoch."
+ },
+ {
+  "index": 4,
+  "q": "Which descendant of Cain was the father of such as dwell in tents and have cattle?",
+  "choices": [
+   "Lamech",
+   "Tubalcain",
+   "Jubal",
+   "Jabal"
+  ],
+  "ref": "Genesis 4:20",
+  "passage": "And Adah bare Jabal: he was the father of such as dwell in tents, and of such as have cattle."
+ },
+ {
+  "index": 5,
+  "q": "Which descendant of Cain was the father of all such as handle the harp and organ?",
+  "choices": [
+   "Jabal",
+   "Methusael",
+   "Tubalcain",
+   "Jubal"
+  ],
+  "ref": "Genesis 4:21",
+  "passage": "And his brother’s name was Jubal: he was the father of all such as handle the harp and organ."
+ },
+ {
+  "index": 6,
+  "q": "What was the name of Tubalcain's sister?",
+  "choices": [
+   "Adah",
+   "Zillah",
+   "Milcah",
+   "Naamah"
+  ],
+  "ref": "Genesis 4:22",
+  "passage": "And Zillah, she also bare Tubal-cain, an instructer of every artificer in brass and iron: and the sister of Tubal-cain was Naamah."
+ },
+ {
+  "index": 7,
+  "q": "How many years were all the days of Enoch, who walked with God?",
+  "choices": [
+   "Three hundred and fifty years",
+   "Nine hundred and five years",
+   "Three hundred sixty and five years",
+   "Seven hundred seventy and seven years"
+  ],
+  "ref": "Genesis 5:23",
+  "passage": "And all the days of Enoch were three hundred sixty and five years:"
+ },
+ {
+  "index": 8,
+  "q": "Before the flood, God said that man's days should be how many years?",
+  "choices": [
+   "An hundred and twenty years",
+   "An hundred and fifty years",
+   "Fourscore years",
+   "Threescore and ten years"
+  ],
+  "ref": "Genesis 6:3",
+  "passage": "And the LORD said, My spirit shall not always strive with man, for that he also is flesh: yet his days shall be an hundred and twenty years."
+ },
+ {
+  "index": 9,
+  "q": "For how many days did the waters of the flood prevail upon the earth?",
+  "choices": [
+   "An hundred and twenty days",
+   "Threescore days",
+   "Forty days",
+   "An hundred and fifty days"
+  ],
+  "ref": "Genesis 7:24",
+  "passage": "And the waters prevailed upon the earth an hundred and fifty days."
+ },
+ {
+  "index": 10,
+  "q": "Upon what mountains did Noah's ark rest?",
+  "choices": [
+   "The mountains of Gilead",
+   "The mountains of Seir",
+   "The mountains of Ararat",
+   "The mountains of Sinai"
+  ],
+  "ref": "Genesis 8:4",
+  "passage": "And the ark rested in the seventh month, on the seventeenth day of the month, upon the mountains of Ararat."
+ },
+ {
+  "index": 11,
+  "q": "Which son of Eber was so named because in his days the earth was divided?",
+  "choices": [
+   "Salah",
+   "Peleg",
+   "Joktan",
+   "Reu"
+  ],
+  "ref": "Genesis 10:25",
+  "passage": "And unto Eber were born two sons: the name of one was Peleg; for in his days was the earth divided; and his brother’s name was Joktan."
+ },
+ {
+  "index": 12,
+  "q": "In what land did the people find a plain and build the tower of Babel?",
+  "choices": [
+   "Goshen",
+   "Moriah",
+   "Shinar",
+   "Haran"
+  ],
+  "ref": "Genesis 11:2",
+  "passage": "And it came to pass, as they journeyed from the east, that they found a plain in the land of Shinar; and they dwelt there."
+ },
+ {
+  "index": 13,
+  "q": "What was the name of the wife of Nahor, Abram's brother?",
+  "choices": [
+   "Adah",
+   "Milcah",
+   "Keturah",
+   "Iscah"
+  ],
+  "ref": "Genesis 11:29",
+  "passage": "And Abram and Nahor took them wives: the name of Abram’s wife was Sarai; and the name of Nahor’s wife, Milcah, the daughter of Haran, the father of Milcah, and the father of Iscah."
+ },
+ {
+  "index": 14,
+  "q": "How old was Abram when he departed out of Haran?",
+  "choices": [
+   "Sixty years old",
+   "Ninety and nine years old",
+   "Seventy and five years old",
+   "Fourscore and six years old"
+  ],
+  "ref": "Genesis 12:4",
+  "passage": "So Abram departed, as the LORD had spoken unto him; and Lot went with him: and Abram was seventy and five years old when he departed out of Haran."
+ },
+ {
+  "index": 15,
+  "q": "When Abram first passed through Canaan, unto what plain did he come at the place of Sichem?",
+  "choices": [
+   "The plain of Shinar",
+   "The plain of Jordan",
+   "The plain of Mamre",
+   "The plain of Moreh"
+  ],
+  "ref": "Genesis 12:6",
+  "passage": "And Abram passed through the land unto the place of Sichem, unto the plain of Moreh. And the Canaanite was then in the land."
+ },
+ {
+  "index": 16,
+  "q": "When Lot parted from Abram, what did he choose for himself?",
+  "choices": [
+   "The land of Goshen",
+   "All the plain of Jordan",
+   "The hill country of Bethel",
+   "The mount of Seir"
+  ],
+  "ref": "Genesis 13:11",
+  "passage": "Then Lot chose him all the plain of Jordan; and Lot journeyed east: and they separated themselves the one from the other."
+ },
+ {
+  "index": 17,
+  "q": "Of what land was Chedorlaomer king?",
+  "choices": [
+   "Moab",
+   "Elam",
+   "Assyria",
+   "Edom"
+  ],
+  "ref": "Genesis 14:1",
+  "passage": "And it came to pass in the days of Amraphel king of Shinar, Arioch king of Ellasar, Chedorlaomer king of Elam, and Tidal king of nations;"
+ },
+ {
+  "index": 18,
+  "q": "How many trained servants did Abram arm to rescue Lot?",
+  "choices": [
+   "Two hundred and fifty",
+   "Three hundred and eighty",
+   "Three hundred and eighteen",
+   "Four hundred"
+  ],
+  "ref": "Genesis 14:14",
+  "passage": "And when Abram heard that his brother was taken captive, he armed his trained servants , born in his own house, three hundred and eighteen, and pursued them unto Dan."
+ },
+ {
+  "index": 19,
+  "q": "Whom did Abram call the steward of his house?",
+  "choices": [
+   "Eliezer of Damascus",
+   "Lot his brother's son",
+   "Ishmael his son",
+   "Mamre the Amorite"
+  ],
+  "ref": "Genesis 15:2",
+  "passage": "And Abram said, Lord GOD , what wilt thou give me, seeing I go childless, and the steward of my house is this Eliezer of Damascus?"
+ },
+ {
+  "index": 20,
+  "q": "In Abram's vision, how many years did God say his seed would be afflicted in a land not theirs?",
+  "choices": [
+   "Forty years",
+   "Four hundred and thirty years",
+   "Two hundred years",
+   "Four hundred years"
+  ],
+  "ref": "Genesis 15:13",
+  "passage": "And he said unto Abram, Know of a surety that thy seed shall be a stranger in a land that is not theirs, and shall serve them; and they shall afflict them four hundred years;"
+ },
+ {
+  "index": 21,
+  "q": "What was the well called where the angel found Hagar in the wilderness?",
+  "choices": [
+   "Beer-lahai-roi",
+   "Rehoboth",
+   "Esek",
+   "Beer-sheba"
+  ],
+  "ref": "Genesis 16:14",
+  "passage": "Wherefore the well was called Beer-lahai-roi; behold, it is between Kadesh and Bered."
+ },
+ {
+  "index": 22,
+  "q": "How old was Abram when Hagar bare Ishmael?",
+  "choices": [
+   "An hundred years old",
+   "Seventy and five years old",
+   "Fourscore and six years old",
+   "Ninety and nine years old"
+  ],
+  "ref": "Genesis 16:16",
+  "passage": "And Abram was fourscore and six years old, when Hagar bare Ishmael to Abram."
+ },
+ {
+  "index": 23,
+  "q": "How old was Ishmael when he was circumcised?",
+  "choices": [
+   "Twelve years old",
+   "Thirteen years old",
+   "Seventeen years old",
+   "Eight days old"
+  ],
+  "ref": "Genesis 17:25",
+  "passage": "And Ishmael his son was thirteen years old, when he was circumcised in the flesh of his foreskin."
+ },
+ {
+  "index": 24,
+  "q": "How many measures of fine meal did Abraham tell Sarah to make ready for his three visitors?",
+  "choices": [
+   "Three measures",
+   "Two measures",
+   "Ten measures",
+   "Seven measures"
+  ],
+  "ref": "Genesis 18:6",
+  "passage": "And Abraham hastened into the tent unto Sarah, and said, Make ready quickly three measures of fine meal, knead it , and make cakes upon the hearth."
+ },
+ {
+  "index": 25,
+  "q": "For the sake of how many righteous did the LORD finally say he would not destroy Sodom?",
+  "choices": [
+   "Thirty",
+   "Fifty",
+   "Ten",
+   "Twenty"
+  ],
+  "ref": "Genesis 18:32",
+  "passage": "And he said, Oh let not the Lord be angry, and I will speak yet but this once: Peradventure ten shall be found there. And he said, I will not destroy it for ten’s sake."
+ },
+ {
+  "index": 26,
+  "q": "Where was Lot sitting when the two angels came to Sodom at even?",
+  "choices": [
+   "Under an oak",
+   "In the door of his tent",
+   "In the gate of Sodom",
+   "By a well of water"
+  ],
+  "ref": "Genesis 19:1",
+  "passage": "And there came two angels to Sodom at even; and Lot sat in the gate of Sodom: and Lot seeing them rose up to meet them; and he bowed himself with his face toward the ground;"
+ },
+ {
+  "index": 27,
+  "q": "What was the name of the little city to which Lot escaped?",
+  "choices": [
+   "Admah",
+   "Gomorrah",
+   "Zoar",
+   "Zeboiim"
+  ],
+  "ref": "Genesis 19:22",
+  "passage": "Haste thee, escape thither; for I cannot do any thing till thou be come thither. Therefore the name of the city was called Zoar."
+ },
+ {
+  "index": 28,
+  "q": "What did Lot's younger daughter call her son?",
+  "choices": [
+   "Ben-oni",
+   "Ammon",
+   "Ben-ammi",
+   "Moab"
+  ],
+  "ref": "Genesis 19:38",
+  "passage": "And the younger, she also bare a son, and called his name Ben-ammi: the same is the father of the children of Ammon unto this day."
+ },
+ {
+  "index": 29,
+  "q": "What did Ishmael become as he grew in the wilderness?",
+  "choices": [
+   "A tiller of the ground",
+   "An archer",
+   "A cunning hunter",
+   "A shepherd"
+  ],
+  "ref": "Genesis 21:20",
+  "passage": "And God was with the lad; and he grew, and dwelt in the wilderness, and became an archer."
+ },
+ {
+  "index": 30,
+  "q": "In which wilderness did Ishmael dwell?",
+  "choices": [
+   "Sinai",
+   "Zin",
+   "Shur",
+   "Paran"
+  ],
+  "ref": "Genesis 21:21",
+  "passage": "And he dwelt in the wilderness of Paran: and his mother took him a wife out of the land of Egypt."
+ },
+ {
+  "index": 31,
+  "q": "Who was the chief captain of Abimelech's host in the days of Abraham?",
+  "choices": [
+   "Phichol",
+   "Joab",
+   "Abner",
+   "Ahuzzath"
+  ],
+  "ref": "Genesis 21:22",
+  "passage": "And it came to pass at that time, that Abimelech and Phichol the chief captain of his host spake unto Abraham, saying, God is with thee in all that thou doest:"
+ },
+ {
+  "index": 32,
+  "q": "What did Abraham call the place where God provided the ram instead of Isaac?",
+  "choices": [
+   "Jehovah-nissi",
+   "Jehovah-shalom",
+   "Jehovah-jireh",
+   "El-elohe-Israel"
+  ],
+  "ref": "Genesis 22:14",
+  "passage": "And Abraham called the name of that place Jehovah-jireh: as it is said to this day, In the mount of the LORD it shall be seen."
+ },
+ {
+  "index": 33,
+  "q": "How much did Abraham weigh to Ephron for the field and cave?",
+  "choices": [
+   "Thirty pieces of silver",
+   "Twenty pieces of silver",
+   "An hundred pieces of money",
+   "Four hundred shekels of silver"
+  ],
+  "ref": "Genesis 23:16",
+  "passage": "And Abraham hearkened unto Ephron; and Abraham weighed to Ephron the silver, which he had named in the audience of the sons of Heth, four hundred shekels of silver, current money with the merchant."
+ },
+ {
+  "index": 34,
+  "q": "In what cave did Abraham bury Sarah?",
+  "choices": [
+   "Machpelah",
+   "Makkedah",
+   "Adullam",
+   "Engedi"
+  ],
+  "ref": "Genesis 23:19",
+  "passage": "And after this, Abraham buried Sarah his wife in the cave of the field of Machpelah before Mamre: the same is Hebron in the land of Canaan."
+ },
+ {
+  "index": 35,
+  "q": "What was the name of Rebekah's nurse?",
+  "choices": [
+   "Deborah",
+   "Zilpah",
+   "Keturah",
+   "Bilhah"
+  ],
+  "ref": "Genesis 35:8",
+  "passage": "But Deborah Rebekah’s nurse died, and she was buried beneath Beth-el under an oak: and the name of it was called Allon-bachuth."
+ },
+ {
+  "index": 36,
+  "q": "What was Isaac doing in the field at eventide when Rebekah's camels came?",
+  "choices": [
+   "To keep sheep",
+   "To hunt venison",
+   "To meditate",
+   "To dig a well"
+  ],
+  "ref": "Genesis 24:63",
+  "passage": "And Isaac went out to meditate in the field at the eventide: and he lifted up his eyes, and saw, and, behold, the camels were coming."
+ },
+ {
+  "index": 37,
+  "q": "How old was Abraham when he died?",
+  "choices": [
+   "An hundred thirty and seven years",
+   "An hundred and fourscore years",
+   "An hundred threescore and fifteen years",
+   "An hundred and seven and twenty years"
+  ],
+  "ref": "Genesis 25:7",
+  "passage": "And these are the days of the years of Abraham’s life which he lived, an hundred threescore and fifteen years."
+ },
+ {
+  "index": 38,
+  "q": "Because he asked for the red pottage, what was Esau's name called?",
+  "choices": [
+   "Seir",
+   "Edom",
+   "Bozrah",
+   "Teman"
+  ],
+  "ref": "Genesis 25:30",
+  "passage": "And Esau said to Jacob, Feed me, I pray thee, with that same red pottage; for I am faint: therefore was his name called Edom."
+ },
+ {
+  "index": 39,
+  "q": "When Isaac sowed in the land of Gerar, how much did he receive in the same year?",
+  "choices": [
+   "An hundredfold",
+   "Thirtyfold",
+   "Sevenfold",
+   "Sixtyfold"
+  ],
+  "ref": "Genesis 26:12",
+  "passage": "Then Isaac sowed in that land, and received in the same year an hundredfold: and the LORD blessed him."
+ },
+ {
+  "index": 40,
+  "q": "What did Isaac name the well over which the herdmen of Gerar first strove with his herdmen?",
+  "choices": [
+   "Rehoboth",
+   "Esek",
+   "Shebah",
+   "Sitnah"
+  ],
+  "ref": "Genesis 26:20",
+  "passage": "And the herdmen of Gerar did strive with Isaac’s herdmen, saying, The water is ours: and he called the name of the well Esek; because they strove with him."
+ },
+ {
+  "index": 41,
+  "q": "What did Isaac name the well for which the herdmen of Gerar strove not?",
+  "choices": [
+   "Rehoboth",
+   "Esek",
+   "Sitnah",
+   "Shebah"
+  ],
+  "ref": "Genesis 26:22",
+  "passage": "And he removed from thence, and digged another well; and for that they strove not: and he called the name of it Rehoboth; and he said, For now the LORD hath made room for us, and we shall be fruitful in the land."
+ },
+ {
+  "index": 42,
+  "q": "Who was the father of Esau's wife Judith?",
+  "choices": [
+   "Ishmael",
+   "Zibeon the Hivite",
+   "Elon the Hittite",
+   "Beeri the Hittite"
+  ],
+  "ref": "Genesis 26:34",
+  "passage": "And Esau was forty years old when he took to wife Judith the daughter of Beeri the Hittite, and Bashemath the daughter of Elon the Hittite:"
+ },
+ {
+  "index": 43,
+  "q": "What was the name of the city of Bethel at the first?",
+  "choices": [
+   "Ephrath",
+   "Salem",
+   "Luz",
+   "Kirjatharba"
+  ],
+  "ref": "Genesis 28:19",
+  "passage": "And he called the name of that place Beth-el: but the name of that city was called Luz at the first."
+ },
+ {
+  "index": 44,
+  "q": "At Bethel, what portion of all God gave him did Jacob vow to give unto God?",
+  "choices": [
+   "The half",
+   "The firstborn",
+   "The tenth",
+   "The fifth part"
+  ],
+  "ref": "Genesis 28:22",
+  "passage": "And this stone, which I have set for a pillar, shall be God’s house: and of all that thou shalt give me I will surely give the tenth unto thee."
+ },
+ {
+  "index": 45,
+  "q": "Which handmaid did Laban give to his daughter Leah?",
+  "choices": [
+   "Bilhah",
+   "Hagar",
+   "Zilpah",
+   "Deborah"
+  ],
+  "ref": "Genesis 29:24",
+  "passage": "And Laban gave unto his daughter Leah Zilpah his maid for an handmaid."
+ },
+ {
+  "index": 46,
+  "q": "Which son did Rachel name saying, God hath judged me?",
+  "choices": [
+   "Asher",
+   "Dan",
+   "Naphtali",
+   "Gad"
+  ],
+  "ref": "Genesis 30:6",
+  "passage": "And Rachel said, God hath judged me, and hath also heard my voice, and hath given me a son: therefore called she his name Dan."
+ },
+ {
+  "index": 47,
+  "q": "Which son of Bilhah was named because Rachel said, With great wrestlings have I wrestled with my sister?",
+  "choices": [
+   "Gad",
+   "Asher",
+   "Naphtali",
+   "Dan"
+  ],
+  "ref": "Genesis 30:8",
+  "passage": "And Rachel said, With great wrestlings have I wrestled with my sister, and I have prevailed: and she called his name Naphtali."
+ },
+ {
+  "index": 48,
+  "q": "Which son of Zilpah was named when Leah said, A troop cometh?",
+  "choices": [
+   "Dan",
+   "Asher",
+   "Naphtali",
+   "Gad"
+  ],
+  "ref": "Genesis 30:11",
+  "passage": "And Leah said, A troop cometh: and she called his name Gad."
+ },
+ {
+  "index": 49,
+  "q": "What did Reuben find in the field in the days of wheat harvest?",
+  "choices": [
+   "Lentiles",
+   "Mandrakes",
+   "Figs",
+   "Wild gourds"
+  ],
+  "ref": "Genesis 30:14",
+  "passage": "And Reuben went in the days of wheat harvest, and found mandrakes in the field, and brought them unto his mother Leah. Then Rachel said to Leah, Give me, I pray thee, of thy son’s mandrakes."
+ },
+ {
+  "index": 50,
+  "q": "Jacob took rods of green poplar, of the hazel and of what other tree?",
+  "choices": [
+   "Oak",
+   "Almond",
+   "Willow",
+   "Chesnut"
+  ],
+  "ref": "Genesis 30:37",
+  "passage": "And Jacob took him rods of green poplar, and of the hazel and chesnut tree; and pilled white strakes in them, and made the white appear which was in the rods."
+ },
+ {
+  "index": 51,
+  "q": "Where did Rachel hide her father's images?",
+  "choices": [
+   "A sack of corn",
+   "The ground under the tent",
+   "A bundle of sheepskins",
+   "The camel's furniture"
+  ],
+  "ref": "Genesis 31:34",
+  "passage": "Now Rachel had taken the images, and put them in the camel’s furniture, and sat upon them. And Laban searched all the tent, but found them not."
+ },
+ {
+  "index": 52,
+  "q": "What did Laban call the heap of witness?",
+  "choices": [
+   "Mizpah",
+   "Mahanaim",
+   "Jegar-sahadutha",
+   "Peniel"
+  ],
+  "ref": "Genesis 31:47",
+  "passage": "And Laban called it Jegar-sahadutha: but Jacob called it Galeed."
+ },
+ {
+  "index": 53,
+  "q": "What did Jacob call the place where he wrestled and saw God face to face?",
+  "choices": [
+   "Mahanaim",
+   "Luz",
+   "Peniel",
+   "Bethel"
+  ],
+  "ref": "Genesis 32:30",
+  "passage": "And Jacob called the name of the place Peniel: for I have seen God face to face, and my life is preserved."
+ },
+ {
+  "index": 54,
+  "q": "For how much did Jacob buy a parcel of a field from the children of Hamor?",
+  "choices": [
+   "Twenty pieces of silver",
+   "Four hundred shekels of silver",
+   "Fifty shekels of silver",
+   "An hundred pieces of money"
+  ],
+  "ref": "Genesis 33:19",
+  "passage": "And he bought a parcel of a field, where he had spread his tent, at the hand of the children of Hamor, Shechem’s father, for an hundred pieces of money."
+ },
+ {
+  "index": 55,
+  "q": "What did Jacob call the altar he erected at Shalem?",
+  "choices": [
+   "Jehovahjireh",
+   "El-elohe-Israel",
+   "Elbethel",
+   "Jehovahnissi"
+  ],
+  "ref": "Genesis 33:20",
+  "passage": "And he erected there an altar, and called it El-elohe-Israel."
+ },
+ {
+  "index": 56,
+  "q": "Who was the father of Shechem, who defiled Dinah?",
+  "choices": [
+   "Beeri the Hittite",
+   "Hobab the Kenite",
+   "Heth the Hittite",
+   "Hamor the Hivite"
+  ],
+  "ref": "Genesis 34:2",
+  "passage": "And when Shechem the son of Hamor the Hivite, prince of the country, saw her, he took her, and lay with her, and defiled her."
+ },
+ {
+  "index": 57,
+  "q": "Where did Jacob hide the strange gods and earrings of his household?",
+  "choices": [
+   "Under the oak which was by Shechem",
+   "In the cave of Machpelah",
+   "Under a heap of stones",
+   "Beneath the altar at Bethel"
+  ],
+  "ref": "Genesis 35:4",
+  "passage": "And they gave unto Jacob all the strange gods which were in their hand, and all their earrings which were in their ears; and Jacob hid them under the oak which was by Shechem."
+ },
+ {
+  "index": 58,
+  "q": "What was the oak called below Bethel where Rebekah's nurse was buried?",
+  "choices": [
+   "Allon-bachuth",
+   "Beer-lahai-roi",
+   "Abel-mizraim",
+   "Elon-moreh"
+  ],
+  "ref": "Genesis 35:8",
+  "passage": "But Deborah Rebekah’s nurse died, and she was buried beneath Beth-el under an oak: and the name of it was called Allon-bachuth."
+ },
+ {
+  "index": 59,
+  "q": "How many years did Isaac live?",
+  "choices": [
+   "An hundred and seventy and five years",
+   "An hundred and fourscore years",
+   "An hundred and forty and seven years",
+   "An hundred and seventy years"
+  ],
+  "ref": "Genesis 35:28",
+  "passage": "And the days of Isaac were an hundred and fourscore years."
+ },
+ {
+  "index": 60,
+  "q": "Which son did Timna, the concubine of Eliphaz, bear to him?",
+  "choices": [
+   "Amalek",
+   "Omar",
+   "Teman",
+   "Kenaz"
+  ],
+  "ref": "Genesis 36:12",
+  "passage": "And Timna was concubine to Eliphaz Esau’s son; and she bare to Eliphaz Amalek: these were the sons of Adah Esau’s wife."
+ },
+ {
+  "index": 61,
+  "q": "What did Anah find in the wilderness as he fed the asses of Zibeon his father?",
+  "choices": [
+   "The mules",
+   "A well of water",
+   "A young lion",
+   "Hidden treasure"
+  ],
+  "ref": "Genesis 36:24",
+  "passage": "And these are the children of Zibeon; both Ajah, and Anah: this was that Anah that found the mules in the wilderness, as he fed the asses of Zibeon his father."
+ },
+ {
+  "index": 62,
+  "q": "To what place did Joseph's brothers go to feed the flock, where Joseph found them?",
+  "choices": [
+   "Hebron",
+   "Shechem",
+   "Dothan",
+   "Bethel"
+  ],
+  "ref": "Genesis 37:17",
+  "passage": "And the man said, They are departed hence; for I heard them say, Let us go to Dothan. And Joseph went after his brethren, and found them in Dothan."
+ },
+ {
+  "index": 63,
+  "q": "What was the name of Judah's friend, the Adullamite?",
+  "choices": [
+   "Shuah",
+   "Onan",
+   "Hirah",
+   "Shelah"
+  ],
+  "ref": "Genesis 38:1",
+  "passage": "And it came to pass at that time, that Judah went down from his brethren, and turned in to a certain Adullamite, whose name was Hirah."
+ },
+ {
+  "index": 64,
+  "q": "Which of Tamar's twins had the scarlet thread upon his hand?",
+  "choices": [
+   "Hezron",
+   "Pharez",
+   "Zarah",
+   "Shelah"
+  ],
+  "ref": "Genesis 38:30",
+  "passage": "And afterward came out his brother, that had the scarlet thread upon his hand: and his name was called Zarah."
+ },
+ {
+  "index": 65,
+  "q": "In his dream, what did Pharaoh's chief baker have on his head?",
+  "choices": [
+   "Twelve baskets",
+   "Two baskets of figs",
+   "Three white baskets",
+   "Seven baskets of bread"
+  ],
+  "ref": "Genesis 40:16",
+  "passage": "When the chief baker saw that the interpretation was good, he said unto Joseph, I also was in my dream, and, behold, I had three white baskets on my head:"
+ },
+ {
+  "index": 66,
+  "q": "What did they cry before Joseph as he rode in Pharaoh's second chariot?",
+  "choices": [
+   "Make way",
+   "Long live the king",
+   "Bow the knee",
+   "Hosanna"
+  ],
+  "ref": "Genesis 41:43",
+  "passage": "And he made him to ride in the second chariot which he had; and they cried before him, Bow the knee: and he made him ruler over all the land of Egypt."
+ },
+ {
+  "index": 67,
+  "q": "How old was Joseph when he stood before Pharaoh king of Egypt?",
+  "choices": [
+   "Thirty years old",
+   "Seventeen years old",
+   "Twenty years old",
+   "Forty years old"
+  ],
+  "ref": "Genesis 41:46",
+  "passage": "And Joseph was thirty years old when he stood before Pharaoh king of Egypt. And Joseph went out from the presence of Pharaoh, and went throughout all the land of Egypt."
+ },
+ {
+  "index": 68,
+  "q": "At Joseph's feast, how much greater was Benjamin's mess than the others'?",
+  "choices": [
+   "Five times",
+   "Ten times",
+   "Seven times",
+   "Twice"
+  ],
+  "ref": "Genesis 43:34",
+  "passage": "And he took and sent messes unto them from before him: but Benjamin’s mess was five times so much as any of theirs. And they drank, and were merry with him."
+ },
+ {
+  "index": 69,
+  "q": "What did Joseph send to his father laden with the good things of Egypt?",
+  "choices": [
+   "Twenty oxen",
+   "Seven camels",
+   "Ten asses",
+   "Five wagons"
+  ],
+  "ref": "Genesis 45:23",
+  "passage": "And to his father he sent after this manner; ten asses laden with the good things of Egypt, and ten she asses laden with corn and bread and meat for his father by the way."
+ },
+ {
+  "index": 70,
+  "q": "Which son did Jacob send before him unto Joseph to direct his face unto Goshen?",
+  "choices": [
+   "Levi",
+   "Benjamin",
+   "Judah",
+   "Reuben"
+  ],
+  "ref": "Genesis 46:28",
+  "passage": "And he sent Judah before him unto Joseph, to direct his face unto Goshen; and they came into the land of Goshen."
+ },
+ {
+  "index": 71,
+  "q": "In what land did Joseph place his father and brethren in Egypt?",
+  "choices": [
+   "The land of Pithom",
+   "The land of Zoan",
+   "The land of Rameses",
+   "The land of On"
+  ],
+  "ref": "Genesis 47:11",
+  "passage": "And Joseph placed his father and his brethren, and gave them a possession in the land of Egypt, in the best of the land, in the land of Rameses, as Pharaoh had commanded."
+ },
+ {
+  "index": 72,
+  "q": "How old was Jacob when he died?",
+  "choices": [
+   "An hundred and thirty years",
+   "An hundred forty and seven years",
+   "An hundred and fourscore years",
+   "An hundred and ten years"
+  ],
+  "ref": "Genesis 47:28",
+  "passage": "And Jacob lived in the land of Egypt seventeen years: so the whole age of Jacob was an hundred forty and seven years."
+ },
+ {
+  "index": 73,
+  "q": "During the famine, what portion of the increase did Joseph tell the people to give unto Pharaoh?",
+  "choices": [
+   "The half",
+   "The third part",
+   "The tenth part",
+   "The fifth part"
+  ],
+  "ref": "Genesis 47:24",
+  "passage": "And it shall come to pass in the increase, that ye shall give the fifth part unto Pharaoh, and four parts shall be your own, for seed of the field, and for your food, and for them of your households, and for food for your little ones."
+ },
+ {
+  "index": 74,
+  "q": "Which son did Jacob call a strong ass couching down between two burdens?",
+  "choices": [
+   "Zebulun",
+   "Issachar",
+   "Asher",
+   "Naphtali"
+  ],
+  "ref": "Genesis 49:14",
+  "passage": "Issachar is a strong ass couching down between two burdens:"
+ },
+ {
+  "index": 75,
+  "q": "Which son did Jacob call a hind let loose?",
+  "choices": [
+   "Asher",
+   "Gad",
+   "Naphtali",
+   "Dan"
+  ],
+  "ref": "Genesis 49:21",
+  "passage": "Naphtali is a hind let loose: he giveth goodly words."
+ },
+ {
+  "index": 76,
+  "q": "Which son did Jacob say shall be a serpent by the way?",
+  "choices": [
+   "Gad",
+   "Dan",
+   "Levi",
+   "Simeon"
+  ],
+  "ref": "Genesis 49:17",
+  "passage": "Dan shall be a serpent by the way, an adder in the path, that biteth the horse heels, so that his rider shall fall backward."
+ },
+ {
+  "index": 77,
+  "q": "Which son did Jacob say shall dwell at the haven of the sea?",
+  "choices": [
+   "Asher",
+   "Issachar",
+   "Naphtali",
+   "Zebulun"
+  ],
+  "ref": "Genesis 49:13",
+  "passage": "Zebulun shall dwell at the haven of the sea; and he shall be for an haven of ships; and his border shall be unto Zidon."
+ },
+ {
+  "index": 78,
+  "q": "For how many days did the Egyptians mourn for Jacob?",
+  "choices": [
+   "Threescore and ten days",
+   "Thirty days",
+   "Seven days",
+   "Forty days"
+  ],
+  "ref": "Genesis 50:3",
+  "passage": "And forty days were fulfilled for him; for so are fulfilled the days of those which are embalmed: and the Egyptians mourned for him threescore and ten days."
+ },
+ {
+  "index": 79,
+  "q": "What did the Canaanites call the place beyond Jordan where Jacob was mourned?",
+  "choices": [
+   "Beer-lahai-roi",
+   "Allon-bachuth",
+   "Abel-mizraim",
+   "Mahanaim"
+  ],
+  "ref": "Genesis 50:11",
+  "passage": "And when the inhabitants of the land, the Canaanites, saw the mourning in the floor of Atad, they said, This is a grievous mourning to the Egyptians: wherefore the name of it was called Abel-mizraim, which is beyond Jordan."
+ },
+ {
+  "index": 80,
+  "q": "Pithom and which other city were the treasure cities that Israel built for Pharaoh?",
+  "choices": [
+   "Goshen",
+   "Raamses",
+   "Zoan",
+   "On"
+  ],
+  "ref": "Exodus 1:11",
+  "passage": "Therefore they did set over them taskmasters to afflict them with their burdens. And they built for Pharaoh treasure cities, Pithom and Raamses."
+ },
+ {
+  "index": 81,
+  "q": "One of the Hebrew midwives was Shiphrah; what was the name of the other?",
+  "choices": [
+   "Puah",
+   "Jochebed",
+   "Zipporah",
+   "Elisheba"
+  ],
+  "ref": "Exodus 1:15",
+  "passage": "And the king of Egypt spake to the Hebrew midwives, of which the name of the one was Shiphrah, and the name of the other Puah:"
+ },
+ {
+  "index": 82,
+  "q": "How many daughters had the priest of Midian who watered their father's flock?",
+  "choices": [
+   "Three",
+   "Twelve",
+   "Five",
+   "Seven"
+  ],
+  "ref": "Exodus 2:16",
+  "passage": "Now the priest of Midian had seven daughters: and they came and drew water , and filled the troughs to water their father’s flock."
+ },
+ {
+  "index": 83,
+  "q": "What did Moses call his first son born in Midian?",
+  "choices": [
+   "Gershon",
+   "Nadab",
+   "Eliezer",
+   "Gershom"
+  ],
+  "ref": "Exodus 2:22",
+  "passage": "And she bare him a son, and he called his name Gershom: for he said, I have been a stranger in a strange land."
+ },
+ {
+  "index": 84,
+  "q": "To what mountain of God did Moses come when he saw the burning bush?",
+  "choices": [
+   "Horeb",
+   "Hor",
+   "Nebo",
+   "Carmel"
+  ],
+  "ref": "Exodus 3:1",
+  "passage": "Now Moses kept the flock of Jethro his father in law, the priest of Midian: and he led the flock to the backside of the desert, and came to the mountain of God, even to Horeb."
+ },
+ {
+  "index": 85,
+  "q": "When Moses first put his hand into his bosom at the bush, what was his hand like when he took it out?",
+  "choices": [
+   "Black as a coal",
+   "Leprous as snow",
+   "Red as blood",
+   "Withered"
+  ],
+  "ref": "Exodus 4:6",
+  "passage": "And the LORD said furthermore unto him, Put now thine hand into thy bosom. And he put his hand into his bosom: and when he took it out, behold, his hand was leprous as snow."
+ },
+ {
+  "index": 86,
+  "q": "With what did Zipporah circumcise her son?",
+  "choices": [
+   "A sword",
+   "A razor",
+   "A sharp stone",
+   "An iron knife"
+  ],
+  "ref": "Exodus 4:25",
+  "passage": "Then Zipporah took a sharp stone, and cut off the foreskin of her son, and cast it at his feet, and said, Surely a bloody husband art thou to me."
+ },
+ {
+  "index": 87,
+  "q": "Whom did Aaron take to wife?",
+  "choices": [
+   "Jochebed",
+   "Elisheba",
+   "Zipporah",
+   "Elizabeth"
+  ],
+  "ref": "Exodus 6:23",
+  "passage": "And Aaron took him Elisheba, daughter of Amminadab, sister of Naashon, to wife; and she bare him Nadab, and Abihu, Eleazar, and Ithamar."
+ },
+ {
+  "index": 88,
+  "q": "How old was Aaron when he and Moses spake unto Pharaoh?",
+  "choices": [
+   "Fourscore and three years old",
+   "Fourscore and ten years old",
+   "An hundred years old",
+   "Threescore and ten years old"
+  ],
+  "ref": "Exodus 7:7",
+  "passage": "And Moses was fourscore years old, and Aaron fourscore and three years old, when they spake unto Pharaoh."
+ },
+ {
+  "index": 89,
+  "q": "Which land did God sever so that no swarms of flies should be there?",
+  "choices": [
+   "Rameses",
+   "Midian",
+   "Goshen",
+   "Pithom"
+  ],
+  "ref": "Exodus 8:22",
+  "passage": "And I will sever in that day the land of Goshen, in which my people dwell, that no swarms of flies shall be there; to the end thou mayest know that I am the LORD in the midst of the earth."
+ },
+ {
+  "index": 90,
+  "q": "What did Moses sprinkle toward heaven that became boils upon man and beast?",
+  "choices": [
+   "Ashes of the furnace",
+   "Dust of the land",
+   "Blood of a lamb",
+   "Water of the river"
+  ],
+  "ref": "Exodus 9:10",
+  "passage": "And they took ashes of the furnace, and stood before Pharaoh; and Moses sprinkled it up toward heaven; and it became a boil breaking forth with blains upon man, and upon beast."
+ },
+ {
+  "index": 91,
+  "q": "What brought the plague of locusts upon Egypt?",
+  "choices": [
+   "A whirlwind",
+   "A west wind",
+   "A north wind",
+   "The east wind"
+  ],
+  "ref": "Exodus 10:13",
+  "passage": "And Moses stretched forth his rod over the land of Egypt, and the LORD brought an east wind upon the land all that day, and all that night; and when it was morning, the east wind brought the locusts."
+ },
+ {
+  "index": 92,
+  "q": "On what day of the first month was every man to take a lamb for the passover?",
+  "choices": [
+   "The fourteenth day",
+   "The tenth day",
+   "The seventh day",
+   "The first day"
+  ],
+  "ref": "Exodus 12:3",
+  "passage": "Speak ye unto all the congregation of Israel, saying, In the tenth day of this month they shall take to them every man a lamb, according to the house of their fathers, a lamb for an house:"
+ },
+ {
+  "index": 93,
+  "q": "With what were the Israelites to strike the blood of the passover on the lintel?",
+  "choices": [
+   "A sprig of olive",
+   "A cedar rod",
+   "A branch of palm",
+   "A bunch of hyssop"
+  ],
+  "ref": "Exodus 12:22",
+  "passage": "And ye shall take a bunch of hyssop, and dip it in the blood that is in the bason, and strike the lintel and the two side posts with the blood that is in the bason; and none of you shall go out at the door of his house until the morning."
+ },
+ {
+  "index": 94,
+  "q": "How long was the sojourning of the children of Israel who dwelt in Egypt?",
+  "choices": [
+   "Three hundred years",
+   "Four hundred and thirty years",
+   "Two hundred and ten years",
+   "Four hundred years"
+  ],
+  "ref": "Exodus 12:40",
+  "passage": "Now the sojourning of the children of Israel, who dwelt in Egypt, was four hundred and thirty years."
+ },
+ {
+  "index": 95,
+  "q": "How many chosen chariots did Pharaoh take to pursue Israel?",
+  "choices": [
+   "A thousand",
+   "Nine hundred",
+   "Six hundred",
+   "Three hundred"
+  ],
+  "ref": "Exodus 14:7",
+  "passage": "And he took six hundred chosen chariots, and all the chariots of Egypt, and captains over every one of them."
+ },
+ {
+  "index": 96,
+  "q": "What did Miriam the prophetess take in her hand after the crossing of the Red sea?",
+  "choices": [
+   "A timbrel",
+   "A psaltery",
+   "A harp",
+   "A trumpet"
+  ],
+  "ref": "Exodus 15:20",
+  "passage": "And Miriam the prophetess, the sister of Aaron, took a timbrel in her hand; and all the women went out after her with timbrels and with dances."
+ },
+ {
+  "index": 97,
+  "q": "Into which wilderness did Israel go right after the Red sea, going three days without water?",
+  "choices": [
+   "The wilderness of Shur",
+   "The wilderness of Sin",
+   "The wilderness of Paran",
+   "The wilderness of Zin"
+  ],
+  "ref": "Exodus 15:22",
+  "passage": "So Moses brought Israel from the Red sea, and they went out into the wilderness of Shur; and they went three days in the wilderness, and found no water."
+ },
+ {
+  "index": 98,
+  "q": "What did Moses cast into the bitter waters of Marah to make them sweet?",
+  "choices": [
+   "A tree",
+   "Meal",
+   "His rod",
+   "Salt"
+  ],
+  "ref": "Exodus 15:25",
+  "passage": "And he cried unto the LORD ; and the LORD shewed him a tree, which when he had cast into the waters, the waters were made sweet: there he made for them a statute and an ordinance, and there he proved them,"
+ },
+ {
+  "index": 99,
+  "q": "Which wilderness lies between Elim and Sinai?",
+  "choices": [
+   "The wilderness of Sin",
+   "The wilderness of Paran",
+   "The wilderness of Shur",
+   "The wilderness of Zin"
+  ],
+  "ref": "Exodus 16:1",
+  "passage": "And they took their journey from Elim, and all the congregation of the children of Israel came unto the wilderness of Sin, which is between Elim and Sinai, on the fifteenth day of the second month after their departing out of the land of Egypt."
+ },
+ {
+  "index": 100,
+  "q": "How much manna was to be gathered for every man?",
+  "choices": [
+   "An omer",
+   "A cab",
+   "An hin",
+   "An ephah"
+  ],
+  "ref": "Exodus 16:16",
+  "passage": "This is the thing which the LORD hath commanded, Gather of it every man according to his eating, an omer for every man, according to the number of your persons; take ye every man for them which are in his tents."
+ },
+ {
+  "index": 101,
+  "q": "An omer is what part of an ephah?",
+  "choices": [
+   "The half",
+   "The tenth part",
+   "The fifth part",
+   "The third part"
+  ],
+  "ref": "Exodus 16:36",
+  "passage": "Now an omer is the tenth part of an ephah."
+ },
+ {
+  "index": 102,
+  "q": "What happened to the manna that some left until the morning?",
+  "choices": [
+   "It turned to blood",
+   "It became hard as stone",
+   "It bred worms",
+   "It turned to dust"
+  ],
+  "ref": "Exodus 16:20",
+  "passage": "Notwithstanding they hearkened not unto Moses; but some of them left of it until the morning, and it bred worms, and stank: and Moses was wroth with them."
+ },
+ {
+  "index": 103,
+  "q": "At what place did Israel pitch where there was no water, and Moses smote the rock in Horeb?",
+  "choices": [
+   "Rephidim",
+   "Marah",
+   "Elim",
+   "Kadesh"
+  ],
+  "ref": "Exodus 17:1",
+  "passage": "And all the congregation of the children of Israel journeyed from the wilderness of Sin, after their journeys, according to the commandment of the LORD , and pitched in Rephidim: and there was no water for the people to drink."
+ },
+ {
+  "index": 104,
+  "q": "Moses called the place where Israel tempted the LORD Massah and what other name?",
+  "choices": [
+   "Marah",
+   "Taberah",
+   "Meribah",
+   "Elim"
+  ],
+  "ref": "Exodus 17:7",
+  "passage": "And he called the name of the place Massah, and Meribah, because of the chiding of the children of Israel, and because they tempted the LORD , saying, Is the LORD among us, or not?"
+ },
+ {
+  "index": 105,
+  "q": "Who went up to the top of the hill with Moses and Aaron in the battle against Amalek?",
+  "choices": [
+   "Eleazar",
+   "Joshua",
+   "Caleb",
+   "Hur"
+  ],
+  "ref": "Exodus 17:10",
+  "passage": "So Joshua did as Moses had said to him, and fought with Amalek: and Moses, Aaron, and Hur went up to the top of the hill."
+ },
+ {
+  "index": 106,
+  "q": "What did Moses name the altar he built after defeating Amalek?",
+  "choices": [
+   "El-elohe-Israel",
+   "Jehovah-nissi",
+   "Jehovah-shalom",
+   "Jehovah-jireh"
+  ],
+  "ref": "Exodus 17:15",
+  "passage": "And Moses built an altar, and called the name of it Jehovah-nissi: my banner"
+ },
+ {
+  "index": 107,
+  "q": "Which son of Moses was so named because the God of his father was his help?",
+  "choices": [
+   "Eliezer",
+   "Ithamar",
+   "Eleazar",
+   "Gershom"
+  ],
+  "ref": "Exodus 18:4",
+  "passage": "And the name of the other was Eliezer; for the God of my father, said he, was mine help, and delivered me from the sword of Pharaoh:"
+ },
+ {
+  "index": 108,
+  "q": "In what month after leaving Egypt did Israel come into the wilderness of Sinai?",
+  "choices": [
+   "The first month",
+   "The seventh month",
+   "The second month",
+   "The third month"
+  ],
+  "ref": "Exodus 19:1",
+  "passage": "In the third month, when the children of Israel were gone forth out of the land of Egypt, the same day came they into the wilderness of Sinai."
+ },
+ {
+  "index": 109,
+  "q": "How many years was a bought Hebrew servant to serve before going out free?",
+  "choices": [
+   "Seven years",
+   "Six years",
+   "Fifty years",
+   "Three years"
+  ],
+  "ref": "Exodus 21:2",
+  "passage": "If thou buy an Hebrew servant, six years he shall serve: and in the seventh he shall go out free for nothing."
+ },
+ {
+  "index": 110,
+  "q": "With what was the ear of a servant who chose to stay with his master bored through?",
+  "choices": [
+   "A nail",
+   "An aul",
+   "A knife",
+   "A needle"
+  ],
+  "ref": "Exodus 21:6",
+  "passage": "Then his master shall bring him unto the judges; he shall also bring him to the door, or unto the door post; and his master shall bore his ear through with an aul; and he shall serve him for ever."
+ },
+ {
+  "index": 111,
+  "q": "If an ox gored a manservant, how much was paid to his master?",
+  "choices": [
+   "Thirty shekels of silver",
+   "Twenty shekels of silver",
+   "Fifty shekels of silver",
+   "Ten shekels of silver"
+  ],
+  "ref": "Exodus 21:32",
+  "passage": "If the ox shall push a manservant or a maidservant; he shall give unto their master thirty shekels of silver, and the ox shall be stoned."
+ },
+ {
+  "index": 112,
+  "q": "If a man stole an ox and killed it, how many oxen must he restore?",
+  "choices": [
+   "Seven oxen",
+   "Two oxen",
+   "Five oxen",
+   "Four oxen"
+  ],
+  "ref": "Exodus 22:1",
+  "passage": "If a man shall steal an ox, or a sheep, and kill it, or sell it; he shall restore five oxen for an ox, and four sheep for a sheep."
+ },
+ {
+  "index": 113,
+  "q": "How many pillars did Moses build with the altar under the hill?",
+  "choices": [
+   "Twelve pillars",
+   "Seven pillars",
+   "Ten pillars",
+   "Two pillars"
+  ],
+  "ref": "Exodus 24:4",
+  "passage": "And Moses wrote all the words of the LORD , and rose up early in the morning, and builded an altar under the hill, and twelve pillars, according to the twelve tribes of Israel."
+ },
+ {
+  "index": 114,
+  "q": "What did the elders of Israel see under the feet of the God of Israel?",
+  "choices": [
+   "A sea of glass",
+   "A throne of ivory",
+   "A cloud of fire",
+   "A paved work of a sapphire stone"
+  ],
+  "ref": "Exodus 24:10",
+  "passage": "And they saw the God of Israel: and there was under his feet as it were a paved work of a sapphire stone, and as it were the body of heaven in his clearness."
+ },
+ {
+  "index": 115,
+  "q": "How long was the ark of the covenant to be?",
+  "choices": [
+   "Three cubits",
+   "Five cubits",
+   "Two cubits and a half",
+   "Four cubits"
+  ],
+  "ref": "Exodus 25:10",
+  "passage": "And they shall make an ark of shittim wood: two cubits and a half shall be the length thereof, and a cubit and a half the breadth thereof, and a cubit and a half the height thereof."
+ },
+ {
+  "index": 116,
+  "q": "How many branches were to come out of the sides of the golden candlestick?",
+  "choices": [
+   "Six branches",
+   "Twelve branches",
+   "Four branches",
+   "Seven branches"
+  ],
+  "ref": "Exodus 25:32",
+  "passage": "And six branches shall come out of the sides of it; three branches of the candlestick out of the one side, and three branches of the candlestick out of the other side:"
+ },
+ {
+  "index": 117,
+  "q": "With how many curtains of fine twined linen was the tabernacle to be made?",
+  "choices": [
+   "Seven curtains",
+   "Twelve curtains",
+   "Eleven curtains",
+   "Ten curtains"
+  ],
+  "ref": "Exodus 26:1",
+  "passage": "Moreover thou shalt make the tabernacle with ten curtains of fine twined linen, and blue, and purple, and scarlet: with cherubims of cunning work shalt thou make them."
+ },
+ {
+  "index": 118,
+  "q": "How many curtains of goats' hair were made for a covering upon the tabernacle?",
+  "choices": [
+   "Ten curtains",
+   "Twelve curtains",
+   "Eleven curtains",
+   "Seven curtains"
+  ],
+  "ref": "Exodus 26:7",
+  "passage": "And thou shalt make curtains of goats’ hair to be a covering upon the tabernacle: eleven curtains shalt thou make."
+ },
+ {
+  "index": 119,
+  "q": "What stone was first in the first row of the high priest's breastplate?",
+  "choices": [
+   "An emerald",
+   "A sardius",
+   "A diamond",
+   "A jasper"
+  ],
+  "ref": "Exodus 28:17",
+  "passage": "And thou shalt set in it settings of stones, even four rows of stones: the first row shall be a sardius, a topaz, and a carbuncle: this shall be the first row."
+ },
+ {
+  "index": 120,
+  "q": "What was alternated with a golden bell upon the hem of the high priest's robe?",
+  "choices": [
+   "A pomegranate",
+   "An almond",
+   "A lily",
+   "A flower"
+  ],
+  "ref": "Exodus 28:34",
+  "passage": "A golden bell and a pomegranate, a golden bell and a pomegranate, upon the hem of the robe round about."
+ },
+ {
+  "index": 121,
+  "q": "What ransom was every man numbered to give as an offering unto the LORD?",
+  "choices": [
+   "Two shekels",
+   "Half a shekel",
+   "A third part of a shekel",
+   "Ten shekels"
+  ],
+  "ref": "Exodus 30:13",
+  "passage": "This they shall give, every one that passeth among them that are numbered, half a shekel after the shekel of the sanctuary: (a shekel is twenty gerahs:) an half shekel shall be the offering of the LORD ."
+ },
+ {
+  "index": 122,
+  "q": "Of what tribe was Aholiab, who worked on the tabernacle with Bezaleel?",
+  "choices": [
+   "Judah",
+   "Ephraim",
+   "Levi",
+   "Dan"
+  ],
+  "ref": "Exodus 31:6",
+  "passage": "And I, behold, I have given with him Aholiab, the son of Ahisamach, of the tribe of Dan: and in the hearts of all that are wise hearted I have put wisdom, that they may make all that I have commanded thee;"
+ },
+ {
+  "index": 123,
+  "q": "With what did Aaron fashion the golden calf?",
+  "choices": [
+   "A hammer",
+   "A graving tool",
+   "A potter's wheel",
+   "A chisel"
+  ],
+  "ref": "Exodus 32:4",
+  "passage": "And he received them at their hand, and fashioned it with a graving tool, after he had made it a molten calf: and they said, These be thy gods, O Israel, which brought thee up out of the land of Egypt."
+ },
+ {
+  "index": 124,
+  "q": "Which sons gathered themselves unto Moses when he asked, Who is on the LORD's side?",
+  "choices": [
+   "The sons of Ephraim",
+   "The sons of Levi",
+   "The sons of Judah",
+   "The sons of Reuben"
+  ],
+  "ref": "Exodus 32:26",
+  "passage": "Then Moses stood in the gate of the camp, and said, Who is on the LORD’s side? let him come unto me. And all the sons of Levi gathered themselves together unto him."
+ },
+ {
+  "index": 125,
+  "q": "About how many men fell by the sword of the Levites after the golden calf?",
+  "choices": [
+   "Three thousand men",
+   "Six hundred men",
+   "Ten thousand men",
+   "Five thousand men"
+  ],
+  "ref": "Exodus 32:28",
+  "passage": "And the children of Levi did according to the word of Moses: and there fell of the people that day about three thousand men."
+ },
+ {
+  "index": 126,
+  "q": "Which young man departed not out of the tabernacle when Moses returned to the camp?",
+  "choices": [
+   "Eleazar",
+   "Caleb",
+   "Hur",
+   "Joshua"
+  ],
+  "ref": "Exodus 33:11",
+  "passage": "And the LORD spake unto Moses face to face, as a man speaketh unto his friend. And he turned again into the camp: but his servant Joshua, the son of Nun, a young man, departed not out of the tabernacle."
+ },
+ {
+  "index": 127,
+  "q": "What did Moses put on his face after speaking with the people?",
+  "choices": [
+   "A vail",
+   "A napkin",
+   "A mantle",
+   "A mitre"
+  ],
+  "ref": "Exodus 34:33",
+  "passage": "And till Moses had done speaking with them, he put a vail on his face."
+ },
+ {
+  "index": 128,
+  "q": "Of what was the laver of brass made?",
+  "choices": [
+   "The bracelets of the men",
+   "The censers of the rebels",
+   "The lookingglasses of the women",
+   "The shields of Amalek"
+  ],
+  "ref": "Exodus 38:8",
+  "passage": "And he made the laver of brass, and the foot of it of brass, of the lookingglasses of the women assembling, which assembled at the door of the tabernacle of the congregation."
+ },
+ {
+  "index": 129,
+  "q": "On what day was Moses commanded to set up the tabernacle?",
+  "choices": [
+   "The tenth day of the seventh month",
+   "The first day of the first month",
+   "The fifteenth day of the second month",
+   "The fourteenth day of the first month"
+  ],
+  "ref": "Exodus 40:2",
+  "passage": "On the first day of the first month shalt thou set up the tabernacle of the tent of the congregation."
+ },
+ {
+  "index": 130,
+  "q": "Besides leaven, what was not to be burned in any offering of the LORD made by fire?",
+  "choices": [
+   "Honey",
+   "Salt",
+   "Frankincense",
+   "Oil"
+  ],
+  "ref": "Leviticus 2:11",
+  "passage": "No meat offering, which ye shall bring unto the LORD , shall be made with leaven: for ye shall burn no leaven, nor any honey, in any offering of the LORD made by fire."
+ },
+ {
+  "index": 131,
+  "q": "What was Israel to offer with all their offerings?",
+  "choices": [
+   "Salt",
+   "Leaven",
+   "Honey",
+   "Wine"
+  ],
+  "ref": "Leviticus 2:13",
+  "passage": "And every oblation of thy meat offering shalt thou season with salt; neither shalt thou suffer the salt of the covenant of thy God to be lacking from thy meat offering: with all thine offerings thou shalt offer salt."
+ },
+ {
+  "index": 132,
+  "q": "When a man made amends for a trespass in the holy things, what did he add to it?",
+  "choices": [
+   "The third part",
+   "The half",
+   "The fifth part",
+   "The tenth part"
+  ],
+  "ref": "Leviticus 5:16",
+  "passage": "And he shall make amends for the harm that he hath done in the holy thing, and shall add the fifth part thereto, and give it unto the priest: and the priest shall make an atonement for him with the ram of the trespass offering, and it shall be forgiven him."
+ },
+ {
+  "index": 133,
+  "q": "Moses called Mishael and whom to carry Nadab and Abihu out of the camp?",
+  "choices": [
+   "Elzaphan",
+   "Eleazar",
+   "Korah",
+   "Ithamar"
+  ],
+  "ref": "Leviticus 10:4",
+  "passage": "And Moses called Mishael and Elzaphan, the sons of Uzziel the uncle of Aaron, and said unto them, Come near, carry your brethren from before the sanctuary out of the camp."
+ },
+ {
+  "index": 134,
+  "q": "Which unclean animal divides the hoof and is clovenfooted, yet cheweth not the cud?",
+  "choices": [
+   "The swine",
+   "The camel",
+   "The coney",
+   "The hare"
+  ],
+  "ref": "Leviticus 11:7",
+  "passage": "And the swine, though he divide the hoof, and be clovenfooted, yet he cheweth not the cud; he is unclean to you."
+ },
+ {
+  "index": 135,
+  "q": "Which of these creeping things that fly did the law allow Israel to eat?",
+  "choices": [
+   "The beetle",
+   "The mouse",
+   "The weasel",
+   "The tortoise"
+  ],
+  "ref": "Leviticus 11:22",
+  "passage": "Even these of them ye may eat; the locust after his kind, and the bald locust after his kind, and the beetle after his kind, and the grasshopper after his kind."
+ },
+ {
+  "index": 136,
+  "q": "After bearing a man child, how many days was a woman to continue in the blood of her purifying?",
+  "choices": [
+   "Seven days",
+   "Threescore and six days",
+   "Three and thirty days",
+   "Forty days"
+  ],
+  "ref": "Leviticus 12:4",
+  "passage": "And she shall then continue in the blood of her purifying three and thirty days; she shall touch no hallowed thing, nor come into the sanctuary, until the days of her purifying be fulfilled."
+ },
+ {
+  "index": 137,
+  "q": "What was the leper to cry as he went?",
+  "choices": [
+   "Unclean, unclean",
+   "Have mercy on me",
+   "Depart, depart",
+   "Holy, holy"
+  ],
+  "ref": "Leviticus 13:45",
+  "passage": "And the leper in whom the plague is , his clothes shall be rent, and his head bare, and he shall put a covering upon his upper lip, and shall cry, Unclean, unclean."
+ },
+ {
+  "index": 138,
+  "q": "For cleansing the leper, two birds, cedar wood, scarlet and what else were taken?",
+  "choices": [
+   "Hyssop",
+   "Frankincense",
+   "Myrrh",
+   "Salt"
+  ],
+  "ref": "Leviticus 14:4",
+  "passage": "Then shall the priest command to take for him that is to be cleansed two birds alive and clean, and cedar wood, and scarlet, and hyssop:"
+ },
+ {
+  "index": 139,
+  "q": "Where was the scapegoat let go?",
+  "choices": [
+   "In the wilderness",
+   "Into the sea",
+   "Over the mountains",
+   "In the Jordan"
+  ],
+  "ref": "Leviticus 16:22",
+  "passage": "And the goat shall bear upon him all their iniquities unto a land not inhabited: and he shall let go the goat in the wilderness."
+ },
+ {
+  "index": 140,
+  "q": "On what day of the seventh month were the Israelites to afflict their souls?",
+  "choices": [
+   "The fifteenth day",
+   "The first day",
+   "The fourteenth day",
+   "The tenth day"
+  ],
+  "ref": "Leviticus 16:29",
+  "passage": "And this shall be a statute for ever unto you: that in the seventh month, on the tenth day of the month, ye shall afflict your souls, and do no work at all, whether it be one of your own country, or a stranger that sojourneth among you:"
+ },
+ {
+  "index": 141,
+  "q": "At harvest, what part of their field were the Israelites not to wholly reap?",
+  "choices": [
+   "The furrows",
+   "The corners",
+   "The middle",
+   "The borders"
+  ],
+  "ref": "Leviticus 19:9",
+  "passage": "And when ye reap the harvest of your land, thou shalt not wholly reap the corners of thy field, neither shalt thou gather the gleanings of thy harvest."
+ },
+ {
+  "index": 142,
+  "q": "For how many years was the fruit of a newly planted tree to be as uncircumcised?",
+  "choices": [
+   "Seven years",
+   "Two years",
+   "Five years",
+   "Three years"
+  ],
+  "ref": "Leviticus 19:23",
+  "passage": "And when ye shall come into the land, and shall have planted all manner of trees for food, then ye shall count the fruit thereof as uncircumcised: three years shall it be as uncircumcised unto you: it shall not be eaten of."
+ },
+ {
+  "index": 143,
+  "q": "In which year could the Israelites eat the fruit of a newly planted tree?",
+  "choices": [
+   "The third year",
+   "The fourth year",
+   "The seventh year",
+   "The fifth year"
+  ],
+  "ref": "Leviticus 19:25",
+  "passage": "And in the fifth year shall ye eat of the fruit thereof, that it may yield unto you the increase thereof: I am the LORD your God."
+ },
+ {
+  "index": 144,
+  "q": "To which god was any man in Israel who gave of his seed to be put to death?",
+  "choices": [
+   "Dagon",
+   "Molech",
+   "Baal",
+   "Chemosh"
+  ],
+  "ref": "Leviticus 20:2",
+  "passage": "Again, thou shalt say to the children of Israel, Whosoever he be of the children of Israel, or of the strangers that sojourn in Israel, that giveth any of his seed unto Molech; he shall surely be put to death: the people of the land shall stone him with stones."
+ },
+ {
+  "index": 145,
+  "q": "On what day of the first month at even is the LORD's passover?",
+  "choices": [
+   "The fifteenth day",
+   "The first day",
+   "The fourteenth day",
+   "The tenth day"
+  ],
+  "ref": "Leviticus 23:5",
+  "passage": "In the fourteenth day of the first month at even is the LORD’s passover."
+ },
+ {
+  "index": 146,
+  "q": "How many days were numbered from the morrow after the sabbath to the new meat offering?",
+  "choices": [
+   "Seven days",
+   "Threescore days",
+   "Forty days",
+   "Fifty days"
+  ],
+  "ref": "Leviticus 23:16",
+  "passage": "Even unto the morrow after the seventh sabbath shall ye number fifty days; and ye shall offer a new meat offering unto the LORD ."
+ },
+ {
+  "index": 147,
+  "q": "On what day of the seventh month began the feast of tabernacles?",
+  "choices": [
+   "The fifteenth day",
+   "The fourteenth day",
+   "The first day",
+   "The tenth day"
+  ],
+  "ref": "Leviticus 23:34",
+  "passage": "Speak unto the children of Israel, saying, The fifteenth day of this seventh month shall be the feast of tabernacles for seven days unto the LORD ."
+ },
+ {
+  "index": 148,
+  "q": "At the feast of tabernacles, along with palm branches and boughs of thick trees, what was taken of the brook?",
+  "choices": [
+   "Flags",
+   "Reeds",
+   "Bulrushes",
+   "Willows"
+  ],
+  "ref": "Leviticus 23:40",
+  "passage": "And ye shall take you on the first day the boughs of goodly trees, branches of palm trees, and the boughs of thick trees, and willows of the brook; and ye shall rejoice before the LORD your God seven days."
+ },
+ {
+  "index": 149,
+  "q": "In what did Israel dwell seven days at the feast of tabernacles?",
+  "choices": [
+   "In tents",
+   "On housetops",
+   "In booths",
+   "In caves"
+  ],
+  "ref": "Leviticus 23:42",
+  "passage": "Ye shall dwell in booths seven days; all that are Israelites born shall dwell in booths:"
+ },
+ {
+  "index": 150,
+  "q": "How many cakes of fine flour were set upon the pure table before the LORD?",
+  "choices": [
+   "Seven cakes",
+   "Two cakes",
+   "Ten cakes",
+   "Twelve cakes"
+  ],
+  "ref": "Leviticus 24:5",
+  "passage": "And thou shalt take fine flour, and bake twelve cakes thereof: two tenth deals shall be in one cake."
+ },
+ {
+  "index": 151,
+  "q": "What was the name of the mother of the man who blasphemed the name of the LORD?",
+  "choices": [
+   "Elisheba",
+   "Jochebed",
+   "Cozbi",
+   "Shelomith"
+  ],
+  "ref": "Leviticus 24:11",
+  "passage": "And the Israelitish woman’s son blasphemed the name of the LORD , and cursed. And they brought him unto Moses: (and his mother’s name was Shelomith, the daughter of Dibri, of the tribe of Dan:)"
+ },
+ {
+  "index": 152,
+  "q": "Which year were the Israelites to hallow as a jubile?",
+  "choices": [
+   "The fortieth year",
+   "The hundredth year",
+   "The fiftieth year",
+   "The seventh year"
+  ],
+  "ref": "Leviticus 25:10",
+  "passage": "And ye shall hallow the fiftieth year, and proclaim liberty throughout all the land unto all the inhabitants thereof: it shall be a jubile unto you; and ye shall return every man unto his possession, and ye shall return every man unto his family."
+ },
+ {
+  "index": 153,
+  "q": "Of the tithe of the herd, whatsoever passed under the rod, which one was holy unto the LORD?",
+  "choices": [
+   "The seventh",
+   "The tenth",
+   "The last",
+   "The first"
+  ],
+  "ref": "Leviticus 27:32",
+  "passage": "And concerning the tithe of the herd, or of the flock, even of whatsoever passeth under the rod, the tenth shall be holy unto the LORD ."
+ },
+ {
+  "index": 154,
+  "q": "If Israel kept God's commandments, how many of them would chase an hundred?",
+  "choices": [
+   "One",
+   "Two",
+   "Ten",
+   "Five"
+  ],
+  "ref": "Leviticus 26:8",
+  "passage": "And five of you shall chase an hundred, and an hundred of you shall put ten thousand to flight: and your enemies shall fall before you by the sword."
+ },
+ {
+  "index": 155,
+  "q": "What was the estimation of a male from twenty years old unto sixty years old?",
+  "choices": [
+   "Fifty shekels of silver",
+   "Thirty shekels of silver",
+   "Twenty shekels of silver",
+   "Ten shekels of silver"
+  ],
+  "ref": "Leviticus 27:3",
+  "passage": "And thy estimation shall be of the male from twenty years old even unto sixty years old, even thy estimation shall be fifty shekels of silver, after the shekel of the sanctuary."
+ },
+ {
+  "index": 156,
+  "q": "How many were numbered of the men of Israel able to go to war in the wilderness of Sinai?",
+  "choices": [
+   "Seven hundred thousand and four hundred",
+   "Six hundred thousand and three thousand and five hundred and fifty",
+   "Five hundred thousand and three thousand",
+   "Six hundred thousand and a thousand seven hundred and thirty"
+  ],
+  "ref": "Numbers 1:46",
+  "passage": "Even all they that were numbered were six hundred thousand and three thousand and five hundred and fifty."
+ },
+ {
+  "index": 157,
+  "q": "Which tribe's standard was to pitch on the east side toward the rising of the sun?",
+  "choices": [
+   "Ephraim",
+   "Reuben",
+   "Judah",
+   "Dan"
+  ],
+  "ref": "Numbers 2:3",
+  "passage": "And on the east side toward the rising of the sun shall they of the standard of the camp of Judah pitch throughout their armies: and Nahshon the son of Amminadab shall be captain of the children of Judah."
+ },
+ {
+  "index": 158,
+  "q": "Which tribe's standard was on the south side of the camp?",
+  "choices": [
+   "Judah",
+   "Reuben",
+   "Ephraim",
+   "Dan"
+  ],
+  "ref": "Numbers 2:10",
+  "passage": "On the south side shall be the standard of the camp of Reuben according to their armies: and the captain of the children of Reuben shall be Elizur the son of Shedeur."
+ },
+ {
+  "index": 159,
+  "q": "Under the law of the Nazarite, what was not to come upon his head?",
+  "choices": [
+   "Oil",
+   "Razor",
+   "Crown",
+   "Ashes"
+  ],
+  "ref": "Numbers 6:5",
+  "passage": "All the days of the vow of his separation there shall no razor come upon his head: until the days be fulfilled, in the which he separateth himself unto the LORD , he shall be holy, and shall let the locks of the hair of his head grow."
+ },
+ {
+  "index": 160,
+  "q": "How many covered wagons did the princes of Israel bring before the LORD?",
+  "choices": [
+   "Ten covered wagons",
+   "Four covered wagons",
+   "Seven covered wagons",
+   "Six covered wagons"
+  ],
+  "ref": "Numbers 7:3",
+  "passage": "And they brought their offering before the LORD , six covered wagons, and twelve oxen; a wagon for two of the princes, and for each one an ox: and they brought them before the tabernacle."
+ },
+ {
+  "index": 161,
+  "q": "Unto which sons of Levi did Moses give no wagons, because they bare upon their shoulders?",
+  "choices": [
+   "The sons of Merari",
+   "The sons of Aaron",
+   "The sons of Kohath",
+   "The sons of Gershon"
+  ],
+  "ref": "Numbers 7:9",
+  "passage": "But unto the sons of Kohath he gave none: because the service of the sanctuary belonging unto them was that they should bear upon their shoulders."
+ },
+ {
+  "index": 162,
+  "q": "Who offered his offering first at the dedication of the altar?",
+  "choices": [
+   "Nahshon",
+   "Eliab",
+   "Elizur",
+   "Nethaneel"
+  ],
+  "ref": "Numbers 7:12",
+  "passage": "And he that offered his offering the first day was Nahshon the son of Amminadab, of the tribe of Judah:"
+ },
+ {
+  "index": 163,
+  "q": "When was the passover kept by men defiled by a dead body?",
+  "choices": [
+   "The fifteenth day of the third month",
+   "The tenth day of the seventh month",
+   "The fourteenth day of the first month",
+   "The fourteenth day of the second month"
+  ],
+  "ref": "Numbers 9:11",
+  "passage": "The fourteenth day of the second month at even they shall keep it, and eat it with unleavened bread and bitter herbs ."
+ },
+ {
+  "index": 164,
+  "q": "How many trumpets of silver did God tell Moses to make for calling the assembly?",
+  "choices": [
+   "Two trumpets",
+   "Four trumpets",
+   "Twelve trumpets",
+   "Seven trumpets"
+  ],
+  "ref": "Numbers 10:2",
+  "passage": "Make thee two trumpets of silver; of a whole piece shalt thou make them: that thou mayest use them for the calling of the assembly, and for the journeying of the camps."
+ },
+ {
+  "index": 165,
+  "q": "Who was the father of Hobab, whom Moses asked to come with Israel?",
+  "choices": [
+   "Beor",
+   "Zur",
+   "Raguel",
+   "Zippor"
+  ],
+  "ref": "Numbers 10:29",
+  "passage": "And Moses said unto Hobab, the son of Raguel the Midianite, Moses’ father in law, We are journeying unto the place of which the LORD said, I will give it you: come thou with us, and we will do thee good: for the LORD hath spoken good concerning Israel."
+ },
+ {
+  "index": 166,
+  "q": "What was the place called where the fire of the LORD burnt among the complainers?",
+  "choices": [
+   "Hazeroth",
+   "Taberah",
+   "Massah",
+   "Kibroth-hattaavah"
+  ],
+  "ref": "Numbers 11:3",
+  "passage": "And he called the name of the place Taberah: because the fire of the LORD burnt among them."
+ },
+ {
+  "index": 167,
+  "q": "Among the foods Israel remembered from Egypt were cucumbers and what else?",
+  "choices": [
+   "The melons",
+   "The figs",
+   "The pomegranates",
+   "The dates"
+  ],
+  "ref": "Numbers 11:5",
+  "passage": "We remember the fish, which we did eat in Egypt freely; the cucumbers, and the melons, and the leeks, and the onions, and the garlick:"
+ },
+ {
+  "index": 168,
+  "q": "Eldad and which other man prophesied in the camp?",
+  "choices": [
+   "Mishael",
+   "Medad",
+   "Mushi",
+   "Mahli"
+  ],
+  "ref": "Numbers 11:26",
+  "passage": "But there remained two of the men in the camp, the name of the one was Eldad, and the name of the other Medad: and the spirit rested upon them; and they were of them that were written, but went not out unto the tabernacle: and they prophesied in the camp."
+ },
+ {
+  "index": 169,
+  "q": "How many homers of quails did he that gathered least gather?",
+  "choices": [
+   "Two homers",
+   "Ten homers",
+   "Five homers",
+   "Twenty homers"
+  ],
+  "ref": "Numbers 11:32",
+  "passage": "And the people stood up all that day, and all that night, and all the next day, and they gathered the quails: he that gathered least gathered ten homers: and they spread them all abroad for themselves round about the camp."
+ },
+ {
+  "index": 170,
+  "q": "What was the place called where they buried the people that lusted for flesh?",
+  "choices": [
+   "Hazeroth",
+   "Meribah",
+   "Taberah",
+   "Kibroth-hattaavah"
+  ],
+  "ref": "Numbers 11:34",
+  "passage": "And he called the name of that place Kibroth-hattaavah: because there they buried the people that lusted."
+ },
+ {
+  "index": 171,
+  "q": "Because of what woman did Miriam and Aaron speak against Moses?",
+  "choices": [
+   "The Egyptian woman",
+   "The Moabitish woman",
+   "The Hittite woman",
+   "The Ethiopian woman"
+  ],
+  "ref": "Numbers 12:1",
+  "passage": "And Miriam and Aaron spake against Moses because of the Ethiopian woman whom he had married: for he had married an Ethiopian woman."
+ },
+ {
+  "index": 172,
+  "q": "Of which tribe was Oshea the son of Nun, one of the twelve spies?",
+  "choices": [
+   "Manasseh",
+   "Benjamin",
+   "Ephraim",
+   "Judah"
+  ],
+  "ref": "Numbers 13:8",
+  "passage": "Of the tribe of Ephraim, Oshea the son of Nun."
+ },
+ {
+  "index": 173,
+  "q": "Hebron was built seven years before which city in Egypt?",
+  "choices": [
+   "Zoan",
+   "Pithom",
+   "On",
+   "Rameses"
+  ],
+  "ref": "Numbers 13:22",
+  "passage": "And they ascended by the south, and came unto Hebron; where Ahiman, Sheshai, and Talmai, the children of Anak, were . (Now Hebron was built seven years before Zoan in Egypt.)"
+ },
+ {
+  "index": 174,
+  "q": "After how many days did the twelve spies return from searching the land?",
+  "choices": [
+   "Forty days",
+   "Thirty days",
+   "Twenty days",
+   "Seven days"
+  ],
+  "ref": "Numbers 13:25",
+  "passage": "And they returned from searching of the land after forty days."
+ },
+ {
+  "index": 175,
+  "q": "The spies said they were in their own sight as what before the giants?",
+  "choices": [
+   "Grasshoppers",
+   "Sheep",
+   "Worms",
+   "Ants"
+  ],
+  "ref": "Numbers 13:33",
+  "passage": "And there we saw the giants, the sons of Anak, which come of the giants: and we were in our own sight as grasshoppers, and so we were in their sight."
+ },
+ {
+  "index": 176,
+  "q": "From what age upward would the murmurers' carcases fall in the wilderness?",
+  "choices": [
+   "Forty years old",
+   "Twenty years old",
+   "Thirty years old",
+   "Fifty years old"
+  ],
+  "ref": "Numbers 14:29",
+  "passage": "Your carcases shall fall in this wilderness; and all that were numbered of you, according to your whole number, from twenty years old and upward, which have murmured against me,"
+ },
+ {
+  "index": 177,
+  "q": "Unto what place did the Amalekites and Canaanites discomfit Israel when they presumed to go up?",
+  "choices": [
+   "Kadesh",
+   "Hormah",
+   "Zephath",
+   "Arad"
+  ],
+  "ref": "Numbers 14:45",
+  "passage": "Then the Amalekites came down, and the Canaanites which dwelt in that hill, and smote them, and discomfited them, even unto Hormah."
+ },
+ {
+  "index": 178,
+  "q": "What was the man found doing upon the sabbath day who was stoned?",
+  "choices": [
+   "Kindled a fire",
+   "Carried a burden",
+   "Gathered sticks",
+   "Sowed seed"
+  ],
+  "ref": "Numbers 15:32",
+  "passage": "And while the children of Israel were in the wilderness, they found a man that gathered sticks upon the sabbath day."
+ },
+ {
+  "index": 179,
+  "q": "What were the Israelites to put upon the fringe of the borders of their garments?",
+  "choices": [
+   "A ribband of blue",
+   "A thread of scarlet",
+   "A cord of purple",
+   "A band of gold"
+  ],
+  "ref": "Numbers 15:38",
+  "passage": "Speak unto the children of Israel, and bid them that they make them fringes in the borders of their garments throughout their generations, and that they put upon the fringe of the borders a ribband of blue:"
+ },
+ {
+  "index": 180,
+  "q": "Who was the father of On, who rose up with Korah?",
+  "choices": [
+   "Eliab",
+   "Kohath",
+   "Izhar",
+   "Peleth"
+  ],
+  "ref": "Numbers 16:1",
+  "passage": "Now Korah, the son of Izhar, the son of Kohath, the son of Levi, and Dathan and Abiram, the sons of Eliab, and On, the son of Peleth, sons of Reuben, took men:"
+ },
+ {
+  "index": 181,
+  "q": "How many princes of the assembly rose up with Korah against Moses?",
+  "choices": [
+   "Three hundred and eighteen",
+   "Two hundred and fifty",
+   "Seventy",
+   "An hundred and twenty"
+  ],
+  "ref": "Numbers 16:2",
+  "passage": "And they rose up before Moses, with certain of the children of Israel, two hundred and fifty princes of the assembly, famous in the congregation, men of renown:"
+ },
+ {
+  "index": 182,
+  "q": "How many died in the plague after the matter of Korah?",
+  "choices": [
+   "Fourteen thousand and seven hundred",
+   "Three thousand",
+   "Twelve thousand",
+   "Twenty and four thousand"
+  ],
+  "ref": "Numbers 16:49",
+  "passage": "Now they that died in the plague were fourteen thousand and seven hundred, beside them that died about the matter of Korah."
+ },
+ {
+  "index": 183,
+  "q": "What were the brasen censers of the men who were burnt made into?",
+  "choices": [
+   "Bells for the robe",
+   "A serpent of brass",
+   "A laver of brass",
+   "Broad plates for a covering of the altar"
+  ],
+  "ref": "Numbers 16:39",
+  "passage": "And Eleazar the priest took the brasen censers, wherewith they that were burnt had offered; and they were made broad plates for a covering of the altar:"
+ },
+ {
+  "index": 184,
+  "q": "Where did Miriam die?",
+  "choices": [
+   "Kadesh",
+   "Rephidim",
+   "Hazeroth",
+   "Mount Hor"
+  ],
+  "ref": "Numbers 20:1",
+  "passage": "Then came the children of Israel, even the whole congregation, into the desert of Zin in the first month: and the people abode in Kadesh; and Miriam died there, and was buried there."
+ },
+ {
+  "index": 185,
+  "q": "How many times did Moses smite the rock at Meribah in Kadesh?",
+  "choices": [
+   "Seven times",
+   "Three times",
+   "Once",
+   "Twice"
+  ],
+  "ref": "Numbers 20:11",
+  "passage": "And Moses lifted up his hand, and with his rod he smote the rock twice: and the water came out abundantly, and the congregation drank, and their beasts also ."
+ },
+ {
+  "index": 186,
+  "q": "To which king did Moses send messengers from Kadesh asking to pass through his country?",
+  "choices": [
+   "The king of Edom",
+   "The king of Bashan",
+   "The king of Arad",
+   "The king of Moab"
+  ],
+  "ref": "Numbers 20:14",
+  "passage": "And Moses sent messengers from Kadesh unto the king of Edom, Thus saith thy brother Israel, Thou knowest all the travail that hath befallen us:"
+ },
+ {
+  "index": 187,
+  "q": "Upon whom did Moses put Aaron's garments?",
+  "choices": [
+   "Eleazar",
+   "Ithamar",
+   "Joshua",
+   "Phinehas"
+  ],
+  "ref": "Numbers 20:28",
+  "passage": "And Moses stripped Aaron of his garments, and put them upon Eleazar his son; and Aaron died there in the top of the mount: and Moses and Eleazar came down from the mount."
+ },
+ {
+  "index": 188,
+  "q": "How many days did all the house of Israel mourn for Aaron?",
+  "choices": [
+   "Seventy days",
+   "Forty days",
+   "Thirty days",
+   "Seven days"
+  ],
+  "ref": "Numbers 20:29",
+  "passage": "And when all the congregation saw that Aaron was dead, they mourned for Aaron thirty days, even all the house of Israel."
+ },
+ {
+  "index": 189,
+  "q": "What did the LORD send among the people when they spake against God and Moses about the light bread?",
+  "choices": [
+   "Frogs",
+   "Quails",
+   "Hornets",
+   "Fiery serpents"
+  ],
+  "ref": "Numbers 21:6",
+  "passage": "And the LORD sent fiery serpents among the people, and they bit the people; and much people of Israel died."
+ },
+ {
+  "index": 190,
+  "q": "To what place, called the well, did Israel go where the LORD gave them water?",
+  "choices": [
+   "Beer",
+   "Elim",
+   "Esek",
+   "Marah"
+  ],
+  "ref": "Numbers 21:16",
+  "passage": "And from thence they went to Beer: that is the well whereof the LORD spake unto Moses, Gather the people together, and I will give them water."
+ },
+ {
+  "index": 191,
+  "q": "Who was king of the Amorites when Israel asked to pass through his land?",
+  "choices": [
+   "Balak",
+   "Og",
+   "Sihon",
+   "Arad"
+  ],
+  "ref": "Numbers 21:21",
+  "passage": "And Israel sent messengers unto Sihon king of the Amorites, saying,"
+ },
+ {
+  "index": 192,
+  "q": "Who was the father of Balak king of Moab?",
+  "choices": [
+   "Zur",
+   "Beor",
+   "Raguel",
+   "Zippor"
+  ],
+  "ref": "Numbers 22:4",
+  "passage": "And Moab said unto the elders of Midian, Now shall this company lick up all that are round about us, as the ox licketh up the grass of the field. And Balak the son of Zippor was king of the Moabites at that time."
+ },
+ {
+  "index": 193,
+  "q": "To what place by the river did Balak send messengers to call Balaam?",
+  "choices": [
+   "Pisgah",
+   "Pethor",
+   "Peor",
+   "Zoar"
+  ],
+  "ref": "Numbers 22:5",
+  "passage": "He sent messengers therefore unto Balaam the son of Beor to Pethor, which is by the river of the land of the children of his people, to call him, saying, Behold, there is a people come out from Egypt: behold, they cover the face of the earth, and they abide over against me:"
+ },
+ {
+  "index": 194,
+  "q": "How many times had Balaam smitten his ass, according to the angel of the LORD?",
+  "choices": [
+   "Four times",
+   "Seven times",
+   "Twice",
+   "Three times"
+  ],
+  "ref": "Numbers 22:32",
+  "passage": "And the angel of the LORD said unto him, Wherefore hast thou smitten thine ass these three times? behold, I went out to withstand thee, because thy way is perverse before me:"
+ },
+ {
+  "index": 195,
+  "q": "How many altars did Balaam tell Balak to build at the first?",
+  "choices": [
+   "Seven altars",
+   "Twelve altars",
+   "Three altars",
+   "Two altars"
+  ],
+  "ref": "Numbers 23:1",
+  "passage": "And Balaam said unto Balak, Build me here seven altars, and prepare me here seven oxen and seven rams."
+ },
+ {
+  "index": 196,
+  "q": "Into which field did Balak bring Balaam, to the top of Pisgah?",
+  "choices": [
+   "The field of Machpelah",
+   "The field of Zoan",
+   "The field of Moab",
+   "The field of Zophim"
+  ],
+  "ref": "Numbers 23:14",
+  "passage": "And he brought him into the field of Zophim, to the top of Pisgah, and built seven altars, and offered a bullock and a ram on every altar."
+ },
+ {
+  "index": 197,
+  "q": "To the top of which mountain did Balak bring Balaam the third time?",
+  "choices": [
+   "Peor",
+   "Hor",
+   "Nebo",
+   "Pisgah"
+  ],
+  "ref": "Numbers 23:28",
+  "passage": "And Balak brought Balaam unto the top of Peor, that looketh toward Jeshimon."
+ },
+ {
+  "index": 198,
+  "q": "What did Phinehas take in his hand to slay the man of Israel and the Midianitish woman?",
+  "choices": [
+   "A javelin",
+   "An axe",
+   "A bow",
+   "A sword"
+  ],
+  "ref": "Numbers 25:7",
+  "passage": "And when Phinehas, the son of Eleazar, the son of Aaron the priest, saw it , he rose up from among the congregation, and took a javelin in his hand;"
+ },
+ {
+  "index": 199,
+  "q": "Who was the man of Israel slain with the Midianitish woman?",
+  "choices": [
+   "Elzaphan",
+   "Dathan",
+   "Achan",
+   "Zimri"
+  ],
+  "ref": "Numbers 25:14",
+  "passage": "Now the name of the Israelite that was slain, even that was slain with the Midianitish woman, was Zimri, the son of Salu, a prince of a chief house among the Simeonites."
+ },
+ {
+  "index": 200,
+  "q": "What was the name of the Midianitish woman slain by Phinehas?",
+  "choices": [
+   "Cozbi",
+   "Rahab",
+   "Shelomith",
+   "Zipporah"
+  ],
+  "ref": "Numbers 25:15",
+  "passage": "And the name of the Midianitish woman that was slain was Cozbi, the daughter of Zur; he was head over a people, and of a chief house in Midian."
+ },
+ {
+  "index": 201,
+  "q": "How many men of Israel were numbered in the plains of Moab?",
+  "choices": [
+   "Seven hundred thousand and four hundred",
+   "Six hundred thousand and a thousand seven hundred and thirty",
+   "Six hundred thousand and three thousand and five hundred and fifty",
+   "Five hundred thousand and two thousand"
+  ],
+  "ref": "Numbers 26:51",
+  "passage": "These were the numbered of the children of Israel, six hundred thousand and a thousand seven hundred and thirty."
+ },
+ {
+  "index": 202,
+  "q": "Which of these was one of the daughters of Zelophehad?",
+  "choices": [
+   "Naamah",
+   "Dinah",
+   "Cozbi",
+   "Tirzah"
+  ],
+  "ref": "Numbers 27:1",
+  "passage": "Then came the daughters of Zelophehad, the son of Hepher, the son of Gilead, the son of Machir, the son of Manasseh, of the families of Manasseh the son of Joseph: and these are the names of his daughters; Mahlah, Noah, and Hoglah, and Milcah, and Tirzah."
+ },
+ {
+  "index": 203,
+  "q": "How did Balaam the son of Beor die?",
+  "choices": [
+   "By a plague",
+   "By stoning",
+   "With the sword",
+   "In a fire"
+  ],
+  "ref": "Numbers 31:8",
+  "passage": "And they slew the kings of Midian, beside the rest of them that were slain; namely , Evi, and Rekem, and Zur, and Hur, and Reba, five kings of Midian: Balaam also the son of Beor they slew with the sword."
+ },
+ {
+  "index": 204,
+  "q": "The children of Reuben and Gad saw the land of Jazer and what other land as a place for cattle?",
+  "choices": [
+   "Moab",
+   "Bashan",
+   "Goshen",
+   "Gilead"
+  ],
+  "ref": "Numbers 32:1",
+  "passage": "Now the children of Reuben and the children of Gad had a very great multitude of cattle: and when they saw the land of Jazer, and the land of Gilead, that, behold, the place was a place for cattle;"
+ },
+ {
+  "index": 205,
+  "q": "How old was Aaron when he died in mount Hor?",
+  "choices": [
+   "An hundred and thirty years old",
+   "Fourscore and three years old",
+   "An hundred and twenty and three years old",
+   "An hundred and twenty years old"
+  ],
+  "ref": "Numbers 33:39",
+  "passage": "And Aaron was an hundred and twenty and three years old when he died in mount Hor."
+ },
+ {
+  "index": 206,
+  "q": "How many cities in all were given to the Levites?",
+  "choices": [
+   "Forty cities",
+   "Six cities",
+   "Forty and eight cities",
+   "Twelve cities"
+  ],
+  "ref": "Numbers 35:7",
+  "passage": "So all the cities which ye shall give to the Levites shall be forty and eight cities: them shall ye give with their suburbs."
+ },
+ {
+  "index": 207,
+  "q": "Until whose death must the slayer abide in the city of refuge?",
+  "choices": [
+   "The high priest",
+   "The judge",
+   "The avenger of blood",
+   "The king"
+  ],
+  "ref": "Numbers 35:25",
+  "passage": "And the congregation shall deliver the slayer out of the hand of the revenger of blood, and the congregation shall restore him to the city of his refuge, whither he was fled: and he shall abide in it unto the death of the high priest, which was anointed with the holy oil."
+ },
+ {
+  "index": 208,
+  "q": "How many days' journey is it from Horeb by way of mount Seir unto Kadeshbarnea?",
+  "choices": [
+   "Seven days",
+   "Three days",
+   "Eleven days",
+   "Forty days"
+  ],
+  "ref": "Deuteronomy 1:2",
+  "passage": "( There are eleven days’ journey from Horeb by the way of mount Seir unto Kadesh-barnea.)"
+ },
+ {
+  "index": 209,
+  "q": "In which year did Moses speak to Israel the words of Deuteronomy?",
+  "choices": [
+   "The fortieth year",
+   "The twentieth year",
+   "The thirtieth year",
+   "The fiftieth year"
+  ],
+  "ref": "Deuteronomy 1:3",
+  "passage": "And it came to pass in the fortieth year, in the eleventh month, on the first day of the month, that Moses spake unto the children of Israel, according unto all that the LORD had given him in commandment unto them;"
+ },
+ {
+  "index": 210,
+  "q": "How did the Amorites in Seir chase Israel?",
+  "choices": [
+   "As wolves do",
+   "As lions do",
+   "As hornets do",
+   "As bees do"
+  ],
+  "ref": "Deuteronomy 1:44",
+  "passage": "And the Amorites, which dwelt in that mountain, came out against you, and chased you, as bees do, and destroyed you in Seir, even unto Hormah."
+ },
+ {
+  "index": 211,
+  "q": "What did the Moabites call the giants who dwelt in Ar?",
+  "choices": [
+   "Anakims",
+   "Emims",
+   "Zamzummims",
+   "Horims"
+  ],
+  "ref": "Deuteronomy 2:11",
+  "passage": "Which also were accounted giants, as the Anakims; but the Moabites call them Emims."
+ },
+ {
+  "index": 212,
+  "q": "What did the Ammonites call the giants who dwelt in their land?",
+  "choices": [
+   "Emims",
+   "Anakims",
+   "Zamzummims",
+   "Avims"
+  ],
+  "ref": "Deuteronomy 2:20",
+  "passage": "(That also was accounted a land of giants: giants dwelt therein in old time; and the Ammonites call them Zamzummims;"
+ },
+ {
+  "index": 213,
+  "q": "How long was it from Kadeshbarnea until Israel came over the brook Zered?",
+  "choices": [
+   "Forty years",
+   "Thirty and eight years",
+   "Twenty and two years",
+   "Thirty years"
+  ],
+  "ref": "Deuteronomy 2:14",
+  "passage": "And the space in which we came from Kadesh-barnea, until we were come over the brook Zered, was thirty and eight years; until all the generation of the men of war were wasted out from among the host, as the LORD sware unto them."
+ },
+ {
+  "index": 214,
+  "q": "What did the Sidonians call mount Hermon?",
+  "choices": [
+   "Tabor",
+   "Carmel",
+   "Lebanon",
+   "Sirion"
+  ],
+  "ref": "Deuteronomy 3:9",
+  "passage": "( Which Hermon the Sidonians call Sirion; and the Amorites call it Shenir;)"
+ },
+ {
+  "index": 215,
+  "q": "Which city of refuge east of Jordan was in Bashan?",
+  "choices": [
+   "Bezer",
+   "Ramoth",
+   "Golan",
+   "Hebron"
+  ],
+  "ref": "Deuteronomy 4:43",
+  "passage": "Namely , Bezer in the wilderness, in the plain country, of the Reubenites; and Ramoth in Gilead, of the Gadites; and Golan in Bashan, of the Manassites."
+ },
+ {
+  "index": 216,
+  "q": "Upon what were the words of the LORD to be written, besides the gates?",
+  "choices": [
+   "The walls of the city",
+   "Tables of stone",
+   "Thy garments",
+   "The posts of thy house"
+  ],
+  "ref": "Deuteronomy 6:9",
+  "passage": "And thou shalt write them upon the posts of thy house, and on thy gates."
+ },
+ {
+  "index": 217,
+  "q": "How many nations greater and mightier than Israel did the LORD cast out before them?",
+  "choices": [
+   "Twelve nations",
+   "Five nations",
+   "Ten nations",
+   "Seven nations"
+  ],
+  "ref": "Deuteronomy 7:1",
+  "passage": "When the LORD thy God shall bring thee into the land whither thou goest to possess it, and hath cast out many nations before thee, the Hittites, and the Girgashites, and the Amorites, and the Canaanites, and the Perizzites, and the Hivites, and the Jebusites, seven nations greater and mightier than thou;"
+ },
+ {
+  "index": 218,
+  "q": "What did the LORD promise to send among the Canaanites that hid themselves?",
+  "choices": [
+   "The hornet",
+   "Fiery serpents",
+   "Flies",
+   "Locusts"
+  ],
+  "ref": "Deuteronomy 7:20",
+  "passage": "Moreover the LORD thy God will send the hornet among them, until they that are left, and hide themselves from thee, be destroyed."
+ },
+ {
+  "index": 219,
+  "q": "Out of the hills of the promised land, what might Israel dig?",
+  "choices": [
+   "Silver",
+   "Tin",
+   "Brass",
+   "Gold"
+  ],
+  "ref": "Deuteronomy 8:9",
+  "passage": "A land wherein thou shalt eat bread without scarceness, thou shalt not lack any thing in it; a land whose stones are iron, and out of whose hills thou mayest dig brass."
+ },
+ {
+  "index": 220,
+  "q": "Into what did Moses cast the dust of the golden calf?",
+  "choices": [
+   "Into the fire",
+   "Into the wilderness",
+   "Into the brook",
+   "Into the sea"
+  ],
+  "ref": "Deuteronomy 9:21",
+  "passage": "And I took your sin, the calf which ye had made, and burnt it with fire, and stamped it, and ground it very small, even until it was as small as dust: and I cast the dust thereof into the brook that descended out of the mount."
+ },
+ {
+  "index": 221,
+  "q": "Upon which mount was the blessing to be put?",
+  "choices": [
+   "Nebo",
+   "Hermon",
+   "Carmel",
+   "Gerizim"
+  ],
+  "ref": "Deuteronomy 11:29",
+  "passage": "And it shall come to pass, when the LORD thy God hath brought thee in unto the land whither thou goest to possess it, that thou shalt put the blessing upon mount Gerizim, and the curse upon mount Ebal."
+ },
+ {
+  "index": 222,
+  "q": "At the end of how many years was all the tithe of that year laid up within thy gates?",
+  "choices": [
+   "Two years",
+   "Seven years",
+   "Ten years",
+   "Three years"
+  ],
+  "ref": "Deuteronomy 14:28",
+  "passage": "At the end of three years thou shalt bring forth all the tithe of thine increase the same year, and shalt lay it up within thy gates:"
+ },
+ {
+  "index": 223,
+  "q": "How often was Israel to make a release of debts?",
+  "choices": [
+   "Every three years",
+   "Every fifty years",
+   "Every seven years",
+   "Every ten years"
+  ],
+  "ref": "Deuteronomy 15:1",
+  "passage": "At the end of every seven years thou shalt make a release."
+ },
+ {
+  "index": 224,
+  "q": "How many weeks were numbered for the feast of weeks?",
+  "choices": [
+   "Ten weeks",
+   "Twelve weeks",
+   "Three weeks",
+   "Seven weeks"
+  ],
+  "ref": "Deuteronomy 16:9",
+  "passage": "Seven weeks shalt thou number unto thee: begin to number the seven weeks from such time as thou beginnest to put the sickle to the corn."
+ },
+ {
+  "index": 225,
+  "q": "How many times in a year were all the males of Israel to appear before the LORD?",
+  "choices": [
+   "Seven times",
+   "Three times",
+   "Four times",
+   "Twice"
+  ],
+  "ref": "Deuteronomy 16:16",
+  "passage": "Three times in a year shall all thy males appear before the LORD thy God in the place which he shall choose; in the feast of unleavened bread, and in the feast of weeks, and in the feast of tabernacles: and they shall not appear before the LORD empty:"
+ },
+ {
+  "index": 226,
+  "q": "What was a king of Israel forbidden to multiply to himself, lest the people return to Egypt?",
+  "choices": [
+   "Servants",
+   "Horses",
+   "Chariots",
+   "Camels"
+  ],
+  "ref": "Deuteronomy 17:16",
+  "passage": "But he shall not multiply horses to himself, nor cause the people to return to Egypt, to the end that he should multiply horses: forasmuch as the LORD hath said unto you, Ye shall henceforth return no more that way."
+ },
+ {
+  "index": 227,
+  "q": "What portion of all that he had must a man give to the firstborn son of the hated wife?",
+  "choices": [
+   "The half",
+   "A tenth part",
+   "A double portion",
+   "A third part"
+  ],
+  "ref": "Deuteronomy 21:17",
+  "passage": "But he shall acknowledge the son of the hated for the firstborn, by giving him a double portion of all that he hath: for he is the beginning of his strength; the right of the firstborn is his."
+ },
+ {
+  "index": 228,
+  "q": "When besieging a city a long time, what were the Israelites not to destroy by forcing an axe against them?",
+  "choices": [
+   "The walls",
+   "The trees",
+   "The gates",
+   "The wells"
+  ],
+  "ref": "Deuteronomy 20:19",
+  "passage": "When thou shalt besiege a city a long time, in making war against it to take it, thou shalt not destroy the trees thereof by forcing an axe against them: for thou mayest eat of them, and thou shalt not cut them down (for the tree of the field is man’s life ) to employ them in the siege:"
+ },
+ {
+  "index": 229,
+  "q": "What was a man to make for the roof of a new house?",
+  "choices": [
+   "A chamber",
+   "A tower",
+   "An altar",
+   "A battlement"
+  ],
+  "ref": "Deuteronomy 22:8",
+  "passage": "When thou buildest a new house, then thou shalt make a battlement for thy roof, that thou bring not blood upon thine house, if any man fall from thence."
+ },
+ {
+  "index": 230,
+  "q": "Israel was not to plow with an ox and what other animal together?",
+  "choices": [
+   "A horse",
+   "An ass",
+   "A mule",
+   "A camel"
+  ],
+  "ref": "Deuteronomy 22:10",
+  "passage": "Thou shalt not plow with an ox and an ass together."
+ },
+ {
+  "index": 231,
+  "q": "What was each man of Israel to have upon his weapon?",
+  "choices": [
+   "A rope",
+   "A horn",
+   "A torch",
+   "A paddle"
+  ],
+  "ref": "Deuteronomy 23:13",
+  "passage": "And thou shalt have a paddle upon thy weapon; and it shall be, when thou wilt ease thyself abroad, thou shalt dig therewith, and shalt turn back and cover that which cometh from thee:"
+ },
+ {
+  "index": 232,
+  "q": "How long was a newly married man to be free at home?",
+  "choices": [
+   "Three years",
+   "One year",
+   "Seven years",
+   "Two years"
+  ],
+  "ref": "Deuteronomy 24:5",
+  "passage": "When a man hath taken a new wife, he shall not go out to war, neither shall he be charged with any business: but he shall be free at home one year, and shall cheer up his wife which he hath taken."
+ },
+ {
+  "index": 233,
+  "q": "How many stripes at most might a judge give to a wicked man?",
+  "choices": [
+   "Forty stripes",
+   "Seven stripes",
+   "Twenty stripes",
+   "An hundred stripes"
+  ],
+  "ref": "Deuteronomy 25:3",
+  "passage": "Forty stripes he may give him, and not exceed: lest, if he should exceed, and beat him above these with many stripes, then thy brother should seem vile unto thee."
+ },
+ {
+  "index": 234,
+  "q": "Which animal was not to be muzzled when he treadeth out the corn?",
+  "choices": [
+   "The horse",
+   "The ox",
+   "The camel",
+   "The ass"
+  ],
+  "ref": "Deuteronomy 25:4",
+  "passage": "Thou shalt not muzzle the ox when he treadeth out the corn ."
+ },
+ {
+  "index": 235,
+  "q": "What did the widow loose from the foot of the brother who would not marry her?",
+  "choices": [
+   "His signet",
+   "His shoe",
+   "His girdle",
+   "His mantle"
+  ],
+  "ref": "Deuteronomy 25:9",
+  "passage": "Then shall his brother’s wife come unto him in the presence of the elders, and loose his shoe from off his foot, and spit in his face, and shall answer and say, So shall it be done unto that man that will not build up his brother’s house."
+ },
+ {
+  "index": 236,
+  "q": "Bringing the firstfruits, an Israelite was to say, A what ready to perish was my father?",
+  "choices": [
+   "An Hittite",
+   "An Egyptian",
+   "A Syrian",
+   "A Chaldean"
+  ],
+  "ref": "Deuteronomy 26:5",
+  "passage": "And thou shalt speak and say before the LORD thy God, A Syrian ready to perish was my father, and he went down into Egypt, and sojourned there with a few, and became there a nation, great, mighty, and populous:"
+ },
+ {
+  "index": 237,
+  "q": "On which mount were the great stones with the law to be set up and plaistered?",
+  "choices": [
+   "Nebo",
+   "Gerizim",
+   "Sinai",
+   "Ebal"
+  ],
+  "ref": "Deuteronomy 27:4",
+  "passage": "Therefore it shall be when ye be gone over Jordan, that ye shall set up these stones, which I command you this day, in mount Ebal, and thou shalt plaister them with plaister."
+ },
+ {
+  "index": 238,
+  "q": "At which feast every seven years was the law to be read before all Israel?",
+  "choices": [
+   "The passover",
+   "The feast of weeks",
+   "The feast of unleavened bread",
+   "The feast of tabernacles"
+  ],
+  "ref": "Deuteronomy 31:10",
+  "passage": "And Moses commanded them, saying, At the end of every seven years, in the solemnity of the year of release, in the feast of tabernacles,"
+ },
+ {
+  "index": 239,
+  "q": "In the song of Moses, the LORD kept Jacob as the what of his eye?",
+  "choices": [
+   "The joy",
+   "The apple",
+   "The sight",
+   "The light"
+  ],
+  "ref": "Deuteronomy 32:10",
+  "passage": "He found him in a desert land, and in the waste howling wilderness; he led him about, he instructed him, he kept him as the apple of his eye."
+ },
+ {
+  "index": 240,
+  "q": "In the song of Moses, what stirreth up her nest and fluttereth over her young?",
+  "choices": [
+   "An eagle",
+   "A dove",
+   "An hen",
+   "A sparrow"
+  ],
+  "ref": "Deuteronomy 32:11",
+  "passage": "As an eagle stirreth up her nest, fluttereth over her young, spreadeth abroad her wings, taketh them, beareth them on her wings:"
+ },
+ {
+  "index": 241,
+  "q": "In the song of Moses, who waxed fat, and kicked?",
+  "choices": [
+   "Jeshurun",
+   "Ephraim",
+   "Moab",
+   "Edom"
+  ],
+  "ref": "Deuteronomy 32:15",
+  "passage": "But Jeshurun waxed fat, and kicked: thou art waxen fat, thou art grown thick, thou art covered with fatness; then he forsook God which made him, and lightly esteemed the Rock of his salvation."
+ },
+ {
+  "index": 242,
+  "q": "Unto which mount in the mountain Abarim was Moses told to go up and die?",
+  "choices": [
+   "Mount Hor",
+   "Mount Ebal",
+   "Mount Nebo",
+   "Mount Sinai"
+  ],
+  "ref": "Deuteronomy 32:49",
+  "passage": "Get thee up into this mountain Abarim, unto mount Nebo, which is in the land of Moab, that is over against Jericho; and behold the land of Canaan, which I give unto the children of Israel for a possession:"
+ },
+ {
+  "index": 243,
+  "q": "In Moses' blessing, from where shall Dan leap?",
+  "choices": [
+   "Gilead",
+   "Bashan",
+   "Lebanon",
+   "Carmel"
+  ],
+  "ref": "Deuteronomy 33:22",
+  "passage": "And of Dan he said, Dan is a lion’s whelp: he shall leap from Bashan."
+ },
+ {
+  "index": 244,
+  "q": "In Moses' blessing, what was Asher to dip in oil?",
+  "choices": [
+   "His head",
+   "His bread",
+   "His foot",
+   "His hand"
+  ],
+  "ref": "Deuteronomy 33:24",
+  "passage": "And of Asher he said, Let Asher be blessed with children; let him be acceptable to his brethren, and let him dip his foot in oil."
+ },
+ {
+  "index": 245,
+  "q": "Which city did Moses see from Pisgah, called the city of palm trees?",
+  "choices": [
+   "Zoar",
+   "Hebron",
+   "Gilgal",
+   "Jericho"
+  ],
+  "ref": "Deuteronomy 34:3",
+  "passage": "And the south, and the plain of the valley of Jericho, the city of palm trees, unto Zoar."
+ },
+ {
+  "index": 246,
+  "q": "Over against what place was Moses buried in a valley in the land of Moab?",
+  "choices": [
+   "Beth-el",
+   "Beth-lehem",
+   "Beth-peor",
+   "Beth-shan"
+  ],
+  "ref": "Deuteronomy 34:6",
+  "passage": "And he buried him in a valley in the land of Moab, over against Beth-peor: but no man knoweth of his sepulchre unto this day."
+ },
+ {
+  "index": 247,
+  "q": "For how many days did the children of Israel weep for Moses in the plains of Moab?",
+  "choices": [
+   "Seventy days",
+   "Forty days",
+   "Seven days",
+   "Thirty days"
+  ],
+  "ref": "Deuteronomy 34:8",
+  "passage": "And the children of Israel wept for Moses in the plains of Moab thirty days: so the days of weeping and mourning for Moses were ended."
+ }
+]

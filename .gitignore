@@ -5,9 +5,11 @@
 *.swp
 .DS_Store
 .atom/
+.build/
 .buildlog/
 .history
 .svn/
+.swiftpm/
 migrate_working_dir/
 
 # IntelliJ related
@@ -49,3 +51,21 @@ assets/songs/*.json
 # Download them as described in assets/fonts/Switzer/README.md.
 assets/fonts/Switzer/*.ttf
 assets/fonts/Switzer/LICENSE.txt
+
+# Web build copied for the preview link (tools/update-preview.sh)
+backend/hosting-public/
+
+# Secrets: never commit these (secrets go in Firebase Secret Manager)
+.env
+.env.*
+!backend/functions/.env.bethel-prayer-house-eb47e
+*-key.json
+*serviceAccount*.json
+*.p8
+*.p12
+*.keystore
+*.jks
+key.properties
+
+# Firebase deploy cache
+.firebase/

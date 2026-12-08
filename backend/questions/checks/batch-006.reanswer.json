@@ -1,0 +1,1316 @@
+[
+ {
+  "index": 0,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 1,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 2,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 3:23 calls Joseph the son of Heli, a listed choice."
+ },
+ {
+  "index": 3,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 4,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 5,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 6,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 7,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 8,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 9,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 10,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 11,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 12,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 13,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 14,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 15,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 16,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 17,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 18,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 19,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 20,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 21,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 22,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 23,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 6:44 speaks of grapes from a bramble bush, and Brambles is a listed choice."
+ },
+ {
+  "index": 24,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 25,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 26,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 5:2 and Luke 8:27 have one possessed man; One is a listed choice."
+ },
+ {
+  "index": 27,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 5:1 and Luke 8:26 say Gadarenes, a listed choice."
+ },
+ {
+  "index": 28,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 29,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 30,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 31,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 32,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 33,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 34,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 35,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 6:15 and Acts 1:13 call him Simon Zelotes; Zealot is a listed choice."
+ },
+ {
+  "index": 36,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 12:6 says five sparrows for two farthings; Two farthings is a listed choice."
+ },
+ {
+  "index": 37,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 38,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 39,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 40,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 41,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 42,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 43,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 44,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 14:5 has an ass or an ox fallen into a pit on the sabbath; both are listed choices."
+ },
+ {
+  "index": 45,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 46,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 47,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 48,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 49,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 50,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 51,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 52,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 53,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 54,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 55,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 56,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 57,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 58,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 59,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 60,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 61,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 62,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 63,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 64,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 65,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 66,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 8:10 says Dalmanutha, a listed choice."
+ },
+ {
+  "index": 67,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 68,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 69,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 70,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 12:1 says the leaven of the Pharisees is hypocrisy, a listed choice."
+ },
+ {
+  "index": 71,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 9:3 says white as snow; Snow is a listed choice."
+ },
+ {
+  "index": 72,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 9:25 calls it a dumb and deaf spirit; Deaf is a listed choice."
+ },
+ {
+  "index": 73,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 74,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 75,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 76,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 77,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 78,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 15:4 has the shepherd go into the wilderness, a listed choice."
+ },
+ {
+  "index": 79,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 80,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 81,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 82,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 83,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 84,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 10:46 and Luke 18:35 have one blind man at Jericho; One is a listed choice."
+ },
+ {
+  "index": 85,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 86,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 87,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 88,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "John 2:14-15 has the temple sellers of oxen and sheep; those are listed choices."
+ },
+ {
+  "index": 89,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 90,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 91,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 92,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 93,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 94,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 95,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 96,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 97,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 98,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 99,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 11:42 says mint and rue; Rue is a listed choice."
+ },
+ {
+  "index": 100,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "2 Chronicles 24:20-21 names the slain Zechariah as son of Jehoiada (a listed choice); Matthew 23 says Barachias."
+ },
+ {
+  "index": 101,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 102,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 103,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 104,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 105,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 106,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 17:28 also compares the coming of the Son of man to the days of Lot, a listed choice."
+ },
+ {
+  "index": 107,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 108,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 109,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 110,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 111,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 112,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 113,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Annas, a listed choice, is also called high priest (Luke 3:2, John 18:13, Acts 4:6)."
+ },
+ {
+  "index": 114,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 7:36-40 has a woman anoint Jesus in the house of Simon the Pharisee, a listed choice."
+ },
+ {
+  "index": 115,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 116,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 117,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 118,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 14:45 has Judas say Master, master, a listed choice."
+ },
+ {
+  "index": 119,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 120,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 121,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 122,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 15:17 and John 19:2 say purple, a listed choice."
+ },
+ {
+  "index": 123,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 124,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Mark 15:23 says wine mingled with myrrh; Myrrh is a listed choice."
+ },
+ {
+  "index": 125,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 126,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 127,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 128,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 129,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 130,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 131,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 132,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 133,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 134,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 135,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 136,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 137,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 138,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 139,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 140,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "1 Samuel 21 names Ahimelech (a listed choice) as the priest when David ate the shewbread; Mark 2 says Abiathar."
+ },
+ {
+  "index": 141,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 142,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 143,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 144,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 145,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 146,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 147,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 148,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 149,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 150,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 151,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 152,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 153,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 154,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 155,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 156,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 157,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 158,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 159,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Matthew 10:10 and Luke 9:3 forbid taking even a staff, so the parallel accounts contradict this answer."
+ },
+ {
+  "index": 160,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 161,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 162,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 163,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 164,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 165,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "John 6:17 has the disciples go over the sea toward Capernaum, a listed choice."
+ },
+ {
+  "index": 166,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 167,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 168,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 169,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 170,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 171,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 172,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 173,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 174,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 175,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 176,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 177,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 178,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 179,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 180,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 181,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 182,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 183,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 184,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 185,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 186,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 187,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 188,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 189,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 190,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 191,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 192,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 193,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 194,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 195,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 196,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 197,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 198,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 199,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 200,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 201,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 202,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 203,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Matthew 27:28 says a scarlet robe; Scarlet is a listed choice."
+ },
+ {
+  "index": 204,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Matthew 27:34 says gall, a listed choice."
+ },
+ {
+  "index": 205,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "John 19:14 places Pilate's judgment at about the sixth hour, a listed choice."
+ },
+ {
+  "index": 206,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 207,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Luke 24:10 names Joanna (a listed choice) with Mary Magdalene and Mary the mother of James."
+ },
+ {
+  "index": 208,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 209,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 210,
+  "pick": 1,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 211,
+  "pick": 2,
+  "sure": true,
+  "ambiguous": true,
+  "note": "Matthew 28:2 has the angel sit upon the stone, a listed choice."
+ },
+ {
+  "index": 212,
+  "pick": 3,
+  "sure": true,
+  "ambiguous": false
+ },
+ {
+  "index": 213,
+  "pick": 0,
+  "sure": true,
+  "ambiguous": false
+ }
+]

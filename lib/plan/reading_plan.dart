@@ -1,5 +1,6 @@
 import '../bible/books.dart';
 import '../bible/verse_counts.dart';
+import '../app/log.dart';
 
 /// What the plan covers.
 enum PlanScope {
@@ -76,7 +77,8 @@ class ReadingPlan {
         length: PlanLength.values.byName(j['length'] as String),
         start: DateTime.parse(j['start'] as String),
       );
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('reading_plan:79', err, st);
       return null;
     }
   }

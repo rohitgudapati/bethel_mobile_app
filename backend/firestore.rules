@@ -5,14 +5,18 @@ rules_version = '2';
 // Roles:
 //   anyone   – can read published church content.
 //   signedIn – any Firebase Auth user, including anonymous guests.
-//   member   – a signed-in user with an email account (not anonymous).
+//   member   – a signed-in user with a real account (phone, email, Google, Apple), not an anonymous guest.
+//              Guests can read church content but can't post, like, answer trivia or keep a profile.
 //   admin    – custom claim `admin: true`, set with `npm run make-admin`.
+//   elder    – an admin with custom claim `elder: true` (Church admin › Admins › Elder, setElder).
+//              Elders read private prayer requests; other admins don't.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function admin() { return signedIn() && request.auth.token.admin == true; }
+    function elder() { return admin() && request.auth.token.elder == true; }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // ---------------------------------------------------------- church content
@@ -27,6 +31,8 @@ service cloud.firestore {
     match /albums/{id}           { allow read: if true; allow write: if admin(); }
     match /books/{id}            { allow read: if true; allow write: if admin(); }
     match /pictures/{id}         { allow read: if true; allow write: if admin(); }
+    match /galleryAlbums/{id}    { allow read: if true; allow write: if admin(); }
+    match /galleryPhotos/{id}    { allow read: if true; allow write: if admin(); }
     match /readingPlan/{id}      { allow read: if true; allow write: if admin(); }
 
     // YouTube videos are written by the sync function. Admins may hide a video,
@@ -39,11 +45,18 @@ service cloud.firestore {
 
     match /videos/{videoId} {
       allow read: if true;
+      // Church admin › Videos: label (kind follows the label at once) or hide a video.
       allow update: if admin()
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['hidden', 'typeOverride', 'preacher', 'seriesOverride']);
+             .hasOnly(['hidden', 'typeOverride', 'kind', 'preacher', 'seriesOverride', 'updatedAt', 'updatedBy'])
+        && (!('typeOverride' in request.resource.data)
+             || request.resource.data.typeOverride in ['sermon', 'song', 'testimony', 'interview', 'short'])
+        && (!('kind' in request.resource.data.diff(resource.data).affectedKeys())
+             || request.resource.data.kind == request.resource.data.typeOverride);
 
       // Sermon comments: members only, max 1000 characters, author can delete.
+      // Admins (Church admin › Video comments) may hide, put back or delete any comment.
+      // reportCount, needsReview and videoTitle are set by onCommentReported.
       match /comments/{commentId} {
         allow read: if true;
         allow create: if member()
@@ -52,8 +65,25 @@ service cloud.firestore {
           && str(request.resource.data.name, 80)
           && str(request.resource.data.text, 1000) && request.resource.data.text.size() > 0
           && request.resource.data.createdAt == request.time;
+        allow update: if admin()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['hidden', 'hiddenReason', 'needsReview', 'updatedAt', 'updatedBy']);
         allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
+
+        // "Report": one per member, not on their own comment. onCommentReported marks the
+        // comment for a look and hides it at two reports.
+        match /reports/{uid} {
+          allow read: if admin();
+          allow create: if member() && uid == request.auth.uid
+            && get(/databases/$(database)/documents/videos/$(videoId)/comments/$(commentId)).data.uid != request.auth.uid
+            && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+        }
       }
+    }
+
+    // Church admin › Video comments lists reported and hidden comments across all videos.
+    match /{path=**}/comments/{commentId} {
+      allow read: if admin();
     }
 
     // Verse of the day. Likes are one document per user; a function keeps the count.
@@ -62,7 +92,7 @@ service cloud.firestore {
       allow write: if admin();
       match /likes/{uid} {
         allow read: if signedIn() && uid == request.auth.uid;
-        allow create, delete: if signedIn() && uid == request.auth.uid;
+        allow create, delete: if member() && uid == request.auth.uid;
       }
     }
 
@@ -70,10 +100,14 @@ service cloud.firestore {
     // The request text is public only when the person chose to share it.
     // Contact details go in prayerContacts, which only admins can read.
     match /prayerRequests/{id} {
-      allow read: if resource.data.public == true || admin()
+      // Shared requests are for church members only (guests and outsiders can't read the wall).
+      allow read: if (member() && resource.data.public == true) || admin()
         || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'public', 'createdAt', 'prayedCount'])
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'public', 'createdAt', 'prayedCount', 'held', 'heldReason', 'needsReview'])
+        // A request held for a quick look can't also be on the wall.
+        && (!('held' in request.resource.data) || (request.resource.data.held == true && request.resource.data.public == false
+              && str(request.resource.data.heldReason, 60) && request.resource.data.needsReview == true))
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.name, 60)
         && str(request.resource.data.request, 2000) && request.resource.data.request.size() >= 5
@@ -87,13 +121,53 @@ service cloud.firestore {
       // "I prayed": one document per person; a function increments prayedCount.
       match /prayedBy/{uid} {
         allow read: if signedIn() && uid == request.auth.uid;
-        allow create: if signedIn() && uid == request.auth.uid;
+        allow create: if member() && uid == request.auth.uid
+          && get(/databases/$(database)/documents/prayerRequests/$(id)).data.public == true;
       }
+      // "Report": one per person; at two the request hides until an admin looks (onPrayerReported).
+      match /reports/{uid} {
+        allow read: if admin();
+        allow create: if member() && uid == request.auth.uid
+          && get(/databases/$(database)/documents/prayerRequests/$(id)).data.public == true
+          && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time;
+      }
+    }
+
+    // Private prayer requests ("Private: only the elders"). Read only by the person who sent it
+    // and the elders. When the church had no elders at the time, the app sends it with
+    // audience 'admins' (and says so on the form), and then the admins read it instead.
+    // Not in prayerRequests, so the prayer wall screens never touch these.
+    match /privatePrayers/{id} {
+      function forMe() {
+        return (elder() && resource.data.audience == 'elders') || (admin() && resource.data.audience == 'admins');
+      }
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || forMe();
+      allow create: if member()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'request', 'category', 'phone', 'audience', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && str(request.resource.data.name, 80)
+        && str(request.resource.data.request, 2000) && request.resource.data.request.size() >= 5
+        && str(request.resource.data.category, 30)
+        && (!('phone' in request.resource.data) || str(request.resource.data.phone, 30))
+        && request.resource.data.audience in ['elders', 'admins']
+        && request.resource.data.createdAt == request.time;
+      // "I prayed": a reader adds or takes away only their own id in prayedBy.
+      allow update: if forMe()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['prayedBy'])
+        && request.resource.data.prayedBy is list && request.resource.data.prayedBy.size() <= 50
+        && request.resource.data.prayedBy.toSet().difference(resource.data.get('prayedBy', []).toSet()).hasOnly([request.auth.uid])
+        && resource.data.get('prayedBy', []).toSet().difference(request.resource.data.prayedBy.toSet()).hasOnly([request.auth.uid]);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+    // prayerTeam/elders {names}: who reads private requests, for the prayer form. Written by setElder.
+    match /prayerTeam/{doc} {
+      allow read: if member();
+      allow write: if false;
     }
 
     match /prayerContacts/{id} {
       allow read: if admin();
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'email', 'phone', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.email, 120)
@@ -103,7 +177,7 @@ service cloud.firestore {
     // Requests for a home visit / special service.
     match /serviceRequests/{id} {
       allow read: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'serviceId', 'name', 'phone', 'note', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && str(request.resource.data.name, 80)
@@ -115,14 +189,20 @@ service cloud.firestore {
     // Event RSVPs: one document per person per event.
     match /events/{eventId}/rsvps/{uid} {
       allow read: if admin() || (signedIn() && uid == request.auth.uid);
-      allow create, delete: if signedIn() && uid == request.auth.uid;
+      allow create, delete: if member() && uid == request.auth.uid;
     }
 
     // ---------------------------------------------------------- daily questions
     // The question bank and the day's answers: only the server (admins may read the bank).
     match /questionBank/{id} {
       allow read: if admin();
-      allow write: if false;
+      // Church admin › Trivia: add, fix, retire. Only the server marks a question used.
+      allow create, update: if admin()
+        && request.resource.data.q is string && request.resource.data.q.size() > 0
+        && request.resource.data.choices is list && request.resource.data.choices.size() >= 2
+        && request.resource.data.answer is int
+        && request.resource.data.status in ['ready', 'reported', 'retired'];
+      allow delete: if admin();
     }
     match /quizKeys/{date} {
       allow read, write: if false;
@@ -133,15 +213,19 @@ service cloud.firestore {
       allow write: if false;
     }
     // One answer per member per question, only while that day's questions are open.
-    // onQuizAnswer checks it and fills in correct, answer, ref and points.
+    // The app now answers through the answerQuiz function, which writes this document itself.
+    // Older builds (TestFlight 5 and 6) still create it here; onQuizAnswer checks those and fills
+    // in correct, answer, ref and points.
+    // TODO: once build 7 or later is everyone's version, change create to `if false` (and delete
+    // onQuizAnswer), so answers only come through answerQuiz.
     match /quizAnswers/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
-      allow create: if signedIn()
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'choice'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.index is int
         && request.resource.data.choice is int
-        && request.resource.data.choice >= 0 && request.resource.data.choice <= 3
+        && request.resource.data.choice >= 0 && request.resource.data.choice <= 31 // an index, or a bitmask for pick all
         && id == request.resource.data.date + '_' + request.auth.uid + '_' + string(request.resource.data.index)
         && exists(/databases/$(database)/documents/quiz/$(request.resource.data.date))
         && request.resource.data.index >= 0
@@ -153,8 +237,8 @@ service cloud.firestore {
     // "Report this question": one report per member per question, only after answering it.
     // onQuizReport counts them; at 3 the question is taken out of use and the admins are told.
     match /quizReports/{id} {
-      allow read: if false;
-      allow create: if signedIn()
+      allow read: if admin();
+      allow create: if member()
         && request.resource.data.keys().hasOnly(['uid', 'date', 'index', 'reason'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.index is int
@@ -182,15 +266,117 @@ service cloud.firestore {
       allow write: if false;
     }
     // Weekly leaderboard (full names, as the church chose). Written only by onQuizAnswer.
+    // Full names: members only.
     match /leaderboards/{week}/scores/{uid} {
-      allow read: if true;
+      allow read: if member();
       allow write: if false;
+    }
+
+    // ---------------------------------------------------------- giving
+    // Written only by the Stripe functions. Members read their own gifts and monthly gifts;
+    // guests' gifts have no uid and are read by nobody in the app.
+    match /gifts/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /monthlyGifts/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow write: if false;
+    }
+    match /stripeCustomers/{uid} {
+      allow read, write: if false;
     }
 
     // ---------------------------------------------------------- people
     // Each person's profile, saved songs and downloads.
+    // Only these fields, with size limits, so nobody can store "admin: true" or large data here.
+    // (Admin is a server-set sign-in claim, never a field in this document.)
     match /users/{uid} {
-      allow read, write: if signedIn() && uid == request.auth.uid;
+      function profileOk(d) {
+        return (!('name' in d) || str(d.name, 80))
+          && (!('email' in d) || str(d.email, 120))
+          && (!('phone' in d) || str(d.phone, 30))
+          && (!('provider' in d) || str(d.provider, 30))
+          && (!('birthday' in d) || (str(d.birthday, 10) && d.birthday.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
+          && (!('showOnLeaderboard' in d) || d.showOnLeaderboard is bool);
+      }
+      function fields() {
+        return ['name', 'email', 'phone', 'provider', 'birthday', 'showOnLeaderboard', 'createdAt', 'lastSignIn', 'updatedAt'];
+      }
+      allow read, delete: if member() && uid == request.auth.uid;
+      allow create: if member() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(fields()) && profileOk(request.resource.data);
+      allow update: if member() && uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields()) && profileOk(request.resource.data);
+
+      // The member's own notes, one document each (a deleted note leaves a small marker).
+      match /notes/{noteId} {
+        function noteOk(d) {
+          return d.keys().hasOnly(['id', 'title', 'body', 'date', 'speaker', 'passage', 'sermonId', 'group', 'updated', 'deleted'])
+            && d.id == noteId
+            && (!('title' in d) || str(d.title, 300))
+            && (!('body' in d) || str(d.body, 200000))
+            && (!('speaker' in d) || str(d.speaker, 120))
+            && (!('passage' in d) || str(d.passage, 120))
+            && (!('group' in d) || str(d.group, 80))
+            && (!('deleted' in d) || d.deleted == true);
+        }
+        allow read, delete: if member() && uid == request.auth.uid;
+        allow create, update: if member() && uid == request.auth.uid && noteOk(request.resource.data);
+      }
+      // Favourites, likes, highlights, saved verses, RSVPs, recent songs, note groups: one small
+      // document that follows the member to their other phones.
+      match /private/{part} {
+        allow read, delete: if member() && uid == request.auth.uid;
+        allow create, update: if member() && uid == request.auth.uid && part == 'library'
+          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress', 'stamp'])
+          && request.resource.data.stamp is int
+          && (!('highlights' in request.resource.data) || request.resource.data.highlights.size() <= 20000)
+          && (!('saved' in request.resource.data) || request.resource.data.saved.size() <= 5000);
+      }
+    }
+    // This member's phones, for prayer updates (Cloud Functions read them).
+    match /pushTokens/{uid} {
+      allow read, delete: if member() && uid == request.auth.uid;
+      allow create, update: if member() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['tokens', 'prayer', 'updatedAt'])
+        && request.resource.data.tokens is list && request.resource.data.tokens.size() <= 20
+        && (!('prayer' in request.resource.data) || request.resource.data.prayer is bool);
+    }
+
+    // ---------------------------------------------------------- notifications
+    // Pushes held back during quiet hours (server only).
+    match /pendingPushes/{id} {
+      allow read, write: if false;
+    }
+    // Announcements an admin writes; a function sends each one as a push.
+    match /announcements/{id} {
+      allow read: if true;
+      allow create, update: if admin();
+      allow delete: if admin();
+    }
+    // The in-app notifications list (announcements are copied here when sent).
+    match /notifications/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    // ---------------------------------------------------------- church admin
+    // History: one line per admin change, written in the same batch as the change.
+    match /adminLog/{id} {
+      allow read: if admin();
+      allow create: if admin() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+    // Insights worked out on the server (triviaInsights).
+    match /adminStats/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    // Recently deleted: kept 30 days (purgeDeleted), then gone for good.
+    match /deleted/{id} {
+      allow read, create, delete: if admin();
+      allow update: if false;
     }
   }
 }

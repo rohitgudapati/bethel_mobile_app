@@ -389,16 +389,21 @@ class WeekTiles extends StatelessWidget {
   Widget _tile(BuildContext context, WeekItem it, DateTime now) {
     final today = it.start.year == now.year && it.start.month == now.month && it.start.day == now.day;
     final event = it.isEvent;
-    final pill = [if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
-    final weekday = _weekdays[it.start.weekday - 1];
-    final when = it.hasTime ? clockTime(it.start) : (event ? weekday[0] + weekday.substring(1).toLowerCase() : 'All day');
+    final pill = [if (it.isOn(now)) 'NOW' else if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
+    // Next week's on the same weekday as today: say so, so it isn't read as today.
+    final nextWeek = !today && it.start.weekday == now.weekday && it.start.isAfter(now);
+    final weekday = '${nextWeek ? 'NEXT ' : ''}${_weekdays[it.start.weekday - 1]}';
+    final day = _weekdays[it.start.weekday - 1];
+    final when = it.hasTime ? clockTime(it.start) : (event ? day[0] + day.substring(1).toLowerCase() : 'All day');
     Widget pillChip(String text) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
           decoration: BoxDecoration(color: BethelColors.brassLight, borderRadius: BorderRadius.circular(20)),
           child: Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: BethelColors.forest)),
         );
     return Pressable(
-      semanticLabel: '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
+      semanticLabel: it.isOn(now)
+          ? '${it.title}, happening now'
+          : '${it.title}, ${today ? 'today' : dayLabel(it.start, now, hasTime: it.hasTime)}${it.hasTime ? ' at ${clockTime(it.start)}' : ''}',
       onTap: it.onTap,
       child: Container(
         width: 196,
@@ -691,7 +696,7 @@ class YouTubeShelf extends StatelessWidget {
       V6SectionTitle('From our YouTube', action: 'See all', onAction: onSeeAll),
       const SizedBox(height: 10),
       SizedBox(
-        height: 153 + 10 + 24,
+        height: 153 + 10 + 26 * textScaleOf(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
@@ -994,15 +999,18 @@ class V6Greeting extends StatelessWidget {
       ),
       const SizedBox(width: 4),
       Pressable(
-        semanticLabel: 'Profile',
+        semanticLabel: initials.isEmpty ? 'Sign in' : 'You',
         onTap: onAvatar,
         child: Container(
           width: 40,
           height: 40,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(color: BethelColors.forest, shape: BoxShape.circle),
+          // Guests get an outline: tapping it signs in. Members get their initials: tapping opens You.
+          decoration: initials.isEmpty
+              ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: t.colorScheme.primary, width: 1.5))
+              : const BoxDecoration(color: BethelColors.forest, shape: BoxShape.circle),
           child: initials.isEmpty
-              ? const Icon(Icons.person_outline_rounded, size: 20, color: BethelColors.ivory)
+              ? Icon(Icons.person_outline_rounded, size: 20, color: t.colorScheme.primary)
               : Text(initials, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
         ),
       ),
