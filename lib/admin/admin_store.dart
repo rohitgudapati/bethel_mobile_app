@@ -11,6 +11,7 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -105,6 +106,21 @@ abstract class AdminStore {
   /// hardest[{q, ref, percent, answered}], bank{total, unused, daysLeft, byType{}, byPart{}},
   /// reported.
   Future<Map<String, dynamic>> triviaInsights();
+
+  /// Songs › Update from a file: reads the files ((name, bytes)) and, for [bookId], works out what
+  /// would change in [mode] ('update' or 'replace'). Writes nothing. Returns {entries, notes,
+  /// layout, plan{create, update[{n, fields}], same, missing[{n, title}], check[{n, was}], existing},
+  /// current{"n": song as it is now}} (plan is null with no book).
+  Future<Map<String, dynamic>> readSongBook(List<(String, List<int>)> files, {String? bookId, String mode = 'update'});
+
+  /// Writes the songs into [bookId], or a new book ([newTitle], [newLanguage]). A backup is kept
+  /// first. [keep] lists numbers a replace must not remove. Returns {bookId, backupId, added,
+  /// changed, removed, total}.
+  Future<Map<String, dynamic>> applySongBook(
+      {String? bookId, String? newTitle, String? newLanguage, required String mode, required List<Map<String, Object?>> entries, List<int> keep = const []});
+
+  /// Puts a book back as it was before an [applySongBook] (its backupId).
+  Future<Map<String, dynamic>> undoSongBook(String backupId);
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -252,6 +268,120 @@ class MemoryAdminStore implements AdminStore {
     if (name == null) throw 'Only admins can be elders. Make them an admin first.';
     elder ? _elders.add(uid) : _elders.remove(uid);
     _logIt(elder ? 'elder' : 'unelder', 'admins', uid, elder ? 'Made $name an elder' : '$name is no longer an elder');
+  }
+
+  /// Demo and tests: reads plain text only ("12. Title" then the words).
+  @override
+  Future<Map<String, dynamic>> readSongBook(List<(String, List<int>)> files, {String? bookId, String mode = 'update'}) async {
+    final entries = <Map<String, Object?>>[];
+    for (final (_, bytes) in files) {
+      Map<String, Object?>? cur;
+      final words = <String>[];
+      void close() {
+        cur?['en'] = words.join('\n').trim();
+        words.clear();
+      }
+      for (final line in utf8.decode(bytes, allowMalformed: true).split('\n')) {
+        final m = RegExp(r'^\s*(\d{1,4})\s*[.)]\s*(\S.*)$').firstMatch(line);
+        if (m != null) {
+          close();
+          cur = {'n': int.parse(m[1]!), 't': m[2]!.trim()};
+          entries.add(cur);
+        } else if (cur != null) {
+          words.add(line.trimRight());
+        }
+      }
+      close();
+    }
+    if (entries.isEmpty) throw 'No songs were found. Each song should start with its number, like “12. Title”.';
+    final notes = ['${entries.length} songs'];
+    if (bookId == null) return {'entries': entries, 'notes': notes, 'layout': 'numbered', 'plan': null, 'current': <String, dynamic>{}};
+    final songs = {for (final d in await list('songs', where: {'bookId': bookId})) d.integer('number'): d};
+    final create = <int>[], same = <int>[], update = <Map<String, Object?>>[], check = <Map<String, Object?>>[];
+    final current = <String, dynamic>{};
+    for (final e in entries) {
+      final n = e['n'] as int;
+      final had = songs[n];
+      if (had == null) {
+        create.add(n);
+      } else if (had.str('title') == e['t'] && ((had.data['lyrics'] as Map?)?['English'] ?? '') == e['en']) {
+        same.add(n);
+      } else {
+        update.add({'n': n, 'fields': ['title', 'lyrics']});
+        current['$n'] = {'title': had.str('title'), 'altTitle': had.str('altTitle'), 'lyrics': had.data['lyrics'] ?? {}};
+      }
+    }
+    final missing = [
+      for (final e in songs.entries)
+        if (!entries.any((x) => x['n'] == e.key)) {'n': e.key, 'title': e.value.str('title')}
+    ];
+    for (final m in missing) {
+      current['${m['n']}'] = {'title': m['title'], 'lyrics': songs[m['n']]!.data['lyrics'] ?? {}};
+    }
+    return {
+      'entries': entries,
+      'notes': notes,
+      'layout': 'numbered',
+      'current': current,
+      'plan': {'create': create, 'update': update, 'same': same, 'missing': missing, 'check': check, 'existing': songs.length},
+    };
+  }
+
+  final Map<String, List<AdminDoc>> _bookBackups = {};
+
+  @override
+  Future<Map<String, dynamic>> applySongBook(
+      {String? bookId, String? newTitle, String? newLanguage, required String mode, required List<Map<String, Object?>> entries, List<int> keep = const []}) async {
+    var id = bookId ?? '';
+    if (id.isEmpty) {
+      id = (newTitle ?? 'book').toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+      await save('songBooks', id, {'title': newTitle, 'language': newLanguage ?? 'English', 'songCount': 0}, summary: 'Added the song book $newTitle');
+    }
+    final before = await list('songs', where: {'bookId': id});
+    final backupId = 'backup-${_next++}';
+    _bookBackups[backupId] = before;
+    final nums = {for (final e in entries) e['n'] as int};
+    var removed = 0;
+    if (mode == 'replace') {
+      for (final d in before) {
+        final n = d.integer('number');
+        if (!nums.contains(n) && !keep.contains(n)) {
+          (await _col('songs')).remove(d.id);
+          removed++;
+        }
+      }
+    }
+    final col = await _col('songs');
+    final added = entries.where((e) => !col.containsKey('$id-${e['n']}')).length;
+    for (final e in entries) {
+      final key = '$id-${e['n']}';
+      col[key] = {
+        ...?col[key],
+        'bookId': id,
+        'number': e['n'],
+        'title': e['t'],
+        'altTitle': e['tt'] ?? '',
+        'lyrics': {if ((e['en'] ?? '') != '') 'English': e['en'], if ((e['te'] ?? '') != '') 'Telugu': e['te']},
+      };
+    }
+    final total = col.values.where((m) => m['bookId'] == id).length;
+    (await _col('songBooks'))[id]?['songCount'] = total;
+    _logIt('import', 'songs', id, 'Updated a song book from a file');
+    return {'bookId': id, 'backupId': backupId, 'added': added, 'changed': entries.length - added, 'removed': removed, 'total': total};
+  }
+
+  @override
+  Future<Map<String, dynamic>> undoSongBook(String backupId) async {
+    final saved = _bookBackups.remove(backupId);
+    if (saved == null) throw 'That update can’t be undone any more.';
+    final col = await _col('songs');
+    final bookId = saved.isEmpty ? null : saved.first.str('bookId');
+    if (bookId != null) col.removeWhere((_, m) => m['bookId'] == bookId);
+    for (final d in saved) {
+      col[d.id] = Map<String, dynamic>.of(d.data);
+    }
+    _logIt('undo', 'songs', bookId ?? '', 'Undid a file update');
+    return {'bookId': bookId, 'total': saved.length};
   }
 
   @override

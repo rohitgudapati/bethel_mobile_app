@@ -8,6 +8,7 @@ import '../screens/songs_screen.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import 'song_file_admin.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../songs/lyrics_view.dart';
 import '../songs/stanzas.dart';
@@ -163,6 +164,12 @@ class _SongsAdminScreenState extends State<SongsAdminScreen> {
                     icon: const Icon(Icons.add_rounded),
                     label: const Text('New song book'),
                   ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => _go(const SongFileScreen()),
+                    icon: const Icon(Icons.upload_file_rounded),
+                    label: const Text('New song book from a file'),
+                  ),
                 ]),
                 ListView(padding: const EdgeInsets.fromLTRB(20, 16, 20, 40), children: [
                   if (albums.isNotEmpty)
@@ -275,6 +282,7 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
     final q = _q.text.trim().toLowerCase();
     return Scaffold(
       appBar: BethelAppBar(title: Text(widget.book.str('title')), actions: [
+        IconButton(tooltip: 'Update from a file', onPressed: () => _go(SongFileScreen(book: widget.book)), icon: const Icon(Icons.upload_file_rounded)),
         IconButton(tooltip: 'Edit song book', onPressed: () => _go(SongBookEditScreen(existing: widget.book)), icon: const Icon(Icons.edit_outlined)),
       ]),
       body: FutureBuilder<List<AdminDoc>>(

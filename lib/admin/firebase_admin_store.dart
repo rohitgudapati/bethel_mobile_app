@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -176,4 +178,25 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> triviaInsights() => call('triviaInsights', const {});
+
+  @override
+  Future<Map<String, dynamic>> readSongBook(List<(String, List<int>)> files, {String? bookId, String mode = 'update'}) => call('readSongBook', {
+        'files': [for (final (name, bytes) in files) {'name': name, 'data': base64Encode(bytes)}],
+        if (bookId != null) 'bookId': bookId,
+        'mode': mode,
+      });
+
+  @override
+  Future<Map<String, dynamic>> applySongBook(
+          {String? bookId, String? newTitle, String? newLanguage, required String mode, required List<Map<String, Object?>> entries, List<int> keep = const []}) =>
+      call('applySongBook', {
+        if (bookId != null) 'bookId': bookId,
+        if (bookId == null) 'newBook': {'title': newTitle, 'language': newLanguage},
+        'mode': mode,
+        'entries': entries,
+        'keep': keep,
+      });
+
+  @override
+  Future<Map<String, dynamic>> undoSongBook(String backupId) => call('undoSongBook', {'backupId': backupId});
 }
