@@ -127,6 +127,7 @@ class _NotesScreenState extends State<NotesScreen> {
               )
             : const Text('Notes'),
         actions: [
+          IconButton(tooltip: 'New group', onPressed: _newGroup, icon: const Icon(Icons.create_new_folder_outlined)),
           IconButton(
             tooltip: _searching ? 'Close search' : 'Search notes',
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
@@ -141,17 +142,6 @@ class _NotesScreenState extends State<NotesScreen> {
         ],
       ),
       floatingActionButton: Row(mainAxisSize: MainAxisSize.min, children: [
-        FloatingActionButton.extended(
-          heroTag: 'new-group',
-          onPressed: _newGroup,
-          elevation: 1,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: BethelTokens.of(context).hairline)),
-          backgroundColor: t.colorScheme.surface,
-          foregroundColor: BethelColors.forest,
-          icon: const Icon(Icons.create_new_folder_outlined),
-          label: const Text('New group'),
-        ),
-        const SizedBox(width: 10),
         FloatingActionButton.extended(
         heroTag: 'new-note',
         onPressed: () => _edit(),
@@ -649,6 +639,7 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
             _bodyFocus.requestFocus();
           },
           icon: icon,
+          visualDensity: VisualDensity.compact,
           constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         );
     return PopScope(
@@ -758,12 +749,15 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
               tool('Bullet list', const Icon(Icons.format_list_bulleted_rounded), () => toggleList(_body, numbered: false)),
               tool('Numbered list', const Icon(Icons.format_list_numbered_rounded), () => toggleList(_body, numbered: true)),
               const Spacer(),
-              FilledButton.tonalIcon(
+              Flexible(
+                flex: 0,
+                child: FilledButton.tonalIcon(
                 key: const ValueKey('add-verse'),
                 style: FilledButton.styleFrom(backgroundColor: BethelColors.brassSoft, foregroundColor: const Color(0xFF2E2414), minimumSize: const Size(0, 40)),
                 onPressed: _addVerse,
                 icon: const Icon(Icons.menu_book_outlined, size: 18),
-                label: const Text('Add verse'),
+                label: const Text('Add verse', overflow: TextOverflow.ellipsis),
+              ),
               ),
             ]),
           ),

@@ -14,10 +14,30 @@ typedef FoundRef = ({int start, int end, String text, BibleRef ref});
 final _refFinder = RegExp(r'\b((?:[1-3]\s?)?[A-Z][a-z]+(?:\s(?:of\s)?[A-Z][a-z]+)?)\s(\d{1,3})[:.](\d{1,3})(?:\s?[-–]\s?(\d{1,3}))?');
 
 /// Every reference in [text] that names a real book, chapter and verse.
-List<FoundRef> findRefs(String text) => [
-      for (final m in _refFinder.allMatches(text))
-        if (parseBibleRef(m.group(0)) case final r?) (start: m.start, end: m.end, text: m.group(0)!, ref: r),
-    ];
+List<FoundRef> findRefs(String text) {
+  final out = <FoundRef>[];
+  for (final m in _refFinder.allMatches(text)) {
+    final whole = m.group(0)!;
+    // "Read John 3:16": the words before the book aren't part of it; try without them.
+    var start = m.start;
+    var t = whole;
+    while (true) {
+      final r = parseBibleRef(t);
+      if (r != null) {
+        out.add((start: start, end: m.end, text: t, ref: r));
+        break;
+      }
+      final space = t.indexOf(' ');
+      if (space < 0 || !RegExp(r'^[1-3]?\s?[A-Za-z]').hasMatch(t.substring(space + 1))) break;
+      start += space + 1;
+      t = t.substring(space + 1);
+    }
+  }
+  return out;
+}
+
+/// Where the line holding [offset] starts.
+int _lineStart(String text, int offset) => offset <= 0 ? 0 : text.lastIndexOf('\n', offset - 1) + 1;
 
 /// The reference the cursor at [offset] is in (or touching), or null.
 FoundRef? refAt(String text, int offset) {
@@ -154,7 +174,7 @@ void toggleWrap(TextEditingController c, String mark) {
 void toggleList(TextEditingController c, {required bool numbered}) {
   final text = c.text;
   final sel = c.selection.isValid ? c.selection : TextSelection.collapsed(offset: text.length);
-  final lineStart = text.lastIndexOf('\n', sel.start - 1) + 1;
+  final lineStart = _lineStart(text, sel.start);
   var lineEnd = text.indexOf('\n', sel.end);
   if (lineEnd < 0) lineEnd = text.length;
   final lines = text.substring(lineStart, lineEnd).split('\n');
@@ -181,7 +201,7 @@ bool continueList(TextEditingController c, String before) {
   final sel = c.selection;
   if (!sel.isCollapsed || text.length != before.length + 1 || sel.start < 1 || text[sel.start - 1] != '\n') return false;
   final prevEnd = sel.start - 1;
-  final prevStart = text.lastIndexOf('\n', prevEnd - 1) + 1;
+  final prevStart = _lineStart(text, prevEnd);
   final prev = text.substring(prevStart, prevEnd);
   final b = _bullet.firstMatch(prev), n = _numbered.firstMatch(prev);
   final m = b ?? n;
