@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
@@ -9,8 +8,9 @@ import '../widgets/bethel_app_bar.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import 'pick_files_stub.dart' if (dart.library.js_interop) 'pick_files_web.dart';
 
-/// Songs › a book › Update from a file (web admin wireframes G–L): choose Word, PDF, text or
+/// Songs › a book › Update from a file (web admin only; wireframes G–L): choose Word, PDF, text or
 /// JSON files, check what would change, fix songs, publish. The server reads the files and
 /// writes the songs (readSongBook / applySongBook), keeping a backup for Undo.
 
@@ -74,19 +74,12 @@ class _SongFileScreenState extends State<SongFileScreen> {
   int get _size => _files.fold(0, (n, f) => n + f.$2.length);
 
   Future<void> _pick() async {
-    final r = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
-      type: FileType.custom,
-      allowedExtensions: const ['docx', 'doc', 'pdf', 'txt', 'json'],
-      withData: true,
-    );
-    if (r == null || !mounted) return;
+    final picked = await pickSongFiles();
+    if (picked == null || !mounted) return;
     setState(() {
-      for (final f in r.files) {
-        final bytes = f.bytes;
-        if (bytes == null) continue;
-        _files.removeWhere((x) => x.$1 == f.name);
-        _files.add((f.name, bytes));
+      for (final (name, bytes) in picked) {
+        _files.removeWhere((x) => x.$1 == name);
+        _files.add((name, bytes));
       }
       if (_files.length > 4) _files.removeRange(0, _files.length - 4);
     });
