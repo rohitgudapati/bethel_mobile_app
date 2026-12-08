@@ -4,6 +4,8 @@ import 'package:bethelprayerhouse/app/local_store.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/notes/note.dart';
+import 'package:bethelprayerhouse/plan/reading_plan.dart';
+import 'package:bethelprayerhouse/plan/reminder_planner.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -126,6 +128,36 @@ void main() {
       await _settle();
       await b.syncAccount();
       expect(b.savedSongs, {202});
+    });
+
+    test('the reading plan and ticked days follow the member to the other phone', () async {
+      final cloud = MockRepository();
+      final a = await _phone(cloud);
+      a.signInAs(_samuel);
+      await _settle();
+      await a.startPlan(ReadingPlan(scope: PlanScope.bible, length: PlanLength.quarter, start: DateTime(2026, 12, 1)), const ReminderPrefs());
+      a.setReading(1, 0, true, now: DateTime(2026, 12, 1));
+      await _settle();
+
+      final b = await _phone(cloud);
+      b.signInAs(_samuel);
+      await _settle();
+      expect(b.plan?.length, PlanLength.quarter);
+      expect(b.planProgress.done, contains(PlanProgress.key(1, 0)));
+    });
+
+    test('an account copy saved before plans were synced keeps the phone\'s plan', () async {
+      final cloud = MockRepository();
+      final a = await _phone(cloud);
+      a.signInAs(_samuel);
+      await _settle();
+      await a.startPlan(ReadingPlan(scope: PlanScope.newTestament, length: PlanLength.month, start: DateTime(2026, 12, 1)), const ReminderPrefs());
+      await _settle();
+      // Another phone on build 8 saved the library without a plan.
+      await cloud.saveAccountLibrary('s@example.com', {'saved': [9], 'stamp': 9999999999999});
+      await a.syncAccount();
+      expect(a.savedSongs, contains(9));
+      expect(a.plan?.scope, PlanScope.newTestament);
     });
 
     test('guests keep everything on the phone only', () async {

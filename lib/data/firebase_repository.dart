@@ -84,7 +84,11 @@ class FirebaseRepository implements BethelRepository {
     return v == null ? fallback : '$v';
   }
 
-  static DateTime _date(Object? v) => v is Timestamp ? v.toDate() : (v is DateTime ? v : DateTime.now());
+  /// A server date as the church's wall-clock time (clock.dart [appNow]), so it compares with now.
+  static DateTime _date(Object? v) {
+    final d = v is Timestamp ? v.toDate() : (v is DateTime ? v : DateTime.now());
+    return churchClock ? toChicago(d) : d;
+  }
 
   static String _duration(int sec) {
     if (sec <= 0) return '';
@@ -440,7 +444,8 @@ class FirebaseRepository implements BethelRepository {
     final m = (await _db.doc('church/live').get(_opts)).data();
     if (m == null || m['status'] == 'none' || m['videoId'] == null) return const [];
     final id = m['videoId'] as String;
-    final start = m['scheduledStart'] == null ? null : DateTime.tryParse('${m['scheduledStart']}');
+    final parsed = m['scheduledStart'] == null ? null : DateTime.tryParse('${m['scheduledStart']}');
+    final start = parsed == null ? null : (churchClock ? toChicago(parsed) : parsed);
     return [
       LiveStream(
         id: _key('live-$id'),

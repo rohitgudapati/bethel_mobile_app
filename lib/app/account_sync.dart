@@ -17,7 +17,7 @@ class AccountData {
 }
 
 /// The parts of the library that follow the member (not this phone's downloads or read marks).
-const syncedLibraryKeys = ['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups'];
+const syncedLibraryKeys = ['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress'];
 
 /// What to do with the library when the phone meets the account's copy.
 enum LibraryStep { keepPhone, takeAccount, merge, pushPhone }
@@ -66,6 +66,9 @@ Map<String, Object?> mergeLibraries(Map<String, Object?> phone, Map<String, Obje
     'savedVerses': verses,
     'recent': recent.take(12).toList(),
     'noteGroups': groups,
+    // The reading plan: the phone's if it has one, else the account's; ticked days from both.
+    'plan': phone['plan'] ?? account['plan'],
+    'planProgress': _mergeProgress(phone['planProgress'], account['planProgress']),
   };
 }
 
@@ -85,4 +88,16 @@ Map<String, Object?> mergeLibraries(Map<String, Object?> phone, Map<String, Obje
     }
   }
   return (keep: [for (final n in byId.values) if (n['deleted'] != true) n], upload: upload);
+}
+
+/// Ticked reading-plan days from both copies (each is a list of day keys under "done").
+Object? _mergeProgress(Object? a, Object? b) {
+  if (a is! Map) return b;
+  if (b is! Map) return a;
+  final out = Map<String, Object?>.from(b.cast<String, Object?>())..addAll(a.cast<String, Object?>());
+  for (final e in a.entries) {
+    final other = b[e.key];
+    if (e.value is List && other is List) out['${e.key}'] = {...other, ...(e.value as List)}.toList();
+  }
+  return out;
 }

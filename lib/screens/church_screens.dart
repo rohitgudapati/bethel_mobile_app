@@ -7,6 +7,7 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
+import '../home/meetings.dart';
 import '../home/schedule.dart';
 import '../notifications/notification_service.dart';
 import '../widgets/common.dart';
@@ -123,6 +124,33 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   Duration get _length => _s.isOnline ? const Duration(hours: 1, minutes: 30) : const Duration(hours: 2);
 
+  /// The other services and events, so "Next" skips a day another meeting takes (the first
+  /// Friday's All Night Prayer replaces the Church Prayer Meeting). The phone's copy answers first.
+  List<ChurchService>? _services;
+  List<ChurchEvent>? _events;
+
+  @override
+  void initState() {
+    super.initState();
+    final repo = AppScope.read(context).repo;
+    for (final r in [if (repo.phoneCopy != null) repo.phoneCopy!, repo]) {
+      Future.wait([r.services(), r.events()]).then((v) {
+        if (!mounted) return;
+        setState(() {
+          _services = v[0] as List<ChurchService>;
+          _events = v[1] as List<ChurchEvent>;
+        });
+      }, onError: (Object _) {});
+    }
+  }
+
+  /// Replaced on the next date by: e.g. All Night Prayer on the first Friday (shown under Next).
+  NextMeeting? _replacedBy(DateTime now) {
+    final plain = nextOccurrence(_s.schedule, now, grace: Duration.zero);
+    if (plain == null || _services == null || _events == null) return null;
+    return replacementOn(_s, plain.start, _services!, _events!);
+  }
+
   Future<void> _remind(Occurrence o) async {
     final state = AppScope.read(context);
     final lead = _s.isOnline ? const Duration(minutes: 10) : const Duration(minutes: 30);
@@ -157,7 +185,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final now = appNow();
-    final next = nextOccurrence(_s.schedule, now, grace: Duration.zero);
+    final next = _services == null || _events == null
+        ? nextOccurrence(_s.schedule, now, grace: Duration.zero)
+        : nextOwnOccurrence(_s, now, _services!, _events!, grace: Duration.zero);
+    final replaced = _replacedBy(now);
     final online = _s.isOnline;
     Widget row({required IconData icon, required String title, required String sub, String? action, VoidCallback? onTap}) => Material(
           type: MaterialType.transparency,
@@ -209,6 +240,15 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                     ].join(' · '),
                     style: t.textTheme.bodySmall,
                   ),
+                  if (replaced != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      '${_weekdays[replaced.when.start.weekday - 1]}, ${_months[replaced.when.start.month - 1]} ${replaced.when.start.day}: '
+                      '${replaced.service.name} instead',
+                      key: const ValueKey('service-replaced'),
+                      style: t.textTheme.bodySmall?.copyWith(color: tk.brassText),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   Row(children: [
                     Expanded(
