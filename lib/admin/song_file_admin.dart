@@ -484,8 +484,8 @@ class _SongFileReviewScreenState extends State<SongFileReviewScreen> {
             _selected = null;
           }),
           child: Container(
-            width: 150,
-            padding: const EdgeInsets.all(12),
+            width: 136,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
               color: tk.card,
               borderRadius: BorderRadius.circular(14),
@@ -502,17 +502,21 @@ class _SongFileReviewScreenState extends State<SongFileReviewScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('${widget.fileNames.join(' + ')} · ${notes.join(' · ')}', style: t.textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
         const SizedBox(height: 10),
-        Wrap(spacing: 10, runSpacing: 10, children: [
-          if (_isNew)
-            tile(_Kind.added, _songs.length, 'Songs')
-          else ...[
-            if (_was.isNotEmpty) tile(_Kind.check, _was.length, 'Different song?'),
-            tile(_Kind.added, _added.length, 'New'),
-            tile(_Kind.changed, _changed.length - _was.length, 'Changed'),
-            tile(_Kind.same, _same.length, 'Same'),
-            tile(_Kind.missing, _missing.length, widget.replace ? 'Not in file · removed' : 'Not in file · kept'),
-          ],
-        ]),
+        // One row that scrolls sideways, so the list keeps its room on a phone.
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(spacing: 10, children: [
+            if (_isNew)
+              tile(_Kind.added, _songs.length, 'Songs')
+            else ...[
+              if (_was.isNotEmpty) tile(_Kind.check, _was.length, 'Different song?'),
+              tile(_Kind.added, _added.length, 'New'),
+              tile(_Kind.changed, _changed.length - _was.length, 'Changed'),
+              tile(_Kind.same, _same.length, 'Same'),
+              tile(_Kind.missing, _missing.length, widget.replace ? 'Not in file · removed' : 'Not in file · kept'),
+            ],
+          ]),
+        ),
       ]),
     );
   }
