@@ -127,10 +127,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Text(initials.isEmpty ? '?' : initials,
                     style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 38, color: BethelColors.ivory)),
               ),
-              TextButton(
-                onPressed: () => showBethelToast(context, 'Adding a photo is coming soon', icon: Icons.photo_camera_outlined),
-                child: const Text('Change photo'),
-              ),
             ]),
           ),
           const SizedBox(height: 12),

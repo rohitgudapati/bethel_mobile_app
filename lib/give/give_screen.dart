@@ -512,7 +512,7 @@ class _MyGivingScreenState extends State<MyGivingScreen> {
                 ]),
               ),
             const SizedBox(height: 20),
-            Text('Stripe emails a receipt for every gift. A yearly statement for taxes is coming soon.',
+            Text('Stripe emails a receipt for every gift. For a yearly statement, contact the church office.',
                 textAlign: TextAlign.center, style: t.textTheme.bodySmall),
           ]);
         },

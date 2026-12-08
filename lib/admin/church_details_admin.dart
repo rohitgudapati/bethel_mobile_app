@@ -33,6 +33,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
   late final _intro = TextEditingController(text: _c.eldersIntro);
   late int _hour = _c.sundayHour, _minute = _c.sundayMinute;
   late final List<String> _funds = List.of(_c.giveFunds);
+  late bool _giveOnIphone = _c.giveOnIphone;
   bool _busy = false;
 
   List<TextEditingController> get _all => [_name, _address, _city, _phone, _email, _youtube, _facebook, _instagram, _website, _privacy, _terms, _intro];
@@ -94,6 +95,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
       giveFunds: _funds,
       eldersIntro: _intro.text.trim(),
       prayerApproval: _c.prayerApproval,
+      giveOnIphone: _giveOnIphone,
     );
     final state = AppScope.read(context);
     try {
@@ -167,6 +169,13 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
           ]),
           Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: () => _fund(), icon: const Icon(Icons.add_rounded), label: const Text('Add a fund'))),
           Text('The first fund is picked when Give opens.', style: t.textTheme.bodySmall),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: _giveOnIphone,
+            onChanged: (v) => setState(() => _giveOnIphone = v),
+            title: const Text('Give in the iPhone app'),
+            subtitle: const Text('Turn on only after Apple approves the church as a nonprofit. Android and the web always show Give.'),
+          ),
           AdminField(label: 'Elders page intro', controller: _intro, maxLines: 5),
           AdminSaveButton(label: 'Save', busy: _busy, onPressed: _save),
         ]),

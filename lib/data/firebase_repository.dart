@@ -609,7 +609,8 @@ class FirebaseRepository implements BethelRepository {
             name: _s(d.data(), 'name', 'Member'),
             text: _s(d.data(), 'text'),
             at: _date(d.data()['createdAt']),
-            isMine: me != null && d.data()['uid'] == me))
+            isMine: me != null && d.data()['uid'] == me,
+            authorId: _s(d.data(), 'uid')))
         .toList();
   }
 
@@ -1028,6 +1029,7 @@ class FirebaseRepository implements BethelRepository {
       prayedCount: (m['prayedCount'] as num?)?.toInt() ?? 0,
       isMine: myUid != null && m['uid'] == myUid,
       held: m['held'] == true && m['public'] != true,
+      authorId: _s(m, 'uid'),
     );
   }
 

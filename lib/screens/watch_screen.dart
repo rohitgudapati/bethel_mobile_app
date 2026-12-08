@@ -689,13 +689,23 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
       showSignInPrompt(context, title: 'Sign in to report a comment', icon: Icons.flag_outlined);
       return;
     }
-    if (!await _confirm(
-        title: 'Report this comment?',
-        message: 'It disappears for you now, and the church’s admins take a look. Thank you for helping keep comments kind.',
-        action: 'Report')) {
-      return;
-    }
-    if (!mounted) return;
+    final name = c.name.trim().isEmpty ? 'this person' : c.name.trim();
+    final canBlock = c.authorId.isNotEmpty;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Report this comment?'),
+        content: Text('It disappears for you now, and the church’s admins take a look. Thank you for helping keep comments kind.'
+            '${canBlock ? '\n\nYou can also block $name: you won’t see their comments or prayer requests.' : ''}'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          if (canBlock) TextButton(onPressed: () => Navigator.pop(ctx, 'block'), child: const Text('Report and block')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'report'), child: const Text('Report')),
+        ],
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'block') state.blockPerson(c.authorId, c.name);
     try {
       await state.reportComment(widget.sermon.id, c.id);
       if (mounted) showBethelToast(context, 'Thanks. An admin will take a look.', icon: Icons.check_rounded);
@@ -837,7 +847,7 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
                   final list = [
                     ..._posted,
                     for (final c in snap.data ?? const <SermonComment>[])
-                      if (!_removed.contains(c.id) && !state.reportedComments.contains(c.id)) c,
+                      if (!_removed.contains(c.id) && !state.reportedComments.contains(c.id) && !state.isBlocked(c.authorId)) c,
                   ];
                   if (list.isEmpty) {
                     return Padding(

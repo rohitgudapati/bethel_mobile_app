@@ -92,7 +92,7 @@ class AppState extends ChangeNotifier {
   /// Personal keys, saved under `u/<account>/`. Before Dec 2026 they were saved without a prefix.
   static const _personalKeys = [
     'appearance', 'bible', 'highlights', 'plan', 'planProgress', 'reminders', 'notes', 'facts',
-    'eventReminders', 'reportedPrayers', 'reportedComments', 'library',
+    'eventReminders', 'reportedPrayers', 'reportedComments', 'library', 'blockedPeople',
   ];
 
   /// The account the personal state belongs to: a member's id, [_guestAccount], or null (signed out:
@@ -166,6 +166,12 @@ class AppState extends ChangeNotifier {
     if (rp is List) reportedPrayers.addAll(rp.whereType<int>());
     final rc = _read('reportedComments');
     if (rc is List) reportedComments.addAll(rc.whereType<String>());
+    final bp = _read('blockedPeople');
+    if (bp is Map) {
+      bp.forEach((k, v) {
+        if (k is String && v is String) blockedPeople[k] = v;
+      });
+    }
   }
 
   /// Every personal value back to how a new install starts.
@@ -189,6 +195,7 @@ class AppState extends ChangeNotifier {
     boldText = false;
     reportedPrayers.clear();
     reportedComments.clear();
+    blockedPeople.clear();
     likedVerses.clear();
     savedSongs.clear();
     savedVerses.clear();
@@ -1138,6 +1145,25 @@ class AppState extends ChangeNotifier {
       logQuietly('app_state:1109', err, st);
       // The report didn't reach the church; it stays hidden on this phone.
     }
+  }
+
+  /// People this member blocked (account id → name): their comments and prayer requests are
+  /// hidden on this member's phone. Unblock from You › Blocked people.
+  final Map<String, String> blockedPeople = {};
+
+  bool isBlocked(String authorId) => authorId.isNotEmpty && blockedPeople.containsKey(authorId);
+
+  void blockPerson(String authorId, String name) {
+    if (authorId.isEmpty) return;
+    blockedPeople[authorId] = name.trim().isEmpty ? 'Member' : name.trim();
+    _save('blockedPeople', Map<String, String>.of(blockedPeople));
+    notifyListeners();
+  }
+
+  void unblockPerson(String authorId) {
+    if (blockedPeople.remove(authorId) == null) return;
+    _save('blockedPeople', Map<String, String>.of(blockedPeople));
+    notifyListeners();
   }
 
   /// Video comments this member reported: hidden from them straight away.

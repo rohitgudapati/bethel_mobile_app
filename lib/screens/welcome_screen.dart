@@ -215,6 +215,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               style: TextButton.styleFrom(foregroundColor: BethelColors.ivory, minimumSize: const Size(0, 48)),
                               child: const Text('Continue as guest'),
                             ),
+                            // Apple 1.2: members agree to the community rules (no tolerance for abuse) before posting.
+                            Text('By continuing, you agree to the Terms and Privacy policy.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 12, color: BethelColors.ivory.withValues(alpha: 0.75))),
                             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                               _FooterLink('Privacy', onTap: () => openLink(context, AppConfig.privacyUrl)),
                               const SizedBox(width: 24),
