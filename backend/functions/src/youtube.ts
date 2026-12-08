@@ -6,7 +6,7 @@
  * default 10,000 units/day even when run every 10 minutes.
  */
 
-export type FetchLike = (url: string) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
+export type FetchLike = (url: string, init?: { signal?: AbortSignal }) => Promise<{ ok: boolean; status: number; json(): Promise<any> }>;
 
 const API = 'https://www.googleapis.com/youtube/v3';
 
@@ -15,7 +15,8 @@ export class YouTubeClient {
 
   private async get(path: string, params: Record<string, string | number>): Promise<any> {
     const qs = new URLSearchParams({ ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])), key: this.apiKey });
-    const res = await this.fetchImpl(`${API}/${path}?${qs}`);
+    // Never wait on YouTube for more than 20 seconds.
+    const res = await this.fetchImpl(`${API}/${path}?${qs}`, { signal: AbortSignal.timeout(20_000) });
     if (!res.ok) {
       let detail = '';
       try {

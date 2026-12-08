@@ -21,8 +21,22 @@ import { CallableRequest, HttpsError } from 'firebase-functions/v2/https';
  */
 export const enforceAppCheck = process.env.ENFORCE_APP_CHECK === 'true';
 
+/**
+ * Websites allowed to call our functions from a browser: the web app and the web admin (and a
+ * computer's own localhost while developing). The phone apps don't send an Origin, so they're
+ * unaffected; any other website is refused by the browser.
+ */
+export const allowedOrigins: (string | RegExp)[] = [
+  'https://bethel-prayer-house-eb47e.web.app',
+  'https://bethel-prayer-house-eb47e.firebaseapp.com',
+  'https://bethel-prayer-house-admin.web.app',
+  'https://bethel-prayer-house-admin.firebaseapp.com',
+  /^https:\/\/([a-z0-9-]+\.)?bethelprayerhouse\.org$/,
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+];
+
 /** Options for every callable function the app uses. */
-export const callable = { enforceAppCheck } as const;
+export const callable = { enforceAppCheck, cors: allowedOrigins } as const;
 
 /** A short, safe document id for a rate-limit key (never contains "/"). */
 export function limitId(scope: string, who: string): string {
