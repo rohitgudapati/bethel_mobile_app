@@ -669,27 +669,29 @@ class _SongFileReviewScreenState extends State<SongFileReviewScreen> {
         : widget.replace
             ? 'Replace the book'
             : 'Publish $count changes';
+    final note = Text(
+      widget.replace
+          ? '${_songs.length} songs from the file. A backup of today’s book is saved first.'
+          : 'Members see the changes the next time Songs refreshes, on iPhone and Android.',
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onPrimary),
+    );
+    final button = FilledButton(
+      style: FilledButton.styleFrom(backgroundColor: BethelTokens.of(context).brassText, foregroundColor: t.colorScheme.onPrimary),
+      onPressed: _busy || (count == 0 && !widget.replace) ? null : _publish,
+      child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+    );
     return SafeArea(
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-        decoration: BoxDecoration(color: t.colorScheme.primary),
-        child: Row(children: [
-          Expanded(
-            child: Text(
-              widget.replace
-                  ? '${_songs.length} songs from the file. A backup of today’s book is saved first.'
-                  : 'Members see the changes the next time Songs refreshes, on iPhone and Android.',
-              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onPrimary),
-            ),
-          ),
-          const SizedBox(width: 12),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: BethelTokens.of(context).brassText, foregroundColor: t.colorScheme.onPrimary),
-            onPressed: _busy || (count == 0 && !widget.replace) ? null : _publish,
-            child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(label),
-          ),
-        ]),
+        color: t.colorScheme.primary,
+        child: LayoutBuilder(
+          builder: (context, box) => box.maxWidth >= 640
+              ? Row(children: [Expanded(child: note), const SizedBox(width: 12), button])
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [note, const SizedBox(height: 8), button]),
+        ),
       ),
     );
   }
