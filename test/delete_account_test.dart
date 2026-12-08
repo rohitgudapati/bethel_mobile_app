@@ -20,6 +20,8 @@ void main() {
 
     await tester.scrollUntilVisible(find.text('Delete my account'), 200,
         scrollable: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first);
+    await tester.ensureVisible(find.text('Delete my account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete my account'));
     await tester.pumpAndSettle();
     expect(find.text('Delete your account?'), findsOneWidget);

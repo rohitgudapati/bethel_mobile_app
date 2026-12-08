@@ -136,8 +136,8 @@ test('notes and the library follow the member, and nobody else can read them', a
   await assertSucceeds(getDoc(doc(member('alice'), 'users/alice/notes/n1')));
   await assertFails(getDoc(doc(member('bob'), 'users/alice/notes/n1')));
   await assertFails(setDoc(doc(member('bob'), 'users/alice/notes/n2'), { ...note, id: 'n2' }));
-  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n3'), { ...note, id: 'other' }), 'id must match');
-  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n4'), { ...note, id: 'n4', isAdmin: true }), 'unknown field');
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n3'), { ...note, id: 'other' }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n4'), { ...note, id: 'n4', isAdmin: true }));
   await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/notes/n1'), { id: 'n1', deleted: true, updated: '2026-11-21T10:00:00.000' }));
   await assertFails(setDoc(doc(guest('g1'), 'users/g1/notes/n1'), { ...note }));
 
@@ -145,7 +145,7 @@ test('notes and the library follow the member, and nobody else can read them', a
   await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), lib));
   await assertSucceeds(getDoc(doc(member('alice'), 'users/alice/private/library')));
   await assertFails(getDoc(doc(member('bob'), 'users/alice/private/library')));
-  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/other'), lib), 'only the library document');
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/other'), lib));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, admin: true }));
 });
 
