@@ -54,6 +54,7 @@ assets/fonts/Switzer/LICENSE.txt
 
 # Web build copied for the preview link (tools/update-preview.sh)
 backend/hosting-public/
+backend/admin-public/
 
 # Secrets: never commit these (secrets go in Firebase Secret Manager)
 .env

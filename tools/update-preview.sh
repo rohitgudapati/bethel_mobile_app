@@ -19,6 +19,6 @@ echo "2/2 Uploading to the preview link…"
 rm -rf backend/hosting-public
 cp -R build/web backend/hosting-public
 cd backend
-firebase hosting:channel:deploy demo --expires 30d --project bethel-prayer-house-eb47e
+firebase hosting:channel:deploy demo --only app --expires 30d --project bethel-prayer-house-eb47e
 echo "Done ($STAMP). Open it in a private window (or refresh twice) so the browser doesn't show its old copy:"
 echo "  https://bethel-prayer-house-eb47e--demo-c0zq1n7m.web.app/?start=home&member=1"
