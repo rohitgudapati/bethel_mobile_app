@@ -110,7 +110,7 @@ class _PrivatePrayersScreenState extends State<PrivatePrayersScreen> {
         title: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.lock_outline_rounded, size: 20),
           SizedBox(width: 8),
-          Text('Private requests'),
+          Flexible(child: Text('Private requests', overflow: TextOverflow.ellipsis)),
         ]),
       ),
       body: RefreshIndicator(
