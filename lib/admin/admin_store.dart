@@ -67,7 +67,7 @@ abstract class AdminStore {
   /// Adds many documents at once (a batch of photos) with one history line.
   Future<void> addAll(String collection, List<Map<String, Object?>> docs, {required String summary});
 
-  /// Writes many documents with the ids given (e.g. songs copied into a book, "<bookId>-<number>")
+  /// Writes many documents with the ids given (e.g. songs copied into a book, `<bookId>-<number>`)
   /// in one go, with one history line.
   Future<void> saveMany(String collection, Map<String, Map<String, Object?>> docs, {required String summary});
 
