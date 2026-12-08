@@ -246,7 +246,7 @@ class MemoryAdminStore implements AdminStore {
   Future<List<AdminDoc>> history({int limit = 100}) async => _log.take(limit).toList();
 
   @override
-  Future<String> upload(String folder, List<int> bytes, String fileName) async => 'assets/church.jpg';
+  Future<String> upload(String folder, List<int> bytes, String fileName) async => 'assets/church/congregation.jpg';
 
   @override
   Future<List<AdminPerson>> admins() async => [

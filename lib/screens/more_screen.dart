@@ -11,7 +11,6 @@ import '../data/church_content.dart';
 import '../data/models.dart';
 import '../admin/admin_hub.dart' deferred as admin_hub;
 import '../give/give_card.dart';
-import '../give/give_rules.dart';
 import 'gallery_screen.dart';
 import '../widgets/common.dart';
 import 'prayer_screen.dart' show openPrayerRequest;
@@ -98,7 +97,7 @@ class _MoreScreenState extends State<MoreScreen> {
           const ScreenTitle('More'),
           const SizedBox(height: 16),
           // Give is the first thing in More, the same for guests and members (wireframe 10a).
-          if (giveShown()) const GiveCard(),
+          const GiveCard(),
           if (guest) ...[const SizedBox(height: 16), const _GuestCard()],
           // Guests are usually visitors: where we are and when we meet comes first.
           if (guest) ...[

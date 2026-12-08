@@ -68,7 +68,7 @@ class LiveBanner extends StatelessWidget {
 
     final next = nextSundayService();
     return _Hero(
-      image: 'assets/church/worship.jpg',
+      image: '',
       height: height,
       overline: 'Next stream · ${_when(next)} CT',
       title: 'Sunday Worship Service',

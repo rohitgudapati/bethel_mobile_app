@@ -20,7 +20,6 @@ class ChurchSettings {
     this.giveFunds = const ['Tithe', 'Offering', 'Missions', 'Building fund'],
     this.eldersIntro = defaultEldersIntro,
     this.prayerApproval = false,
-    this.giveOnIphone = false,
   });
 
   final String name;
@@ -43,10 +42,6 @@ class ChurchSettings {
 
   /// Prayer wall: every new public request waits for an admin (off: they post right away).
   final bool prayerApproval;
-
-  /// Give inside the iPhone app. Apple allows in-app donations only for nonprofits it has
-  /// approved (with Apple Pay), so this stays off until then; Android and the web always show Give.
-  final bool giveOnIphone;
 
   /// The church's privacy policy and terms, served by the web admin site (web/privacy.html,
   /// web/terms.html) until the church website has its own pages.
@@ -98,7 +93,6 @@ class ChurchSettings {
       giveFunds: funds.isEmpty ? d.giveFunds : funds,
       eldersIntro: _s(m, 'eldersIntro', d.eldersIntro),
       prayerApproval: m['prayerApproval'] == true,
-      giveOnIphone: m['giveOnIphone'] == true,
     );
   }
 
@@ -119,6 +113,5 @@ class ChurchSettings {
         'giveFunds': giveFunds,
         'eldersIntro': eldersIntro,
         'prayerApproval': prayerApproval,
-        'giveOnIphone': giveOnIphone,
       };
 }

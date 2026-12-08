@@ -108,8 +108,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       child: Scaffold(
         backgroundColor: _shade,
         body: Stack(fit: StackFit.expand, children: [
-          // Keep the lit window on the right in view on wide and narrow screens.
-          const BethelImage('assets/church/sanctuary.jpg', fit: BoxFit.cover, alignment: Alignment(0.45, 0)),
           // Shade the top (logo) and bottom (buttons); leave the light rays in the middle.
           DecoratedBox(
             decoration: BoxDecoration(

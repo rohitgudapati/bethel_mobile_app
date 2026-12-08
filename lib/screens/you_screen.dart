@@ -5,7 +5,6 @@ import '../bible/saved_verses_screen.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
-import '../give/give_rules.dart';
 import '../give/give_screen.dart';
 import 'blocked_people_screen.dart';
 import 'my_trivia_screen.dart';
@@ -89,7 +88,6 @@ class _YouScreenState extends State<YouScreen> {
           subtitle: 'Points, streaks, strongest parts of the Bible',
           onTap: () => _push(const MyTriviaScreen()),
         ),
-        if (giveShown())
         HairlineRow(
           leading: const RowIcon(Icons.favorite_border_rounded),
           title: 'My giving',

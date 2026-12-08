@@ -29,20 +29,33 @@ class BethelImage extends StatelessWidget {
   /// Decode no wider than this (logical pixels) when [width] isn't set, e.g. grid thumbnails.
   final double? decodeWidth;
 
+  /// Stock pictures that used to ship with the app (live data from the first seed still names
+  /// some of them). They show the church's own tile instead; the real congregation photo moved.
+  static const _moved = {'assets/picture1.png': 'assets/church/congregation.jpg'};
+  static const _retired = {
+    'assets/church.jpg', 'assets/sermon-hero.png', 'assets/videoimage.png', 'assets/ministriesimage.png',
+    'assets/bookimage2.png', 'assets/bookimage3.png', 'assets/map.jpeg', 'assets/pray.png', 'assets/master4.png',
+    'assets/picture2.png', 'assets/picture3.png', 'assets/godsplan.png', 'assets/doe.png', 'assets/shortsimage.png',
+    'assets/live_event.jpeg', 'assets/verse1.png', 'assets/verse2.png', 'assets/verse3.png',
+    'assets/church/building.jpg', 'assets/church/sanctuary.jpg', 'assets/church/worship.jpg',
+  };
+
   @override
   Widget build(BuildContext context) {
+    // No picture yet: the church's own quiet tile (deep green with a church mark), never a grey box.
     final placeholder = Container(
       width: width,
       height: height,
-      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      color: BethelColors.forest,
       alignment: Alignment.center,
-      child: Icon(Icons.image_outlined, color: Theme.of(context).colorScheme.onSurfaceVariant),
+      child: Icon(Icons.church_outlined, color: BethelColors.ivory.withValues(alpha: 0.35), size: 28),
     );
-    final Widget img = source.isEmpty
+    final src = _retired.contains(source) ? '' : (_moved[source] ?? source);
+    final Widget img = src.isEmpty
         ? placeholder
-        : source.startsWith('http')
+        : src.startsWith('http')
             ? _network(context, placeholder)
-            : Image.asset(source,
+            : Image.asset(src,
                 fit: fit,
                 width: width,
                 height: height,
