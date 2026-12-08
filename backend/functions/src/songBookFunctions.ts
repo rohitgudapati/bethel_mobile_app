@@ -23,7 +23,8 @@ import { readSongFiles } from './songFiles';
 import { SongBookEntry, songBookDocs } from './tools/seed';
 
 const MAX_SONGS = 3000;
-const opts = { ...callable, memory: '1GiB' as const, timeoutSeconds: 300 };
+// Admins only and rarely used: a few copies at most, so a flood of calls can't run up the bill.
+const opts = { ...callable, memory: '1GiB' as const, timeoutSeconds: 300, maxInstances: 3 };
 
 async function requireAdmin(req: CallableRequest): Promise<{ uid: string; name: string }> {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');

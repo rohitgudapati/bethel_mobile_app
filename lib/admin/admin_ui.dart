@@ -267,6 +267,7 @@ String adminError(Object e) {
   if (s.contains('permission-denied') || s.contains('PERMISSION_DENIED')) {
     return 'Only church admins can do this. If you were just made an admin, close and reopen More.';
   }
+  if (s.contains('TimeoutException')) return 'The server took too long to answer. Nothing was changed; try again.';
   if (s.contains('unavailable') || s.contains('network') || s.contains('SocketException')) {
     return 'No internet connection. Nothing was changed; try again.';
   }

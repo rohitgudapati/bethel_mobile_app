@@ -947,7 +947,7 @@ class FirebaseRepository implements BethelRepository {
       final url = c.$1;
       final String body;
       if (kIsWeb) {
-        body = (await http.get(Uri.parse(url))).body;
+        body = (await http.get(Uri.parse(url)).timeout(const Duration(seconds: 30))).body;
       } else {
         final file = await DefaultCacheManager().getSingleFile(url, key: 'catalog-$memoKey');
         body = await file.readAsString();
@@ -1510,7 +1510,7 @@ class FirebaseRepository implements BethelRepository {
         'Content-Type': ext == 'png' ? 'image/png' : 'image/jpeg',
       },
       body: bytes,
-    );
+    ).timeout(const Duration(seconds: 90));
     if (res.statusCode != 200) throw 'The image could not be uploaded (${res.statusCode}).';
     final m = jsonDecode(res.body) as Map<String, dynamic>;
     final token = '${m['downloadTokens'] ?? ''}'.split(',').first;
@@ -1562,7 +1562,8 @@ class FirebaseRepository implements BethelRepository {
       },
       body: jsonEncode({'data': data}),
     );
-    final res = timeout == null ? await post : await post.timeout(timeout);
+    // Never wait forever: 5 minutes is the longest any of our functions runs.
+    final res = await post.timeout(timeout ?? const Duration(minutes: 5));
     Map<String, dynamic> body;
     try {
       body = res.body.isEmpty ? <String, dynamic>{} : jsonDecode(res.body) as Map<String, dynamic>;

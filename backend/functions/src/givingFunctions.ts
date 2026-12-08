@@ -35,7 +35,7 @@ const stripeWebhookSecret = defineSecret('STRIPE_WEBHOOK_SECRET');
  */
 const stripePublishableKey = defineString('STRIPE_PUBLISHABLE_KEY', { default: '' });
 
-const stripe = () => new Stripe(stripeSecret.value());
+const stripe = () => new Stripe(stripeSecret.value(), { timeout: 20_000, maxNetworkRetries: 1 });
 
 /** Payment methods the Give sheet never offers (cards only). */
 export const NOT_FOR_GIFTS: Stripe.PaymentIntentCreateParams.ExcludedPaymentMethodType[] = [
