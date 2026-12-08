@@ -34,12 +34,11 @@ const _gold = BethelColors.brassLight;
 
 /// One part of the side menu.
 class _Section {
-  const _Section(this.group, this.icon, this.label, this.build, {this.eldersOnly = false});
+  const _Section(this.group, this.icon, this.label, this.build);
   final String group;
   final IconData icon;
   final String label;
   final Widget Function() build;
-  final bool eldersOnly;
 }
 
 final _sections = <_Section>[
@@ -340,7 +339,10 @@ class _Logo extends StatelessWidget {
         child: Text('B', style: TextStyle(fontFamily: BethelFonts.display, fontSize: size * 0.58, color: BethelColors.forest)),
       ),
       const SizedBox(width: 12),
-      Text('Bethel Admin', style: TextStyle(fontFamily: BethelFonts.display, fontSize: size * 0.48, color: BethelColors.ivory)),
+      Flexible(
+        child: Text('Bethel Admin',
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: BethelFonts.display, fontSize: size * 0.48, color: BethelColors.ivory)),
+      ),
     ]);
   }
 }
@@ -445,7 +447,8 @@ class _AdminShellState extends State<AdminShell> {
     final s = AppScope.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final showPhone = width >= 1320;
-    final visible = [for (var i = 0; i < _sections.length; i++) if (!_sections[i].eldersOnly || s.isElder) i];
+    // Every admin sees every section; what's private (elders' prayers) is guarded inside it and by the rules.
+    final visible = [for (var i = 0; i < _sections.length; i++) i];
     return Listener(
       onPointerDown: (_) => _touch(),
       onPointerSignal: (_) => _touch(),
