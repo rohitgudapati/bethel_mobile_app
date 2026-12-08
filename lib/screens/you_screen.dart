@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../bible/saved_verses_screen.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
@@ -107,6 +108,14 @@ class _YouScreenState extends State<YouScreen> {
           title: 'Notes',
           subtitle: state.notes.isEmpty ? null : '${state.notes.length} ${state.notes.length == 1 ? 'note' : 'notes'}',
           onTap: () => _push(const NotesScreen()),
+        ),
+        HairlineRow(
+          leading: const RowIcon(Icons.bookmark_border_rounded),
+          title: 'Saved verses',
+          subtitle: state.savedVerses.isEmpty
+              ? 'Tap a verse in the Bible, then Save'
+              : '${state.savedVerses.length} ${state.savedVerses.length == 1 ? 'verse' : 'verses'}',
+          onTap: () => _push(const SavedVersesScreen()),
         ),
         HairlineRow(
           leading: RowIcon(Icons.logout_rounded, color: tk.error),

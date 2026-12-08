@@ -273,6 +273,32 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(fields()) && profileOk(request.resource.data);
       allow update: if member() && uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields()) && profileOk(request.resource.data);
+
+      // The member's own notes, one document each (a deleted note leaves a small marker).
+      match /notes/{noteId} {
+        function noteOk(d) {
+          return d.keys().hasOnly(['id', 'title', 'body', 'date', 'speaker', 'passage', 'sermonId', 'group', 'updated', 'deleted'])
+            && d.id == noteId
+            && (!('title' in d) || str(d.title, 300))
+            && (!('body' in d) || str(d.body, 200000))
+            && (!('speaker' in d) || str(d.speaker, 120))
+            && (!('passage' in d) || str(d.passage, 120))
+            && (!('group' in d) || str(d.group, 80))
+            && (!('deleted' in d) || d.deleted == true);
+        }
+        allow read, delete: if member() && uid == request.auth.uid;
+        allow create, update: if member() && uid == request.auth.uid && noteOk(request.resource.data);
+      }
+      // Favourites, likes, highlights, saved verses, RSVPs, recent songs, note groups: one small
+      // document that follows the member to their other phones.
+      match /private/{part} {
+        allow read, delete: if member() && uid == request.auth.uid;
+        allow create, update: if member() && uid == request.auth.uid && part == 'library'
+          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'stamp'])
+          && request.resource.data.stamp is int
+          && (!('highlights' in request.resource.data) || request.resource.data.highlights.size() <= 20000)
+          && (!('saved' in request.resource.data) || request.resource.data.saved.size() <= 5000);
+      }
     }
     // This member's phones, for prayer updates (Cloud Functions read them).
     match /pushTokens/{uid} {

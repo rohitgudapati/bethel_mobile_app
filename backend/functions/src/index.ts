@@ -315,7 +315,8 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
     const docs = await db.collection(collection).where('uid', '==', uid).get();
     docs.forEach((d) => writer.delete(d.ref));
   };
-  writer.delete(db.collection('users').doc(uid));
+  // The profile with the member's own notes and library under it (users/{uid}/notes, /private).
+  await db.recursiveDelete(db.collection('users').doc(uid));
   writer.delete(db.collection('quizStreaks').doc(uid));
   writer.delete(db.collection('pushTokens').doc(uid));
   await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'serviceRequests'].map(byUid));

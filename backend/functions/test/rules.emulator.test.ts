@@ -130,6 +130,25 @@ test('people can only see and change their own profile, and never make themselve
   await assertSucceeds(deleteDoc(doc(member('alice'), 'users/alice')));
 });
 
+test('notes and the library follow the member, and nobody else can read them', async () => {
+  const note = { id: 'n1', title: 'Day 1', body: 'Called by name', date: '2026-11-20T00:00:00.000', speaker: '', passage: 'Isaiah 43:1', sermonId: null, group: 'g1', updated: '2026-11-20T10:00:00.000' };
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/notes/n1'), note));
+  await assertSucceeds(getDoc(doc(member('alice'), 'users/alice/notes/n1')));
+  await assertFails(getDoc(doc(member('bob'), 'users/alice/notes/n1')));
+  await assertFails(setDoc(doc(member('bob'), 'users/alice/notes/n2'), { ...note, id: 'n2' }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n3'), { ...note, id: 'other' }), 'id must match');
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/notes/n4'), { ...note, id: 'n4', isAdmin: true }), 'unknown field');
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/notes/n1'), { id: 'n1', deleted: true, updated: '2026-11-21T10:00:00.000' }));
+  await assertFails(setDoc(doc(guest('g1'), 'users/g1/notes/n1'), { ...note }));
+
+  const lib = { saved: [1, 2], liked: [], savedVerses: { '42:3:16': 1765000000000 }, highlights: ['42:3:16'], rsvps: [], prayedFor: [], recent: [], noteGroups: [{ id: 'g1', name: 'Youth Retreat 2026' }], stamp: 1765000000000 };
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), lib));
+  await assertSucceeds(getDoc(doc(member('alice'), 'users/alice/private/library')));
+  await assertFails(getDoc(doc(member('bob'), 'users/alice/private/library')));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/other'), lib), 'only the library document');
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, admin: true }));
+});
+
 test('push tokens: own document, small list only', async () => {
   await assertSucceeds(setDoc(doc(member('alice'), 'pushTokens/alice'), { tokens: ['t1'], prayer: true, updatedAt: serverTimestamp() }));
   await assertFails(setDoc(doc(member('bob'), 'pushTokens/alice'), { tokens: ['evil'] }));
