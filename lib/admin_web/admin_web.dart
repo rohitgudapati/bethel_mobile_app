@@ -444,7 +444,6 @@ class _AdminShellState extends State<AdminShell> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AppScope.of(context);
     final width = MediaQuery.sizeOf(context).width;
     final showPhone = width >= 1320;
     // Every admin sees every section; what's private (elders' prayers) is guarded inside it and by the rules.
