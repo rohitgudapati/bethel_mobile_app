@@ -15,6 +15,7 @@ import '../app/church_settings.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
 import '../prayer/prayer_safety.dart';
+import '../app/account_sync.dart';
 import 'trivia_stats.dart';
 import 'daily_verses.dart';
 import 'models.dart';
@@ -1306,6 +1307,44 @@ class FirebaseRepository implements BethelRepository {
   String? currentAccountId() {
     final u = _auth.currentUser;
     return u == null || u.isAnonymous ? null : u.uid;
+  }
+
+  // ------------------------------------------------------------ this member's own data
+  // users/{uid}/private/library and users/{uid}/notes/{id}: owner-only (firestore.rules).
+
+  /// The signed-in member, only when [account] is them (never another person's data).
+  DocumentReference<Map<String, dynamic>>? _me(String account) {
+    final uid = currentAccountId();
+    return uid == null || uid != account ? null : _db.doc('users/$uid');
+  }
+
+  @override
+  Future<AccountData?> loadAccountData(String account) async {
+    final me = _me(account);
+    if (me == null) return null;
+    final lib = me.collection('private').doc('library').get();
+    final notes = me.collection('notes').get();
+    final l = await lib;
+    final n = await notes;
+    return AccountData(
+      library: l.data(),
+      notes: [for (final d in n.docs) d.data()],
+    );
+  }
+
+  @override
+  Future<void> saveAccountLibrary(String account, Map<String, Object?> library) async {
+    final me = _me(account);
+    if (me == null) return;
+    await me.collection('private').doc('library').set(library);
+  }
+
+  @override
+  Future<void> saveAccountNote(String account, Map<String, Object?> note) async {
+    final me = _me(account);
+    final id = '${note['id'] ?? ''}';
+    if (me == null || id.isEmpty || id.contains('/')) return;
+    await me.collection('notes').doc(id).set(note);
   }
 
   @override

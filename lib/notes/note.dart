@@ -8,6 +8,7 @@ class Note {
     this.speaker = '',
     this.passage = '',
     this.sermonId,
+    this.groupId,
     required this.updated,
   });
 
@@ -24,6 +25,9 @@ class Note {
 
   /// Set when the note belongs to a sermon page.
   final int? sermonId;
+
+  /// The group it's in (e.g. "Youth Retreat 2026"), or null. Groups are kept with the library.
+  final String? groupId;
   final DateTime updated;
 
   bool get isEmpty => title.trim().isEmpty && body.trim().isEmpty;
@@ -35,7 +39,9 @@ class Note {
     return first.isEmpty ? 'Untitled note' : first;
   }
 
-  Note copyWith({String? title, String? body, DateTime? date, String? speaker, String? passage, DateTime? updated}) => Note(
+  Note copyWith(
+          {String? title, String? body, DateTime? date, String? speaker, String? passage, DateTime? updated, String? groupId, bool noGroup = false}) =>
+      Note(
         id: id,
         title: title ?? this.title,
         body: body ?? this.body,
@@ -43,6 +49,7 @@ class Note {
         speaker: speaker ?? this.speaker,
         passage: passage ?? this.passage,
         sermonId: sermonId,
+        groupId: noGroup ? null : (groupId ?? this.groupId),
         updated: updated ?? this.updated,
       );
 
@@ -54,6 +61,7 @@ class Note {
         'speaker': speaker,
         'passage': passage,
         'sermonId': sermonId,
+        if (groupId != null) 'group': groupId,
         'updated': updated.toIso8601String(),
       };
 
@@ -68,6 +76,7 @@ class Note {
         speaker: (j['speaker'] as String?) ?? '',
         passage: (j['passage'] as String?) ?? '',
         sermonId: (j['sermonId'] as num?)?.toInt(),
+        groupId: j['group'] as String?,
         updated: DateTime.tryParse((j['updated'] as String?) ?? '') ?? DateTime.now(),
       );
     } catch (_) {
@@ -111,4 +120,18 @@ class NoteFilter {
         book: clearBook ? null : (book ?? this.book),
         query: query ?? this.query,
       );
+}
+
+/// A group of notes, e.g. "Youth Retreat 2026" holding Day 1, Day 2 and Day 3.
+class NoteGroup {
+  const NoteGroup({required this.id, required this.name});
+  final String id;
+  final String name;
+
+  Map<String, Object?> toJson() => {'id': id, 'name': name};
+
+  static NoteGroup? fromJson(Object? j) {
+    if (j is! Map || j['id'] is! String || j['name'] is! String) return null;
+    return NoteGroup(id: j['id'] as String, name: j['name'] as String);
+  }
 }

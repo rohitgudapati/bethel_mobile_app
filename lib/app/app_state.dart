@@ -18,6 +18,7 @@ import '../home/schedule.dart';
 import 'config.dart';
 import 'launch.dart';
 import 'church_settings.dart';
+import 'account_sync.dart';
 import 'local_store.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
@@ -73,7 +74,10 @@ class AppState extends ChangeNotifier {
       } catch (_) {}
     }
     if (_account != null) _loadAccount();
-    if (user != null) refreshAdmin();
+    if (user != null) {
+      refreshAdmin();
+      syncAccount().ignore();
+    }
     await rescheduleReminders();
     notifyListeners();
   }
@@ -184,6 +188,11 @@ class AppState extends ChangeNotifier {
     reportedComments.clear();
     likedVerses.clear();
     savedSongs.clear();
+    savedVerses.clear();
+    noteGroups.clear();
+    _libStamp = 0;
+    _libSeen = null;
+    _libAgain = false;
     downloadedSongs.clear();
     recentSongs.clear();
     lyricsScale = 1;
@@ -267,6 +276,7 @@ class AppState extends ChangeNotifier {
     final all = keys.every(highlights.contains);
     all ? highlights.removeAll(keys) : highlights.addAll(keys);
     _save('highlights', highlights.toList());
+    _saveLibrary(); // highlights follow the member to their other phones
     notifyListeners();
   }
 
@@ -282,31 +292,202 @@ class AppState extends ChangeNotifier {
   final Set<int> prayedFor = {};
   final Set<int> rsvps = {};
 
+  /// Verses saved from the Bible's verse menu ("book:chapter:verse" → when, in ms).
+  final Map<String, int> savedVerses = {};
+
+  /// Note groups, in the order they were made.
+  final List<NoteGroup> noteGroups = [];
+
+  /// When the library last changed on this phone, and the account's stamp it last matched.
+  int _libStamp = 0;
+  int? _libSeen;
+
+  /// A save to the account is under way; [_libAgain]: something changed meanwhile, save again after.
+  Future<void>? _libPushing;
+  bool _libAgain = false;
+
   // Saved on this phone for this person (u/<account>/library), so favourites, recent songs,
-  // likes, RSVPs and the lyrics size survive closing the app. (Syncing them to the person's
-  // account, so they follow them to another phone, comes with PR A.)
-  void _saveLibrary() => _save('library', {
+  // likes, RSVPs and the lyrics size survive closing the app; a member's are also saved to their
+  // account (account_sync.dart), so they follow them to another phone.
+  void _saveLibrary({bool fromAccount = false}) {
+    if (!fromAccount) _libStamp = DateTime.now().millisecondsSinceEpoch;
+    _save('library', {
+      'saved': savedSongs.toList(),
+      'liked': likedVerses.toList(),
+      'savedVerses': savedVerses,
+      'noteGroups': [for (final g in noteGroups) g.toJson()],
+      'downloads': downloadedSongs.toList(),
+      'rsvps': rsvps.toList(),
+      'prayedFor': prayedFor.toList(),
+      'read': readNotifications.toList(),
+      'lyricsScale': lyricsScale,
+      'recent': _recentJson(),
+      'stamp': _libStamp,
+      if (_libSeen != null) 'seen': _libSeen,
+    });
+    if (!fromAccount) _pushLibrarySoon();
+  }
+
+  List<Map<String, Object?>> _recentJson() => [
+        for (final s in recentSongs)
+          {
+            'id': s.id,
+            'number': s.number,
+            'title': s.title,
+            'altTitle': s.altTitle,
+            'artist': s.artist,
+            'image': s.image,
+            'albumId': s.albumId,
+            'albumTitle': s.albumTitle,
+          },
+      ];
+
+  /// The part of the library kept in the member's account.
+  Map<String, Object?> _accountLibrary() => {
         'saved': savedSongs.toList(),
         'liked': likedVerses.toList(),
-        'downloads': downloadedSongs.toList(),
+        'savedVerses': Map.of(savedVerses),
+        'highlights': highlights.toList(),
         'rsvps': rsvps.toList(),
         'prayedFor': prayedFor.toList(),
-        'read': readNotifications.toList(),
-        'lyricsScale': lyricsScale,
-        'recent': [
-          for (final s in recentSongs)
-            {
-              'id': s.id,
-              'number': s.number,
-              'title': s.title,
-              'altTitle': s.altTitle,
-              'artist': s.artist,
-              'image': s.image,
-              'albumId': s.albumId,
-              'albumTitle': s.albumTitle,
-            },
-        ],
-      });
+        'recent': _recentJson(),
+        'noteGroups': [for (final g in noteGroups) g.toJson()],
+      };
+
+  /// Takes the account's library (replacing what follows the member; this phone's downloads and
+  /// read marks stay).
+  void _applyAccountLibrary(Map<String, Object?> m) {
+    Iterable<int> ints(Object? list) => list is List ? list.whereType<num>().map((n) => n.toInt()) : const [];
+    savedSongs
+      ..clear()
+      ..addAll(ints(m['saved']));
+    likedVerses
+      ..clear()
+      ..addAll(ints(m['liked']));
+    rsvps
+      ..clear()
+      ..addAll(ints(m['rsvps']));
+    prayedFor
+      ..clear()
+      ..addAll(ints(m['prayedFor']));
+    highlights
+      ..clear()
+      ..addAll(((m['highlights'] as List?) ?? const []).whereType<String>());
+    savedVerses.clear();
+    final v = m['savedVerses'];
+    if (v is Map) {
+      for (final e in v.entries) {
+        if (e.value is num) savedVerses['${e.key}'] = (e.value as num).toInt();
+      }
+    }
+    noteGroups
+      ..clear()
+      ..addAll(((m['noteGroups'] as List?) ?? const []).map(NoteGroup.fromJson).whereType<NoteGroup>());
+    final recent = m['recent'];
+    if (recent is List) {
+      recentSongs.clear();
+      _loadLibrary({'recent': recent});
+    }
+    _save('highlights', highlights.toList());
+  }
+
+  /// Saves the library to the account; quick changes in a row (several likes) share one save.
+  void _pushLibrarySoon() {
+    if (user == null || _account == null) return;
+    if (_libPushing != null) {
+      _libAgain = true;
+      return;
+    }
+    _libPushing = _pushLibrary().whenComplete(() {
+      _libPushing = null;
+      if (_libAgain) {
+        _libAgain = false;
+        _pushLibrarySoon();
+      }
+    });
+  }
+
+  Future<void> _pushLibrary() async {
+    final account = _account;
+    if (user == null || account == null) return;
+    final stamp = _libStamp;
+    try {
+      await repo.saveAccountLibrary(account, {..._accountLibrary(), 'stamp': stamp});
+      if (account == _account) {
+        _libSeen = stamp;
+        _saveLibrary(fromAccount: true);
+      }
+    } catch (_) {
+      // Offline: the next change or app start tries again.
+    }
+  }
+
+  void _pushNote(Map<String, Object?> json) {
+    final account = _account;
+    if (user == null || account == null) return;
+    repo.saveAccountNote(account, json).catchError((Object _) {});
+  }
+
+  /// Brings this phone and the member's account together: on sign-in and at every app start.
+  /// The phone's copy shows at once; this updates it a moment later.
+  Future<void> syncAccount() async {
+    final account = _account;
+    if (user == null || account == null) return;
+    AccountData? cloud;
+    try {
+      cloud = await repo.loadAccountData(account);
+    } catch (_) {
+      return; // offline: the phone's copy stays, and the next start tries again
+    }
+    if (cloud == null || account != _account) return;
+
+    // Notes: newer wins; a deleted marker removes the note.
+    final merged = mergeNotes([for (final n in notes) n.toJson()], cloud.notes);
+    notes
+      ..clear()
+      ..addAll(merged.keep.map(Note.fromJson).whereType<Note>());
+    _saveNotes();
+    for (final n in merged.upload) {
+      _pushNote(n);
+    }
+
+    // The library.
+    final lib = cloud.library;
+    final accountStamp = (lib?['stamp'] as num?)?.toInt();
+    switch (libraryStep(phoneStamp: _libStamp, seenStamp: _libSeen, accountStamp: accountStamp)) {
+      case LibraryStep.keepPhone:
+        break;
+      case LibraryStep.takeAccount:
+        _applyAccountLibrary(lib!);
+        _libSeen = accountStamp;
+        _libStamp = accountStamp!;
+        _saveLibrary(fromAccount: true);
+      case LibraryStep.merge:
+        _applyAccountLibrary(mergeLibraries(_accountLibrary(), lib!));
+        _saveLibrary();
+        await _pushLibrary();
+      case LibraryStep.pushPhone:
+        if (_accountLibrary().values.any((v) => (v is List && v.isNotEmpty) || (v is Map && v.isNotEmpty))) await _pushLibrary();
+    }
+    notifyListeners();
+  }
+
+  /// Saves the verses, or removes them if they're all saved already.
+  void toggleSavedVerses(Iterable<String> keys) {
+    final all = keys.every(savedVerses.containsKey);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    for (final k in keys) {
+      all ? savedVerses.remove(k) : savedVerses[k] = now;
+    }
+    _saveLibrary();
+    notifyListeners();
+  }
+
+  void removeSavedVerse(String key) {
+    if (savedVerses.remove(key) == null) return;
+    _saveLibrary();
+    notifyListeners();
+  }
 
   void _loadLibrary(Object? v) {
     if (v is! Map) return;
@@ -319,6 +500,16 @@ class AppState extends ChangeNotifier {
     readNotifications.addAll(ints(v['read']));
     final scale = v['lyricsScale'];
     if (scale is num) lyricsScale = scale.toDouble().clamp(0.8, 1.8);
+    final sv = v['savedVerses'];
+    if (sv is Map) {
+      for (final e in sv.entries) {
+        if (e.value is num) savedVerses['${e.key}'] = (e.value as num).toInt();
+      }
+    }
+    final groups = v['noteGroups'];
+    if (groups is List) noteGroups.addAll(groups.map(NoteGroup.fromJson).whereType<NoteGroup>());
+    if (v['stamp'] is num) _libStamp = (v['stamp'] as num).toInt();
+    if (v['seen'] is num) _libSeen = (v['seen'] as num).toInt();
     final recent = v['recent'];
     if (recent is List) {
       for (final m in recent.whereType<Map>()) {
@@ -664,17 +855,27 @@ class AppState extends ChangeNotifier {
 
   /// Adds or replaces a note. Empty notes are removed.
   void saveNote(Note note) {
+    final had = notes.any((n) => n.id == note.id);
     notes.removeWhere((n) => n.id == note.id);
-    if (!note.isEmpty) notes.add(note.copyWith(updated: DateTime.now()));
+    if (!note.isEmpty) {
+      final saved = note.copyWith(updated: DateTime.now());
+      notes.add(saved);
+      _pushNote(saved.toJson());
+    } else if (had) {
+      _pushNote(_deletedNote(note.id));
+    }
     _saveNotes();
     notifyListeners();
   }
 
   void deleteNote(String id) {
     notes.removeWhere((n) => n.id == id);
+    _pushNote(_deletedNote(id)); // other phones drop it too
     _saveNotes();
     notifyListeners();
   }
+
+  static Map<String, Object?> _deletedNote(String id) => {'id': id, 'deleted': true, 'updated': DateTime.now().toIso8601String()};
 
   Note? noteForSermon(int sermonId) => notes.where((n) => n.sermonId == sermonId).firstOrNull;
 
@@ -701,6 +902,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     refreshAdmin();
     syncPush().ignore();
+    syncAccount().ignore();
   }
 
   void continueAsGuest() {

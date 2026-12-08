@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../admin/admin_store.dart';
+import '../app/account_sync.dart';
 import '../app/church_settings.dart';
 import '../app/clock.dart';
 import '../prayer/prayer_safety.dart';
@@ -1327,6 +1328,30 @@ class MockRepository implements BethelRepository {
 
   @override
   String? currentAccountId() => null;
+
+  /// The demo's "accounts": kept in memory, by account, so a second phone (a second AppState on
+  /// the same repository) sees the same notes and favourites.
+  final Map<String, Map<String, Object?>> _accountLibrary = {};
+  final Map<String, Map<String, Map<String, Object?>>> _accountNotes = {};
+
+  @override
+  Future<AccountData?> loadAccountData(String account) async {
+    if (account == 'guest') return null;
+    return AccountData(
+      library: _accountLibrary[account] == null ? null : Map.of(_accountLibrary[account]!),
+      notes: [for (final n in (_accountNotes[account] ?? const {}).values) Map.of(n)],
+    );
+  }
+
+  @override
+  Future<void> saveAccountLibrary(String account, Map<String, Object?> library) async {
+    if (account != 'guest') _accountLibrary[account] = Map.of(library);
+  }
+
+  @override
+  Future<void> saveAccountNote(String account, Map<String, Object?> note) async {
+    if (account != 'guest') (_accountNotes[account] ??= {})['${note['id']}'] = Map.of(note);
+  }
 
   @override
   Future<UserProfile?> currentUser() async => null;

@@ -283,6 +283,16 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               s.toggleHighlights(_selected.map((n) => _key(s, n)));
               setState(_selected.clear);
             },
+            saved: _selected.isNotEmpty && _selected.every((n) => s.savedVerses.containsKey(_key(s, n))),
+            onSave: () {
+              if (needsSignIn(context, 'Sign in to save verses', icon: Icons.bookmark_border_rounded)) return;
+              final keys = _selected.map((n) => _key(s, n)).toList();
+              final removing = keys.every(s.savedVerses.containsKey);
+              s.toggleSavedVerses(keys);
+              setState(_selected.clear);
+              showBethelToast(context, removing ? 'Removed from Saved verses' : 'Saved · in You › Saved verses',
+                  icon: removing ? Icons.bookmark_remove_outlined : Icons.bookmark_rounded);
+            },
             onNote: () {
               if (needsSignIn(context, 'Sign in to write notes', icon: Icons.edit_note_rounded)) return;
               final nums = _selected.toList()..sort();
@@ -380,6 +390,8 @@ class _ActionBar extends StatelessWidget {
   const _ActionBar({
     required this.count,
     required this.onHighlight,
+    required this.saved,
+    required this.onSave,
     required this.onNote,
     required this.onCopy,
     required this.onShare,
@@ -387,7 +399,10 @@ class _ActionBar extends StatelessWidget {
     required this.onClear,
   });
   final int count;
-  final VoidCallback onHighlight, onNote, onCopy, onShare, onCompare, onClear;
+
+  /// Every selected verse is saved already: the button removes them.
+  final bool saved;
+  final VoidCallback onHighlight, onSave, onNote, onCopy, onShare, onCompare, onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -413,6 +428,7 @@ class _ActionBar extends StatelessWidget {
         decoration: BoxDecoration(color: BethelColors.ink, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           action(Icons.border_color_outlined, 'Highlight', onHighlight),
+          action(saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded, saved ? 'Saved' : 'Save', onSave),
           action(Icons.edit_note_rounded, 'Note', onNote),
           action(Icons.copy_rounded, 'Copy', onCopy),
           action(Icons.ios_share_rounded, 'Share', onShare),

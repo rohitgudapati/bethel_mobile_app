@@ -1,4 +1,5 @@
 import '../admin/admin_store.dart';
+import '../app/account_sync.dart';
 import 'models.dart';
 
 /// What "Send me a test notification" did. [problem]: 'no-token' (this phone never registered
@@ -177,6 +178,16 @@ abstract class BethelRepository {
   /// The signed-in member's id (the Firebase uid), or null. Keeps each person's settings apart
   /// on a shared phone.
   String? currentAccountId();
+
+  /// What [account] keeps in their account: notes, favourites, highlights, saved verses
+  /// (account_sync.dart). Null for a guest, or when [account] isn't the one signed in.
+  Future<AccountData?> loadAccountData(String account);
+
+  /// Saves the library document (favourites, likes, highlights, saved verses…) to [account].
+  Future<void> saveAccountLibrary(String account, Map<String, Object?> library);
+
+  /// Saves one note (or its deleted marker) to [account].
+  Future<void> saveAccountNote(String account, Map<String, Object?> note);
 
   /// The member still signed in on this phone from last time (not a guest), or null.
   Future<UserProfile?> currentUser();
