@@ -146,7 +146,10 @@ def bethel_book(path):
     for p in ps[start:]:
         t = p.text.replace('\u00a0', ' ').replace('\r', '\n')
         m = title.match(t.strip())
-        if m and len(t.strip()) < 90 and any(r.bold for r in p.runs if r.text.strip()):
+        bold = any(r.bold for r in p.runs if r.text.strip())
+        # A title that lost its bold still counts when it's the next number in the book.
+        expected = cur is not None and m is not None and int(m.group(1)) == cur['n'] + 1
+        if m and len(t.strip()) < 90 and (bold or expected):
             cur = {'n': int(m.group(1)), 't': m.group(2).strip(), 'lines': []}
             songs.append(cur)
         elif cur is not None:
