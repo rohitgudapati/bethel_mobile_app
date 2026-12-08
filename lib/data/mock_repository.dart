@@ -803,9 +803,10 @@ class MockRepository implements BethelRepository {
 
   /// Keeps each book's song count right in Church admin (the live server does this).
   Future<void> _recountBooks() async {
-    for (final e in _bookDocIds.entries) {
-      final n = (await admin.list('songs', where: {'bookId': e.value}, limit: 5000)).length;
-      if ((await admin.get('songBooks', e.value))?.integer('songCount') != n) await (admin as MemoryAdminStore).put('songBooks', e.value, {'songCount': n});
+    // Every book, so books an admin adds (and songs copied into them) are counted too.
+    for (final b in await admin.list('songBooks')) {
+      final n = (await admin.list('songs', where: {'bookId': b.id}, limit: 5000)).length;
+      if (b.integer('songCount') != n) await (admin as MemoryAdminStore).put('songBooks', b.id, {'songCount': n});
     }
   }
 

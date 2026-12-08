@@ -99,6 +99,21 @@ class FirebaseAdminStore implements AdminStore {
   }
 
   @override
+  Future<void> saveMany(String collection, Map<String, Map<String, Object?>> docs, {required String summary}) async {
+    final entries = docs.entries.toList();
+    for (var i = 0; i < entries.length; i += 400) {
+      final batch = _db.batch();
+      for (final e in entries.skip(i).take(400)) {
+        // updatedBy tells the server an admin wrote it (songs: the book's catalog is rebuilt).
+        batch.set(_db.doc('$collection/${e.key}'), {...(_out(e.value) as Map<String, Object?>), 'updatedAt': FieldValue.serverTimestamp(), 'updatedBy': _me});
+      }
+      if (i == 0) batch.set(_db.collection('adminLog').doc(), _logEntry('add', collection, '', summary));
+      await batch.commit();
+    }
+    adminChanged();
+  }
+
+  @override
   Future<void> remove(String collection, String id, {required String summary}) async {
     final ref = _db.doc('$collection/$id');
     final snap = await ref.get();
