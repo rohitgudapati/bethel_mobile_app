@@ -80,7 +80,10 @@ export const createGift = onCall({ ...callable, secrets: [stripeSecret] }, async
   const pi = await stripe().paymentIntents.create({
     amount: gift.amountCents,
     currency: 'usd',
-    automatic_payment_methods: { enabled: true },
+    // Card only (Apple Pay and Google Pay ride on cards once they're set up). Not Stripe Link or
+    // bank (ACH) payments, whatever the Stripe dashboard has switched on: bank gifts take days and
+    // can fail later, and Link adds a step members don't need. Same in test and live mode.
+    allowed_payment_method_types: ['card'],
     customer: customer?.id,
     receipt_email: customer?.email,
     setup_future_usage: gift.monthly ? 'off_session' : undefined,
