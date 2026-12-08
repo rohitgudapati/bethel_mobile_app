@@ -122,3 +122,16 @@ export function livePush(before: { status?: string; videoId?: string | null } | 
   if (before?.status === 'live' && before.videoId === after.videoId) return null;
   return { topic: 'live', title: 'We’re live', body: after.title ? `${after.title}. Tap to watch.` : 'Tap to watch.', route: 'live', urgent: true };
 }
+
+/**
+ * A new private prayer request: only to the elders (or to the church admins when the church
+ * had no elders when it was sent). Never the request itself, so a lock screen shows nothing private.
+ */
+export function privatePrayerPush(name: string, audience: 'elders' | 'admins'): Push {
+  const who = name.trim() || 'Someone';
+  return {
+    title: 'New private prayer request',
+    body: `${who} · only ${audience === 'admins' ? 'church admins' : 'elders'} get this`,
+    route: 'prayer',
+  };
+}

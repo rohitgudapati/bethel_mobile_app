@@ -202,7 +202,7 @@ void main() {
     expect(find.text('pastor@example.com'), findsOneWidget);
     await tester.pump(const Duration(seconds: 4)); // let the toast go
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove'));
+    await tester.tap(find.text('Remove').last); // the demo also lists two elders
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Remove').last);
     await tester.pumpAndSettle();

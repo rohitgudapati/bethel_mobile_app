@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../app/theme.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
 import '../widgets/bethel_app_bar.dart';
 
 /// Church admin › Admins (wireframe 12l): who can change things, add by email or phone,
-/// remove. No terminal needed.
+/// remove. No terminal needed. Each admin has an Elder switch (wireframe E1): elders see
+/// private prayer requests and get a notification for each one.
 /// Null when [v] is an email or a phone number we can look up; otherwise a short message.
 String? adminContactProblem(String v) {
   v = v.trim();
@@ -61,6 +63,44 @@ class _AdminsScreenState extends State<AdminsScreen> {
     }
   }
 
+  /// Ids whose Elder switch is being saved (the switch shows the new value meanwhile).
+  final Map<String, bool> _elderSaving = {};
+
+  Future<void> _setElder(AdminPerson p, bool elder) async {
+    final state = AppScope.read(context);
+    setState(() => _elderSaving[p.uid] = elder);
+    try {
+      await state.repo.admin.setElder(p.uid, elder);
+      // Your own switch: the private requests appear (or go) for you straight away.
+      if (p.isMe) await state.refreshAdmin();
+      if (!mounted) return;
+      final who = p.isMe ? 'You are' : '${p.name} is';
+      showToast(context, elder ? '$who now an elder.' : '$who no longer an elder.');
+      setState(() {
+        _admins = _load();
+      });
+      await _admins;
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    } finally {
+      if (mounted) setState(() => _elderSaving.remove(p.uid));
+    }
+  }
+
+  Widget _elderSwitch(AdminPerson p) {
+    final value = _elderSaving[p.uid] ?? p.elder;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      SizedBox(
+        height: 32,
+        child: Switch(
+          value: value,
+          onChanged: _elderSaving.containsKey(p.uid) ? null : (v) => _setElder(p, v),
+        ),
+      ),
+      Text('Elder', style: Theme.of(context).textTheme.labelSmall),
+    ]);
+  }
+
   Future<void> _remove(AdminPerson p) async {
     if (!await adminConfirm(context,
         title: 'Remove ${p.name} as admin?', message: 'They keep their account but can’t change church content anymore.', action: 'Remove', destructive: true)) {
@@ -81,6 +121,19 @@ class _AdminsScreenState extends State<AdminsScreen> {
     return Scaffold(
       appBar: BethelAppBar(title: const Text('Admins')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
+        Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: BethelTokens.of(context).raised, borderRadius: BorderRadius.circular(14)),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(Icons.lock_outline_rounded, size: 20, color: t.colorScheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Elders see private prayer requests and get a notification for each one. Other admins don’t.',
+                  style: t.textTheme.bodySmall?.copyWith(height: 1.45)),
+            ),
+          ]),
+        ),
         FutureBuilder<List<AdminPerson>>(
           future: _admins,
           builder: (context, snap) {
@@ -93,13 +146,17 @@ class _AdminsScreenState extends State<AdminsScreen> {
                   title: p.name,
                   subtitle: p.contact,
                   last: i == list.length - 1,
-                  trailing: p.isMe
-                      ? const AdminBadge('You')
-                      : TextButton(
-                          onPressed: () => _remove(p),
-                          style: TextButton.styleFrom(foregroundColor: t.colorScheme.error),
-                          child: const Text('Remove'),
-                        ),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    p.isMe
+                        ? const Padding(padding: EdgeInsets.symmetric(horizontal: 8), child: AdminBadge('You'))
+                        : TextButton(
+                            onPressed: () => _remove(p),
+                            style: TextButton.styleFrom(foregroundColor: t.colorScheme.error),
+                            child: const Text('Remove'),
+                          ),
+                    const SizedBox(width: 4),
+                    _elderSwitch(p),
+                  ]),
                 ),
             ]);
           },

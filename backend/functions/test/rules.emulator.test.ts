@@ -202,3 +202,70 @@ test('server-only data: nobody in the app can read or write it', async () => {
   await assertFails(setDoc(doc(fakeAdmin, 'songs/x'), { title: 'Mine' }));
   await assertFails(getDoc(doc(fakeAdmin, 'prayerContacts/private1')));
 });
+
+test('private prayer requests: only the author and the elders (admins only when there were no elders)', async () => {
+  const elder = (uid = 'john') => env.authenticatedContext(uid, { admin: true, elder: true, firebase: { sign_in_provider: 'password' } }).firestore();
+  // An elder claim without admin is not enough (someone removed as admin).
+  const formerAdmin = () => env.authenticatedContext('ex', { elder: true, firebase: { sign_in_provider: 'password' } }).firestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'privatePrayers/p1'), { uid: 'alice', name: 'Alice Raju', request: 'Only for the elders', category: 'Family', audience: 'elders', createdAt: new Date() });
+    await setDoc(doc(db, 'privatePrayers/p2'), { uid: 'alice', name: 'Alice Raju', request: 'No elders yet', category: 'Family', audience: 'admins', createdAt: new Date() });
+    await setDoc(doc(db, 'prayerTeam/elders'), { names: ['Pastor John'], count: 1 });
+  });
+
+  // Reading one request.
+  await assertSucceeds(getDoc(doc(member('alice'), 'privatePrayers/p1')));
+  await assertSucceeds(getDoc(doc(elder(), 'privatePrayers/p1')));
+  await assertFails(getDoc(doc(admin(), 'privatePrayers/p1')));
+  await assertFails(getDoc(doc(member('bob'), 'privatePrayers/p1')));
+  await assertFails(getDoc(doc(guest('g1'), 'privatePrayers/p1')));
+  await assertFails(getDoc(doc(anyone(), 'privatePrayers/p1')));
+  await assertFails(getDoc(doc(formerAdmin(), 'privatePrayers/p1')));
+  // Sent when there were no elders: admins read it (elders are admins too).
+  await assertSucceeds(getDoc(doc(admin(), 'privatePrayers/p2')));
+  await assertSucceeds(getDoc(doc(elder(), 'privatePrayers/p2')));
+  await assertFails(getDoc(doc(member('bob'), 'privatePrayers/p2')));
+
+  // Lists: the elders' screen asks for audience == 'elders'; other admins can't run it.
+  await assertSucceeds(getDocs(query(collection(elder(), 'privatePrayers'), where('audience', '==', 'elders'))));
+  await assertFails(getDocs(query(collection(admin(), 'privatePrayers'), where('audience', '==', 'elders'))));
+  await assertSucceeds(getDocs(query(collection(admin(), 'privatePrayers'), where('audience', '==', 'admins'))));
+  await assertFails(getDocs(collection(admin(), 'privatePrayers')));
+  await assertFails(getDocs(collection(member('bob'), 'privatePrayers')));
+  await assertSucceeds(getDocs(query(collection(member('alice'), 'privatePrayers'), where('uid', '==', 'alice'))));
+
+  // Sending one.
+  const req = (uid: string, extra = {}) => ({
+    uid, name: 'Bob Samuel', request: 'Please pray for my job', category: 'Work', phone: '+16305550123', audience: 'elders', createdAt: serverTimestamp(), ...extra,
+  });
+  await assertSucceeds(addDoc(collection(member('bob'), 'privatePrayers'), req('bob')));
+  await assertSucceeds(addDoc(collection(member('bob'), 'privatePrayers'), req('bob', { audience: 'admins' })));
+  await assertFails(addDoc(collection(member('bob'), 'privatePrayers'), req('bob', { audience: 'everyone' })));
+  await assertFails(addDoc(collection(member('bob'), 'privatePrayers'), req('alice')));
+  await assertFails(addDoc(collection(member('bob'), 'privatePrayers'), req('bob', { prayedBy: ['bob'] })));
+  await assertFails(addDoc(collection(guest('g1'), 'privatePrayers'), req('g1')));
+
+  // "I prayed": an elder adds or takes away only their own id.
+  await assertSucceeds(updateDoc(doc(elder('john'), 'privatePrayers/p1'), { prayedBy: ['john'] }));
+  await assertSucceeds(updateDoc(doc(elder('sam'), 'privatePrayers/p1'), { prayedBy: ['john', 'sam'] }));
+  await assertFails(updateDoc(doc(elder('sam'), 'privatePrayers/p1'), { prayedBy: [] })); // can’t take away another elder’s
+  await assertSucceeds(updateDoc(doc(elder('sam'), 'privatePrayers/p1'), { prayedBy: ['john'] }));
+  await assertFails(updateDoc(doc(elder('sam'), 'privatePrayers/p1'), { request: 'Changed' }));
+  await assertFails(updateDoc(doc(admin(), 'privatePrayers/p1'), { prayedBy: ['pastor'] }));
+  await assertFails(updateDoc(doc(member('alice'), 'privatePrayers/p1'), { prayedBy: ['alice'] }));
+
+  // The elders' names: members only, nobody writes them from the app.
+  await assertSucceeds(getDoc(doc(member('bob'), 'prayerTeam/elders')));
+  await assertFails(getDoc(doc(guest(), 'prayerTeam/elders')));
+  await assertFails(setDoc(doc(admin(), 'prayerTeam/elders'), { names: ['Mallory'] }));
+
+  // The prayer wall is unchanged: shared requests are for members, admins still moderate it.
+  await assertSucceeds(getDoc(doc(member('bob'), 'prayerRequests/public1')));
+  await assertSucceeds(getDocs(query(collection(admin(), 'prayerRequests'), where('needsReview', '==', true))));
+  await assertSucceeds(getDocs(query(collection(member('bob'), 'prayerRequests'), where('public', '==', true))));
+
+  // The author can delete their own request.
+  await assertFails(deleteDoc(doc(member('bob'), 'privatePrayers/p1')));
+  await assertSucceeds(deleteDoc(doc(member('alice'), 'privatePrayers/p1')));
+});

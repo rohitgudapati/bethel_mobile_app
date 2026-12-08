@@ -4,6 +4,8 @@
  *   onLiveChanged          church/live turns live → "We're live" to topic `live` (any hour).
  *   onAnnouncementCreated  announcements/{id} {title, body} → topic `announcements`.
  *   onPrayedNotify         prayers on a request → its owner's phones at 1, 3, 5, 10, 25… prayers.
+ *   onPrivatePrayerCreated a private prayer request → only the elders' phones (or the admins'
+ *                          when the church had no elders when it was sent).
  *   sendTestPush           an admin's "Send me a test notification": only to their own phones.
  *   sendNotices            hourly: event announcements and "starts tomorrow" (events with
  *                          notify: true), and anything held back during quiet hours.
@@ -20,9 +22,10 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
-import { Push, eventNoticesDue, isQuiet, livePush, prayerPush } from './notify';
+import { usersWithClaim } from './adminFunctions';
+import { Push, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush } from './notify';
 import { centralDateKey } from './quiz';
-import { callable, rateLimit } from './security';
+import { callable, countCall, rateLimit } from './security';
 
 /** Sends now, or (outside "urgent") holds it until quiet hours end. */
 async function queuePush(p: Push, now = new Date()) {
@@ -87,6 +90,31 @@ export const onPrayedNotify = onDocumentCreated('prayerRequests/{id}/prayedBy/{u
   const count = (await req.ref.collection('prayedBy').count().get()).data().count;
   const p = prayerPush(count);
   if (p) await queuePush({ ...p, uid: owner });
+});
+
+/**
+ * privatePrayers/{id}: tells only the people who can read it. audience 'elders' → everyone with
+ * the elder claim; 'admins' (sent when the church had no elders) → the admins. The push never
+ * holds the request itself. Quiet hours apply, like other prayer pushes.
+ */
+export const onPrivatePrayerCreated = onDocumentCreated('privatePrayers/{id}', async (event) => {
+  const d = event.data?.data();
+  if (!d) return;
+  // Many requests at once from one person: keep them, but stop pushing (stops spam).
+  if (d.uid && !(await countCall('private-prayer', String(d.uid), 5, 60 * 60 * 1000))) return;
+  const audience = d.audience === 'admins' ? 'admins' : 'elders';
+  const people = await usersWithClaim(audience === 'admins' ? 'admin' : 'elder');
+  // An elder must also be an admin (setAdmin takes elder away with admin).
+  const to = people.filter((u) => u.uid !== d.uid && (audience === 'admins' || u.customClaims?.admin === true));
+  if (!to.length) logger.warn('Private prayer request with nobody to tell', { id: event.params.id, audience });
+  const p = privatePrayerPush(String(d.name ?? ''), audience);
+  for (const u of to) {
+    try {
+      await queuePush({ ...p, uid: u.uid });
+    } catch (e) {
+      logger.warn('Private prayer push failed', { uid: u.uid, error: String(e) });
+    }
+  }
 });
 
 function dayKey(v: unknown): string {

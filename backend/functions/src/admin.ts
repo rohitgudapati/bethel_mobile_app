@@ -36,3 +36,17 @@ export function isExpired(deletedAt: Date, now: Date): boolean {
 export function announcementDue(sendAt: Date | null | undefined, now: Date): boolean {
   return !sendAt || sendAt.getTime() <= now.getTime();
 }
+
+/**
+ * Elders see private prayer requests. Only admins can be elders, so the Elder switch sits on
+ * Church admin › Admins. Why an elder change can't happen, or null when it can.
+ */
+export function elderChangeProblem(opts: { targetIsAdmin: boolean; makeElder: boolean }): string | null {
+  if (opts.makeElder && !opts.targetIsAdmin) return 'Only admins can be elders. Make them an admin first.';
+  return null;
+}
+
+/** Elders' names for the prayer form, sorted and without blanks or repeats. */
+export function elderNameList(names: (string | undefined | null)[]): string[] {
+  return [...new Set(names.map((n) => String(n ?? '').trim()).filter((n) => n.length > 0))].sort((a, b) => a.localeCompare(b));
+}

@@ -1,5 +1,6 @@
 import '../admin/admin_store.dart';
 import '../app/account_sync.dart';
+import '../prayer/private_prayer.dart';
 import 'models.dart';
 
 /// What "Send me a test notification" did. [problem]: 'no-token' (this phone never registered
@@ -155,6 +156,22 @@ abstract class BethelRepository {
     required bool shareOnWall,
   });
   Future<void> prayFor(int prayerId);
+
+  // Private prayer requests (submitPrayer with shareOnWall: false). See lib/prayer/private_prayer.dart.
+
+  /// The elders who read private requests ("Pastor John", "Samuel Raju"). Empty when the church
+  /// has none yet: then a private request goes to the church admins.
+  Future<List<String>> prayerElders();
+
+  /// Private requests this person may read: an elder's list (plus any sent to the admins when
+  /// there were no elders), or for other admins only those sent to the admins. Newest first.
+  Future<List<PrivatePrayer>> privatePrayers();
+
+  /// "I prayed" on a private request (an elder's own mark; tap again to take it back).
+  Future<void> setPrivatePrayed(String id, bool prayed);
+
+  /// Whether the signed-in admin is an elder (custom claim `elder`).
+  Future<bool> isElder();
 
   /// "Report": at two reports from different members the request hides until an admin looks.
   Future<void> reportPrayer(int prayerId);

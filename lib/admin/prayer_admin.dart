@@ -7,6 +7,7 @@ import '../home/schedule.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import 'private_prayers_admin.dart';
 import '../widgets/bethel_app_bar.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -17,6 +18,9 @@ String _when(DateTime? d) => d == null ? '' : '${_months[d.month - 1]} ${d.day} 
 ///
 /// prayerRequests fields: public (on the wall), held + heldReason (waiting before it posts),
 /// hidden + hiddenReason (taken down), needsReview (shown under "Needs a look").
+///
+/// Private requests are not here: they live in privatePrayers, which only the elders can read
+/// (Private, in the bar, for elders: wireframe E3).
 class PrayerAdminScreen extends StatefulWidget {
   const PrayerAdminScreen({super.key});
 
@@ -29,6 +33,9 @@ class _PrayerAdminScreenState extends State<PrayerAdminScreen> {
   late Future<List<AdminDoc>> _wall = _load({'public': true});
   late Future<List<AdminDoc>> _hidden = _load({'hidden': true});
   late bool _approval = ChurchSettings.current.prayerApproval;
+
+  /// No elders yet: private requests go to the admins, so every admin gets the Private list.
+  late final Future<bool> _noElders = AppScope.read(context).repo.prayerElders().then((n) => n.isEmpty, onError: (_) => false);
 
   Future<List<AdminDoc>> _load(Map<String, Object?> where) async {
     final docs = await AppScope.read(context).repo.admin.list('prayerRequests', where: where, limit: 100);
@@ -149,6 +156,19 @@ class _PrayerAdminScreenState extends State<PrayerAdminScreen> {
       child: Scaffold(
         appBar: BethelAppBar(
           title: const Text('Prayer wall'),
+          actions: [
+            FutureBuilder<bool>(
+              future: _noElders,
+              builder: (context, snap) => AppScope.of(context).isElder || snap.data == true
+                  ? TextButton.icon(
+                      onPressed: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const PrivatePrayersScreen())),
+                      icon: const Icon(Icons.lock_outline_rounded, size: 18),
+                      label: const Text('Private'),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            const SizedBox(width: 8),
+          ],
           bottom: const TabBar(tabs: [Tab(text: 'Needs a look'), Tab(text: 'On the wall'), Tab(text: 'Hidden')]),
         ),
         body: TabBarView(children: [

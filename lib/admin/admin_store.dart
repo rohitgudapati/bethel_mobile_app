@@ -38,13 +38,16 @@ class AdminDoc {
 
 /// A church admin (someone whose account has the admin role).
 class AdminPerson {
-  const AdminPerson({required this.uid, required this.name, required this.contact, this.isMe = false});
+  const AdminPerson({required this.uid, required this.name, required this.contact, this.isMe = false, this.elder = false});
   final String uid;
   final String name;
 
   /// Email, or phone number for phone sign-ins.
   final String contact;
   final bool isMe;
+
+  /// An elder: sees private prayer requests and gets a notification for each one.
+  final bool elder;
 }
 
 abstract class AdminStore {
@@ -94,6 +97,9 @@ abstract class AdminStore {
   /// has signed in to the app at least once.
   Future<void> setAdmin(String who, bool admin);
 
+  /// Turns an admin's Elder switch on or off (setElder). [uid] is the admin's account id.
+  Future<void> setElder(String uid, bool elder);
+
   /// Trivia › Insights, worked out on the server from totals (never one person's answers):
   /// thisWeek{players, lastWeekPlayers, finishRate, avgScore, peakHour}, weekly[{week, players}],
   /// hardest[{q, ref, percent, answered}], bank{total, unused, daysLeft, byType{}, byPart{}},
@@ -104,14 +110,23 @@ abstract class AdminStore {
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
 /// they are read.
 class MemoryAdminStore implements AdminStore {
-  MemoryAdminStore({Map<String, FutureOr<List<AdminDoc>> Function()> seeds = const {}, this.me = 'You'}) : _seeds = seeds;
+  MemoryAdminStore({
+    Map<String, FutureOr<List<AdminDoc>> Function()> seeds = const {},
+    this.me = 'You',
+    List<AdminPerson> admins = const [],
+  })  : _seeds = seeds,
+        _admins = [for (final a in admins) a],
+        _elders = {for (final a in admins) if (a.elder) a.uid};
 
   final Map<String, FutureOr<List<AdminDoc>> Function()> _seeds;
   final String me;
   final Map<String, Map<String, Map<String, dynamic>>> _db = {};
   final List<AdminDoc> _deleted = [];
   final List<AdminDoc> _log = [];
-  final List<AdminPerson> _admins = [];
+  final List<AdminPerson> _admins;
+
+  /// Uids of the elders ('me' is the person using the demo).
+  final Set<String> _elders;
   int _next = 1;
 
   Future<Map<String, Map<String, dynamic>>> _col(String c) async {
@@ -218,8 +233,26 @@ class MemoryAdminStore implements AdminStore {
   Future<String> upload(String folder, List<int> bytes, String fileName) async => 'assets/church.jpg';
 
   @override
-  Future<List<AdminPerson>> admins() async =>
-      [AdminPerson(uid: 'me', name: me, contact: 'Signed in on this phone', isMe: true), ..._admins];
+  Future<List<AdminPerson>> admins() async => [
+        AdminPerson(uid: 'me', name: me, contact: 'Signed in on this phone', isMe: true, elder: _elders.contains('me')),
+        for (final a in _admins) AdminPerson(uid: a.uid, name: a.name, contact: a.contact, elder: _elders.contains(a.uid)),
+      ];
+
+  bool isElder(String uid) => _elders.contains(uid);
+
+  /// The elders' names, as prayerTeam/elders holds them on the server.
+  List<String> elderNames() => [
+        if (_elders.contains('me')) me,
+        for (final a in _admins) if (_elders.contains(a.uid)) a.name,
+      ]..sort();
+
+  @override
+  Future<void> setElder(String uid, bool elder) async {
+    final name = uid == 'me' ? me : _admins.where((a) => a.uid == uid).firstOrNull?.name;
+    if (name == null) throw 'Only admins can be elders. Make them an admin first.';
+    elder ? _elders.add(uid) : _elders.remove(uid);
+    _logIt(elder ? 'elder' : 'unelder', 'admins', uid, elder ? 'Made $name an elder' : '$name is no longer an elder');
+  }
 
   @override
   Future<Map<String, dynamic>> triviaInsights() async {
@@ -251,6 +284,9 @@ class MemoryAdminStore implements AdminStore {
   Future<void> setAdmin(String who, bool admin) async {
     final w = who.trim();
     if (w.isEmpty) throw 'Enter an email or phone number.';
+    for (final a in _admins.where((a) => a.contact.toLowerCase() == w.toLowerCase())) {
+      _elders.remove(a.uid); // only admins can be elders
+    }
     _admins.removeWhere((a) => a.contact.toLowerCase() == w.toLowerCase());
     if (admin) _admins.add(AdminPerson(uid: w, name: w.contains('@') ? w.split('@').first : w, contact: w));
     _logIt(admin ? 'admin' : 'unadmin', 'admins', w, admin ? 'Made $w an admin' : 'Removed $w as admin');

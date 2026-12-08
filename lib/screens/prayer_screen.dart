@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../prayer/private_prayer.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/sign_in_prompt.dart';
@@ -246,7 +247,27 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
   final _name = TextEditingController();
   final _contact = TextEditingController();
   String _category = prayerCategories.first;
+
+  /// "Who sees it": the prayer wall (true) or "Private: only the elders" (false).
   bool _share = true;
+
+  /// The elders' names for the private option; empty when the church has none yet (then a
+  /// private request goes to the church admins, and the form says so). Null until loaded.
+  List<String>? _elderNames;
+
+  @override
+  void initState() {
+    super.initState();
+    AppScope.read(context).repo.prayerElders().then((n) {
+      if (mounted) setState(() => _elderNames = n);
+    }, onError: (Object _) {
+      if (mounted) setState(() => _elderNames = const []);
+    });
+  }
+
+  /// The church has no elders yet: a private request goes to the church admins.
+  bool get _noElders => _elderNames != null && _elderNames!.isEmpty;
+
   bool _showName = true;
   bool _busy = false;
   bool _sent = false;
@@ -279,7 +300,8 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
     try {
       final contact = _contact.text.trim();
       final sent = await AppScope.read(context).repo.submitPrayer(
-            name: _showName ? (user?.name ?? _name.text.trim()) : 'Anonymous',
+            // Private: the elders see the full name (and can call back); the wall shows a first name only.
+            name: !_share || _showName ? (user?.name ?? _name.text.trim()) : 'Anonymous',
             email: user?.email ?? (contact.contains('@') ? contact : ''),
             phone: user?.phone ?? (contact.contains('@') ? '' : contact),
             request: _request.text.trim(),
@@ -319,7 +341,9 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
         ? 'It goes on the prayer wall after a quick check by the church.'
         : _share
         ? (!_showName || who.isEmpty ? 'It’s on the prayer wall, without your name.' : 'It’s on the wall as $who.')
-        : 'It stays private with the prayer team.';
+        : _noElders
+        ? 'Only the church admins see it.'
+        : 'Only the elders see it.';
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const SizedBox(height: 8),
       Center(
@@ -343,6 +367,79 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
       ] else
         FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
     ]);
+  }
+
+  /// "WHO SEES IT" (wireframe E2): the prayer wall, or only the elders.
+  Widget _whoSeesIt(ThemeData t) {
+    final names = joinNames(_elderNames ?? const []);
+    return Semantics(
+      label: 'Who sees it',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('WHO SEES IT',
+            style: t.textTheme.labelSmall?.copyWith(color: BethelTokens.of(context).brassText, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 8),
+        _audienceCard(
+          t,
+          selected: _share,
+          icon: Icons.favorite_border_rounded,
+          title: 'Prayer wall',
+          detail: 'The church sees it and can pray. First name only.',
+          onTap: () => setState(() => _share = true),
+        ),
+        const SizedBox(height: 10),
+        _audienceCard(
+          t,
+          selected: !_share,
+          icon: Icons.lock_outline_rounded,
+          title: _noElders ? 'Private: only the church admins' : 'Private: only the elders',
+          detail: _noElders
+              ? 'No elders are set yet, so the church admins read it. Not on the wall.'
+              : '${names.isEmpty ? '' : '$names. '}Not on the wall, not other admins.',
+          onTap: () => setState(() => _share = false),
+        ),
+      ]),
+    );
+  }
+
+  Widget _audienceCard(ThemeData t,
+      {required bool selected, required IconData icon, required String title, required String detail, required VoidCallback onTap}) {
+    final tk = BethelTokens.of(context);
+    final accent = t.colorScheme.primary;
+    return Semantics(
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      button: true,
+      child: Material(
+        color: selected ? accent.withValues(alpha: 0.06) : tk.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: selected ? accent : tk.hairline, width: selected ? 2 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: _busy ? null : onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                  size: 22, color: selected ? accent : t.colorScheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Flexible(child: Text(title, style: t.textTheme.titleSmall)),
+                    const SizedBox(width: 6),
+                    Icon(icon, size: 16, color: t.colorScheme.onSurfaceVariant),
+                  ]),
+                  const SizedBox(height: 2),
+                  Text(detail, style: t.textTheme.bodySmall?.copyWith(height: 1.4)),
+                ]),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _form(ThemeData t, UserProfile? user) {
@@ -403,30 +500,22 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
           keyboardType: TextInputType.emailAddress,
         ),
       ],
-      const SizedBox(height: 16),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(user == null ? 'Show my name' : 'Post as ${_firstName(user.name)}', style: t.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text('Turn off to post anonymously. The prayer team still knows it’s you.', style: t.textTheme.bodySmall),
-          ]),
-        ),
-        const SizedBox(width: 16),
-        Switch(value: _showName, onChanged: _busy ? null : (v) => setState(() => _showName = v)),
-      ]),
-      const SizedBox(height: 16),
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Share on the prayer wall', style: t.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Text('Only your first name is shown. Turn off to keep it private with the prayer team.', style: t.textTheme.bodySmall),
-          ]),
-        ),
-        const SizedBox(width: 16),
-        Switch(value: _share, onChanged: _busy ? null : (v) => setState(() => _share = v)),
-      ]),
+      const SizedBox(height: 20),
+      _whoSeesIt(t),
+      if (_share) ...[
+        const SizedBox(height: 16),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(user == null ? 'Show my name' : 'Post as ${_firstName(user.name)}', style: t.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Text('Turn off to post anonymously. The prayer team still knows it’s you.', style: t.textTheme.bodySmall),
+            ]),
+          ),
+          const SizedBox(width: 16),
+          Switch(value: _showName, onChanged: _busy ? null : (v) => setState(() => _showName = v)),
+        ]),
+      ],
       if (_error != null) ...[
         const SizedBox(height: 12),
         Text(_error!, style: t.textTheme.bodyMedium?.copyWith(color: tk.error)),
@@ -445,7 +534,7 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
                 const SizedBox(width: 12),
                 const Text('Sending'),
               ])
-            : const Text('Send prayer request'),
+            : Text(_share ? 'Send prayer request' : (_noElders ? 'Send to the church admins' : 'Send to the elders')),
       ),
       const SizedBox(height: 24),
       Material(

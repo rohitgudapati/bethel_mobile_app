@@ -7,6 +7,7 @@ import '../app/account_sync.dart';
 import '../app/church_settings.dart';
 import '../app/clock.dart';
 import '../prayer/prayer_safety.dart';
+import '../prayer/private_prayer.dart';
 import '../app/config.dart';
 import '../home/home_videos.dart';
 import '../app/launch.dart';
@@ -179,7 +180,31 @@ class MockRepository implements BethelRepository {
 
   /// The demo's Church admin: changes stay on this phone until the app restarts.
   @override
-  late final AdminStore admin = MemoryAdminStore(me: 'You (demo)', seeds: {
+  late final AdminStore admin = MemoryAdminStore(me: 'You (demo)', admins: const [
+    // Two demo elders, so the prayer form can say who reads a private request.
+    AdminPerson(uid: 'pastor-john', name: 'Pastor John', contact: 'john@example.com', elder: true),
+    AdminPerson(uid: 'samuel-raju', name: 'Samuel Raju', contact: 'samuel@example.com', elder: true),
+  ], seeds: {
+    'privatePrayers': () => [
+          AdminDoc('pp-demo-1', {
+            'uid': 'other',
+            'name': 'Mary Thomas',
+            'request': 'Please pray for my husband. He lost his job and we are struggling to pay rent this month.',
+            'category': 'Family',
+            'phone': '+1 630 555 0142',
+            'audience': 'elders',
+            'createdAt': _now.subtract(const Duration(hours: 2)),
+          }),
+          AdminDoc('pp-demo-2', {
+            'uid': 'other',
+            'name': 'Anonymous',
+            'request': 'Struggling with anxiety and sleep. Please pray for peace.',
+            'category': 'Healing',
+            'audience': 'elders',
+            'createdAt': _now.subtract(const Duration(days: 1)),
+            'prayedBy': ['pastor-john'],
+          }),
+        ],
     'videos': () => [
           for (final v in _recentBase().take(30))
             AdminDoc(v.id, {
@@ -1204,7 +1229,21 @@ class MockRepository implements BethelRepository {
     required String category,
     required bool shareOnWall,
   }) {
-    final reason = !shareOnWall ? null : (ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request));
+    if (!shareOnWall) {
+      // "Private: only the elders" (or the admins while there are none), never on the wall.
+      final p = PrayerRequest(id: _nextId++, name: name.trim().isEmpty ? 'Anonymous' : name.trim(), request: request.trim(), category: category, createdAt: DateTime.now(), isMine: true);
+      _store.put('privatePrayers', 'pp${p.id}', {
+        'uid': 'me',
+        'name': p.name,
+        'request': p.request,
+        'category': category,
+        if (phone.trim().isNotEmpty) 'phone': phone.trim(),
+        'audience': _store.elderNames().isEmpty ? 'admins' : 'elders',
+        'createdAt': p.createdAt,
+      });
+      return _delay(p);
+    }
+    final reason = ChurchSettings.current.prayerApproval ? 'Waiting for approval' : prayerHoldReason(request);
     final p = PrayerRequest(
       id: _nextId++,
       name: shareOnWall && name.trim().isNotEmpty ? name.trim().split(RegExp(r'\s+')).first : 'Anonymous',
@@ -1225,6 +1264,44 @@ class MockRepository implements BethelRepository {
       if (reason != null) ...{'held': true, 'heldReason': reason, 'needsReview': true},
     });
     return _delay(p);
+  }
+
+  @override
+  Future<List<String>> prayerElders() async => _delay(_store.elderNames());
+
+  @override
+  Future<bool> isElder() async => AppConfig.demoAdmin && _store.isElder('me');
+
+  /// The same as the rules: elders read requests for the elders and for the admins; other
+  /// admins only those sent when there were no elders.
+  @override
+  Future<List<PrivatePrayer>> privatePrayers() async {
+    final elder = await isElder();
+    final canAdmin = await isAdmin();
+    final out = [
+      for (final d in await admin.list('privatePrayers'))
+        if ((elder && d.str('audience') == 'elders') || (canAdmin && d.str('audience') == 'admins'))
+          PrivatePrayer(
+            id: d.id,
+            name: d.str('name', 'Anonymous'),
+            request: d.str('request'),
+            category: d.str('category', 'Other'),
+            createdAt: d.date('createdAt') ?? DateTime.now(),
+            phone: d.str('phone'),
+            audience: d.str('audience') == 'admins' ? PrivateAudience.admins : PrivateAudience.elders,
+            prayedByMe: d.strings('prayedBy').contains('me'),
+            prayedCount: d.strings('prayedBy').length,
+          ),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return _delay(out);
+  }
+
+  @override
+  Future<void> setPrivatePrayed(String id, bool prayed) async {
+    final d = await admin.get('privatePrayers', id);
+    if (d == null) return;
+    final by = d.strings('prayedBy')..remove('me');
+    await _store.put('privatePrayers', id, {'prayedBy': [...by, if (prayed) 'me']});
   }
 
   @override

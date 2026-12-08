@@ -200,6 +200,7 @@ class AppState extends ChangeNotifier {
     rsvps.clear();
     readNotifications.clear();
     isAdmin = false;
+    isElder = false;
   }
 
   /// Switches the personal state to [account] (or to nobody).
@@ -829,20 +830,30 @@ class AppState extends ChangeNotifier {
   /// Church admins (custom claim `admin`, set with `npm run make-admin`) see the Admin section.
   bool isAdmin = false;
 
+  /// Elders (custom claim `elder`, Church admin › Admins › Elder) see private prayer requests.
+  bool isElder = false;
+
   Future<void> refreshAdmin() async {
     final who = _account;
     final asking = user;
     var admin = false;
+    var elder = false;
     try {
       admin = asking != null && await repo.isAdmin();
     } catch (_) {
       admin = false;
     }
+    try {
+      elder = admin && await repo.isElder();
+    } catch (_) {
+      elder = false;
+    }
     // The answer belongs to whoever asked: if they signed out (or someone else signed in)
     // meanwhile, drop it, so admin can never carry over to the next person.
     if (who != _account || !identical(asking, user)) return;
-    if (admin != isAdmin) {
+    if (admin != isAdmin || elder != isElder) {
       isAdmin = admin;
+      isElder = elder;
       notifyListeners();
     }
   }
