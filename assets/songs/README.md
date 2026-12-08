@@ -4,7 +4,7 @@ Put song book JSON files here to bundle them with the demo build. They are
 git-ignored because the lyrics may be under copyright and this repository is public.
 
 - `songs_of_zion.json` – Songs of Zion (Telugu and English), 866 songs
-- `bethel_english.json` – Bethel English Songs, 60 songs
+- `bethel_english.json` – Bethel English Songs, 182 songs (from the printed book `Zion_Songs_Bethel_Prayer_House_1.doc`)
 
 Each file is a list of songs:
 

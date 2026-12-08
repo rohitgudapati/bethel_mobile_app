@@ -322,7 +322,9 @@ void main() {
 
       await tester.tap(find.text('Bethel English Songs').first);
       await tester.pumpAndSettle();
-      expect(find.textContaining('60 songs'), findsOneWidget);
+      expect(find.textContaining('182 songs'), findsOneWidget);
+      await tester.tap(find.text('By number'));
+      await tester.pumpAndSettle();
       expect(find.text('Be still, for the presence of the Lord'), findsOneWidget);
 
       await tester.tap(find.text('Be still, for the presence of the Lord'));
@@ -337,7 +339,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '30');
       await tester.pumpAndSettle();
-      expect(find.text('I will sing of the mercies of the Lord'), findsOneWidget);
+      expect(find.text('I will sing of the mercies'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
     skip: !File('assets/songs/bethel_english.json').existsSync(),

@@ -37,16 +37,18 @@ cd bethel_mobile_app
 ## 3. Rebuild the song books (lyrics are kept out of GitHub)
 
 Ask the person for the three Word files and copy them to `C:\Bethel\songbooks\`:
-`SOZ_Master_English_1.docx`, `SOZ_Master_Telugu_1.docx`, `Bethel_Songs.docx`.
+`SOZ_Master_English_1.docx`, `SOZ_Master_Telugu_1.docx` and the printed English book
+`Zion_Songs_Bethel_Prayer_House_1.doc`. That last one is an old-format `.doc`: open it in Word
+and **Save As → Word Document (.docx)** into the same folder first.
 
 ```powershell
 cd C:\Bethel\bethel_mobile_app\tools\songbooks
 py build_songbooks.py zion --english C:\Bethel\songbooks\SOZ_Master_English_1.docx --telugu C:\Bethel\songbooks\SOZ_Master_Telugu_1.docx
-py build_songbooks.py bethel --docx C:\Bethel\songbooks\Bethel_Songs.docx
+py build_songbooks.py bethel-book --docx C:\Bethel\songbooks\Zion_Songs_Bethel_Prayer_House_1.docx
 ```
 
 Expected: `songs_of_zion.json: 866 songs, numbers 1-867, missing [677]` and
-`bethel_english.json: 60 songs`. The files land in `assets\songs\` and are git-ignored.
+`bethel_english.json: 182 songs`. The files land in `assets\songs\` and are git-ignored.
 
 ## 4. Sign in to Google (the person does this in the browser that opens)
 
@@ -96,8 +98,8 @@ $env:GOOGLE_CLOUD_PROJECT = "bethel-prayer-house-eb47e"
 npm run seed -- --production --book songs-of-zion=..\..\assets\songs\songs_of_zion.json --book bethel-english=..\..\assets\songs\bethel_english.json
 ```
 
-Expected: `Seeded about 980 documents.` Check in the Firebase console → Firestore that
-`songs` has 926 documents and `songBooks` has Songs of Zion (866) and Bethel English Songs (60).
+Expected: `Seeded about 1,100 documents.` Check in the Firebase console → Firestore that
+`songs` has 1,048 documents and `songBooks` has Songs of Zion (866) and Bethel English Songs (182).
 
 ## 8. Run the first YouTube sync now (instead of waiting 10 minutes)
 

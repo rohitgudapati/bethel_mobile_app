@@ -1,10 +1,13 @@
 """Turn the church's Word song books into the app's song book files.
 
   python build_songbooks.py zion   --english SOZ_Master_English_1.docx --telugu SOZ_Master_Telugu_1.docx
-  python build_songbooks.py bethel --docx Bethel_Songs.docx
+  python build_songbooks.py bethel-book --docx Zion_Songs_Bethel_Prayer_House_1.docx
+  python build_songbooks.py bethel --docx Bethel_Songs.docx        (older 60-song export)
 
 Writes ../../assets/songs/songs_of_zion.json and ../../assets/songs/bethel_english.json
 (git-ignored: the lyrics stay out of the public repository). Needs: pip install python-docx
+The printed English book is a .doc file: open it in Word and Save As .docx first
+(or: soffice --headless --convert-to docx Zion_Songs_Bethel_Prayer_House_1.doc).
 """
 import argparse
 import json
@@ -132,6 +135,38 @@ def bethel(path):
     return out
 
 
+def bethel_book(path):
+    """The printed Bethel English song book: an index, then bold "N. Title" lines
+    followed by the lyrics, with blank lines between verses."""
+    ps = docx.Document(path).paragraphs
+    style = lambda p: (getattr(p.style, 'name', '') or '')
+    start = max((i for i, p in enumerate(ps) if style(p) == 'Index 1'), default=-1) + 1
+    title = re.compile(r'^\s*(\d{1,3})\s*[.)]\s*(\S.*)$')
+    songs, cur = [], None
+    for p in ps[start:]:
+        t = p.text.replace('\u00a0', ' ').replace('\r', '\n')
+        m = title.match(t.strip())
+        if m and len(t.strip()) < 90 and any(r.bold for r in p.runs if r.text.strip()):
+            cur = {'n': int(m.group(1)), 't': m.group(2).strip(), 'lines': []}
+            songs.append(cur)
+        elif cur is not None:
+            cur['lines'].extend(line.rstrip() for line in t.split('\n'))
+    out = []
+    for c in songs:
+        stanzas, buf = [], []
+        for line in c['lines']:
+            if not line.strip():
+                if buf:
+                    stanzas.append(buf)
+                    buf = []
+            else:
+                buf.append(line.strip())
+        if buf:
+            stanzas.append(buf)
+        out.append({'n': c['n'], 't': c['t'], 'en': '\n\n'.join('\n'.join(b) for b in stanzas)})
+    return out
+
+
 def _write(name, songs):
     nums = [s['n'] for s in songs]
     dupes = [n for n, k in Counter(nums).items() if k > 1]
@@ -150,8 +185,12 @@ if __name__ == '__main__':
     z.add_argument('--telugu', required=True)
     b = sub.add_parser('bethel')
     b.add_argument('--docx', required=True)
+    bb = sub.add_parser('bethel-book')
+    bb.add_argument('--docx', required=True)
     a = ap.parse_args()
     if a.book == 'zion':
         _write('songs_of_zion.json', zion(a.english, a.telugu))
+    elif a.book == 'bethel-book':
+        _write('bethel_english.json', bethel_book(a.docx))
     else:
         _write('bethel_english.json', bethel(a.docx))
