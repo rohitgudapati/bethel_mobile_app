@@ -7,6 +7,7 @@ import '../bible/books.dart';
 import '../screens/bible_reader_screen.dart';
 import '../widgets/bethel_ui.dart';
 import 'note.dart';
+import '../app/log.dart';
 
 /// What the person chose in the verse sheet.
 enum VerseChoice { insert, open }
@@ -46,7 +47,8 @@ class _VerseSheetState extends State<_VerseSheet> {
       final text = [for (var i = widget.ref.from; i <= to; i++) verses[i - 1]].join(' ');
       if (!mounted) return;
       setState(() => v == BibleVersion.kjv ? _en = text : _te = text);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('note_sheets:49', err, st);
       if (mounted) setState(() => _failed = true);
     }
   }

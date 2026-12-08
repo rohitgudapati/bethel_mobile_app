@@ -12,13 +12,14 @@
 import { createHash } from 'node:crypto';
 
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
-import { defineBoolean } from 'firebase-functions/params';
 import { CallableRequest, HttpsError } from 'firebase-functions/v2/https';
 
-export const enforceAppCheck = defineBoolean('ENFORCE_APP_CHECK', {
-  default: false,
-  description: 'Refuse calls that do not come from the real Bethel app (Firebase App Check).',
-});
+/**
+ * Refuse calls that don't come from the real Bethel app. Read straight from the .env file (loaded
+ * both when deploying and when running), so deploys no longer warn about reading a parameter early:
+ * the functions' enforceAppCheck option takes a plain true/false.
+ */
+export const enforceAppCheck = process.env.ENFORCE_APP_CHECK === 'true';
 
 /** Options for every callable function the app uses. */
 export const callable = { enforceAppCheck } as const;

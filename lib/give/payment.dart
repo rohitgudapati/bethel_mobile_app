@@ -40,6 +40,11 @@ Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, Str
       merchantDisplayName: AppConfig.churchName,
       applePay: const PaymentSheetApplePay(merchantCountryCode: 'US'),
       googlePay: PaymentSheetGooglePay(merchantCountryCode: 'US', currencyCode: 'USD', testEnv: test),
+      // Card only: no Stripe Link button and no bank (ACH) payments, which take days to clear and
+      // can fail later. The server asks Stripe for cards only too (givingFunctions.ts).
+      linkDisplayParams: const LinkDisplayParams(linkDisplay: LinkDisplay.never),
+      allowsDelayedPaymentMethods: false,
+      paymentMethodOrder: const ['card'],
       billingDetailsCollectionConfiguration: BillingDetailsCollectionConfiguration(
         email: checkout.needsEmail ? CollectionMode.always : CollectionMode.automatic,
       ),

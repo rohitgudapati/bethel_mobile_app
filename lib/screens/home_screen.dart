@@ -29,6 +29,7 @@ import 'shell.dart';
 import 'video_screen.dart';
 import 'you_screen.dart';
 import 'watch_screen.dart' show PlaylistScreen;
+import '../app/log.dart';
 
 /// Everything Home shows. Each part fills in as soon as it arrives: first from the copy on the
 /// phone (instant), then fresh from the server.
@@ -139,7 +140,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
         final v = await read(repo);
         fresh = true;
         put((d) => set(d, v));
-      } catch (_) {
+      } catch (err, st) {
+        logQuietly('home_screen:142', err, st);
         failures++;
       }
     }
@@ -495,7 +497,8 @@ class _VerseCardState extends State<VerseCard> {
     if (ref == null) return null;
     try {
       return await biblePassage(BibleVersion.kjv, ref);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('home_screen:498', err, st);
       return null;
     }
   }
@@ -507,7 +510,9 @@ class _VerseCardState extends State<VerseCard> {
     String? te;
     try {
       te = await biblePassage(BibleVersion.te, ref);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('home_screen:510', err, st);
+    }
     if (!mounted) return;
     setState(() {
       _loadingTe = false;

@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Church admin › Ministries, elders, books and photos (wireframes 12k, 12k-4, 12k-5).
 class PagesAdminScreen extends StatelessWidget {
@@ -401,7 +402,9 @@ class _GalleryAlbumEditScreenState extends State<GalleryAlbumEditScreen> {
     try {
       final e = await AppScope.read(context).repo.admin.list('events');
       if (mounted) setState(() => _events = e);
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('pages_admin:404', err, st);
+    }
   }
 
   /// Saves the album's details; returns its id (new albums get one here).

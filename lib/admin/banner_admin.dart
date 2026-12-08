@@ -13,6 +13,7 @@ import '../home/schedule.dart';
 import '../widgets/bethel_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -211,7 +212,8 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
   Future<List<Album>> _loadAlbums() async {
     try {
       return (await AppScope.read(context).repo.albums()).where((a) => a.docId.isNotEmpty).toList();
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('banner_admin:214', err, st);
       return const [];
     }
   }

@@ -17,6 +17,7 @@ import 'prayer_screen.dart' show openPrayerRequest;
 import 'church_screens.dart';
 import 'events_screen.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// More tab: Give first, then the church (prayer, services, ministries…) and settings.
 /// Personal things (profile, giving history, reading plan, notes, sign out) live in You.
@@ -502,10 +503,14 @@ class _FindUsCardState extends State<FindUsCard> {
     var services = const <ChurchService>[];
     try {
       info = await repo.churchInfo();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('more_screen:505', err, st);
+    }
     try {
       services = await repo.services();
-    } catch (_) {}
+    } catch (err, st) {
+      logQuietly('more_screen:508', err, st);
+    }
     return (info, services);
   }();
 

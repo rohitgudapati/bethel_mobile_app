@@ -15,6 +15,7 @@ import 'church_content.dart';
 import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
+import '../app/log.dart';
 
 /// Sample content for demo mode. Dates are relative to "now" so the demo
 /// always looks current. Scripture is KJV (public domain).
@@ -898,7 +899,8 @@ class MockRepository implements BethelRepository {
             },
           ),
       ];
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('mock_repository:901', err, st);
       songs = _songs.where((s) => s.albumId == bookId).toList();
     }
     return _fileCache[bookId] = songs;

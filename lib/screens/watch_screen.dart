@@ -12,6 +12,7 @@ import 'live_banner.dart';
 import 'notes_screen.dart';
 import 'video_screen.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Watch: the church's YouTube channel, grouped the way YouTube groups it —
 /// Live (services), Playlists, and Videos (songs, testimonies, messages, shorts).
@@ -58,7 +59,8 @@ class _WatchScreenState extends State<WatchScreen> {
     Future<T> safe<T>(Future<T> Function() f, T fallback) async {
       try {
         return await f();
-      } catch (_) {
+      } catch (err, st) {
+        logQuietly('watch_screen:61', err, st);
         failures++;
         return fallback;
       }
@@ -697,7 +699,8 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
     try {
       await state.reportComment(widget.sermon.id, c.id);
       if (mounted) showBethelToast(context, 'Thanks. An admin will take a look.', icon: Icons.check_rounded);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('watch_screen:700', err, st);
       // It stays hidden on this phone; the church didn't get the report.
       if (mounted) showBethelToast(context, 'Couldn’t send your report. Try again later.', icon: Icons.error_outline_rounded);
     }
@@ -718,7 +721,8 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
       if (!mounted) return;
       setState(() => _removed.add(c.id));
       showBethelToast(context, delete ? 'Comment deleted' : 'Comment hidden', icon: Icons.check_rounded);
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('watch_screen:721', err, st);
       if (mounted) showBethelToast(context, 'Couldn’t change that comment. Try again.', icon: Icons.error_outline_rounded);
     }
   }

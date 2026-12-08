@@ -5,6 +5,7 @@ import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Edit profile (Version 6): photo, full name, phone (verified, used to sign in), optional
 /// email and birthday, "Show me on the leaderboard", Save changes, and Delete my account.
@@ -43,7 +44,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _birthday = d.birthday;
         _listed = d.showOnLeaderboard;
       });
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('profile_screen:46', err, st);
       // The form still works with what we have; saving writes everything again.
     } finally {
       if (mounted) setState(() => _loading = false);

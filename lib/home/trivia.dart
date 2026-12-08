@@ -9,6 +9,7 @@ import '../widgets/motion.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../widgets/bethel_app_bar.dart';
+import '../app/log.dart';
 
 /// Home's trivia card (Version 6): a flat brown block with "Today’s 5 questions", five
 /// progress bars and Start/Continue. The questions stay hard; the card just doesn't say so.
@@ -176,7 +177,8 @@ class _TriviaScreenState extends State<TriviaScreen> {
       if (!mounted) return;
       setState(() => _reported.add(index));
       showBethelToast(context, 'Thanks. We’ll check this question.');
-    } catch (_) {
+    } catch (err, st) {
+      logQuietly('trivia:179', err, st);
       if (mounted) showBethelToast(context, 'Couldn’t send the report. Try again.', icon: Icons.error_outline_rounded);
     }
   }
