@@ -34,10 +34,22 @@ export function catalogEntry(id: string, m: FirebaseFirestore.DocumentData) {
   return e;
 }
 
-/** Rebuilds when an admin changed it (the app stamps updatedBy) or deleted it. */
+/**
+ * Rebuilds when an admin changed it (the app stamps updatedBy and updatedAt) or deleted it.
+ * A write that leaves both stamps as they were came from a bulk tool, which rebuilds once itself.
+ */
 export function shouldRebuild(before: FirebaseFirestore.DocumentData | undefined, after: FirebaseFirestore.DocumentData | undefined): boolean {
   if (!after) return !!before;
-  return typeof after.updatedBy === 'string' && after.updatedBy.length > 0;
+  if (typeof after.updatedBy !== 'string' || !after.updatedBy) return false;
+  if (!before) return true;
+  const stamp = (m: FirebaseFirestore.DocumentData) => JSON.stringify([m.updatedBy ?? null, m.updatedAt ?? null]);
+  return stamp(before) !== stamp(after);
+}
+
+/** While a bulk tool works on a book (songBooks/{id}.bulkUntil in the future), single rebuilds wait. */
+async function inBulk(bookId: string): Promise<boolean> {
+  const until = (await getFirestore().doc(`songBooks/${bookId}`).get()).get('bulkUntil');
+  return typeof until?.toMillis === 'function' && until.toMillis() > Date.now();
 }
 
 /** A fingerprint of a catalog file's contents: the same songs give the same hash. */
@@ -82,7 +94,7 @@ export const onSongWritten = onDocumentWritten('songs/{id}', async (event) => {
   const after = event.data?.after?.data();
   if (!shouldRebuild(before, after)) return;
   const books = new Set([before?.bookId, after?.bookId].filter((b): b is string => typeof b === 'string' && b.length > 0));
-  for (const b of books) await buildCatalog(b);
+  for (const b of books) if (!(await inBulk(b))) await buildCatalog(b);
 });
 
 export const nightlyCatalogs = onSchedule({ schedule: 'every day 03:00', timeZone: 'America/Chicago' }, buildAllCatalogs);
