@@ -5,7 +5,6 @@ import '../app/theme.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/bethel_ui.dart';
 import 'bible_text.dart';
-import 'books.dart';
 import '../screens/bible_reader_screen.dart';
 import '../app/log.dart';
 
