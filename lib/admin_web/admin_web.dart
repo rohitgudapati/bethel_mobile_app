@@ -138,7 +138,13 @@ class AdminSignInPage extends StatefulWidget {
 class _AdminSignInPageState extends State<AdminSignInPage> {
   final _phone = TextEditingController();
   final _code = TextEditingController();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
   bool _codeSent = false;
+
+  /// Phone (default) or email and password, for admins who signed up in the app with an email.
+  bool _useEmail = false;
+  String? _note;
   String? _busy;
   String? _error;
 
@@ -146,6 +152,8 @@ class _AdminSignInPageState extends State<AdminSignInPage> {
   void dispose() {
     _phone.dispose();
     _code.dispose();
+    _email.dispose();
+    _password.dispose();
     super.dispose();
   }
 
@@ -209,11 +217,62 @@ class _AdminSignInPageState extends State<AdminSignInPage> {
         const SizedBox(height: 22),
         Row(children: [
           const Expanded(child: Divider()),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('OR YOUR PHONE', style: t.textTheme.labelSmall)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text('OR', style: t.textTheme.labelSmall)),
           const Expanded(child: Divider()),
         ]),
         const SizedBox(height: 14),
-        if (!_codeSent) ...[
+        SegmentedButton<bool>(
+          key: const ValueKey('phone-or-email'),
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: false, label: Text('Phone'), icon: Icon(Icons.phone_iphone_rounded, size: 18)),
+            ButtonSegment(value: true, label: Text('Email'), icon: Icon(Icons.mail_outline_rounded, size: 18)),
+          ],
+          selected: {_useEmail},
+          onSelectionChanged: (v) => setState(() {
+            _useEmail = v.first;
+            _error = null;
+            _note = null;
+          }),
+        ),
+        const SizedBox(height: 14),
+        if (_useEmail) ...[
+          TextField(
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: const InputDecoration(labelText: 'Email'),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            autofillHints: const [AutofillHints.password],
+            decoration: const InputDecoration(labelText: 'Password'),
+            onSubmitted: (_) => _run('email', () => repo.signIn(_email.text.trim(), _password.text)),
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: () => _run('email', () => repo.signIn(_email.text.trim(), _password.text)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            child: Text(_busy == 'email' ? 'Signing in…' : 'Sign in'),
+          ),
+          TextButton(
+            onPressed: () async {
+              final email = _email.text.trim();
+              if (!email.contains('@')) {
+                setState(() => _error = 'Type your email first, then tap Forgot password.');
+                return;
+              }
+              await _run('reset', () async {
+                await repo.sendPasswordReset(email);
+                if (mounted) setState(() => _note = 'We emailed a link to $email to choose a new password.');
+                return null;
+              });
+            },
+            child: const Text('Forgot password?'),
+          ),
+        ] else if (!_codeSent) ...[
           TextField(
             controller: _phone,
             keyboardType: TextInputType.phone,
@@ -253,6 +312,10 @@ class _AdminSignInPageState extends State<AdminSignInPage> {
         if (_error != null) ...[
           const SizedBox(height: 12),
           Text(_error!, style: const TextStyle(color: BethelColors.rose)),
+        ],
+        if (_note != null) ...[
+          const SizedBox(height: 12),
+          Text(_note!, style: const TextStyle(color: BethelColors.forest)),
         ],
         const SizedBox(height: 18),
         Text(
