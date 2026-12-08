@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
@@ -5,6 +7,8 @@ import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../notes/note.dart';
+import '../notes/note_sheets.dart';
+import '../notes/rich_note.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/sign_in_prompt.dart';
@@ -22,6 +26,12 @@ class NotesScreen extends StatefulWidget {
 
 class _NotesScreenState extends State<NotesScreen> {
   NoteFilter _filter = const NoteFilter();
+
+  /// Groups first (a retreat's Day 1, Day 2…) or every note by date. Null: groups when there are any.
+  bool? _byGroup;
+
+  /// Groups shown open.
+  final Set<String> _open = {};
   bool _searching = false;
   final _search = TextEditingController();
 
@@ -42,8 +52,48 @@ class _NotesScreenState extends State<NotesScreen> {
     if (f != null) setState(() => _filter = f.copyWith(query: _filter.query));
   }
 
-  void _edit([Note? note]) =>
-      Navigator.push(context, MaterialPageRoute(builder: (_) => NoteEditScreen(note: note)));
+  void _edit([Note? note, String? groupId]) =>
+      Navigator.push(context, MaterialPageRoute(builder: (_) => NoteEditScreen(note: note, groupId: groupId)));
+
+  Future<void> _newGroup() async {
+    final name = await askGroupName(context);
+    if (name == null || !mounted) return;
+    final g = AppScope.read(context).addNoteGroup(name);
+    setState(() {
+      _byGroup = true;
+      _open.add(g.id);
+    });
+  }
+
+  Future<void> _groupMenu(NoteGroup g) async {
+    final state = AppScope.read(context);
+    final choice = await showBethelSheet<String>(
+      context,
+      builder: (ctx) => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(g.name, style: Theme.of(ctx).textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.add_rounded), title: const Text('New note in this group'), onTap: () => Navigator.pop(ctx, 'new')),
+        ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.edit_outlined), title: const Text('Rename group'), onTap: () => Navigator.pop(ctx, 'rename')),
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(Icons.folder_off_outlined, color: BethelTokens.of(ctx).error),
+          title: Text('Remove group', style: TextStyle(color: BethelTokens.of(ctx).error)),
+          subtitle: const Text('Its notes stay, outside any group'),
+          onTap: () => Navigator.pop(ctx, 'remove'),
+        ),
+      ]),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'new':
+        _edit(null, g.id);
+      case 'rename':
+        final name = await askGroupName(context, initial: g.name);
+        if (name != null) state.renameNoteGroup(g.id, name);
+      case 'remove':
+        state.deleteNoteGroup(g.id);
+    }
+  }
 
   String _dateLabel(NoteFilter f) {
     if (f.from == null) return 'Date';
@@ -59,6 +109,8 @@ class _NotesScreenState extends State<NotesScreen> {
     final all = [...state.notes]..sort((a, b) => b.date.compareTo(a.date) != 0 ? b.date.compareTo(a.date) : b.updated.compareTo(a.updated));
     final shown = all.where(_filter.matches).toList();
     final filtered = !_filter.isEmpty;
+    // Groups view: only with groups, and not while searching or filtering.
+    final byGroup = (_byGroup ?? state.noteGroups.isNotEmpty) && state.noteGroups.isNotEmpty && !filtered;
     final summary = [
       if (_filter.speaker != null) 'from ${_filter.speaker}',
       if (_filter.from != null) _dateLabel(_filter),
@@ -75,6 +127,7 @@ class _NotesScreenState extends State<NotesScreen> {
               )
             : const Text('Notes'),
         actions: [
+          IconButton(tooltip: 'New group', onPressed: _newGroup, icon: const Icon(Icons.create_new_folder_outlined)),
           IconButton(
             tooltip: _searching ? 'Close search' : 'Search notes',
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
@@ -88,7 +141,9 @@ class _NotesScreenState extends State<NotesScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      floatingActionButton: Row(mainAxisSize: MainAxisSize.min, children: [
+        FloatingActionButton.extended(
+        heroTag: 'new-note',
         onPressed: () => _edit(),
         elevation: 2,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -97,16 +152,33 @@ class _NotesScreenState extends State<NotesScreen> {
         icon: const Icon(Icons.add_rounded),
         label: const Text('New note'),
       ),
+      ]),
       body: Column(children: [
         if (all.isNotEmpty)
           SizedBox(
             height: 52,
             child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(20, 4, 20, 8), children: [
+              if (state.noteGroups.isNotEmpty) ...[
+                ChoiceChip(
+                  key: const ValueKey('view-groups'),
+                  label: const Text('Groups'),
+                  selected: byGroup,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() {
+                    _byGroup = true;
+                    _filter = NoteFilter(query: _filter.query);
+                  }),
+                ),
+                const SizedBox(width: 8),
+              ],
               ChoiceChip(
-                label: const Text('All'),
-                selected: _filter.speaker == null && _filter.from == null && _filter.book == null,
+                label: Text(state.noteGroups.isEmpty ? 'All' : 'All notes'),
+                selected: !byGroup && _filter.speaker == null && _filter.from == null && _filter.book == null,
                 showCheckmark: false,
-                onSelected: (_) => setState(() => _filter = NoteFilter(query: _filter.query)),
+                onSelected: (_) => setState(() {
+                  _byGroup = false;
+                  _filter = NoteFilter(query: _filter.query);
+                }),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
@@ -156,14 +228,71 @@ class _NotesScreenState extends State<NotesScreen> {
                       message: 'Try another speaker, date or word',
                       action: OutlinedButton(onPressed: () => setState(() => _filter = const NoteFilter()), child: const Text('Show all notes')),
                     )
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
-                      itemCount: shown.length,
-                      itemBuilder: (_, i) => _NoteRow(note: shown[i], onTap: () => _edit(shown[i])),
-                    ),
+                  : byGroup
+                      ? _groupsList(state, all, t)
+                      : ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+                          itemCount: shown.length,
+                          itemBuilder: (_, i) => _NoteRow(note: shown[i], onTap: () => _edit(shown[i])),
+                        ),
         ),
       ]),
     );
+  }
+
+  /// N1: each group as a card that opens to its notes in date order (Day 1, Day 2, Day 3),
+  /// then the notes that aren't in a group.
+  Widget _groupsList(AppState state, List<Note> all, ThemeData t) {
+    final tk = BethelTokens.of(context);
+    final loose = all.where((n) => state.noteGroup(n.groupId) == null).toList();
+    return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 96), children: [
+      for (final g in state.noteGroups)
+        Builder(builder: (context) {
+          final inside = all.where((n) => n.groupId == g.id).toList()..sort((a, b) => a.date.compareTo(b.date) != 0 ? a.date.compareTo(b.date) : a.updated.compareTo(b.updated));
+          final open = _open.contains(g.id);
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(color: t.colorScheme.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: tk.hairline)),
+            clipBehavior: Clip.antiAlias,
+            child: Column(children: [
+              InkWell(
+                key: ValueKey('group-${g.id}'),
+                onTap: () => setState(() => open ? _open.remove(g.id) : _open.add(g.id)),
+                onLongPress: () => _groupMenu(g),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 4, 12),
+                  child: Row(children: [
+                    const Icon(Icons.folder_outlined, color: BethelColors.brass),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(g.name, style: t.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600))),
+                    Text(inside.length == 1 ? '1 note' : '${inside.length} notes', style: t.textTheme.bodySmall),
+                    IconButton(tooltip: 'Group options', onPressed: () => _groupMenu(g), icon: const Icon(Icons.more_horiz_rounded)),
+                    Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: t.colorScheme.onSurfaceVariant),
+                    const SizedBox(width: 8),
+                  ]),
+                ),
+              ),
+              if (open)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: inside.isEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: TextButton.icon(onPressed: () => _edit(null, g.id), icon: const Icon(Icons.add_rounded), label: const Text('Write the first note')),
+                        )
+                      : Column(children: [for (final n in inside) _NoteRow(note: n, onTap: () => _edit(n))]),
+                ),
+            ]),
+          );
+        }),
+      if (loose.isNotEmpty) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text('NOT IN A GROUP', style: t.textTheme.labelSmall?.copyWith(letterSpacing: 1, fontWeight: FontWeight.w600)),
+        ),
+        for (final n in loose) _NoteRow(note: n, onTap: () => _edit(n)),
+      ],
+    ]);
   }
 }
 
@@ -176,7 +305,8 @@ class _NoteRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
-    final body = note.title.trim().isEmpty ? note.body.trim().split('\n').skip(1).join(' ') : note.body.trim().replaceAll('\n', ' ');
+    final text = plainNote(note.body).trim();
+    final body = note.title.trim().isEmpty ? text.split('\n').skip(1).join(' ') : text.replaceAll('\n', ' ');
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -314,8 +444,11 @@ class _FilterSheetState extends State<_FilterSheet> {
 
 /// Write or edit a note: title, then date, speaker and passage, then the text.
 class NoteEditScreen extends StatefulWidget {
-  const NoteEditScreen({super.key, this.note, this.passage, this.speaker, this.date, this.title});
+  const NoteEditScreen({super.key, this.note, this.passage, this.speaker, this.date, this.title, this.groupId});
   final Note? note;
+
+  /// A new note made inside a group.
+  final String? groupId;
 
   /// Prefills for a new note, e.g. from selected Bible verses.
   final String? passage;
@@ -329,17 +462,63 @@ class NoteEditScreen extends StatefulWidget {
 
 class _NoteEditScreenState extends State<NoteEditScreen> {
   late final _title = TextEditingController(text: widget.note?.title ?? widget.title ?? '');
-  late final _body = TextEditingController(text: widget.note?.body ?? '');
+  late final _body = NoteTextController(text: widget.note?.body ?? '');
+  final _bodyFocus = FocusNode();
   late DateTime _date = widget.note?.date ?? widget.date ?? DateTime.now();
   late String _speaker = widget.note?.speaker ?? widget.speaker ?? '';
   late String _passage = widget.note?.passage ?? widget.passage ?? '';
+  late String? _group = widget.note?.groupId ?? widget.groupId;
   late final String _id = widget.note?.id ?? AppState.newNoteId();
+
+  /// Auto-save: a moment after the last key, and always when leaving the screen.
+  Timer? _autosave;
+  bool _dirty = false;
+  bool _savedOnce = false;
+  String _lastBody = '';
+  late final AppState _state = AppScope.read(context);
+
+  @override
+  void initState() {
+    super.initState();
+    _lastBody = _body.text;
+    _title.addListener(_changed);
+    _body.addListener(_bodyChanged);
+  }
 
   @override
   void dispose() {
+    _autosave?.cancel();
+    if (_dirty) {
+      // Leaving with unsaved words (e.g. the app's back gesture): save them, no redraw here.
+      final c = _current;
+      if (!c.isEmpty) {
+        _state.saveNote(c, quiet: true);
+      } else if (_state.notes.any((n) => n.id == _id)) {
+        _state.deleteNote(_id, quiet: true);
+      }
+      Future.microtask(_state.notesChanged); // the list behind updates once this screen is gone
+    }
     _title.dispose();
     _body.dispose();
+    _bodyFocus.dispose();
     super.dispose();
+  }
+
+  void _bodyChanged() {
+    if (_body.text != _lastBody) {
+      final before = _lastBody;
+      _lastBody = _body.text;
+      if (continueList(_body, before)) _lastBody = _body.text;
+      _changed();
+    }
+    setState(() {}); // the "verse here" chip follows the cursor
+  }
+
+  void _changed() {
+    _dirty = true;
+    _autosave?.cancel();
+    _autosave = Timer(const Duration(milliseconds: 800), () => _saveNow());
+    if (_savedOnce) setState(() => _savedOnce = false);
   }
 
   Note get _current => Note(
@@ -350,47 +529,27 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
         speaker: _speaker.trim(),
         passage: _passage.trim(),
         sermonId: widget.note?.sermonId,
+        groupId: _group,
         updated: DateTime.now(),
       );
 
-  bool get _changed {
-    final n = widget.note;
-    final c = _current;
-    if (n == null) return !c.isEmpty;
-    return n.title != c.title || n.body != c.body || n.speaker != c.speaker || n.passage != c.passage || n.date != c.date;
-  }
-
-  void _save() {
-    final state = AppScope.read(context);
+  /// Saves what's on screen (an empty note is removed). [quiet]: while typing, no redraw.
+  void _saveNow({bool quiet = true}) {
+    _autosave?.cancel();
+    if (!_dirty) return;
+    _dirty = false;
     final c = _current;
     if (c.isEmpty) {
-      if (widget.note != null) state.deleteNote(_id);
-      Navigator.pop(context);
-      return;
+      if (_state.notes.any((n) => n.id == _id)) _state.deleteNote(_id);
+    } else {
+      _state.saveNote(c, quiet: quiet);
     }
-    state.saveNote(c);
-    Navigator.pop(context);
-    showBethelToast(context, widget.note == null ? 'Note saved' : 'Note updated', icon: Icons.check_rounded);
+    if (mounted && !c.isEmpty) setState(() => _savedOnce = true);
   }
 
-  Future<bool> _confirmDiscard() async {
-    if (!_changed) return true;
-    final r = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Discard changes?'),
-        content: const Text('What you wrote since opening this note won’t be saved.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep editing')),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: BethelTokens.of(ctx).error),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Discard'),
-          ),
-        ],
-      ),
-    );
-    return r == true;
+  void _done() {
+    _saveNow(quiet: false);
+    Navigator.pop(context);
   }
 
   Future<void> _delete() async {
@@ -410,25 +569,55 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
       ),
     );
     if (r == true && mounted) {
-      AppScope.read(context).deleteNote(_id);
+      _dirty = false;
+      _autosave?.cancel();
+      _state.deleteNote(_id);
       Navigator.pop(context);
       showBethelToast(context, 'Note deleted', icon: Icons.delete_outline_rounded);
     }
   }
 
+  void _set(VoidCallback f) {
+    setState(f);
+    _changed();
+  }
+
   Future<void> _pickDate() async {
     final d = await showDatePicker(context: context, initialDate: _date, firstDate: DateTime(2000), lastDate: DateTime(DateTime.now().year + 1));
-    if (d != null) setState(() => _date = d);
+    if (d != null) _set(() => _date = d);
   }
 
   Future<void> _pickSpeaker() async {
     final r = await showBethelSheet<String>(context, builder: (_) => _SpeakerSheet(current: _speaker));
-    if (r != null) setState(() => _speaker = r);
+    if (r != null) _set(() => _speaker = r);
   }
 
   Future<void> _pickPassage() async {
     final r = await showBethelSheet<String>(context, builder: (_) => _PassageSheet(current: _passage));
-    if (r != null) setState(() => _passage = r);
+    if (r != null) _set(() => _passage = r);
+  }
+
+  Future<void> _pickGroup() async {
+    final g = await showGroupSheet(context, current: _group);
+    if (g != null) _set(() => _group = g.isEmpty ? null : g);
+  }
+
+  /// The verse sheet for [ref]; "Insert" puts the verse into the note on its own line.
+  Future<void> _openVerse(BibleRef ref) async {
+    final text = await showVerseSheet(context, ref);
+    if (text == null || !mounted) return;
+    insertBlock(_body, text);
+    _bodyFocus.requestFocus();
+  }
+
+  /// "Add verse": the reference at the cursor, or ask for one.
+  Future<void> _addVerse() async {
+    final here = _body.selection.isValid ? refAt(_body.text, _body.selection.start) : null;
+    if (here != null) return _openVerse(here.ref);
+    final typed = await showBethelSheet<String>(context, builder: (_) => const _PassageSheet(current: ''));
+    if (typed == null || typed.isEmpty || !mounted) return;
+    final ref = parseBibleRef(typed) ?? parseBibleRef('$typed:1');
+    if (ref != null) await _openVerse(ref);
   }
 
   @override
@@ -436,78 +625,143 @@ class _NoteEditScreenState extends State<NoteEditScreen> {
     if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to write notes', icon: Icons.edit_note_rounded);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
+    final group = _state.noteGroup(_group);
+    final here = _bodyFocus.hasFocus && _body.selection.isValid ? refAt(_body.text, _body.selection.start) : null;
     Widget chip(IconData icon, String label, bool set, VoidCallback onTap) => ActionChip(
           avatar: Icon(icon, size: 16, color: set ? t.colorScheme.onSurface : t.colorScheme.onSurfaceVariant),
           label: Text(label, style: TextStyle(color: set ? t.colorScheme.onSurface : t.colorScheme.onSurfaceVariant)),
           onPressed: onTap,
         );
+    Widget tool(String tooltip, Widget icon, VoidCallback onTap) => IconButton(
+          tooltip: tooltip,
+          onPressed: () {
+            onTap();
+            _bodyFocus.requestFocus();
+          },
+          icon: icon,
+          visualDensity: VisualDensity.compact,
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+        );
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
-        if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) _saveNow(quiet: false);
       },
       child: Scaffold(
         appBar: BethelAppBar(
-          leading: TextButton(
-            onPressed: () async {
-              if (await _confirmDiscard() && context.mounted) Navigator.pop(context);
-            },
-            child: const Text('Cancel'),
-          ),
-          leadingWidth: 88,
           actions: [
+            if (_savedOnce || (widget.note != null && !_dirty))
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Row(children: [
+                  const Icon(Icons.check_rounded, size: 16, color: BethelColors.brass),
+                  const SizedBox(width: 4),
+                  Text('Saved', style: t.textTheme.bodySmall),
+                ]),
+              ),
             if (widget.note != null) IconButton(tooltip: 'Delete note', onPressed: _delete, icon: const Icon(Icons.delete_outline_rounded)),
-            TextButton(onPressed: _save, child: const Text('Save')),
+            TextButton(onPressed: _done, child: const Text('Done')),
             const SizedBox(width: 8),
           ],
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-          children: [
-            TextField(
-              controller: _title,
-              textCapitalization: TextCapitalization.sentences,
-              style: t.textTheme.headlineMedium,
-              decoration: InputDecoration(
-                hintText: 'Title',
-                hintStyle: t.textTheme.headlineMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
+        body: Column(children: [
+          Expanded(
+            child: ListView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.manual,
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ActionChip(
+                    key: const ValueKey('note-group'),
+                    avatar: const Icon(Icons.folder_outlined, size: 16, color: BethelColors.brown),
+                    label: Text(group?.name ?? 'Add to a group'),
+                    onPressed: _pickGroup,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _title,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: t.textTheme.headlineMedium,
+                  decoration: InputDecoration(
+                    hintText: 'Title',
+                    hintStyle: t.textTheme.headlineMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  chip(Icons.calendar_today_outlined, longDateShort(_date), true, _pickDate),
+                  chip(Icons.person_outline_rounded, _speaker.isEmpty ? 'Add speaker' : _speaker, _speaker.isNotEmpty, _pickSpeaker),
+                  chip(Icons.menu_book_outlined, _passage.isEmpty ? 'Add passage' : _passage, _passage.isNotEmpty, _pickPassage),
+                ]),
+                const SizedBox(height: 16),
+                Divider(color: tk.hairline, height: 1),
+                const SizedBox(height: 16),
+                TextField(
+                  key: const ValueKey('note-body'),
+                  controller: _body,
+                  focusNode: _bodyFocus,
+                  autofocus: widget.note == null && (widget.title?.isNotEmpty ?? false),
+                  minLines: 10,
+                  maxLines: null,
+                  keyboardType: TextInputType.multiline,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.lead, height: 1.6, color: t.colorScheme.onSurface),
+                  decoration: InputDecoration(
+                    hintText: 'Write your note. Type a verse like John 3:16 to link it.',
+                    hintStyle: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.lead, color: t.colorScheme.onSurfaceVariant),
+                    filled: false,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // The cursor is on a verse: open it (N3).
+          if (here != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: ActionChip(
+                  key: const ValueKey('verse-here'),
+                  avatar: const Icon(Icons.menu_book_outlined, size: 16, color: BethelColors.forest),
+                  label: Text('${here.text} · Open'),
+                  onPressed: () => _openVerse(here.ref),
+                ),
               ),
             ),
-            const SizedBox(height: 12),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              chip(Icons.calendar_today_outlined, longDateShort(_date), true, _pickDate),
-              chip(Icons.person_outline_rounded, _speaker.isEmpty ? 'Add speaker' : _speaker, _speaker.isNotEmpty, _pickSpeaker),
-              chip(Icons.menu_book_outlined, _passage.isEmpty ? 'Add passage' : _passage, _passage.isNotEmpty, _pickPassage),
+          // Formatting (N2): bold, italic, bullets, numbers, add a verse.
+          Container(
+            decoration: BoxDecoration(color: t.colorScheme.surface, border: Border(top: BorderSide(color: tk.hairline))),
+            padding: EdgeInsets.fromLTRB(8, 4, 8, 4 + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.paddingOf(context).bottom)),
+            child: Row(children: [
+              tool('Bold', const Icon(Icons.format_bold_rounded), () => toggleWrap(_body, '**')),
+              tool('Italic', const Icon(Icons.format_italic_rounded), () => toggleWrap(_body, '*')),
+              tool('Bullet list', const Icon(Icons.format_list_bulleted_rounded), () => toggleList(_body, numbered: false)),
+              tool('Numbered list', const Icon(Icons.format_list_numbered_rounded), () => toggleList(_body, numbered: true)),
+              const Spacer(),
+              Flexible(
+                flex: 0,
+                child: FilledButton.tonalIcon(
+                key: const ValueKey('add-verse'),
+                style: FilledButton.styleFrom(backgroundColor: BethelColors.brassSoft, foregroundColor: const Color(0xFF2E2414), minimumSize: const Size(0, 40)),
+                onPressed: _addVerse,
+                icon: const Icon(Icons.menu_book_outlined, size: 18),
+                label: const Text('Add verse', overflow: TextOverflow.ellipsis),
+              ),
+              ),
             ]),
-            const SizedBox(height: 16),
-            Divider(color: tk.hairline, height: 1),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _body,
-              autofocus: widget.note == null && (widget.title?.isNotEmpty ?? false),
-              minLines: 10,
-              maxLines: null,
-              keyboardType: TextInputType.multiline,
-              textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.lead, height: 1.6, color: t.colorScheme.onSurface),
-              decoration: InputDecoration(
-                hintText: 'Write your note',
-                hintStyle: TextStyle(fontFamily: BethelFonts.display, fontSize: BethelType.lead, color: t.colorScheme.onSurfaceVariant),
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ]),
       ),
     );
   }
