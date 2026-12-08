@@ -2,5 +2,17 @@
   "projects": {
     "default": "bethel-prayer-house-eb47e",
     "emulator": "demo-bethel"
+  },
+  "targets": {
+    "bethel-prayer-house-eb47e": {
+      "hosting": {
+        "app": [
+          "bethel-prayer-house-eb47e"
+        ],
+        "admin": [
+          "bethel-prayer-house-admin"
+        ]
+      }
+    }
   }
 }
