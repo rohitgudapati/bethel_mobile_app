@@ -32,6 +32,13 @@ void main() {
     expect(find.text('Continue with Apple'), findsOneWidget);
     expect(find.text('Text me a code'), findsOneWidget);
     expect(find.textContaining('Publish once'), findsOneWidget);
+
+    // Admins who signed up in the app with an email use it here too.
+    await tester.tap(find.text('Email'));
+    await tester.pump();
+    expect(find.widgetWithText(TextField, 'Email'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Password'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
   });
 
   testWidgets('a member who is not an admin is stopped politely', (tester) async {
