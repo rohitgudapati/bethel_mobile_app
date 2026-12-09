@@ -579,7 +579,8 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
             SizedBox(width: 400, child: ListView(padding: const EdgeInsets.fromLTRB(0, 4, 24, 40), children: [side])),
           ]);
         }
-        return ListView(padding: pad, children: [...top, const SizedBox(height: 12), side, ...rest]);
+        // On a phone the previews and checks come after the form, just before Publish.
+        return ListView(padding: pad, children: [...top, ...rest.take(rest.length - 2), const SizedBox(height: 20), side, ...rest.skip(rest.length - 2)]);
       }),
     );
   }
