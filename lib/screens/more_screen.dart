@@ -234,11 +234,13 @@ class NotificationSettingsScreen extends StatefulWidget {
     'live': ('We’re live', 'When a service starts on YouTube'),
     'events': ('Special events', 'When a new event is announced, and on its days'),
     'announcements': ('Announcements', 'Short news from the church'),
+    'verse': ('Verse of the day', 'Every morning at 6:00 AM'),
+    'morningTrivia': ('Daily trivia', 'When the 5 new questions are ready, 7:00 AM'),
     'prayer': ('Prayer', 'When people pray for your request'),
   };
   static const _onPhone = {
     'services': ('Services', '30 minutes before each service'),
-    'trivia': ('Trivia streak', 'At 7:00 PM if you haven’t played yet'),
+    'trivia': ('Trivia streak reminder', 'At 7:00 PM if you haven’t played yet'),
   };
 
   @override

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
@@ -55,7 +57,13 @@ class _InlineYouTubeState extends State<InlineYouTube> {
     if (_error == YoutubeError.none) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(18),
-        child: YoutubePlayer(controller: _controller, aspectRatio: widget.aspectRatio),
+        // Sideways drags belong to the video, so its timeline slides like in YouTube; up-and-down
+        // drags still scroll the page.
+        child: YoutubePlayer(
+          controller: _controller,
+          aspectRatio: widget.aspectRatio,
+          gestureRecognizers: {Factory<HorizontalDragGestureRecognizer>(HorizontalDragGestureRecognizer.new)},
+        ),
       );
     }
     return ClipRRect(

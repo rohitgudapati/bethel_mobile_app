@@ -48,6 +48,10 @@ abstract class BethelRepository {
   /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
   Future<void> deleteAccount();
 
+  /// Who must confirm a delete first: 'apple' (Apple always asks, to disconnect the Apple ID),
+  /// 'google' (Google may ask), or '' (nothing to confirm).
+  String get deleteConfirmedBy;
+
   Future<ChurchInfo> churchInfo();
 
   /// Church details admins edit (Firestore `church/info`): see ChurchSettings.fromMap.

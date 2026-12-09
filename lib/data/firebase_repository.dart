@@ -265,6 +265,14 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  String get deleteConfirmedBy {
+    final ids = {for (final p in _auth.currentUser?.providerData ?? const <UserInfo>[]) p.providerId};
+    if (ids.contains('apple.com') && !kIsWeb) return 'apple';
+    if (ids.contains('google.com')) return 'google';
+    return '';
+  }
+
+  @override
   Future<void> deleteAccount() async {
     final u = _auth.currentUser;
     if (u == null) throw 'Please sign in again.';

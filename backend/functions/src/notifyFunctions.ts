@@ -23,7 +23,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
-import { Push, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush } from './notify';
+import { Push, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
 
@@ -212,4 +212,24 @@ export const sendTestPush = onCall(callable, async (req) => {
   const codes = [...new Set(res.responses.map((r) => r.error?.code).filter((c): c is string => !!c))];
   if (codes.length) logger.warn('Test push failed for some phones', { uid, codes });
   return { sent: res.successCount, failed: res.failureCount, problem: res.successCount > 0 ? null : codes[0] ?? 'unknown' };
+});
+
+/** Every morning at 6:00 AM Central: the verse of the day (topic "verse"). */
+export const morningVerse = onSchedule({ schedule: 'every day 06:00', timeZone: 'America/Chicago' }, async () => {
+  // A verse a pastor set for today (verses with today's date), otherwise a gentle reminder.
+  // This runs at 6 AM Chicago, so today began about 6 hours ago and ends in about 18.
+  const now = Date.now();
+  const snap = await getFirestore()
+    .collection('verses')
+    .where('date', '>=', Timestamp.fromMillis(now - 6.5 * 3600_000))
+    .where('date', '<', Timestamp.fromMillis(now + 17.5 * 3600_000))
+    .limit(1)
+    .get();
+  const v = snap.empty ? undefined : (snap.docs[0].data() as { text?: string; reference?: string });
+  await sendPush(versePush(v));
+});
+
+/** Every morning at 7:00 AM Central: today's 5 trivia questions are ready (topic "morningTrivia"). */
+export const morningTrivia = onSchedule({ schedule: 'every day 07:00', timeZone: 'America/Chicago' }, async () => {
+  await sendPush(triviaPush);
 });

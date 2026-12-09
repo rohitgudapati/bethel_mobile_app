@@ -356,6 +356,32 @@ Future<bool> confirmDeleteAccount(BuildContext context) async {
   );
   if (yes != true || !context.mounted) return false;
   final state = AppScope.read(context);
+  // Apple (and sometimes Google) shows its own "Sign in" sheet to confirm a delete. Say so first,
+  // so nobody thinks they're being signed back in.
+  final by = state.repo.deleteConfirmedBy;
+  if (by.isNotEmpty) {
+    final apple = by == 'apple';
+    final go = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(apple ? 'Confirm with Apple' : 'Confirm with Google'),
+        content: Text(apple
+            ? 'To delete your account, Apple asks you to confirm it’s you (with Face ID or your passcode). '
+                'Apple’s screen says “Sign in”, but this only confirms the delete: you won’t be signed back in.'
+            : 'To delete your account, Google may ask you to confirm it’s you. '
+                'Its screen may say “Sign in”, but this only confirms the delete: you won’t be signed back in.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep my account')),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: tk.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(apple ? 'Confirm with Apple' : 'Continue'),
+          ),
+        ],
+      ),
+    );
+    if (go != true || !context.mounted) return false;
+  }
   try {
     await state.repo.deleteAccount();
     if (!context.mounted) return true;

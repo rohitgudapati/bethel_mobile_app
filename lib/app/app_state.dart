@@ -666,17 +666,20 @@ class AppState extends ChangeNotifier {
 
   // ------------------------------------------------------------ Notifications
   /// What the member wants (Settings › Notifications, wireframe 11d). Saved on this phone.
-  /// `live`, `events` and `announcements` are push topics from the church; `prayer` is sent to
-  /// this member's phones; `services` and `trivia` are reminders the phone schedules itself.
+  /// `live`, `events`, `announcements`, `verse` (6 AM) and `morningTrivia` (7 AM) are push topics
+  /// from the church; `prayer` is sent to this member's phones; `services` and `trivia` (the
+  /// evening streak reminder) are reminders the phone schedules itself.
   final Map<String, bool> notify = {
     'live': true,
     'events': true,
     'announcements': true,
+    'verse': true,
+    'morningTrivia': true,
     'prayer': true,
     'services': true,
     'trivia': false,
   };
-  static const pushTopics = ['live', 'events', 'announcements'];
+  static const pushTopics = ['live', 'events', 'announcements', 'verse', 'morningTrivia'];
 
   /// Events (by key) whose sessions this member asked to be reminded about.
   final Set<String> eventReminders = {};

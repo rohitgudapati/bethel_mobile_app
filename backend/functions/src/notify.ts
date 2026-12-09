@@ -1,12 +1,12 @@
 /**
  * Notifications: the rules that need no Firebase, so they can be tested on their own.
  *
- * Pushes go to topics the app subscribes to (live, events, announcements) or to one member's
- * phones (prayer). Nothing is sent between 9 PM and 7 AM Central, except "We're live":
- * anything else waits in pendingPushes and goes out at 7 AM.
+ * Pushes go to topics the app subscribes to (live, events, announcements, verse, morningTrivia) or
+ * to one member's phones (prayer). Nothing is sent between 9 PM and 7 AM Central, except "We're
+ * live" and the 6 AM verse the member asked for: anything else waits in pendingPushes until 7 AM.
  */
 
-export const TOPICS = ['live', 'events', 'announcements'] as const;
+export const TOPICS = ['live', 'events', 'announcements', 'verse', 'morningTrivia'] as const;
 export type Topic = (typeof TOPICS)[number];
 
 export interface Push {
@@ -135,3 +135,25 @@ export function privatePrayerPush(name: string, audience: 'elders' | 'admins'): 
     route: 'prayer',
   };
 }
+
+/** 6 AM: the verse of the day. Uses the verse a pastor set for today when there is one. */
+export function versePush(today?: { text?: string; reference?: string }): Push {
+  const text = (today?.text ?? '').trim();
+  const ref = (today?.reference ?? '').trim();
+  return {
+    topic: 'verse',
+    title: ref ? `Verse of the day · ${ref}` : 'Verse of the day',
+    body: text ? (text.length > 140 ? `${text.slice(0, 137).trimEnd()}…` : text) : 'Start your day with God’s word. Tap to read today’s verse.',
+    route: 'verse',
+    urgent: true,
+  };
+}
+
+/** 7 AM: today's trivia is ready. */
+export const triviaPush: Push = {
+  topic: 'morningTrivia',
+  title: 'Today’s trivia is ready',
+  body: '5 new Bible questions. Keep your streak going!',
+  route: 'trivia',
+  urgent: true,
+};
