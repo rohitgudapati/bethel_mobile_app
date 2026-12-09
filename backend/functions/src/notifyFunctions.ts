@@ -153,6 +153,8 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
   const today = centralDateKey(now);
   for (const d of (await db.collection('events').where('notify', '==', true).get()).docs) {
     const m = d.data();
+    // A draft banner isn't announced (it isn't on Home yet).
+    if (m.draft === true) continue;
     const firstDay = dayKey(m.date);
     const lastDay = dayKey(m.endDate) || firstDay;
     if (!firstDay || lastDay < today) continue;

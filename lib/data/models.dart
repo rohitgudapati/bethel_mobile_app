@@ -97,6 +97,9 @@ class ChurchEvent {
   /// An admin took the banner off Home early (the event page stays).
   final bool bannerHidden;
 
+  /// Saved as a draft in Church admin: members don't see it anywhere yet.
+  final bool draft;
+
   const ChurchEvent({
     required this.id,
     required this.title,
@@ -116,6 +119,7 @@ class ChurchEvent {
     this.sessions = const [],
     this.albumId = '',
     this.bannerHidden = false,
+    this.draft = false,
   });
 
   /// The same event with its banner taken off Home (or put back).
@@ -138,6 +142,7 @@ class ChurchEvent {
         sessions: sessions,
         albumId: albumId,
         bannerHidden: hidden,
+        draft: draft,
       );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
@@ -150,7 +155,7 @@ class ChurchEvent {
 
   /// The banner shows from [showFrom] (default 14 days before) until midnight after the last day.
   bool bannerVisible(DateTime now) {
-    if (!hasBanner || bannerHidden) return false;
+    if (!hasBanner || draft || bannerHidden) return false;
     final from = showFrom ?? firstDay.subtract(const Duration(days: 14));
     final until = lastDay.add(const Duration(days: 1));
     return !now.isBefore(from) && now.isBefore(until);

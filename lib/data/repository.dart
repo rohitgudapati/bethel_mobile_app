@@ -104,7 +104,8 @@ abstract class BethelRepository {
   Future<List<MediaItem>> testimonies();
 
   // Church life
-  Future<List<ChurchEvent>> events();
+  /// Events members see. [drafts]: also banners saved as drafts (Church admin only).
+  Future<List<ChurchEvent>> events({bool drafts = false});
   Future<List<ChurchService>> services();
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note});
   Future<List<Ministry>> ministries();
