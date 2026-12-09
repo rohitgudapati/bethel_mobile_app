@@ -794,8 +794,12 @@ class AppState extends ChangeNotifier {
             id: items.length,
             when: start.subtract(const Duration(minutes: 30)),
             title: '${s.name} in 30 minutes',
-            body: s.isOnline ? 'Tap to join on Zoom.' : 'See you at Bethel.',
-            route: s.isOnline ? 'services' : 'home',
+            body: s.isPhone
+                ? (s.canJoin ? 'Tap to call in.' : 'The leader will call you.')
+                : s.isOnline
+                    ? (s.canJoin ? 'Tap to join on ${s.platformName}.' : 'Online on ${s.platformName}.')
+                    : 'See you at Bethel.',
+            route: s.isRemote ? 'services' : 'home',
           ));
         }
       }

@@ -129,18 +129,23 @@ void main() {
     expect(log.first.str('summary'), 'Changed Sunday Worship Service');
   });
 
-  testWidgets('services: an online service needs its Zoom link', (tester) async {
+  testWidgets('services: a phone meeting saves without a number; an online one without a link', (tester) async {
     phone(tester);
-    await tester.pumpWidget(app(admin(), const ServiceEditScreen()));
+    final state = admin();
+    await tester.pumpWidget(app(state, const ServiceEditScreen()));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextFormField).first, 'Youth Night');
-    await tester.tap(find.text('Online (Zoom)'));
+    await tester.enterText(find.byType(TextFormField).first, 'Sister’s Prayer Call');
+    await tester.tap(find.text('Phone call'));
     await tester.pumpAndSettle();
+    expect(find.text('Phone number to call (optional)'), findsOneWidget);
     await reveal(tester, find.text('Add service'), delta: 200);
     await tester.tap(find.text('Add service'));
     await tester.pumpAndSettle();
-    await reveal(tester, find.textContaining('need the link'), delta: -200);
-    expect(find.text('Online services need the link people tap to join.'), findsOneWidget);
+    late List<AdminDoc> all;
+    await tester.runAsync(() async => all = await state.repo.admin.list('services'));
+    final saved = all.firstWhere((d) => d.str('name') == 'Sister’s Prayer Call');
+    expect(saved.str('where'), 'phone');
+    expect(saved.str('joinUrl'), '');
   });
 
   testWidgets('church details: removing a Give fund reaches the Give screen', (tester) async {

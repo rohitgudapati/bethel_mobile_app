@@ -428,6 +428,12 @@ class MockRepository implements BethelRepository {
               image: d.str('image', 'assets/church.jpg'),
               icon: IconDataRef.values.firstWhere((i) => i.name == d.str('icon'), orElse: () => IconDataRef.prayer),
               joinUrl: d.str('joinUrl'),
+              where: d.str('where'),
+              platform: d.str('platform'),
+              phone: d.str('phone'),
+              pin: d.str('pin'),
+              meetingId: d.str('meetingId'),
+              passcode: d.str('passcode'),
             ),
       ]);
 

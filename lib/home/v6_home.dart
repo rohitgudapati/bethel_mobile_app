@@ -135,7 +135,10 @@ class _TopServiceCardState extends State<TopServiceCard> {
     super.dispose();
   }
 
-  bool get _online => widget.service.isOnline;
+  ChurchService get _s => widget.service;
+
+  /// Joined from the app (online or by phone), not at the church.
+  bool get _online => _s.isRemote;
 
   Future<void> _remind() async {
     final state = AppScope.read(context);
@@ -157,7 +160,7 @@ class _TopServiceCardState extends State<TopServiceCard> {
           id: 4100,
           when: when,
           title: w.hasTime ? '${widget.service.name} at ${clockTime(start)}' : '${widget.service.name} today',
-          body: _online ? 'Tap to join on Zoom' : AppConfig.churchName,
+          body: _online ? (_s.canJoin ? 'Tap to ${_s.isPhone ? 'call in' : 'join'}' : _s.placeLabel) : AppConfig.churchName,
           route: 'home',
         ),
     ]);
@@ -172,8 +175,8 @@ class _TopServiceCardState extends State<TopServiceCard> {
         start: widget.when.start,
         hasTime: widget.when.hasTime,
         length: _online ? const Duration(hours: 1, minutes: 30) : const Duration(hours: 2),
-        details: _online ? 'Join on Zoom: ${widget.service.joinUrl}' : widget.service.description,
-        location: _online ? 'Zoom' : AppConfig.churchAddress,
+        details: _online ? _s.joinDetails : widget.service.description,
+        location: _s.isPhone ? 'Phone call' : (_online ? _s.platformName : AppConfig.churchAddress),
       );
 
   @override
@@ -187,9 +190,9 @@ class _TopServiceCardState extends State<TopServiceCard> {
         : soon
             ? 'STARTING SOON · ${countdown(w.start, now).toUpperCase()}'
             : [dayLabel(w.start, now, hasTime: w.hasTime).toUpperCase(), if (w.hasTime) clockTime(w.start)].join(' · ');
-    final title = _online ? '${widget.service.name} on Zoom' : widget.service.name;
+    final title = _online && !_s.isPhone && _s.platform != 'other' ? '${widget.service.name} on ${_s.platformName}' : widget.service.name;
     final sub = _online
-        ? 'The Zoom button goes live 30 minutes before'
+        ? (_s.canJoin ? 'The ${_s.isPhone ? 'call' : 'join'} button goes live 30 minutes before' : (_s.isPhone ? 'By phone' : 'Online · link coming soon'))
         : happening
             ? 'Live on YouTube'
             : (w.hasTime ? 'At ${AppConfig.churchName}' : widget.service.schedule);
@@ -210,9 +213,9 @@ class _TopServiceCardState extends State<TopServiceCard> {
             Expanded(
               child: happening
                   ? _IvoryButton(
-                      label: _online ? 'Join on Zoom' : 'Watch',
-                      icon: _online ? Icons.videocam_outlined : Icons.play_arrow_rounded,
-                      onPressed: () => _online ? openLink(context, widget.service.joinUrl) : AppShell.goToTab(context, AppShell.watch),
+                      label: _online ? (_s.canJoin ? _s.joinLabel : 'Link coming soon') : 'Watch',
+                      icon: _s.isPhone ? Icons.call_outlined : (_online ? Icons.videocam_outlined : Icons.play_arrow_rounded),
+                      onPressed: _online && !_s.canJoin ? null : () => _online ? openLink(context, _s.joinTarget) : AppShell.goToTab(context, AppShell.watch),
                     )
                   : _IvoryButton(
                       label: _reminded ? 'Reminder on' : 'Remind me',
@@ -389,7 +392,7 @@ class WeekTiles extends StatelessWidget {
   Widget _tile(BuildContext context, WeekItem it, DateTime now) {
     final today = it.start.year == now.year && it.start.month == now.month && it.start.day == now.day;
     final event = it.isEvent;
-    final pill = [if (it.isOn(now)) 'NOW' else if (today) 'TODAY', if (it.isOnline) 'ZOOM'].join(' · ');
+    final pill = [if (it.isOn(now)) 'NOW' else if (today) 'TODAY', if (it.isOnline) it.tag.toUpperCase()].join(' · ');
     // Next week's on the same weekday as today: say so, so it isn't read as today.
     final nextWeek = !today && it.start.weekday == now.weekday && it.start.isAfter(now);
     final weekday = '${nextWeek ? 'NEXT ' : ''}${_weekdays[it.start.weekday - 1]}';

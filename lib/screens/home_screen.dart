@@ -252,10 +252,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
     final now = appNow();
     final live = data.streams.where((s) => s.isLive).firstOrNull;
     // Monthly meetings take a weekly service's place on their day (first Friday: All Night Prayer).
-    final next = nextMeeting(data.services.where((s) => !s.isOnline).toList(), data.events, now);
+    final next = nextMeeting(data.services.where((s) => !s.isRemote).toList(), data.events, now);
     // Today's online meeting (Bible study on Zoom), counted until 90 minutes after it starts.
     ({ChurchService service, DateTime start})? online;
-    for (final s in data.services.where((s) => s.isOnline)) {
+    for (final s in data.services.where((s) => s.isRemote)) {
       final o = nextOccurrence(s.schedule, now, grace: const Duration(minutes: 90));
       if (o != null && o.hasTime && o.start.year == now.year && o.start.month == now.month && o.start.day == now.day) {
         if (online == null || o.start.isBefore(online.start)) online = (service: s, start: o.start);

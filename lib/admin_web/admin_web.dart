@@ -756,7 +756,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
       for (final s in services) {
         final o = nextOwnOccurrence(s, now, services, events, grace: Duration.zero);
         if (o == null || o.start.difference(now).inDays >= 7) continue;
-        rows.add((at: o.start, day: days[o.start.weekday - 1], time: o.hasTime ? clockTime(o.start) : 'All day', name: s.name, where: s.isOnline ? 'Zoom' : 'At church'));
+        rows.add((at: o.start, day: days[o.start.weekday - 1], time: o.hasTime ? clockTime(o.start) : 'All day', name: s.name, where: s.placeLabel));
       }
       for (final e in events) {
         final at = eventStart(e);
