@@ -86,7 +86,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
     'online' => _Where.online,
     'phone' => _Where.phone,
     'both' => _Where.both,
-    _ => (_d?.str('joinUrl') ?? '').isNotEmpty ? _Where.both : _Where.church,
+    _ => (_d?.str('joinUrl') ?? '').isNotEmpty ? _Where.online : _Where.church,
   };
   late String _image = _d?.str('image') ?? '';
 
