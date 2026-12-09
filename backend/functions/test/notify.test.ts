@@ -63,3 +63,37 @@ test('morning pushes: the 6 AM verse uses the pastor’s verse when set, the 7 A
   assert.ok(versePush({ text: 'x'.repeat(300) }).body.length <= 140);
   assert.equal(triviaPush.topic, 'morningTrivia');
 });
+
+import { STARTER_VERSES } from '../src/starterVerses';
+import { easterKey, fixedVerseFor, pickUnused } from '../src/verseList';
+
+test('verse of the day: special days keep their verse; Easter and Good Friday move with the year', () => {
+  assert.equal(easterKey(2026), '2026-04-05');
+  assert.equal(easterKey(2027), '2027-03-28');
+  assert.equal(fixedVerseFor('2027-03-28')?.ref, 'Matthew 28:6');
+  assert.equal(fixedVerseFor('2027-03-26')?.ref, 'Isaiah 53:5');
+  assert.equal(fixedVerseFor('2026-12-25')?.ref, 'Luke 2:11');
+  assert.equal(fixedVerseFor('2027-01-01')?.ref, 'Isaiah 43:18–19');
+  assert.equal(fixedVerseFor('2026-12-08'), null);
+});
+
+test('verse of the day: random, no repeats until the whole list is used, then a new round', () => {
+  let used: number[] = [];
+  const seen = new Set<number>();
+  for (let day = 0; day < 5; day++) {
+    const p = pickUnused(5, used);
+    assert.ok(!seen.has(p.index), 'no repeat within a round');
+    seen.add(p.index);
+    used = p.used;
+  }
+  assert.equal(seen.size, 5);
+  const next = pickUnused(5, used);
+  assert.deepEqual(next.used, [next.index], 'a new round starts');
+  assert.equal(pickUnused(3, [9, 1]).used.includes(9), false, 'stale numbers from a longer list are dropped');
+});
+
+test('the starter list has at least a year of verses, each with its words and no repeats', () => {
+  assert.ok(STARTER_VERSES.length >= 365);
+  assert.equal(new Set(STARTER_VERSES.map((v) => v.ref)).size, STARTER_VERSES.length);
+  for (const v of STARTER_VERSES) assert.ok(v.text.length > 10, v.ref);
+});

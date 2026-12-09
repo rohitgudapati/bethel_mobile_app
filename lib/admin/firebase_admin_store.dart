@@ -199,4 +199,19 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> undoSongBook(String backupId) => call('undoSongBook', {'backupId': backupId});
+
+  @override
+  Future<List<String>> readVerseFile(List<(String, List<int>)> files) async {
+    final r = await call('readVerseFile', {
+      'files': [for (final (name, bytes) in files) {'name': name, 'data': base64Encode(bytes)}],
+    });
+    return [for (final l in (r['lines'] as List? ?? const [])) '$l'];
+  }
+
+  @override
+  Future<Map<String, dynamic>> saveVerseList(List<Map<String, String>> entries, {bool replace = true}) =>
+      call('saveVerseList', {'entries': entries, 'replace': replace});
+
+  @override
+  Future<Map<String, dynamic>> repickVerse() => call('repickDailyVerse', const {});
 }

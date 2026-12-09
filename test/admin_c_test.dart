@@ -108,7 +108,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.textContaining('Use for'));
     await settle(tester);
-    expect(find.text('You picked'), findsOneWidget);
+    expect(find.text('Set by hand'), findsOneWidget);
     final now = DateTime.now();
     late AdminDoc? doc;
     await tester.runAsync(() async => doc = await state.repo.admin.get('verses', verseDocId(now)));
