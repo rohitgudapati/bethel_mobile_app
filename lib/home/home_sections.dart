@@ -619,7 +619,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
     await state.notifications.requestPermission();
     await state.notifications.replaceGroup('online', [
       if (when.isAfter(appNow()))
-        PlannedNotification(id: 4200, when: when, title: '${widget.service.name} starts in 10 minutes', body: widget.service.canJoin ? 'Tap to ${widget.service.isPhone ? 'call in' : 'join on ${widget.service.platformName}'}' : widget.service.placeLabelhome'),
+        PlannedNotification(id: 4200, when: when, title: '${widget.service.name} starts in 10 minutes', body: widget.service.canJoin ? 'Tap to ${widget.service.isPhone ? 'call in' : 'join on ${widget.service.platformName}'}' : widget.service.placeLabel, route: 'home'),
     ]);
     if (!mounted) return;
     setState(() => _reminded = true);
