@@ -50,7 +50,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scan your card to fill in the details when you give.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose a banner image for a church event (church admins only).</string>
+	<string>Choose photos for church banners, events and the photo gallery (church admins only).</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

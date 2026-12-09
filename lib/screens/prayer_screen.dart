@@ -75,8 +75,8 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
             future: _wall,
             builder: (context, snap) {
               final all = snap.data ?? const <PrayerRequest>[];
-              final reported = AppScope.of(context).reportedPrayers;
-              final visible = all.where((p) => !reported.contains(p.id)).toList();
+              final st = AppScope.of(context);
+              final visible = all.where((p) => !st.reportedPrayers.contains(p.id) && !st.isBlocked(p.authorId)).toList();
               final list = _mine ? visible.where((p) => p.isMine).toList() : visible;
               return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 104), children: [
                 Wrap(spacing: 8, children: [
@@ -126,20 +126,26 @@ class PrayerCard extends StatelessWidget {
   }
 
   Future<void> _report(BuildContext context) async {
-    final yes = await showDialog<bool>(
+    final name = prayer.name.trim().isEmpty ? 'this person' : prayer.name.trim();
+    final canBlock = prayer.authorId.isNotEmpty;
+    final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Report this request?'),
-        content: const Text('It disappears for you now, and the church’s admins take a look. Thank you for helping keep the wall safe.'),
+        content: Text('It disappears for you now, and the church’s admins take a look. Thank you for helping keep the wall safe.'
+            '${canBlock ? '\n\nYou can also block $name: you won’t see their prayer requests or comments.' : ''}'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Report')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          if (canBlock) TextButton(onPressed: () => Navigator.pop(ctx, 'block'), child: const Text('Report and block')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 'report'), child: const Text('Report')),
         ],
       ),
     );
-    if (yes != true || !context.mounted) return;
-    AppScope.read(context).reportPrayer(prayer.id);
-    showBethelToast(context, 'Thanks. An admin will take a look.');
+    if (choice == null || !context.mounted) return;
+    final state = AppScope.read(context);
+    if (choice == 'block') state.blockPerson(prayer.authorId, prayer.name);
+    state.reportPrayer(prayer.id);
+    showBethelToast(context, choice == 'block' ? 'Blocked. An admin will take a look.' : 'Thanks. An admin will take a look.');
   }
 
   @override

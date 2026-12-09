@@ -108,8 +108,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       child: Scaffold(
         backgroundColor: _shade,
         body: Stack(fit: StackFit.expand, children: [
-          // Keep the lit window on the right in view on wide and narrow screens.
-          const BethelImage('assets/church/sanctuary.jpg', fit: BoxFit.cover, alignment: Alignment(0.45, 0)),
           // Shade the top (logo) and bottom (buttons); leave the light rays in the middle.
           DecoratedBox(
             decoration: BoxDecoration(
@@ -215,6 +213,10 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                               style: TextButton.styleFrom(foregroundColor: BethelColors.ivory, minimumSize: const Size(0, 48)),
                               child: const Text('Continue as guest'),
                             ),
+                            // Apple 1.2: members agree to the community rules (no tolerance for abuse) before posting.
+                            Text('By continuing, you agree to the Terms and Privacy policy.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 12, color: BethelColors.ivory.withValues(alpha: 0.75))),
                             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                               _FooterLink('Privacy', onTap: () => openLink(context, AppConfig.privacyUrl)),
                               const SizedBox(width: 24),

@@ -548,7 +548,6 @@ class ChurchAddressCard extends StatelessWidget {
         child: InkWell(
           onTap: () => openLink(context, _mapUrl),
           child: Stack(children: [
-            const Positioned.fill(child: Opacity(opacity: 0.25, child: BethelImage('assets/map.jpeg'))),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Row(children: [

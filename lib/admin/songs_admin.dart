@@ -86,7 +86,7 @@ Future<List<String>> copySongsIntoBook(AdminStore store,
     docs['${book.id}-$n'] = {
       for (final f in _copiedFields)
         if (s.data[f] != null) f: s.data[f] is Map ? Map<String, Object?>.from(s.data[f] as Map) : s.data[f],
-      if (s.data['image'] == null) 'image': 'assets/church.jpg',
+      if (s.data['image'] == null) 'image': '',
       'bookId': book.id,
       'number': n,
       'trendingScore': 0,
@@ -674,10 +674,10 @@ class _SongEditScreenState extends State<SongEditScreen> {
         final n = int.parse(_number.text.trim());
         id = '$book-$n';
         if (await store.get('songs', id) != null) throw 'Number $n is already taken in this book. The next free number is ${widget.nextNumber}.';
-        await store.save('songs', id, {..._data(), 'bookId': book, 'number': n, 'image': 'assets/church.jpg', 'trendingScore': 0},
+        await store.save('songs', id, {..._data(), 'bookId': book, 'number': n, 'image': '', 'trendingScore': 0},
             summary: 'Added song $n, $title');
       } else {
-        id = await store.save('songs', '', {..._data(), 'number': 0, 'image': 'assets/church.jpg', 'trendingScore': 0, 'albumOnly': widget.albumTitle},
+        id = await store.save('songs', '', {..._data(), 'number': 0, 'image': '', 'trendingScore': 0, 'albumOnly': widget.albumTitle},
             summary: 'Added the song $title to ${widget.albumTitle}');
       }
       if (!mounted) return;
@@ -708,7 +708,7 @@ class _SongEditScreenState extends State<SongEditScreen> {
       final n = songs.isEmpty ? 1 : songs.map((s) => s.integer('number')).reduce((a, b) => a > b ? a : b) + 1;
       final newId = '${picked.id}-$n';
       final title = _title.text.trim();
-      await store.save('songs', newId, {..._data(), 'bookId': picked.id, 'number': n, 'image': 'assets/church.jpg', 'trendingScore': 0},
+      await store.save('songs', newId, {..._data(), 'bookId': picked.id, 'number': n, 'image': '', 'trendingScore': 0},
           summary: 'Moved $title into ${picked.str('title')} as $n');
       for (final a in await store.list('albums')) {
         final ids = a.strings('songIds');

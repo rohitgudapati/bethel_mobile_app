@@ -13,8 +13,8 @@ class ChurchSettings {
     this.facebookUrl = const String.fromEnvironment('FACEBOOK_URL', defaultValue: 'https://www.facebook.com/BethelPrayerHouse'),
     this.instagramUrl = const String.fromEnvironment('INSTAGRAM_URL', defaultValue: 'https://www.instagram.com/BethelPrayerHouse'),
     this.websiteUrl = const String.fromEnvironment('WEBSITE_URL', defaultValue: 'https://bethelprayerhouse.org'),
-    this.privacyUrl = const String.fromEnvironment('PRIVACY_URL'),
-    this.termsUrl = const String.fromEnvironment('TERMS_URL'),
+    this.privacyUrl = const String.fromEnvironment('PRIVACY_URL', defaultValue: defaultPrivacyUrl),
+    this.termsUrl = const String.fromEnvironment('TERMS_URL', defaultValue: defaultTermsUrl),
     this.sundayHour = 15,
     this.sundayMinute = 0,
     this.giveFunds = const ['Tithe', 'Offering', 'Missions', 'Building fund'],
@@ -42,6 +42,11 @@ class ChurchSettings {
 
   /// Prayer wall: every new public request waits for an admin (off: they post right away).
   final bool prayerApproval;
+
+  /// The church's privacy policy and terms, served by the web admin site (web/privacy.html,
+  /// web/terms.html) until the church website has its own pages.
+  static const defaultPrivacyUrl = 'https://bethel-prayer-house-admin.web.app/privacy.html';
+  static const defaultTermsUrl = 'https://bethel-prayer-house-admin.web.app/terms.html';
 
   static const defaultEldersIntro =
       'Bethel Prayer House is lovingly guided by elders who serve with wisdom and humility. These '

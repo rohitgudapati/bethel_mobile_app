@@ -6,6 +6,7 @@ import '../app/clock.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../give/give_screen.dart';
+import 'blocked_people_screen.dart';
 import 'my_trivia_screen.dart';
 import '../widgets/bethel_ui.dart';
 import 'notes_screen.dart';
@@ -117,6 +118,13 @@ class _YouScreenState extends State<YouScreen> {
               : '${state.savedVerses.length} ${state.savedVerses.length == 1 ? 'verse' : 'verses'}',
           onTap: () => _push(const SavedVersesScreen()),
         ),
+        if (state.blockedPeople.isNotEmpty)
+          HairlineRow(
+            leading: const RowIcon(Icons.block_rounded),
+            title: 'Blocked people',
+            subtitle: '${state.blockedPeople.length} ${state.blockedPeople.length == 1 ? 'person' : 'people'}',
+            onTap: () => _push(const BlockedPeopleScreen()),
+          ),
         HairlineRow(
           leading: RowIcon(Icons.logout_rounded, color: tk.error),
           title: 'Sign out',

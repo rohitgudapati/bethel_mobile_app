@@ -47,9 +47,9 @@ class _PagesAppBar extends StatelessWidget implements PreferredSizeWidget {
 
 /// What each list holds: its collection, fields, and words.
 enum _Kind {
-  ministries('ministries', 'ministry', 'name', [('name', 'Name', 1), ('meets', 'When it meets', 1), ('info', 'About', 5)], 'assets/ministriesimage.png'),
+  ministries('ministries', 'ministry', 'name', [('name', 'Name', 1), ('meets', 'When it meets', 1), ('info', 'About', 5)], 'assets/church/logo.png'),
   elders('elders', 'elder', 'name', [('name', 'Name', 1), ('role', 'Role', 1), ('bio', 'About', 5), ('phone', 'Phone (shown to members)', 1)], 'assets/church/logo.png'),
-  books('books', 'book', 'title', [('title', 'Title', 1), ('author', 'Author', 1), ('description', 'About the book', 5)], 'assets/bookimage3.png');
+  books('books', 'book', 'title', [('title', 'Title', 1), ('author', 'Author', 1), ('description', 'About the book', 5)], 'assets/church/logo.png');
 
   const _Kind(this.collection, this.one, this.titleField, this.fields, this.placeholder);
   final String collection;

@@ -344,7 +344,10 @@ class SermonComment {
 
   /// Written by the signed-in member (they can't report their own comment).
   final bool isMine;
-  const SermonComment({this.id = '', required this.name, required this.text, required this.at, this.isMine = false});
+
+  /// Who wrote it (their account id), so a member can block them. '' when unknown.
+  final String authorId;
+  const SermonComment({this.id = '', required this.name, required this.text, required this.at, this.isMine = false, this.authorId = ''});
 }
 
 /// A regular church service (API `Service`), e.g. Sunday Prayer.
@@ -415,6 +418,9 @@ class PrayerRequest {
 
   /// Waiting for an admin's quick look before it goes on the wall (only its owner sees it).
   final bool held;
+
+  /// Who shared it (their account id), so a member can block them. '' when unknown.
+  final String authorId;
   const PrayerRequest({
     required this.id,
     required this.name,
@@ -424,6 +430,7 @@ class PrayerRequest {
     this.prayedCount = 0,
     this.isMine = false,
     this.held = false,
+    this.authorId = '',
   });
 
   PrayerRequest copyWith({int? prayedCount}) => PrayerRequest(
@@ -435,6 +442,7 @@ class PrayerRequest {
         prayedCount: prayedCount ?? this.prayedCount,
         isMine: isMine,
         held: held,
+        authorId: authorId,
       );
 }
 
