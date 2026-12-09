@@ -56,7 +56,9 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
       );
 }
 
-enum _Where { church, online, both }
+enum _Where { church, online, phone, both }
+
+const _platforms = {'zoom': 'Zoom', 'meet': 'Google Meet', 'whatsapp': 'WhatsApp', 'teams': 'Microsoft Teams', 'youtube': 'YouTube Live', 'other': 'Other'};
 
 /// Wireframe 12e: pickers for every part of the schedule, so it can't be typed wrong.
 class ServiceEditScreen extends StatefulWidget {
@@ -74,19 +76,27 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
   late final _name = TextEditingController(text: _d?.str('name') ?? '');
   late final _about = TextEditingController(text: _d?.str('description') ?? '');
   late final _zoom = TextEditingController(text: _d?.str('joinUrl') ?? '');
+  late final _meetingId = TextEditingController(text: _d?.str('meetingId') ?? '');
+  late final _passcode = TextEditingController(text: _d?.str('passcode') ?? '');
+  late final _phone = TextEditingController(text: _d?.str('phone') ?? '');
+  late final _pin = TextEditingController(text: _d?.str('pin') ?? '');
+  late String _platform = _platforms.containsKey(_d?.str('platform')) ? _d!.str('platform') : 'zoom';
   late ScheduleSpec _spec = (widget.existing == null ? null : ScheduleSpec.from(widget.existing!.data)) ?? const ScheduleSpec();
   late _Where _where = switch (_d?.str('where')) {
     'online' => _Where.online,
+    'phone' => _Where.phone,
     'both' => _Where.both,
     _ => (_d?.str('joinUrl') ?? '').isNotEmpty ? _Where.both : _Where.church,
   };
   late String _image = _d?.str('image') ?? '';
+
+  bool get _online => _where == _Where.online || _where == _Where.both;
   late bool _paused = _d?.flag('paused') ?? false;
   bool _busy = false;
 
   @override
   void dispose() {
-    for (final c in [_name, _about, _zoom]) {
+    for (final c in [_name, _about, _zoom, _meetingId, _passcode, _phone, _pin]) {
       c.dispose();
     }
     super.dispose();
@@ -135,7 +145,12 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           'schedule': _spec.text,
           ..._spec.toMap(),
           'where': _where.name,
-          'joinUrl': _where == _Where.church ? '' : _zoom.text.trim(),
+          'platform': _online ? _platform : '',
+          'joinUrl': _online ? _zoom.text.trim() : '',
+          'meetingId': _online ? _meetingId.text.trim() : '',
+          'passcode': _online ? _passcode.text.trim() : '',
+          'phone': _where == _Where.phone ? _phone.text.trim() : '',
+          'pin': _where == _Where.phone ? _pin.text.trim() : '',
           if (_image.isNotEmpty) 'image': _image,
           'paused': _paused,
           if (_d == null) 'order': widget.order,
@@ -207,20 +222,36 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
             ),
           ]),
           AdminChoice<_Where>(
-            label: 'Where',
-            options: const {_Where.church: 'At church', _Where.online: 'Online (Zoom)', _Where.both: 'Both'},
+            label: 'Where does it happen?',
+            options: const {_Where.church: 'In church', _Where.online: 'Online', _Where.phone: 'Phone call', _Where.both: 'Church and online'},
             value: _where,
             onChanged: (v) => setState(() => _where = v),
           ),
-          if (_where != _Where.church)
+          if (_online) ...[
+            AdminChoice<String>(label: 'Which app?', options: _platforms, value: _platform, onChanged: (v) => setState(() => _platform = v)),
             AdminField(
-              label: 'Zoom link',
+              label: 'Meeting link (optional)',
               controller: _zoom,
               keyboardType: TextInputType.url,
               capitalization: TextCapitalization.none,
-              hint: 'https://zoom.us/j/…',
-              validator: (v) => v.isEmpty ? 'Online services need the link people tap to join.' : optionalUrl(v),
+              hint: 'https://…',
+              help: 'No link yet? Save without it: members see “Link coming soon”.',
+              validator: optionalUrl,
             ),
+            Row(children: [
+              Expanded(child: AdminField(label: 'Meeting ID (optional)', controller: _meetingId, capitalization: TextCapitalization.none)),
+              const SizedBox(width: 12),
+              Expanded(child: AdminField(label: 'Passcode (optional)', controller: _passcode, capitalization: TextCapitalization.none)),
+            ]),
+          ],
+          if (_where == _Where.phone) ...[
+            Row(children: [
+              Expanded(flex: 3, child: AdminField(label: 'Phone number to call (optional)', controller: _phone, keyboardType: TextInputType.phone, hint: '+1 (630) 555-0142')),
+              const SizedBox(width: 12),
+              Expanded(flex: 2, child: AdminField(label: 'Access code (optional)', controller: _pin, keyboardType: TextInputType.phone)),
+            ]),
+            const AdminHint('Members tap “Call to join”. Leave the number empty if the leader calls everyone.'),
+          ],
           AdminField(label: 'About (optional)', controller: _about, maxLines: 4, hint: 'What happens at this meeting'),
           const AdminLabel('Photo (optional)'),
           Row(children: [

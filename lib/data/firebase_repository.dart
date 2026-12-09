@@ -706,6 +706,12 @@ class FirebaseRepository implements BethelRepository {
         image: _s(m, 'image', 'assets/church.jpg'),
         icon: IconDataRef.values.firstWhere((i) => i.name == m['icon'], orElse: () => IconDataRef.prayer),
         joinUrl: _s(m, 'joinUrl', _s(m, 'zoomUrl')),
+        where: _s(m, 'where'),
+        platform: _s(m, 'platform'),
+        phone: _s(m, 'phone'),
+        pin: _s(m, 'pin'),
+        meetingId: _s(m, 'meetingId'),
+        passcode: _s(m, 'passcode'),
       );
     }).toList();
   }

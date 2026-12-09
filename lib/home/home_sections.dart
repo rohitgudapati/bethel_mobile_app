@@ -281,8 +281,11 @@ class PlanBehindCard extends StatelessWidget {
 /// One thing on this week's calendar: a service's next time, or an event.
 class WeekItem {
   const WeekItem(
-      {required this.start, required this.hasTime, required this.title, required this.icon, this.end, this.isEvent = false, this.isOnline = false, this.onTap});
+      {required this.start, required this.hasTime, required this.title, required this.icon, this.end, this.isEvent = false, this.isOnline = false, this.tag = 'Zoom', this.onTap});
   final bool isOnline;
+
+  /// "Zoom", "Phone", "Meet"…: shown next to the title of a meeting joined from the app.
+  final String tag;
   final DateTime start;
 
   /// When it's over (the tile then leaves Home). Null: the end of its day.
@@ -337,8 +340,9 @@ List<WeekItem> weekItems(BuildContext context, List<ChurchService> services, Lis
           end: o.hasTime ? o.start.add(meetingLength(s.name, online: s.isOnline)) : null,
           hasTime: o.hasTime,
           title: s.name,
-          icon: s.isOnline ? Icons.videocam_outlined : serviceIcon(s.icon),
-          isOnline: s.isOnline,
+          icon: s.isPhone ? Icons.call_outlined : (s.isOnline ? Icons.videocam_outlined : serviceIcon(s.icon)),
+          isOnline: s.isRemote,
+          tag: s.placeTag,
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
         ),
     for (final e in events)
@@ -420,7 +424,7 @@ class ThisWeekList extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(20)),
-                        child: Text('Zoom', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.colorScheme.primary)),
+                        child: Text(it.tag, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.colorScheme.primary)),
                       ),
                     if (it.isEvent)
                       Container(
@@ -607,7 +611,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
     super.dispose();
   }
 
-  void _join() => openLink(context, widget.service.joinUrl);
+  void _join() => openLink(context, widget.service.joinTarget);
 
   Future<void> _remind() async {
     final state = AppScope.read(context);
@@ -615,7 +619,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
     await state.notifications.requestPermission();
     await state.notifications.replaceGroup('online', [
       if (when.isAfter(appNow()))
-        PlannedNotification(id: 4200, when: when, title: '${widget.service.name} starts in 10 minutes', body: 'Tap to join on Zoom', route: 'home'),
+        PlannedNotification(id: 4200, when: when, title: '${widget.service.name} starts in 10 minutes', body: widget.service.canJoin ? 'Tap to ${widget.service.isPhone ? 'call in' : 'join on ${widget.service.platformName}'}' : widget.service.placeLabelhome'),
     ]);
     if (!mounted) return;
     setState(() => _reminded = true);
@@ -641,7 +645,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(color: const Color(0x26F4EFE6), borderRadius: BorderRadius.circular(12)),
-              child: const Icon(Icons.videocam_rounded, color: BethelColors.ivory),
+              child: Icon(widget.service.isPhone ? Icons.call_rounded : Icons.videocam_rounded, color: BethelColors.ivory),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -650,16 +654,16 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
                     style: const TextStyle(fontSize: 11, letterSpacing: 1.1, fontWeight: FontWeight.w600, color: BethelColors.brassSoft)),
                 const SizedBox(height: 2),
                 Text(started ? '$name is on now' : '$name today', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
-                Text('${clockTime(s)} · on Zoom', style: const TextStyle(fontSize: 13, color: Color(0xCCF4EFE6))),
+                Text('${clockTime(s)} · ${widget.service.placeLabel}', style: const TextStyle(fontSize: 13, color: Color(0xCCF4EFE6))),
               ]),
             ),
           ]),
           const SizedBox(height: 14),
           FilledButton.icon(
             style: FilledButton.styleFrom(backgroundColor: BethelColors.ivory, foregroundColor: BethelColors.forest, minimumSize: const Size(0, 48)),
-            onPressed: _join,
-            icon: const Icon(Icons.videocam_outlined, size: 20),
-            label: const Text('Tap here to join on Zoom'),
+            onPressed: widget.service.canJoin ? _join : null,
+            icon: Icon(widget.service.isPhone ? Icons.call_outlined : Icons.videocam_outlined, size: 20),
+            label: Text(widget.service.canJoin ? 'Tap here to ${widget.service.joinLabel.toLowerCase()}' : (widget.service.isPhone ? 'The leader will call you' : 'Link coming soon')),
           ),
         ]),
       );

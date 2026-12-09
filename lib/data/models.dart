@@ -356,8 +356,25 @@ class ChurchService {
   final String image;
   final IconDataRef icon;
 
-  /// Link to join online (a Zoom meeting): set for meetings held online.
+  /// Link to join online (Zoom, Google Meet, WhatsApp…). Optional: a meeting can be online
+  /// before its link is known.
   final String joinUrl;
+
+  /// Where it happens: 'church', 'online', 'phone' or 'both' (church and online). '' for
+  /// older entries: online when they have a link.
+  final String where;
+
+  /// The app used online: 'zoom', 'meet', 'whatsapp', 'teams', 'youtube' or 'other'.
+  final String platform;
+
+  /// Phone meetings: the number to call and its access code (both optional).
+  final String phone;
+  final String pin;
+
+  /// Online meetings: the meeting ID and passcode, if the church shares them (optional).
+  final String meetingId;
+  final String passcode;
+
   const ChurchService({
     required this.id,
     required this.name,
@@ -366,9 +383,80 @@ class ChurchService {
     this.schedule = '',
     this.icon = IconDataRef.prayer,
     this.joinUrl = '',
+    this.where = '',
+    this.platform = '',
+    this.phone = '',
+    this.pin = '',
+    this.meetingId = '',
+    this.passcode = '',
   });
 
-  bool get isOnline => joinUrl.isNotEmpty;
+  /// Held online (on its own, or with the church).
+  bool get isOnline => where == 'online' || where == 'both' || (where.isEmpty && joinUrl.isNotEmpty);
+
+  /// A phone call (a conference line, or the leader calls everyone).
+  bool get isPhone => where == 'phone';
+
+  /// Joined from the app: online (also when it's at church too) or by phone.
+  bool get isRemote => isPhone || isOnline;
+
+  /// "Zoom", "Phone", "Meet"…: the small tag on the This week tiles.
+  String get placeTag => isPhone ? 'Phone' : (platform == 'other' ? 'Online' : (platform == 'meet' ? 'Meet' : platformName));
+
+  /// "Zoom", "Google Meet"…
+  String get platformName => switch (platform) {
+        'meet' => 'Google Meet',
+        'whatsapp' => 'WhatsApp',
+        'teams' => 'Microsoft Teams',
+        'youtube' => 'YouTube Live',
+        'other' => 'online',
+        _ => 'Zoom',
+      };
+
+  /// "At church", "Online · Zoom", "By phone", "At church and on Zoom".
+  String get placeLabel => isPhone
+      ? 'By phone'
+      : where == 'both'
+          ? (platform == 'other' ? 'At church and online' : 'At church and on $platformName')
+          : isOnline
+              ? (platform == 'other' ? 'Online' : 'Online · $platformName')
+              : 'At church';
+
+  /// Whether members can join from the app now (a link, or a number to call).
+  bool get canJoin => isPhone ? phone.isNotEmpty : (isOnline && joinUrl.isNotEmpty);
+
+  /// The join button: "Join on Zoom", "Call to join"…
+  String get joinLabel => isPhone ? 'Call to join' : (platform == 'other' ? 'Join online' : 'Join on $platformName');
+
+  /// What the join button opens: the link, or the phone number (with its access code).
+  String get joinTarget {
+    if (!isPhone) return joinUrl;
+    final digits = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    final code = pin.replaceAll(RegExp(r'[^0-9#*]'), '');
+    return code.isEmpty ? 'tel:$digits' : 'tel:$digits,,$code';
+  }
+
+  /// Short label on the This week tiles: "ZOOM", "MEET", "PHONE"…
+  String get pillLabel => isPhone
+      ? 'PHONE'
+      : switch (platform) {
+          'meet' => 'MEET',
+          'whatsapp' => 'WHATSAPP',
+          'teams' => 'TEAMS',
+          'youtube' => 'YOUTUBE',
+          'other' => 'ONLINE',
+          _ => 'ZOOM',
+        };
+
+  /// Details for the calendar and the service page: how to join.
+  String get joinDetails => [
+        if (isPhone && phone.isNotEmpty) 'Call $phone${pin.isNotEmpty ? ', code $pin' : ''}',
+        if (isPhone && phone.isEmpty) 'By phone: the leader will call you',
+        if (isOnline && joinUrl.isNotEmpty) '$joinLabel: $joinUrl',
+        if (isOnline && joinUrl.isEmpty) 'Online on $platformName: link coming soon',
+        if (isOnline && meetingId.isNotEmpty) 'Meeting ID $meetingId',
+        if (isOnline && passcode.isNotEmpty) 'Passcode $passcode',
+      ].join('\n');
 }
 
 enum IconDataRef { prayer, worship, bible, family, fasting }

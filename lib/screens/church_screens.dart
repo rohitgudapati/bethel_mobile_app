@@ -163,7 +163,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
           id: 4400 + _s.id % 100,
           when: when,
           title: o.hasTime ? '${_s.name} at ${clockTime(o.start)}' : '${_s.name} today',
-          body: _s.isOnline ? 'Tap to join on Zoom' : AppConfig.churchName,
+          body: _s.isRemote ? (_s.canJoin ? 'Tap to ${_s.isPhone ? 'call in' : 'join on ${_s.platformName}'}' : _s.placeLabel) : AppConfig.churchName,
           route: 'home',
         ),
     ]);
@@ -190,7 +190,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
         ? nextOccurrence(_s.schedule, now, grace: Duration.zero)
         : nextOwnOccurrence(_s, now, _services!, _events!, grace: Duration.zero);
     final replaced = _replacedBy(now);
-    final online = _s.isOnline;
+    final online = _s.isRemote;
     Widget row({required IconData icon, required String title, required String sub, String? action, VoidCallback? onTap}) => Material(
           type: MaterialType.transparency,
           child: InkWell(
@@ -268,8 +268,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           start: next.start,
                           hasTime: next.hasTime,
                           length: _length,
-                          details: online ? 'Join on Zoom: ${_s.joinUrl}' : _s.description,
-                          location: online ? 'Zoom' : AppConfig.churchAddress,
+                          details: online ? _s.joinDetails : _s.description,
+                          location: _s.isPhone ? 'Phone call' : (online ? _s.platformName : AppConfig.churchAddress),
                         ),
                         icon: const Icon(Icons.calendar_today_outlined, size: 18),
                         label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Add to calendar', maxLines: 1)),
@@ -281,15 +281,29 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 DecoratedBox(
                   decoration: BoxDecoration(border: Border(top: BorderSide(color: tk.hairline))),
                   child: Column(children: [
-                    if (online)
+                    if (_s.isPhone)
+                      row(
+                        icon: Icons.call_outlined,
+                        title: 'By phone',
+                        sub: _s.phone.isEmpty ? 'The leader will call you' : '${_s.phone}${_s.pin.isEmpty ? '' : ' · code ${_s.pin}'}',
+                        action: _s.canJoin ? 'Call' : null,
+                        onTap: _s.canJoin ? () => openLink(context, _s.joinTarget) : null,
+                      ),
+                    if (_s.isOnline)
                       row(
                         icon: Icons.videocam_outlined,
-                        title: 'On Zoom',
-                        sub: 'Opens the Zoom app, or Zoom in your browser',
-                        action: 'Join',
-                        onTap: () => openLink(context, _s.joinUrl),
-                      )
-                    else
+                        title: _s.platform == 'other' ? 'Online' : 'On ${_s.platformName}',
+                        sub: _s.canJoin
+                            ? [
+                                if (_s.meetingId.isNotEmpty) 'Meeting ID ${_s.meetingId}',
+                                if (_s.passcode.isNotEmpty) 'Passcode ${_s.passcode}',
+                                if (_s.meetingId.isEmpty && _s.passcode.isEmpty) 'Opens ${_s.platform == 'other' ? 'the meeting' : _s.platformName}',
+                              ].join(' · ')
+                            : 'Link coming soon',
+                        action: _s.canJoin ? 'Join' : null,
+                        onTap: _s.canJoin ? () => openLink(context, _s.joinTarget) : null,
+                      ),
+                    if (!_s.isRemote || _s.where == 'both')
                       row(
                         icon: Icons.place_outlined,
                         title: 'At church',
@@ -316,15 +330,17 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                   const SizedBox(height: 8),
                   Text(_s.description, style: t.textTheme.bodyMedium?.copyWith(height: 1.65)),
                 ],
-                if (online) ...[
+                if (online && _s.canJoin) ...[
                   const SizedBox(height: 24),
                   FilledButton.icon(
-                    onPressed: () => openLink(context, _s.joinUrl),
-                    icon: const Icon(Icons.videocam_outlined, size: 20),
-                    label: const Text('Join on Zoom'),
+                    onPressed: () => openLink(context, _s.joinTarget),
+                    icon: Icon(_s.isPhone ? Icons.call_outlined : Icons.videocam_outlined, size: 20),
+                    label: Text(_s.joinLabel),
                   ),
-                  const SizedBox(height: 6),
-                  Text('The meeting opens 30 minutes before it starts.', textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                  if (!_s.isPhone) ...[
+                    const SizedBox(height: 6),
+                    Text('The meeting opens 30 minutes before it starts.', textAlign: TextAlign.center, style: t.textTheme.bodySmall),
+                  ],
                 ],
                 if (videos.isNotEmpty) ...[
                   const SizedBox(height: 28),
