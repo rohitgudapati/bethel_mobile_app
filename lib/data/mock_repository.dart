@@ -611,7 +611,7 @@ class MockRepository implements BethelRepository {
       ]);
 
   @override
-  Future<List<ChurchEvent>> events() async {
+  Future<List<ChurchEvent>> events({bool drafts = false}) async {
     // Deleted in Church admin and not put back from Recently deleted.
     final gone = {for (final id in _deletedEvents) if (await admin.get('events', id) == null) id};
     // Regular meetings from the church website, on their next dates.
@@ -697,6 +697,7 @@ class MockRepository implements BethelRepository {
         .where((e) => e.docId.isEmpty || !gone.contains(e.docId))
         .where((e) => e.id >= 900 || e.docId.isEmpty || !_addedEvents.any((a) => a.docId == e.docId))
         .map((e) => _hiddenBanners.contains(e.docId) && e.docId.isNotEmpty ? e.withBannerHidden(true) : e)
+        .where((e) => drafts || !e.draft)
         .toList()
       ..sort((a, b) => a.date.compareTo(b.date)));
   }
@@ -1488,6 +1489,8 @@ class MockRepository implements BethelRepository {
       theme: '${data['theme'] ?? ''}',
       albumId: '${data['albumId'] ?? ''}',
       category: 'Special',
+      draft: data['draft'] == true,
+      bannerHidden: data['bannerHidden'] == true,
       sessions: [
         for (final x in (data['sessions'] as List? ?? const []))
           if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),

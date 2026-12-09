@@ -169,39 +169,83 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
             onChanged: (later) => later ? _pickTime() : setState(() => _sendAt = null),
           ),
           if (_sendAt != null) AdminHint('Sends ${_when(_sendAt!)} (within the hour).'),
-          const AdminEyebrow('Preview'),
+          const AdminEyebrow('On the lock screen'),
+          _LockScreenPreview(title: title, body: body),
+          ..._previewNotes(title, body),
+          const SizedBox(height: 8),
+          Text('Goes to everyone who has announcements on. Between 9 PM and 7 AM it waits until 7 AM. It also appears in the app’s notifications list.',
+              style: t.textTheme.bodySmall?.copyWith(color: BethelTokens.of(context).brassText)),
+          AdminSaveButton(label: _sendAt == null ? 'Send to everyone' : 'Schedule', busy: _busy, onPressed: _send),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Lines a notice takes on an iPhone lock screen (about 300 points wide for the text).
+int _lockLines(String text, {required bool bold}) {
+  if (text.isEmpty) return 0;
+  final tp = TextPainter(
+    text: TextSpan(text: text, style: TextStyle(fontSize: 15, fontWeight: bold ? FontWeight.w600 : FontWeight.w400)),
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: 300);
+  return tp.computeLineMetrics().length;
+}
+
+/// What the phone will cut off: the title shows on one line, the message on up to four.
+List<Widget> _previewNotes(String title, String body) => [
+      if (_lockLines(title, bold: true) > 1) const AdminHint('The title is cut off on the lock screen: the end shows as “…”. Shorten it so it fits on one line.'),
+      if (_lockLines(body, bold: false) > 4) const AdminHint('The message is cut off after four lines on the lock screen. Members see all of it when they open it.'),
+    ];
+
+/// The announcement as it lands on an iPhone lock screen, cut off where the phone cuts it off.
+class _LockScreenPreview extends StatelessWidget {
+  const _LockScreenPreview({required this.title, required this.body});
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        key: const ValueKey('announcement-preview'),
+        width: 340,
+        padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF2D4A44), Color(0xFF1A2B28)]),
+        ),
+        child: Column(children: [
+          const Text('9:41', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w300, color: Colors.white, height: 1)),
+          const SizedBox(height: 14),
           Container(
-            key: const ValueKey('announcement-preview'),
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.92), borderRadius: BorderRadius.circular(20)),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(18)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 34,
+                height: 34,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: t.colorScheme.onPrimary, borderRadius: BorderRadius.circular(9)),
-                child: Text('B', style: TextStyle(fontSize: 20, color: t.colorScheme.primary, fontWeight: FontWeight.w600)),
+                decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(8)),
+                child: const Text('B', style: TextStyle(fontSize: 18, color: BethelColors.ivory, fontWeight: FontWeight.w600)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: DefaultTextStyle(
-                  style: TextStyle(color: t.colorScheme.onPrimary),
+                  style: const TextStyle(color: Colors.white),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Expanded(child: Text(AppConfig.churchName.toUpperCase(), style: const TextStyle(fontSize: 12, letterSpacing: .4))),
-                      const Text('now', style: TextStyle(fontSize: 12)),
+                      Expanded(child: Text(AppConfig.churchName.toUpperCase(), style: const TextStyle(fontSize: 11, letterSpacing: .4, color: Color(0xCCFFFFFF)))),
+                      const Text('now', style: TextStyle(fontSize: 11, color: Color(0xCCFFFFFF))),
                     ]),
-                    Text(title.isEmpty ? 'Your title' : title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-                    Text(body.isEmpty ? 'Your message' : body, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(height: 2),
+                    Text(title.isEmpty ? 'Your title' : title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+                    Text(body.isEmpty ? 'Your message' : body, maxLines: 4, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15)),
                   ]),
                 ),
               ),
             ]),
           ),
-          const SizedBox(height: 8),
-          Text('Goes to everyone who has announcements on. Between 9 PM and 7 AM it waits until 7 AM. It also appears in the app’s notifications list.',
-              style: t.textTheme.bodySmall?.copyWith(color: BethelTokens.of(context).brassText)),
-          AdminSaveButton(label: _sendAt == null ? 'Send to everyone' : 'Schedule', busy: _busy, onPressed: _send),
         ]),
       ),
     );

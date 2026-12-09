@@ -656,13 +656,13 @@ class FirebaseRepository implements BethelRepository {
   // ------------------------------------------------------------------ church life
 
   @override
-  Future<List<ChurchEvent>> events() async {
+  Future<List<ChurchEvent>> events({bool drafts = false}) async {
     final today = DateTime.now();
     // A month back, so a multi-day event that started earlier is still found while it runs.
     final from = DateTime(today.year, today.month, today.day).subtract(const Duration(days: 31));
     final q = await _db.collection('events').where('date', isGreaterThanOrEqualTo: Timestamp.fromDate(from)).orderBy('date').limit(80).get(_opts);
     final midnight = DateTime(today.year, today.month, today.day);
-    return q.docs.map((d) => eventFromDoc(d.id, d.data())).where((e) => !e.lastDay.isBefore(midnight)).toList();
+    return q.docs.map((d) => eventFromDoc(d.id, d.data())).where((e) => !e.lastDay.isBefore(midnight) && (drafts || !e.draft)).toList();
   }
 
   /// One `events` document. Banner fields are optional; see backend/README.md › Event banners.
@@ -686,6 +686,7 @@ class FirebaseRepository implements BethelRepository {
       theme: _s(m, 'theme'),
       albumId: _s(m, 'albumId'),
       bannerHidden: m['bannerHidden'] == true,
+      draft: m['draft'] == true,
       sessions: [
         for (final x in (m['sessions'] as List? ?? const []))
           if (x is Map && x['start'] != null) EventSession(title: '${x['title'] ?? ''}', start: _date(x['start'])),

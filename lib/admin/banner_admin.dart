@@ -14,6 +14,7 @@ import '../widgets/bethel_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../app/log.dart';
+import 'banner_crop.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -33,7 +34,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
   late Future<List<ChurchEvent>> _events = _load();
 
   Future<List<ChurchEvent>> _load() async =>
-      (await AppScope.read(context).repo.events()).where((e) => e.hasBanner).toList()..sort((a, b) => a.date.compareTo(b.date));
+      (await AppScope.read(context).repo.events(drafts: true)).where((e) => e.hasBanner).toList()..sort((a, b) => a.date.compareTo(b.date));
 
   void _reload() => setState(() { _events = _load(); });
 
@@ -44,6 +45,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
 
   String _status(ChurchEvent e, DateTime now) {
     final from = e.showFrom ?? e.firstDay.subtract(const Duration(days: 14));
+    if (e.draft) return 'Draft · not on Home yet';
     if (e.bannerHidden) return 'Taken off Home';
     if (e.bannerVisible(now)) return 'Showing on Home';
     if (now.isBefore(from)) return 'Shows from ${_date(from)}';
@@ -151,7 +153,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
                         child: Wrap(spacing: 4, children: [
-                          if (!e.lastDay.isBefore(DateTime(now.year, now.month, now.day)))
+                          if (!e.draft && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day)))
                             TextButton.icon(
                               onPressed: () => _setHidden(e, !e.bannerHidden),
                               icon: Icon(e.bannerHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
@@ -194,8 +196,11 @@ class AddBannerScreen extends StatefulWidget {
 
 class _AddBannerScreenState extends State<AddBannerScreen> {
   late final ChurchEvent? _e = widget.existing;
+  /// The picture as chosen, and a smaller copy to crop on screen.
   Uint8List? _bytes;
-  String _fileName = 'banner.jpg';
+  BannerSource? _source;
+  BannerCrop _crop = const BannerCrop();
+  bool _reading = false;
   late final _title = TextEditingController(text: _e?.title ?? '');
   late final _speakerTitle = TextEditingController(text: _e?.speakerTitle ?? 'Man of God');
   late final _speaker = TextEditingController(text: _e?.speakers.join(', ') ?? '');
@@ -235,16 +240,65 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
 
   Future<void> _pickImage() async {
     try {
-      final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 2000, imageQuality: 88);
+      // Full size: the editor crops it and saves at most 2400 × 1350.
+      final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 4000, imageQuality: 95);
       if (f == null) return;
+      setState(() => _reading = true);
       final b = await f.readAsBytes();
+      final src = await prepareBanner(b);
+      if (!mounted) return;
       setState(() {
         _bytes = b;
-        _fileName = f.name;
+        _source = src;
+        _crop = const BannerCrop();
       });
     } catch (e) {
-      if (mounted) showToast(context, 'Couldn’t open the photos: $e');
+      if (mounted) showToast(context, e is String ? e : 'Couldn’t open the picture: $e');
+    } finally {
+      if (mounted) setState(() => _reading = false);
     }
+  }
+
+  /// The cropped width in picture pixels (how sharp the banner will be).
+  double? get _croppedWidth => _source == null ? null : _crop.rectIn(_source!.size).width;
+
+  /// How many lines the title takes on a small iPhone at the largest text size.
+  int _titleLines(String title) {
+    if (title.isEmpty) return 0;
+    final tp = TextPainter(
+      text: TextSpan(text: title, style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28, height: 1.18)),
+      textDirection: TextDirection.ltr,
+      textScaler: const TextScaler.linear(1.3),
+    )..layout(maxWidth: 280);
+    return tp.computeLineMetrics().length;
+  }
+
+  /// "Before you publish": what's fine and what to look at.
+  List<BannerCheck> _checks() {
+    final w = _croppedWidth;
+    final title = _title.text.trim();
+    final lines = _titleLines(title);
+    return [
+      if (w != null)
+        switch (sharpnessOf(w)) {
+          BannerSharpness.sharp => BannerCheck(state: 'ok', title: 'Sharp enough', detail: '${w.round()} px wide: clear on every phone'),
+          BannerSharpness.soft => BannerCheck(state: 'warn', title: 'A little soft', detail: '${w.round()} px wide: zoom out, or choose a bigger picture'),
+          BannerSharpness.tooSmall => BannerCheck(state: 'stop', title: 'Too small', detail: '${w.round()} px wide: choose a bigger picture (1600 px or more)'),
+        }
+      else if ((_e?.banner ?? '').isNotEmpty)
+        const BannerCheck(state: 'ok', title: 'Picture', detail: 'The current banner stays. Choose a new one to crop it.')
+      else
+        const BannerCheck(state: 'stop', title: 'No picture yet', detail: 'Choose a picture to start'),
+      const BannerCheck(state: 'ok', title: 'Words inside the dashed lines', detail: 'Phones may cut off the shaded edges: keep words inside'),
+      if (title.isEmpty)
+        const BannerCheck(state: 'stop', title: 'No title yet', detail: 'Give it a title')
+      else if (lines > 2)
+        BannerCheck(state: 'warn', title: 'Title is long on small phones', detail: 'At the largest text it takes $lines lines on an iPhone SE: shorten it, or keep it')
+      else
+        const BannerCheck(state: 'ok', title: 'Title fits', detail: 'Two lines or fewer on every phone'),
+      if (_to.isBefore(_from)) const BannerCheck(state: 'stop', title: 'Dates', detail: '“To” can’t be before “From”'),
+      const BannerCheck(state: 'ok', title: 'Times are Central', detail: 'Members abroad see their own time in reminders'),
+    ];
   }
 
   Future<DateTime?> _pickDate(DateTime initial) => showDatePicker(
@@ -269,16 +323,19 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
     setState(() => s.start = DateTime(d.year, d.month, d.day, tm.hour, tm.minute));
   }
 
-  Future<void> _publish() async {
+  Future<void> _publish({bool draft = false}) async {
     final title = _title.text.trim();
     final hasImage = _bytes != null || (_e?.banner.isNotEmpty ?? false);
+    final w = _croppedWidth;
     final problem = !hasImage
-        ? 'Choose the banner image first.'
+        ? 'Choose the banner picture first.'
         : title.isEmpty
             ? 'Give it a title.'
             : _to.isBefore(_from)
                 ? '“To” can’t be before “From”.'
-                : null;
+                : (!draft && w != null && sharpnessOf(w) == BannerSharpness.tooSmall)
+                    ? 'The picture is too small to look sharp. Zoom out or choose a bigger one.'
+                    : null;
     if (problem != null) {
       showToast(context, problem);
       return;
@@ -286,7 +343,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
     setState(() => _saving = true);
     final repo = AppScope.read(context).repo;
     try {
-      final banner = _bytes != null ? await repo.uploadBanner(_bytes!, fileName: _fileName) : _e!.banner;
+      final banner = _bytes != null ? await repo.uploadBanner(await cropBanner(_bytes!, _crop), fileName: 'banner.jpg') : _e!.banner;
       _sessions.sort((a, b) => a.start.compareTo(b.start));
       final speakers = _speaker.text.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
       await repo.saveEvent(_e?.docId ?? '', {
@@ -305,10 +362,17 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         'venue': AppConfig.churchName,
         'category': 'Special',
         'notify': _notify,
+        'draft': draft,
         if (_e == null) 'description': '',
       });
       if (!mounted) return;
-      showToast(context, _e == null ? 'Published. It shows on Home from ${_date(_effectiveShowFrom)}.' : 'Saved.');
+      showToast(
+          context,
+          draft
+              ? 'Saved as a draft. Members don’t see it yet.'
+              : (_e?.draft ?? true)
+                  ? 'Published. It shows on Home from ${_date(_effectiveShowFrom)}.'
+                  : 'Saved.');
       Navigator.pop(context, true);
     } catch (e) {
       if (mounted) showToast(context, '$e');
@@ -341,34 +405,54 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
     final existingBanner = _e?.banner ?? '';
     return Scaffold(
       appBar: BethelAppBar(title: Text(_e == null ? 'Add a banner' : 'Edit banner')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 40), children: [
+      body: LayoutBuilder(builder: (context, box) {
+        final top = <Widget>[
         Text('CHURCH ADMINS ONLY', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
         const SizedBox(height: 10),
-        Material(
-          color: tk.card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: tk.hairline, width: 1.5)),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: _pickImage,
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: _bytes != null
-                  ? Image.memory(_bytes!, fit: BoxFit.cover)
-                  : existingBanner.isNotEmpty
-                      ? BethelImage(existingBanner)
-                      : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          Icon(Icons.add_photo_alternate_outlined, size: 32, color: t.colorScheme.onSurfaceVariant),
-                          const SizedBox(height: 6),
-                          Text('Choose the banner image', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
-                          Text('Wide, 1600 × 900 works best', style: t.textTheme.bodySmall),
-                        ]),
+        if (_source != null) ...[
+          Row(children: [
+            Expanded(child: Text('Crop · Home banner shape 16:9', style: t.textTheme.titleSmall)),
+            Text('Drag to move · scroll or pinch to zoom', style: t.textTheme.bodySmall),
+          ]),
+          const SizedBox(height: 8),
+          BannerCropper(source: _source!, crop: _crop, onChanged: (c) => setState(() => _crop = c)),
+          Row(children: [
+            const Icon(Icons.zoom_out_rounded, size: 18),
+            Expanded(
+              child: Slider(value: _crop.zoom.clamp(1.0, 4.0), min: 1, max: 4, onChanged: (v) => setState(() => _crop = _crop.copyWith(zoom: v).settled(_source!.size))),
+            ),
+            const Icon(Icons.zoom_in_rounded, size: 18),
+            const SizedBox(width: 8),
+            TextButton(onPressed: _pickImage, child: const Text('Change picture')),
+          ]),
+        ] else
+          Material(
+            color: tk.card,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: tk.hairline, width: 1.5)),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: _reading ? null : _pickImage,
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: _reading
+                    ? const Center(child: CircularProgressIndicator())
+                    : existingBanner.isNotEmpty
+                        ? BethelImage(existingBanner)
+                        : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Icon(Icons.add_photo_alternate_outlined, size: 32, color: t.colorScheme.onSurfaceVariant),
+                            const SizedBox(height: 6),
+                            Text('Choose the banner picture', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
+                            Text('Any size: you crop it to the banner shape next', style: t.textTheme.bodySmall),
+                          ]),
+              ),
             ),
           ),
-        ),
-        if (_bytes != null || existingBanner.isNotEmpty)
-          Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _pickImage, child: const Text('Change image'))),
+        if (_source == null && existingBanner.isNotEmpty)
+          Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _pickImage, child: const Text('Change picture'))),
+        ];
+        final rest = <Widget>[
         label('Title'),
-        TextField(controller: _title, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(hintText: 'Special Meetings 2026')),
+        TextField(controller: _title, textCapitalization: TextCapitalization.words, onChanged: (_) => setState(() {}), decoration: const InputDecoration(hintText: 'Special Meetings 2026')),
         Row(children: [
           dateField('From', _from, (d) {
             _from = d;
@@ -471,13 +555,83 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
           ),
         ),
         const SizedBox(height: 24),
-        FilledButton(
-          onPressed: _saving ? null : _publish,
-          child: _saving
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(_e == null ? 'Publish banner' : 'Save changes'),
-        ),
-      ]),
+        Row(children: [
+          if (_e?.draft ?? true) ...[
+            Expanded(child: OutlinedButton(onPressed: _saving ? null : () => _publish(draft: true), child: const Text('Save draft'))),
+            const SizedBox(width: 12),
+          ],
+          Expanded(
+            flex: 2,
+            child: FilledButton(
+              onPressed: _saving ? null : _publish,
+              child: _saving
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(_e?.draft ?? true ? 'Publish to Home' : 'Save changes'),
+            ),
+          ),
+        ]),
+        ];
+        final side = _sidePanel(context);
+        const pad = EdgeInsets.fromLTRB(20, 4, 20, 40);
+        if (box.maxWidth >= 1000) {
+          return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: ListView(padding: pad, children: [...top, ...rest])),
+            SizedBox(width: 400, child: ListView(padding: const EdgeInsets.fromLTRB(0, 4, 24, 40), children: [side])),
+          ]);
+        }
+        // On a phone the previews and checks come after the form, just before Publish.
+        return ListView(padding: pad, children: [...top, ...rest.take(rest.length - 2), const SizedBox(height: 20), side, ...rest.skip(rest.length - 2)]);
+      }),
     );
+  }
+
+  /// Phone previews (light and dark) and "Before you publish".
+  Widget _sidePanel(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    final title = _title.text.trim().isEmpty ? 'Your banner title' : _title.text.trim();
+    final when = '${_days[_from.weekday - 1]}, ${_months[_from.month - 1]} ${_from.day}${_sessions.isEmpty ? '' : ' · ${clockTime(_sessions.first.start)}'}';
+    Widget picture() => _source != null
+        ? BannerCropper(source: _source!, crop: _crop, interactive: false, showSafeArea: false, radius: 12)
+        : AspectRatio(aspectRatio: 16 / 9, child: BethelImage(_e?.banner ?? '', radius: 12));
+    Widget phone({required bool dark}) {
+      final bg = dark ? const Color(0xFF151816) : const Color(0xFFF5F2EB);
+      final fg = dark ? const Color(0xFFECE9E1) : const Color(0xFF262824);
+      return Container(
+        width: 250,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(color: const Color(0xFF141413), borderRadius: BorderRadius.circular(34)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(12, 18, 12, 14),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(27)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text('Good morning', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 18, color: fg)),
+            const SizedBox(height: 10),
+            picture(),
+            const SizedBox(height: 8),
+            Text(title, maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: BethelFonts.display, fontSize: 16, height: 1.2, color: fg)),
+            Text(when, style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.7))),
+          ]),
+        ),
+      );
+    }
+
+    final checks = _checks();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('WHAT MEMBERS SEE', textAlign: TextAlign.center, style: t.textTheme.labelSmall?.copyWith(letterSpacing: 1.2, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 10),
+      Center(child: phone(dark: false)),
+      const SizedBox(height: 12),
+      Center(child: phone(dark: true)),
+      const SizedBox(height: 16),
+      Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: tk.hairline)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('Before you publish', style: t.textTheme.titleSmall),
+          ...checks,
+        ]),
+      ),
+    ]);
   }
 }
