@@ -97,8 +97,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose the banner picture'), findsOneWidget);
     expect(find.byWidgetPredicate((w) => w is TextField && w.controller?.text == 'Man of God'), findsOneWidget, reason: 'the speaker title starts filled in');
-    await tester.scrollUntilVisible(find.text('Publish to Home'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('Tell everyone'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('Tell everyone'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Before you publish'), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.text('No picture yet'), findsOneWidget, reason: 'the checks say what is missing');
+    await tester.scrollUntilVisible(find.text('Publish to Home'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('Publish to Home'));
     await tester.pump();
     expect(find.text('Choose the banner picture first.'), findsOneWidget);
