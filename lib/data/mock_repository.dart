@@ -142,6 +142,9 @@ class MockRepository implements BethelRepository {
   }
 
   @override
+  String get deleteConfirmedBy => '';
+
+  @override
   Future<void> deleteAccount() {
     _current = null;
     _details = const ProfileDetails();

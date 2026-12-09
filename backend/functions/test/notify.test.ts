@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush } from '../src/notify';
+import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
 const ct = (day: string, hour: number) => new Date(new Date(`${day}T00:00:00Z`).getTime() + (hour + 6) * 3600_000);
@@ -50,4 +50,16 @@ test('private prayer pushes say who, never what', () => {
   assert.equal(p.body, 'Ruth K · only elders get this');
   assert.equal(p.topic, undefined, 'never to a topic');
   assert.equal(privatePrayerPush('  ', 'admins').body, 'Someone · only church admins get this');
+});
+
+test('morning pushes: the 6 AM verse uses the pastor’s verse when set, the 7 AM trivia goes to its own topic', () => {
+  const plain = versePush();
+  assert.equal(plain.topic, 'verse');
+  assert.equal(plain.urgent, true, 'sent at 6 AM, inside quiet hours, because the member asked for it');
+  assert.match(plain.body, /today’s verse/);
+  const set = versePush({ text: 'Be strong and of a good courage.', reference: 'Joshua 1:9' });
+  assert.equal(set.title, 'Verse of the day · Joshua 1:9');
+  assert.equal(set.body, 'Be strong and of a good courage.');
+  assert.ok(versePush({ text: 'x'.repeat(300) }).body.length <= 140);
+  assert.equal(triviaPush.topic, 'morningTrivia');
 });
