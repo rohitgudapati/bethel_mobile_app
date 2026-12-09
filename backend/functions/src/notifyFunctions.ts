@@ -26,6 +26,7 @@ import { usersWithClaim } from './adminFunctions';
 import { Push, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
+import { pickVerseFor } from './verseFunctions';
 
 /** Sends now, or (outside "urgent") holds it until quiet hours end. */
 async function queuePush(p: Push, now = new Date()) {
@@ -216,17 +217,10 @@ export const sendTestPush = onCall(callable, async (req) => {
 
 /** Every morning at 6:00 AM Central: the verse of the day (topic "verse"). */
 export const morningVerse = onSchedule({ schedule: 'every day 06:00', timeZone: 'America/Chicago' }, async () => {
-  // A verse a pastor set for today (verses with today's date), otherwise a gentle reminder.
-  // This runs at 6 AM Chicago, so today began about 6 hours ago and ends in about 18.
-  const now = Date.now();
-  const snap = await getFirestore()
-    .collection('verses')
-    .where('date', '>=', Timestamp.fromMillis(now - 6.5 * 3600_000))
-    .where('date', '<', Timestamp.fromMillis(now + 17.5 * 3600_000))
-    .limit(1)
-    .get();
-  const v = snap.empty ? undefined : (snap.docs[0].data() as { text?: string; reference?: string });
-  await sendPush(versePush(v));
+  // Today's verse: a pastor's, or the one picked from the list at midnight (picked now if the
+  // midnight job didn't run).
+  const v = await pickVerseFor(centralDateKey(new Date()));
+  await sendPush(versePush({ text: v.text, reference: v.ref }));
 });
 
 /** Every morning at 7:00 AM Central: today's 5 trivia questions are ready (topic "morningTrivia"). */

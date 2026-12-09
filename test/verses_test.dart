@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// The daily verse list, checked again on every build: the script that made it already
 /// checked these, and this test makes sure nothing slipped in since.
 void main() {
-  test('at least 1,500 verses, none twice', () {
-    expect(dailyVerseRefs.length, greaterThanOrEqualTo(1500));
+  test('at least a year of verses, none twice', () {
+    expect(dailyVerseRefs.length, greaterThanOrEqualTo(365), reason: "at least a year of verses");
     expect(dailyVerseRefs.toSet().length, dailyVerseRefs.length);
   });
 

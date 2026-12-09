@@ -121,6 +121,16 @@ abstract class AdminStore {
 
   /// Puts a book back as it was before an [applySongBook] (its backupId).
   Future<Map<String, dynamic>> undoSongBook(String backupId);
+
+  /// Verse of the day › Upload a list: the lines of Word, PDF or text files ((name, bytes)).
+  Future<List<String>> readVerseFile(List<(String, List<int>)> files);
+
+  /// Saves the verse list ({ref, text} each). [replace] starts a new list; otherwise adds.
+  /// Returns {count, added}.
+  Future<Map<String, dynamic>> saveVerseList(List<Map<String, String>> entries, {bool replace = true});
+
+  /// Picks another verse from the list for today. Returns {ref, text}.
+  Future<Map<String, dynamic>> repickVerse();
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -328,6 +338,25 @@ class MemoryAdminStore implements AdminStore {
   }
 
   final Map<String, List<AdminDoc>> _bookBackups = {};
+
+  @override
+  Future<List<String>> readVerseFile(List<(String, List<int>)> files) async => [
+        for (final (_, bytes) in files)
+          for (final l in utf8.decode(bytes, allowMalformed: true).split('\n'))
+            if (l.trim().isNotEmpty) l.trim(),
+      ];
+
+  @override
+  Future<Map<String, dynamic>> saveVerseList(List<Map<String, String>> entries, {bool replace = true}) async {
+    final meta = await _col('verseList');
+    final before = replace ? 0 : ((meta['meta']?['count'] as num?)?.toInt() ?? 0);
+    meta['meta'] = {...?meta['meta'], 'count': before + entries.length, if (replace) 'used': <int>[], 'by': 'You'};
+    _logIt('import', 'verses', 'verseList', 'New verse list: ${entries.length} verses');
+    return {'count': before + entries.length, 'added': entries.length};
+  }
+
+  @override
+  Future<Map<String, dynamic>> repickVerse() async => {'ref': 'Psalm 31:24', 'text': ''};
 
   @override
   Future<Map<String, dynamic>> applySongBook(

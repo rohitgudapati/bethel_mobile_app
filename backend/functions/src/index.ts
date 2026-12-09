@@ -20,6 +20,7 @@ export { morningTrivia, morningVerse, onAnnouncementCreated, onLiveChanged, onPr
 export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { applySongBook, readSongBook, undoSongBook } from './songBookFunctions';
+export { pickDailyVerse, readVerseFile, repickDailyVerse, saveVerseList } from './verseFunctions';
 export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';

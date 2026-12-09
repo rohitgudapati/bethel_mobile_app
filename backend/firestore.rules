@@ -87,6 +87,15 @@ service cloud.firestore {
     }
 
     // Verse of the day. Likes are one document per user; a function keeps the count.
+    // Verse of the day list: admins see it in Church admin; only the server writes it.
+    match /verseList/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
+    match /verseListItems/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
     match /verses/{verseId} {
       allow read: if true;
       allow write: if admin();
