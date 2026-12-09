@@ -288,7 +288,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
       else if ((_e?.banner ?? '').isNotEmpty)
         const BannerCheck(state: 'ok', title: 'Picture', detail: 'The current banner stays. Choose a new one to crop it.')
       else
-        const BannerCheck(state: 'stop', title: 'No picture yet', detail: 'Choose the banner picture'),
+        const BannerCheck(state: 'stop', title: 'No picture yet', detail: 'Choose a picture to start'),
       const BannerCheck(state: 'ok', title: 'Words inside the dashed lines', detail: 'Phones may cut off the shaded edges: keep words inside'),
       if (title.isEmpty)
         const BannerCheck(state: 'stop', title: 'No title yet', detail: 'Give it a title')
