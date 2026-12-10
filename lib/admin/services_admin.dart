@@ -235,7 +235,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
               keyboardType: TextInputType.url,
               capitalization: TextCapitalization.none,
               hint: 'https://…',
-              help: 'No link yet? Save without it: members see “Link coming soon”.',
+              help: 'No link yet? Save without it: members see “Link shared before it starts”.',
               validator: optionalUrl,
             ),
             Row(children: [

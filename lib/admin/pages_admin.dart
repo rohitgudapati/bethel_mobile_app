@@ -528,6 +528,39 @@ class _GalleryAlbumEditScreenState extends State<GalleryAlbumEditScreen> {
     }
   }
 
+  /// Deletes the album and its photos. Each goes to Recently deleted, so it can be put back.
+  Future<void> _deleteAlbum() async {
+    final title = _title.text.trim().isEmpty ? 'this album' : _title.text.trim();
+    final n = _photos.length;
+    if (!await adminConfirm(
+      context,
+      title: 'Delete $title?',
+      message: 'The album and its ${n == 1 ? '1 photo' : '$n photos'} leave the gallery for everyone. '
+          'You can put them back from Recently deleted for 30 days (the album first, then its photos).',
+      action: 'Delete album',
+      destructive: true,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = true);
+    final store = AppScope.read(context).repo.admin;
+    try {
+      for (final p in _photos) {
+        await store.remove('galleryPhotos', p.id, summary: 'Deleted a photo with the album $title');
+      }
+      await store.remove('galleryAlbums', _id, summary: 'Deleted the album $title ($n photos)');
+      if (mounted) {
+        showToast(context, 'Deleted $title.');
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
@@ -613,6 +646,17 @@ class _GalleryAlbumEditScreenState extends State<GalleryAlbumEditScreen> {
             onChanged: (v) => setState(() => _notify = v),
           ),
           if (!_auto) AdminSaveButton(label: 'Save album', busy: _busy, onPressed: _save),
+          if (_id.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: TextButton(
+                key: const Key('delete-album'),
+                onPressed: _busy ? null : _deleteAlbum,
+                style: TextButton.styleFrom(foregroundColor: t.colorScheme.error),
+                child: const Text('Delete this album'),
+              ),
+            ),
+          ],
         ]),
       ),
     );

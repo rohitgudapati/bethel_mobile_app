@@ -51,11 +51,11 @@ class _MoreScreenState extends State<MoreScreen> {
         const SizedBox(height: 8),
         HairlineRow(
           leading: const RowIcon(Icons.mail_outline_rounded),
-          title: 'Email info@bethelph.com',
+          title: 'Email ${AppConfig.churchEmail}',
           showChevron: false,
           onTap: () {
             Navigator.pop(ctx);
-            openLink(context, 'mailto:info@bethelph.com');
+            openLink(context, 'mailto:${AppConfig.churchEmail}');
           },
         ),
         for (final e in elders.where((e) => e.phone.isNotEmpty))

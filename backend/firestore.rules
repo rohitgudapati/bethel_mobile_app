@@ -338,8 +338,10 @@ service cloud.firestore {
       match /private/{part} {
         allow read, delete: if member() && uid == request.auth.uid;
         allow create, update: if member() && uid == request.auth.uid && part == 'library'
-          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress', 'stamp'])
+          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress', 'notesHidden', 'notesCleared', 'stamp'])
           && request.resource.data.stamp is int
+          && (!('notesHidden' in request.resource.data) || request.resource.data.notesHidden.size() <= 500)
+          && (!('notesCleared' in request.resource.data) || request.resource.data.notesCleared is int)
           && (!('highlights' in request.resource.data) || request.resource.data.highlights.size() <= 20000)
           && (!('saved' in request.resource.data) || request.resource.data.saved.size() <= 5000);
       }

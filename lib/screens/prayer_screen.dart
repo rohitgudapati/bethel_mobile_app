@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../moderation/content_filter.dart';
 import '../prayer/private_prayer.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
@@ -297,7 +298,9 @@ class _PrayerRequestScreenState extends State<PrayerRequestScreen> {
   Future<void> _send() async {
     final user = AppScope.read(context).user;
     setState(() {
-      _requestError = _request.text.trim().length < 5 ? 'Write a few words so the team knows how to pray' : null;
+      _requestError = _request.text.trim().length < 5
+          ? 'Write a few words so the team knows how to pray'
+          : (_share && (hasBlockedWords(_request.text) || hasBlockedWords(_name.text)) ? blockedWordsMessage : null);
       _nameError = user == null && _name.text.trim().isEmpty ? 'Add your name' : null;
       _error = null;
     });

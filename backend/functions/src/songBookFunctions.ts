@@ -9,6 +9,8 @@
  *                  keep their ids, so favourites stay), rebuilds its catalog and notes it in
  *                  History. `keep` lists song numbers a replace must not remove.
  *   undoSongBook   (callable, admins) {backupId} puts the book back as it was before.
+ *   deleteSongBook (callable, admins) {bookId} backs the book up, then deletes it and its songs.
+ *                  It shows in Recently deleted for 30 days; putting it back runs undoSongBook.
  */
 import { randomUUID } from 'crypto';
 import { getAuth } from 'firebase-admin/auth';
@@ -206,6 +208,14 @@ export const undoSongBook = onCall(opts, async (req) => {
   const bookId = String(backup.get('bookId'));
   const [buf] = await getStorage().bucket().file(String(backup.get('path'))).download();
   const saved = JSON.parse(buf.toString('utf8')) as { id: string; data: Record<string, unknown> }[];
+  const deletedBook = backup.get('deletedBook') === true;
+  if (deletedBook) {
+    // The whole book was deleted: make it again as it was, before its songs come back.
+    if ((await db.doc(`songBooks/${bookId}`).get()).exists) {
+      throw new HttpsError('already-exists', `There's a song book called ${String(backup.get('title') ?? bookId)} again. Rename or delete it first.`);
+    }
+    await db.doc(`songBooks/${bookId}`).set({ ...((backup.get('bookData') as Record<string, unknown>) ?? {}), songCount: saved.length });
+  }
 
   const keepIds = new Set(saved.map((s) => s.id));
   const current = await bookSongs(bookId);
@@ -222,14 +232,76 @@ export const undoSongBook = onCall(opts, async (req) => {
     await buildCatalog(bookId);
   }
   await ref.set({ restoredAt: FieldValue.serverTimestamp(), restoredBy: who.name }, { merge: true });
+  // Its entry in Recently deleted, if it had one, is done.
+  for (const d of (await db.collection('deleted').where('backupId', '==', backupId).get()).docs) await d.ref.delete();
   await db.collection('adminLog').add({
-    action: 'undo',
-    collection: 'songs',
+    action: deletedBook ? 'restore' : 'undo',
+    collection: deletedBook ? 'songBooks' : 'songs',
     docId: bookId,
-    summary: `Undid the file update of ${title}`,
+    summary: deletedBook ? `Put back the song book ${title}` : `Undid the file update of ${title}`,
     by: who.name,
     uid: who.uid,
     at: FieldValue.serverTimestamp(),
   });
   return { bookId, total: saved.length };
+});
+
+export const deleteSongBook = onCall(opts, async (req) => {
+  const who = await requireAdmin(req);
+  const db = getFirestore();
+  const bookId = String(req.data?.bookId ?? '');
+  if (!/^[a-z0-9-]{1,80}$/.test(bookId)) throw new HttpsError('invalid-argument', 'Which song book?');
+  const book = await db.doc(`songBooks/${bookId}`).get();
+  if (!book.exists) throw new HttpsError('not-found', 'That song book is gone already.');
+  const bookData = { ...(book.data() as Record<string, unknown>) };
+  delete bookData.bulkUntil;
+  const title = String(bookData.title ?? bookId);
+  const existing = await bookSongs(bookId);
+
+  // A backup first, like a file update, so it can be put back.
+  const backupId = randomUUID();
+  const path = `backups/songBooks/${bookId}/${backupId}.json`;
+  await getStorage()
+    .bucket()
+    .file(path)
+    .save(JSON.stringify([...existing].map(([id, data]) => ({ id, data }))), { gzip: true, contentType: 'application/json', resumable: false });
+  const summary = `Deleted the song book ${title} (${existing.size} songs)`;
+  await db.doc(`songBookBackups/${backupId}`).set({
+    bookId,
+    title,
+    path,
+    count: existing.size,
+    deletedBook: true,
+    bookData,
+    summary,
+    by: who.name,
+    uid: who.uid,
+    at: FieldValue.serverTimestamp(),
+  });
+
+  await commit(bookId, [...existing.keys()].map((id) => (b: FirebaseFirestore.WriteBatch) => b.delete(db.doc(`songs/${id}`))));
+  await db.doc(`songBooks/${bookId}`).delete();
+  await getStorage().bucket().file(`catalog/${bookId}.json`).delete().catch(() => undefined);
+
+  // Recently deleted (30 days): putting it back there runs undoSongBook with this backup.
+  await db.collection('deleted').add({
+    collection: 'songBooks',
+    docId: bookId,
+    data: { title, songCount: existing.size },
+    backupId,
+    summary,
+    by: who.name,
+    deletedAt: FieldValue.serverTimestamp(),
+  });
+  await db.collection('adminLog').add({
+    action: 'delete',
+    collection: 'songBooks',
+    docId: bookId,
+    backupId,
+    summary,
+    by: who.name,
+    uid: who.uid,
+    at: FieldValue.serverTimestamp(),
+  });
+  return { bookId, backupId, removed: existing.size };
 });

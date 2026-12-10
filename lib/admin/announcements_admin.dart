@@ -27,6 +27,34 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   Future<List<AdminDoc>> _load() => AppScope.read(context).repo.admin.list('announcements', orderBy: 'createdAt', descending: true, limit: 30);
 
+  /// Remove: a scheduled one is cancelled (never sent); a sent one leaves everyone's bell.
+  /// Either way it goes to Recently deleted for 30 days.
+  Future<void> _remove(AdminDoc d) async {
+    final scheduled = d.str('status') == 'scheduled';
+    final title = d.str('title');
+    if (!await adminConfirm(
+      context,
+      title: scheduled ? 'Cancel “$title”?' : 'Remove “$title”?',
+      message: scheduled
+          ? 'It won’t be sent. You can put it back from Recently deleted for 30 days.'
+          : 'It leaves the bell in everyone’s app. Phones that already showed the notification keep it until people swipe it away. You can put it back from Recently deleted for 30 days.',
+      action: scheduled ? 'Cancel announcement' : 'Remove',
+      destructive: true,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    final store = AppScope.read(context).repo.admin;
+    try {
+      await removeAnnouncement(store, d);
+      if (!mounted) return;
+      showToast(context, scheduled ? 'Cancelled.' : 'Removed from the bell.');
+      setState(() => _sent = _load());
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    }
+  }
+
   Future<void> _new() async {
     final sent = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NewAnnouncementScreen()));
     if (sent == true && mounted) setState(() { _sent = _load(); });
@@ -57,6 +85,12 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       else if (d.date('createdAt') != null) 'Sent ${_when(d.date('createdAt')!)}',
                       if (d.str('updatedBy').isNotEmpty) 'by ${d.str('updatedBy')}',
                     ].join(' '),
+                    trailing: TextButton(
+                      key: Key('ann-remove-${d.id}'),
+                      onPressed: () => _remove(d),
+                      style: TextButton.styleFrom(foregroundColor: BethelTokens.of(context).error),
+                      child: Text(d.str('status') == 'scheduled' ? 'Cancel' : 'Remove'),
+                    ),
                     last: i == snap.data!.length - 1,
                   ),
               ]),
@@ -64,6 +98,22 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
           },
         ),
       );
+}
+
+/// Removes an announcement and its entry in the members' bell. New announcements share their
+/// id with the bell entry; older ones are found by their title.
+Future<void> removeAnnouncement(AdminStore store, AdminDoc d) async {
+  final title = d.str('title');
+  final what = d.str('status') == 'scheduled' ? 'Cancelled the announcement “$title”' : 'Removed the announcement “$title”';
+  await store.remove('announcements', d.id, summary: what);
+  final inBell = {
+    if (await store.get('notifications', d.id) != null) d.id,
+    if (title.isNotEmpty)
+      for (final n in await store.list('notifications', where: {'title': title, 'kind': 'announcement'})) n.id,
+  };
+  for (final id in inBell) {
+    await store.remove('notifications', id, summary: 'Took “$title” out of the bell');
+  }
 }
 
 /// Wireframe 12f: write, see exactly how it looks on a phone, confirm, send.

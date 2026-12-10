@@ -147,6 +147,10 @@ test('notes and the library follow the member, and nobody else can read them', a
   await assertFails(getDoc(doc(member('bob'), 'users/alice/private/library')));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/other'), lib));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, admin: true }));
+  // The bell: swiped away and Clear all follow the member too, within limits.
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: [12, 34], notesCleared: 1765000000000 }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: Array.from({ length: 501 }, (_, i) => i) }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesCleared: 'yesterday' }));
 });
 
 test('push tokens: own document, small list only', async () => {

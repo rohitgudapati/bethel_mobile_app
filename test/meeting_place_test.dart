@@ -25,7 +25,7 @@ void main() {
     final noLink = s(where: 'online', platform: 'whatsapp');
     expect(noLink.isOnline, isTrue);
     expect(noLink.canJoin, isFalse);
-    expect(noLink.joinDetails, contains('link coming soon'));
+    expect(noLink.joinDetails, contains('link shared before it starts'));
   });
 
   test('older entries: a link means Zoom online; no link means at church', () {

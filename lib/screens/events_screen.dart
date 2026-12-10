@@ -29,6 +29,13 @@ class _EventsScreenState extends State<EventsScreen> {
             'All',
             ...{for (final e in events) e.category}
           ];
+          if (events.isEmpty) {
+            return const BethelEmptyState(
+              icon: Icons.event_outlined,
+              title: 'No upcoming events',
+              message: 'Special services, retreats and church events show up here when they’re planned',
+            );
+          }
           final shown = _filter == 'All' ? events : events.where((e) => e.category == _filter).toList();
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
             SizedBox(

@@ -663,7 +663,7 @@ class _JoinOnlineCardState extends State<JoinOnlineCard> {
             style: FilledButton.styleFrom(backgroundColor: BethelColors.ivory, foregroundColor: BethelColors.forest, minimumSize: const Size(0, 48)),
             onPressed: widget.service.canJoin ? _join : null,
             icon: Icon(widget.service.isPhone ? Icons.call_outlined : Icons.videocam_outlined, size: 20),
-            label: Text(widget.service.canJoin ? 'Tap here to ${widget.service.isPhone ? 'call in' : (widget.service.platform == 'other' ? 'join online' : 'join on ${widget.service.platformName}')}' : (widget.service.isPhone ? 'The leader will call you' : 'Link coming soon')),
+            label: Text(widget.service.canJoin ? 'Tap here to ${widget.service.isPhone ? 'call in' : (widget.service.platform == 'other' ? 'join online' : 'join on ${widget.service.platformName}')}' : (widget.service.isPhone ? 'The leader will call you' : 'Link shared before it starts')),
           ),
         ]),
       );

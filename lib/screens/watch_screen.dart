@@ -5,6 +5,7 @@ import '../app/app_state.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../moderation/content_filter.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../notifications/notification_service.dart';
@@ -650,6 +651,10 @@ class _SermonDetailScreenState extends State<SermonDetailScreen> {
   Future<void> _postComment() async {
     final text = _comment.text.trim();
     if (text.isEmpty) return;
+    if (hasBlockedWords(text)) {
+      showBethelToast(context, blockedWordsMessage, icon: Icons.error_outline_rounded);
+      return;
+    }
     final state = AppScope.read(context);
     if (state.user == null) {
       showSignInPrompt(context, title: 'Sign in to comment', icon: Icons.chat_bubble_outline_rounded);
