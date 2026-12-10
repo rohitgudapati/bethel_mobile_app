@@ -307,6 +307,19 @@ export const onUserProfileWritten = onDocumentWritten('users/{uid}', async (even
   }
 });
 
+/**
+ * Delete my account, done by the server: for phone and email sign-ins, Firebase only lets the
+ * app delete the sign-in right after signing in. Apple wants deleting to work any time, so the
+ * app asks the server (the member's own valid sign-in is enough). onUserDeleted then removes
+ * everything kept about them.
+ */
+export const deleteMyAccount = onCall(callable, async (req) => {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Please sign in again.');
+  await getAuth().deleteUser(req.auth.uid);
+  logger.info('Account deleted by its owner', { uid: req.auth.uid });
+  return { deleted: true };
+});
+
 // Delete my account (Edit profile): the app deletes the sign-in; this removes everything
 // kept about the member. Uses the v1 auth trigger (v2 has no "user deleted" event).
 export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
