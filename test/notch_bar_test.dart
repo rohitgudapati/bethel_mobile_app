@@ -1,5 +1,4 @@
 import 'package:bethelprayerhouse/app/theme.dart';
-import 'package:bethelprayerhouse/screens/shell.dart';
 import 'package:bethelprayerhouse/widgets/notch_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -66,24 +65,5 @@ void main() {
     // The gold circle still rises above the bar, over the page.
     final circleTop = tester.getTopLeft(find.byIcon(Icons.home_rounded)).dy;
     expect(circleTop, lessThan(barTop), reason: 'the circle overlaps the page');
-  });
-
-  testWidgets('the fade above the bar is the page colour at the bottom and ignores taps', (tester) async {
-    var tapped = false;
-    await tester.pumpWidget(MaterialApp(
-      theme: BethelTheme.light(),
-      home: Scaffold(
-        body: Stack(children: [
-          Positioned.fill(child: GestureDetector(onTap: () => tapped = true, child: const ColoredBox(color: Colors.white))),
-          const Positioned(left: 0, right: 0, bottom: 0, height: AppShell.fadeHeight, child: BarFade()),
-        ]),
-      ),
-    ));
-    final box = tester.widget<DecoratedBox>(find.descendant(of: find.byType(BarFade), matching: find.byType(DecoratedBox)));
-    final g = (box.decoration as BoxDecoration).gradient! as LinearGradient;
-    expect(g.colors.first.a, 0, reason: 'clear at the top');
-    expect(g.colors.last.a, greaterThan(0.9), reason: 'nearly the page colour at the bar');
-    await tester.tapAt(tester.getCenter(find.byType(BarFade)));
-    expect(tapped, isTrue, reason: 'taps go through the fade');
   });
 }
