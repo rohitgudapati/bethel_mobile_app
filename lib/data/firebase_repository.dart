@@ -313,7 +313,11 @@ class FirebaseRepository implements BethelRepository {
         }
       }
       if (e.code == 'requires-recent-login') {
-        throw 'For your security, please sign out, sign in again, and then delete your account.';
+        // Phone or email sign-in from a while ago: the server deletes it (Apple wants deleting
+        // to work without signing in again).
+        await _callable('deleteMyAccount', const {});
+        await _auth.signOut();
+        return;
       }
       if (e.code == 'canceled' || e.code == 'web-context-canceled' || e.code == 'user-cancelled') {
         throw 'Your account was not deleted.';
