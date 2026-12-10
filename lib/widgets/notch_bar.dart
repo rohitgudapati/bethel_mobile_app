@@ -22,7 +22,8 @@ class NotchBar extends StatefulWidget {
   final int index;
   final ValueChanged<int> onSelect;
 
-  /// How far the gold circle rises above the bar.
+  /// How far the gold circle rises above the bar. It overlaps the page there (the bar's own
+  /// box starts at the dark bar), so no strip of background shows above the bar.
   static const rise = 24.0;
   static const barHeight = 66.0;
   static const circle = 54.0;
@@ -73,7 +74,7 @@ class _NotchBarState extends State<NotchBar> with SingleTickerProviderStateMixin
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: scaler),
       child: SizedBox(
-        height: NotchBar.rise + NotchBar.barHeight + bottom,
+        height: NotchBar.barHeight + bottom,
         child: LayoutBuilder(builder: (context, box) {
           final slot = box.maxWidth / n;
           return AnimatedBuilder(
@@ -81,11 +82,11 @@ class _NotchBarState extends State<NotchBar> with SingleTickerProviderStateMixin
             builder: (context, _) {
               final cx = slot * (_pos + 0.5);
               return Stack(clipBehavior: Clip.none, children: [
-                Positioned.fill(child: CustomPaint(painter: _NotchPainter(cx: cx, top: NotchBar.rise, color: barColor))),
+                Positioned.fill(child: CustomPaint(painter: _NotchPainter(cx: cx, top: 0, color: barColor))),
                 // The gold circle with the open tab's icon.
                 Positioned(
                   left: cx - NotchBar.circle / 2,
-                  top: NotchBar.rise - 20,
+                  top: -20, // rises over the page
                   child: IgnorePointer(
                     child: Container(
                       width: NotchBar.circle,
@@ -102,7 +103,7 @@ class _NotchBarState extends State<NotchBar> with SingleTickerProviderStateMixin
                 Positioned(
                   left: 0,
                   right: 0,
-                  top: NotchBar.rise,
+                  top: 0,
                   height: NotchBar.barHeight,
                   child: Row(children: [
                     for (var i = 0; i < n; i++)

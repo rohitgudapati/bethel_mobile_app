@@ -46,4 +46,24 @@ void main() {
     await tester.pumpWidget(bar(0, (_) {}, text: 2));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('the page runs down to the dark bar: no strip of background above it', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      theme: BethelTheme.light(),
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(390, 844)),
+        child: Scaffold(
+          body: const SizedBox.expand(key: Key('page')),
+          bottomNavigationBar: NotchBar(tabs: tabs, index: 2, onSelect: (_) {}),
+        ),
+      ),
+    ));
+    final pageBottom = tester.getBottomLeft(find.byKey(const Key('page'))).dy;
+    final barTop = tester.getTopLeft(find.byType(NotchBar)).dy;
+    expect(pageBottom, barTop, reason: 'the page ends where the bar begins');
+    expect(tester.getSize(find.byType(NotchBar)).height, NotchBar.barHeight, reason: 'the bar box is only the dark bar');
+    // The gold circle still rises above the bar, over the page.
+    final circleTop = tester.getTopLeft(find.byIcon(Icons.home_rounded)).dy;
+    expect(circleTop, lessThan(barTop), reason: 'the circle overlaps the page');
+  });
 }
