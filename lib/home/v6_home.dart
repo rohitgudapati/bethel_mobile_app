@@ -192,7 +192,7 @@ class _TopServiceCardState extends State<TopServiceCard> {
             : [dayLabel(w.start, now, hasTime: w.hasTime).toUpperCase(), if (w.hasTime) clockTime(w.start)].join(' · ');
     final title = _online && !_s.isPhone && _s.platform != 'other' ? '${widget.service.name} on ${_s.platformName}' : widget.service.name;
     final sub = _online
-        ? (_s.canJoin ? 'The ${_s.isPhone ? 'call' : 'join'} button goes live 30 minutes before' : (_s.isPhone ? 'By phone' : 'Online · link coming soon'))
+        ? (_s.canJoin ? 'The ${_s.isPhone ? 'call' : 'join'} button goes live 30 minutes before' : (_s.isPhone ? 'By phone' : 'Online · link shared before it starts'))
         : happening
             ? 'Live on YouTube'
             : (w.hasTime ? 'At ${AppConfig.churchName}' : widget.service.schedule);
@@ -213,7 +213,7 @@ class _TopServiceCardState extends State<TopServiceCard> {
             Expanded(
               child: happening
                   ? _IvoryButton(
-                      label: _online ? (_s.canJoin ? _s.joinLabel : 'Link coming soon') : 'Watch',
+                      label: _online ? (_s.canJoin ? _s.joinLabel : 'Link shared before it starts') : 'Watch',
                       icon: _s.isPhone ? Icons.call_outlined : (_online ? Icons.videocam_outlined : Icons.play_arrow_rounded),
                       onPressed: _online && !_s.canJoin ? null : () => _online ? openLink(context, _s.joinTarget) : AppShell.goToTab(context, AppShell.watch),
                     )

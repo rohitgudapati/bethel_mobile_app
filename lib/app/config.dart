@@ -73,6 +73,10 @@ class AppConfig {
   static String get privacyUrl => _c.privacyUrl;
   static String get termsUrl => _c.termsUrl;
 
+  /// The church's email for Contact us (Church details › Email; the church inbox until it's set).
+  static String get churchEmail => _c.email.trim().isNotEmpty ? _c.email.trim() : defaultChurchEmail;
+  static const defaultChurchEmail = 'info@bethelprayerhouse.org';
+
   static bool get isFirebase => backend == 'firebase';
   static bool get isDemo => !isFirebase;
 }

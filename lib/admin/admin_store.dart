@@ -119,8 +119,13 @@ abstract class AdminStore {
   Future<Map<String, dynamic>> applySongBook(
       {String? bookId, String? newTitle, String? newLanguage, required String mode, required List<Map<String, Object?>> entries, List<int> keep = const []});
 
-  /// Puts a book back as it was before an [applySongBook] (its backupId).
+  /// Puts a book back as it was before an [applySongBook] (its backupId), or brings back a
+  /// book that [deleteSongBook] removed.
   Future<Map<String, dynamic>> undoSongBook(String backupId);
+
+  /// Deletes a song book and its songs, after a backup. It shows in Recently deleted for 30 days
+  /// (with its backupId); [restore] brings it back. Returns {bookId, backupId, removed}.
+  Future<Map<String, dynamic>> deleteSongBook(String bookId);
 
   /// Verse of the day › Upload a list: the lines of Word, PDF or text files ((name, bytes)).
   Future<List<String>> readVerseFile(List<(String, List<int>)> files);
@@ -247,6 +252,10 @@ class MemoryAdminStore implements AdminStore {
   @override
   Future<void> restore(AdminDoc d) async {
     final collection = d.str('collection'), id = d.str('docId');
+    if (d.str('backupId').isNotEmpty) {
+      await undoSongBook(d.str('backupId'));
+      return;
+    }
     (await _col(collection))[id] = Map<String, dynamic>.from(d.data['data'] as Map);
     _deleted.removeWhere((x) => x.id == d.id);
     _logIt('restore', collection, id, 'Put back: ${d.str('summary')}');
@@ -400,7 +409,32 @@ class MemoryAdminStore implements AdminStore {
   }
 
   @override
+  Future<Map<String, dynamic>> deleteSongBook(String bookId) async {
+    final books = await _col('songBooks');
+    final book = books.remove(bookId);
+    if (book == null) throw 'That song book is gone already.';
+    final col = await _col('songs');
+    final songs = [for (final e in col.entries) if (e.value['bookId'] == bookId) AdminDoc(e.key, Map<String, dynamic>.of(e.value))];
+    col.removeWhere((_, m) => m['bookId'] == bookId);
+    final backupId = 'del-book-${_next++}';
+    _bookBackups[backupId] = songs;
+    _deletedBooks[backupId] = (bookId, Map<String, dynamic>.of(book));
+    final summary = 'Deleted the song book ${book['title'] ?? bookId} (${songs.length} songs)';
+    _deleted.insert(0, AdminDoc('del${_next++}', {
+      'collection': 'songBooks', 'docId': bookId, 'data': {'title': book['title'], 'songCount': songs.length},
+      'backupId': backupId, 'summary': summary, 'by': me, 'deletedAt': DateTime.now(),
+    }));
+    _logIt('delete', 'songBooks', bookId, summary);
+    return {'bookId': bookId, 'backupId': backupId, 'removed': songs.length};
+  }
+
+  final Map<String, (String, Map<String, dynamic>)> _deletedBooks = {};
+
+  @override
   Future<Map<String, dynamic>> undoSongBook(String backupId) async {
+    final book = _deletedBooks.remove(backupId);
+    if (book != null) (await _col('songBooks'))[book.$1] = book.$2;
+    _deleted.removeWhere((x) => x.str('backupId') == backupId);
     final saved = _bookBackups.remove(backupId);
     if (saved == null) throw 'That update can’t be undone any more.';
     final col = await _col('songs');

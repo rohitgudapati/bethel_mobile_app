@@ -209,6 +209,8 @@ class AppState extends ChangeNotifier {
     prayedFor.clear();
     rsvps.clear();
     readNotifications.clear();
+    hiddenNotifications.clear();
+    notificationsClearedAt = 0;
     isAdmin = false;
     isElder = false;
   }
@@ -331,6 +333,8 @@ class AppState extends ChangeNotifier {
       'rsvps': rsvps.toList(),
       'prayedFor': prayedFor.toList(),
       'read': readNotifications.toList(),
+      'notesHidden': hiddenNotifications.toList(),
+      'notesCleared': notificationsClearedAt,
       'lyricsScale': lyricsScale,
       'recent': _recentJson(),
       'stamp': _libStamp,
@@ -365,6 +369,8 @@ class AppState extends ChangeNotifier {
         'noteGroups': [for (final g in noteGroups) g.toJson()],
         'plan': plan?.toJson(),
         'planProgress': planProgress.toJson(),
+        'notesHidden': hiddenNotifications.toList(),
+        'notesCleared': notificationsClearedAt,
       };
 
   /// Takes the account's library (replacing what follows the member; this phone's downloads and
@@ -383,6 +389,10 @@ class AppState extends ChangeNotifier {
     prayedFor
       ..clear()
       ..addAll(ints(m['prayedFor']));
+    hiddenNotifications
+      ..clear()
+      ..addAll(ints(m['notesHidden']));
+    if (m['notesCleared'] is num) notificationsClearedAt = (m['notesCleared'] as num).toInt();
     highlights
       ..clear()
       ..addAll(((m['highlights'] as List?) ?? const []).whereType<String>());
@@ -521,6 +531,8 @@ class AppState extends ChangeNotifier {
     rsvps.addAll(ints(v['rsvps']));
     prayedFor.addAll(ints(v['prayedFor']));
     readNotifications.addAll(ints(v['read']));
+    hiddenNotifications.addAll(ints(v['notesHidden']));
+    if (v['notesCleared'] is num) notificationsClearedAt = (v['notesCleared'] as num).toInt();
     final scale = v['lyricsScale'];
     if (scale is num) lyricsScale = scale.toDouble().clamp(0.8, 1.8);
     final sv = v['savedVerses'];
@@ -987,6 +999,11 @@ class AppState extends ChangeNotifier {
   static int notesSeq = 0;
   final Set<int> readNotifications = {};
 
+  /// Notifications this member swiped away, and the moment they last pressed Clear all
+  /// (ms since epoch; 0: never). Both follow the member to their other phones.
+  final Set<int> hiddenNotifications = {};
+  int notificationsClearedAt = 0;
+
   bool get signedIn => user != null || guest;
 
   void signInAs(UserProfile profile) {
@@ -1207,6 +1224,30 @@ class AppState extends ChangeNotifier {
 
   void markNotificationsRead(Iterable<int> ids) {
     readNotifications.addAll(ids);
+    _saveLibrary();
+    notifyListeners();
+  }
+
+  /// What the bell shows: not swiped away, and newer than the last Clear all.
+  List<NotificationItem> visibleNotifications(List<NotificationItem> all) => [
+        for (final n in all)
+          if (!hiddenNotifications.contains(n.id) && n.at.millisecondsSinceEpoch > notificationsClearedAt) n,
+      ];
+
+  /// Swipe to remove one notification from this member's bell.
+  void hideNotification(int id) {
+    hiddenNotifications.add(id);
+    // Only the newest few hundred matter: older ones have left the bell anyway (30 days).
+    if (hiddenNotifications.length > 300) hiddenNotifications.remove(hiddenNotifications.first);
+    readNotifications.add(id);
+    _saveLibrary();
+    notifyListeners();
+  }
+
+  /// Clear all: empties the bell up to now. New notifications show up as usual.
+  void clearNotifications() {
+    notificationsClearedAt = DateTime.now().millisecondsSinceEpoch;
+    hiddenNotifications.clear();
     _saveLibrary();
     notifyListeners();
   }

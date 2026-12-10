@@ -236,7 +236,11 @@ class _SongBookAdminScreenState extends State<SongBookAdminScreen> {
   }
 
   Future<void> _go(Widget page) async {
-    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => page));
+    final changed = await Navigator.push<Object?>(context, MaterialPageRoute(builder: (_) => page));
+    if (changed == 'deleted' && mounted) {
+      Navigator.pop(context, true); // the book itself was deleted
+      return;
+    }
     if (changed == true && mounted) {
       _SongIndex.forget();
       setState(() { _songs = _load(); });
@@ -545,6 +549,37 @@ class _SongBookEditScreenState extends State<SongBookEditScreen> {
     }
   }
 
+  /// Deletes the book and its songs (after a backup on the server). It can be put back from
+  /// Recently deleted for 30 days. Saved songs come back with it, as the songs keep their ids.
+  Future<void> _delete() async {
+    final d = widget.existing!;
+    final title = d.str('title');
+    final count = d.integer('songCount');
+    if (!await adminConfirm(
+      context,
+      title: 'Delete $title?',
+      message: 'The book and its ${count == 1 ? '1 song' : '$count songs'} leave the app for everyone. '
+          'Albums keep their other songs. You can put the whole book back from Recently deleted for 30 days.',
+      action: 'Delete book',
+      destructive: true,
+    )) {
+      return;
+    }
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      await AppScope.read(context).repo.admin.deleteSongBook(d.id);
+      if (!mounted) return;
+      showToast(context, 'Deleted $title. Put it back from Recently deleted if you need it.');
+      // Back to the list of books: the book's page closes too (see _BookScreen._go).
+      Navigator.pop(context, 'deleted');
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         appBar: BethelAppBar(title: Text(widget.existing == null ? 'New song book' : 'Edit song book')),
@@ -555,6 +590,17 @@ class _SongBookEditScreenState extends State<SongBookEditScreen> {
             AdminChoice<String>(label: 'Language', options: const {'English': 'English', 'Telugu': 'Telugu', 'Both': 'Both'}, value: _language, onChanged: (v) => setState(() => _language = v)),
             _CoverPicker(image: _image, folder: 'songbooks', onChanged: (u) => setState(() => _image = u)),
             AdminSaveButton(label: 'Save', busy: _busy, onPressed: _save),
+            if (widget.existing != null) ...[
+              const SizedBox(height: 12),
+              Center(
+                child: TextButton(
+                  key: const Key('delete-song-book'),
+                  onPressed: _busy ? null : _delete,
+                  style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                  child: const Text('Delete this song book'),
+                ),
+              ),
+            ],
           ]),
         ),
       );

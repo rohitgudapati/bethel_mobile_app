@@ -299,7 +299,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 if (_s.passcode.isNotEmpty) 'Passcode ${_s.passcode}',
                                 if (_s.meetingId.isEmpty && _s.passcode.isEmpty) 'Opens ${_s.platform == 'other' ? 'the meeting' : _s.platformName}',
                               ].join(' · ')
-                            : 'Link coming soon',
+                            : 'Link shared before it starts',
                         action: _s.canJoin ? 'Join' : null,
                         onTap: _s.canJoin ? () => openLink(context, _s.joinTarget) : null,
                       ),
@@ -668,7 +668,7 @@ class MinistryDetailScreen extends StatelessWidget {
       const SizedBox(height: 24),
       // Opens an email to the church office, so the interest actually reaches someone.
       FilledButton(
-        onPressed: () => openLink(context, 'mailto:info@bethelph.com?subject=$subject'),
+        onPressed: () => openLink(context, 'mailto:${AppConfig.churchEmail}?subject=$subject'),
         child: const Text('I’d like to get involved'),
       ),
     ]);
@@ -767,7 +767,7 @@ class ElderScreen extends StatelessWidget {
         ],
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: () => openLink(context, 'mailto:info@bethelph.com?subject=${Uri.encodeComponent('For ${elder.name}')}'),
+            onPressed: () => openLink(context, 'mailto:${AppConfig.churchEmail}?subject=${Uri.encodeComponent('For ${elder.name}')}'),
             icon: const Icon(Icons.mail_outline_rounded, size: 18),
             label: const Text('Email'),
           ),

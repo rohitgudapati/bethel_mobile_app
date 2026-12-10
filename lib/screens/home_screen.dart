@@ -171,16 +171,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
     if (!state.guest) state.askNotificationsOnce().ignore();
   }
 
-  void _openNotification(String kind) {
-    switch (kind) {
-      case 'sermon':
+  void _openNotification(NotificationItem n) {
+    switch (n.kind == 'announcement' ? n.route : n.kind) {
+      case 'sermon' || 'watch':
         AppShell.goToTab(context, AppShell.watch);
       case 'prayer':
         openPrayerWall(context);
       case 'reading':
         _openPlan();
-      default:
+      case 'event':
         _push(const EventsScreen());
+      default:
+        break; // Home, where the bell is.
     }
   }
 
@@ -202,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       child: Builder(
         builder: (context) {
           final data = _shown ? _data : null;
-          final unread = data == null ? 0 : data.notifications.where((n) => !state.readNotifications.contains(n.id)).length;
+          final unread = data == null ? 0 : state.visibleNotifications(data.notifications).where((n) => !state.readNotifications.contains(n.id)).length;
           return RefreshIndicator(
             color: BethelColors.forest,
             onRefresh: _refresh,

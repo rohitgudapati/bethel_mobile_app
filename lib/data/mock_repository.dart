@@ -299,7 +299,7 @@ class MockRepository implements BethelRepository {
           AdminDoc('info', {
             ...const ChurchSettings().toMap(),
             'phone': '(818) 610-9650 · (630) 854-7335',
-            'email': 'info@bethelph.com',
+            'email': 'info@bethelprayerhouse.org',
           }),
         ],
   });
@@ -1385,13 +1385,14 @@ class MockRepository implements BethelRepository {
       for (final d in await admin.list('announcements'))
         if (d.str('status') != 'scheduled' || !(d.date('sendAt')?.isAfter(now) ?? false))
           NotificationItem(
-            id: 1000 + (d.id.hashCode & 0xffff),
+            id: stableNoticeId(d.id),
             title: d.str('title'),
             detail: d.str('body'),
             at: d.date('sendAt') ?? d.date('createdAt') ?? now,
-            kind: switch (d.str('route')) { 'watch' => 'sermon', 'prayer' => 'prayer', _ => 'event' },
+            kind: 'announcement',
+            route: d.str('route'),
           ),
-    ];
+    ]..removeWhere((n) => now.difference(n.at).inDays >= notificationDays);
     // Church-wide sample messages, worded from today's date (nothing personal: guests see these too).
     final friday = now.add(Duration(days: (DateTime.friday - now.weekday) % 7 == 0 ? 7 : (DateTime.friday - now.weekday) % 7));
     final daysToFriday = DateTime(friday.year, friday.month, friday.day).difference(DateTime(now.year, now.month, now.day)).inDays;

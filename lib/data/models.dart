@@ -461,7 +461,7 @@ class ChurchService {
         if (isPhone && phone.isNotEmpty) 'Call $phone${pin.isNotEmpty ? ', code $pin' : ''}',
         if (isPhone && phone.isEmpty) 'By phone: the leader will call you',
         if (isOnline && joinUrl.isNotEmpty) '$joinLabel: $joinUrl',
-        if (isOnline && joinUrl.isEmpty) 'Online on $platformName: link coming soon',
+        if (isOnline && joinUrl.isEmpty) 'Online on $platformName: link shared before it starts',
         if (isOnline && meetingId.isNotEmpty) 'Meeting ID $meetingId',
         if (isOnline && passcode.isNotEmpty) 'Passcode $passcode',
       ].join('\n');
@@ -644,9 +644,26 @@ class NotificationItem {
   final String detail;
   final DateTime at;
 
-  /// `event`, `sermon`, `prayer`, `reading` or `service`; picks the icon and where a tap goes.
+  /// `announcement`, `event`, `sermon`, `prayer`, `reading` or `service`; picks the icon and where a tap goes.
   final String kind;
-  const NotificationItem({required this.id, required this.title, required this.detail, required this.at, required this.kind});
+
+  /// For announcements: the screen the admin chose (`home`, `watch`, `prayer`). Empty: none.
+  final String route;
+  const NotificationItem({required this.id, required this.title, required this.detail, required this.at, required this.kind, this.route = ''});
+}
+
+/// How long notifications stay in the bell.
+const notificationDays = 30;
+
+/// A number for a notification that stays the same on every phone and every launch
+/// (Dart's hashCode doesn't), so read and cleared marks keep pointing at the right one.
+int stableNoticeId(String docId) {
+  var h = 0x811c9dc5;
+  for (final c in docId.codeUnits) {
+    h ^= c;
+    h = (h * 0x01000193) & 0xffffffff;
+  }
+  return h & 0x7fffffff;
 }
 
 class UserProfile {

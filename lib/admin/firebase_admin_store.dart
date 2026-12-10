@@ -142,6 +142,12 @@ class FirebaseAdminStore implements AdminStore {
   @override
   Future<void> restore(AdminDoc d) async {
     final collection = d.str('collection'), id = d.str('docId');
+    // A deleted song book: the server puts the book and all its songs back from the backup.
+    if (d.str('backupId').isNotEmpty) {
+      await undoSongBook(d.str('backupId'));
+      adminChanged();
+      return;
+    }
     // Put back the stored document as it was (raw, so timestamps stay timestamps).
     final raw = (await _db.doc('deleted/${d.id}').get()).data();
     if (raw == null) throw 'It was already put back.';
@@ -199,6 +205,13 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> undoSongBook(String backupId) => call('undoSongBook', {'backupId': backupId});
+
+  @override
+  Future<Map<String, dynamic>> deleteSongBook(String bookId) async {
+    final r = await call('deleteSongBook', {'bookId': bookId});
+    adminChanged();
+    return r;
+  }
 
   @override
   Future<List<String>> readVerseFile(List<(String, List<int>)> files) async {

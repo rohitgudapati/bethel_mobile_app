@@ -6,6 +6,7 @@ import '../app/app_state.dart';
 import '../app/launch.dart';
 import 'home_screen.dart';
 import 'more_screen.dart';
+import 'prayer_screen.dart';
 import 'bible_reader_screen.dart';
 import 'songs_screen.dart';
 import 'watch_screen.dart';
@@ -65,6 +66,9 @@ class _AppShellState extends State<AppShell> {
         select(AppShell.watch);
       case 'prayer':
         select(AppShell.more);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) openPrayerWall(context);
+        });
       default:
         // Events, services, trivia, the reading plan: all start from Home.
         select(AppShell.home);

@@ -66,10 +66,13 @@ export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
 /** Sends an announcement now and copies it to the in-app notifications list. */
 async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: FirebaseFirestore.DocumentData) {
   await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
-  await getFirestore().collection('notifications').add({
+  // Same id as the announcement, so removing the announcement in the admin removes it from the bell.
+  await getFirestore().collection('notifications').doc(ref.id).set({
     title: String(d.title),
     detail: String(d.body ?? ''),
     kind: 'announcement',
+    route: String(d.route ?? 'home'),
+    announcementId: ref.id,
     at: FieldValue.serverTimestamp(),
   });
   await ref.update({ sentAt: FieldValue.serverTimestamp(), status: 'sent' });
@@ -78,6 +81,8 @@ async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: Fir
 export const onAnnouncementCreated = onDocumentCreated('announcements/{id}', async (event) => {
   const d = event.data?.data();
   if (!d?.title || !event.data) return;
+  // Put back from Recently deleted: it was sent already, don't send it again.
+  if (d.sentAt || d.status === 'sent') return;
   const sendAt = d.sendAt instanceof Timestamp ? d.sendAt.toDate() : null;
   if (!announcementDue(sendAt, new Date())) return; // sendNotices sends it when its time comes
   await sendAnnouncement(event.data.ref, d);
