@@ -184,8 +184,16 @@ class _GiveScreenState extends State<GiveScreen> {
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(Icons.lock_outline_rounded, size: 15, color: t.colorScheme.onSurfaceVariant),
           const SizedBox(width: 6),
-          Flexible(child: Text('Secure payment by Stripe · Receipt by email', style: t.textTheme.bodySmall)),
+          Flexible(child: Text('$walletName or card · Secure payment by Stripe · Receipt by email', style: t.textTheme.bodySmall)),
         ]),
+        const SizedBox(height: 6),
+        Text(
+          'Your gift goes to Bethel Prayer House, a 501(c)(3) church, and is used for the fund you choose: '
+          'worship, ministries, missions and the care of our church. Gifts are tax-deductible.',
+          key: const Key('give-funds-use'),
+          textAlign: TextAlign.center,
+          style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+        ),
         if (!state.guest) ...[
           const SizedBox(height: 8),
           Center(

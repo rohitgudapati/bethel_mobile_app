@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../app/theme.dart';
 import 'give_screen.dart';
+import 'payment.dart';
 
 /// The Give card at the top of More (wireframe 10a): the same for guests and members.
 class GiveCard extends StatelessWidget {
@@ -21,7 +22,7 @@ class GiveCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('Give to Bethel', style: TextStyle(fontFamily: BethelFonts.display, fontSize: 28, height: 1.15, color: BethelColors.ivory)),
             const SizedBox(height: 4),
-            const Text('Card · one time or monthly · tax-deductible',
+            Text('$walletName or card · one time or monthly · tax-deductible',
                 style: TextStyle(fontSize: 14, color: Color(0xCCF5F2EB))),
             const SizedBox(height: 14),
             FilledButton(

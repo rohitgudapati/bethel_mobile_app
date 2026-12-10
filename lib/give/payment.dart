@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 
@@ -6,6 +6,9 @@ import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../widgets/bethel_ui.dart';
+
+/// The phone's wallet shown in Stripe's sheet: Apple Pay on iPhone, Google Pay on Android.
+String get walletName => defaultTargetPlatform == TargetPlatform.android ? 'Google Pay' : 'Apple Pay';
 
 /// How the payment step ended.
 enum PayOutcome { paid, canceled }
@@ -20,13 +23,32 @@ Future<PayOutcome> presentPayment(BuildContext context, GiftCheckout checkout, {
   if (checkout.demo || kIsWeb || key.isEmpty) {
     return _demoSheet(context, amountCents: amountCents, fund: fund, monthly: monthly);
   }
-  return _stripeSheet(context, checkout, key);
+  return _stripeSheet(context, checkout, key, amountCents: amountCents, fund: fund, monthly: monthly);
+}
+
+/// What the Apple Pay sheet shows: who the gift is for and the amount, e.g. "Tithe · Bethel Prayer House".
+/// Apple asks approved nonprofits to use the "Donate" button wording.
+@visibleForTesting
+PaymentSheetApplePay applePayFor({required int amountCents, required String fund, required bool monthly}) {
+  final amount = (amountCents / 100).toStringAsFixed(2);
+  final what = fund.trim().isEmpty ? 'Gift' : fund.trim();
+  return PaymentSheetApplePay(
+    merchantCountryCode: 'US',
+    buttonType: PlatformButtonType.donate,
+    cartItems: [
+      ApplePayCartSummaryItem.immediate(
+        label: '${monthly ? 'Monthly $what' : what} · ${AppConfig.churchName}',
+        amount: amount,
+      ),
+    ],
+  );
 }
 
 /// The publishable key Stripe was last set up with (the server can move from test to live).
 String? _stripeKey;
 
-Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, String key) async {
+Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, String key,
+    {required int amountCents, required String fund, required bool monthly}) async {
   if (_stripeKey != key) {
     Stripe.publishableKey = key;
     Stripe.merchantIdentifier = AppConfig.appleMerchantId;
@@ -38,7 +60,7 @@ Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, Str
     paymentSheetParameters: SetupPaymentSheetParameters(
       paymentIntentClientSecret: checkout.clientSecret,
       merchantDisplayName: AppConfig.churchName,
-      applePay: const PaymentSheetApplePay(merchantCountryCode: 'US'),
+      applePay: applePayFor(amountCents: amountCents, fund: fund, monthly: monthly),
       googlePay: PaymentSheetGooglePay(merchantCountryCode: 'US', currencyCode: 'USD', testEnv: test),
       // Card only: no Stripe Link button and no bank (ACH) payments, which take days to clear and
       // can fail later. The server asks Stripe for cards only too (givingFunctions.ts).
@@ -48,7 +70,7 @@ Future<PayOutcome> _stripeSheet(BuildContext context, GiftCheckout checkout, Str
       billingDetailsCollectionConfiguration: BillingDetailsCollectionConfiguration(
         email: checkout.needsEmail ? CollectionMode.always : CollectionMode.automatic,
       ),
-      appearance: const PaymentSheetAppearance(
+      appearance: PaymentSheetAppearance(
         colors: PaymentSheetAppearanceColors(primary: BethelColors.forest),
         shapes: PaymentSheetShape(borderRadius: 14),
       ),
