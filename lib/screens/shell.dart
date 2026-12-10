@@ -18,6 +18,9 @@ class AppShell extends StatefulWidget {
 
   static const songs = 0, watch = 1, home = 2, bible = 3, more = 4;
 
+  /// How tall the soft fade above the bottom bar is.
+  static const fadeHeight = 32.0;
+
   static void goToTab(BuildContext context, int index) =>
       context.findAncestorStateOfType<_AppShellState>()?.select(index);
 
@@ -86,9 +89,16 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: TabFade(index: _index, child: IndexedStack(index: _index, children: [
-        for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _tabs[i] : const SizedBox.shrink(),
-      ])),
+      body: Stack(children: [
+        Positioned.fill(
+          child: TabFade(index: _index, child: IndexedStack(index: _index, children: [
+            for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _tabs[i] : const SizedBox.shrink(),
+          ])),
+        ),
+        // A soft fade just above the bar: content melts into the page instead of being cut off,
+        // and the gold circle sits on a calm area. It doesn't take taps.
+        const Positioned(left: 0, right: 0, bottom: 0, height: AppShell.fadeHeight, child: BarFade()),
+      ]),
       // Wireframe 15g: dark bar with a curve under the open tab and a gold circle rising out of it.
       bottomNavigationBar: NotchBar(
         index: _index,
@@ -100,6 +110,28 @@ class _AppShellState extends State<AppShell> {
           NotchTab(icon: Icons.menu_book_outlined, selectedIcon: Icons.menu_book_rounded, label: 'Bible'),
           NotchTab(icon: Icons.grid_view_outlined, selectedIcon: Icons.grid_view_rounded, label: 'More'),
         ],
+      ),
+    );
+  }
+}
+
+/// The fade above the bottom bar: clear at the top, the page colour at the bar.
+class BarFade extends StatelessWidget {
+  const BarFade({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = Theme.of(context).scaffoldBackgroundColor;
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bg.withValues(alpha: 0), bg.withValues(alpha: 0.55), bg.withValues(alpha: 0.92)],
+            stops: const [0, 0.6, 1],
+          ),
+        ),
       ),
     );
   }
