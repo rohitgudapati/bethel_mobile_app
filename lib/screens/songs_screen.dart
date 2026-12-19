@@ -11,6 +11,7 @@ import '../data/models.dart';
 import '../songs/catalog.dart';
 import '../songs/catalog_store.dart';
 import '../songs/lyrics_view.dart';
+import '../songs/song_search.dart';
 import '../songs/stanzas.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
@@ -112,9 +113,8 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
   }
 
   void _openFirst(SongCatalog c) {
-    final hits = _hits(c, _search.text.trim());
-    final first = [...hits.numbers, ...hits.titles, ...hits.lyrics].firstOrNull;
-    if (first != null) openSong(context, first.$1);
+    final first = SongSearch.search(c, _search.text.trim()).first;
+    if (first != null) openSong(context, first.song);
   }
 
   void _maybeOpenLaunchBook(SongCatalog c) {
@@ -305,31 +305,6 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
 
   // ------------------------------------------------------------------ search
 
-  static bool _matches(Song s, String q) =>
-      s.title.toLowerCase().contains(q) ||
-      s.altTitle.toLowerCase().contains(q) ||
-      s.lyricist.toLowerCase().contains(q) ||
-      s.artist.toLowerCase().contains(q);
-
-  ({List<(Song, String)> numbers, List<(Song, String)> titles, List<(Song, String)> lyrics}) _hits(SongCatalog c, String query) {
-    final q = query.toLowerCase();
-    final n = int.tryParse(q);
-    final numbers = <(Song, String)>[], titles = <(Song, String)>[], lyrics = <(Song, String)>[];
-    if (q.isEmpty) return (numbers: numbers, titles: titles, lyrics: lyrics);
-    for (final b in c.books) {
-      for (final s in b.songs) {
-        if (n != null) {
-          if (s.number == n) numbers.add((s, b.album.title));
-        } else if (_matches(s, q)) {
-          titles.add((s, b.album.title));
-        } else if (s.lyrics.values.any((l) => l.toLowerCase().contains(q))) {
-          lyrics.add((s, b.album.title));
-        }
-      }
-    }
-    return (numbers: numbers, titles: titles, lyrics: lyrics);
-  }
-
   List<Widget> _searchResults(SongCatalog c, String query, ThemeData t) {
     if (query.isEmpty) {
       return [
@@ -337,15 +312,15 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
           sliver: SliverToBoxAdapter(
             child: Text(
-              _numbers ? 'Type a song number. Return opens the first match.' : 'Search by title, words from the song, or a number. Tap # for the number pad.',
+              _numbers ? 'Type a song number. Return opens the first match.' : 'Search by title, first line, words from the song or a number. Telugu titles can be typed in English letters. Tap # for the number pad.',
               style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
           ),
         ),
       ];
     }
-    final h = _hits(c, query);
-    if (h.numbers.isEmpty && h.titles.isEmpty && h.lyrics.isEmpty) {
+    final h = SongSearch.search(c, query);
+    if (h.isEmpty) {
       final n = int.tryParse(query);
       final max = c.books.isEmpty ? 0 : c.books.map((b) => b.songs.isEmpty ? 0 : b.songs.last.number).reduce((a, b) => a > b ? a : b);
       return [
@@ -353,7 +328,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           child: BethelEmptyState(
             icon: Icons.search_rounded,
             title: n != null ? 'No song number $n' : 'No songs match “$query”',
-            message: n != null ? 'Our books go up to $max' : 'Try a song number, a shorter word or another spelling',
+            message: n != null ? 'Our books go up to $max' : 'Try a song number, the first line, or a shorter word',
           ),
         ),
       ];
@@ -366,20 +341,20 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           if (h.numbers.isNotEmpty) ...[
             // The first match gets a big card; the same number in other books follows.
             Pressable(
-              semanticLabel: 'Song ${h.numbers.first.$1.number}, ${h.numbers.first.$1.title}',
-              onTap: () => openSong(context, h.numbers.first.$1),
+              semanticLabel: 'Song ${h.numbers.first.song.number}, ${h.numbers.first.song.title}',
+              onTap: () => openSong(context, h.numbers.first.song),
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
                 child: Row(children: [
-                  HymnPlaque('${h.numbers.first.$1.number}', large: true),
+                  HymnPlaque('${h.numbers.first.song.number}', large: true),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(h.numbers.first.$2, style: t.textTheme.bodySmall),
+                      Text(h.numbers.first.book, style: t.textTheme.bodySmall),
                       const SizedBox(height: 2),
-                      Text(_display(h.numbers.first.$1), style: _titleStyle(context, _display(h.numbers.first.$1), size: BethelType.lead)),
-                      if (_isTelugu(_display(h.numbers.first.$1))) Text(h.numbers.first.$1.title, style: t.textTheme.bodySmall),
+                      Text(_display(h.numbers.first.song), style: _titleStyle(context, _display(h.numbers.first.song), size: BethelType.lead)),
+                      if (_isTelugu(_display(h.numbers.first.song))) Text(h.numbers.first.song.title, style: t.textTheme.bodySmall),
                     ]),
                   ),
                   Icon(Icons.arrow_forward_rounded, color: t.colorScheme.primary),
@@ -388,32 +363,36 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
             ),
             if (h.numbers.length > 1) ...[
               const SizedBox(height: 16),
-              Text('Also number ${h.numbers.first.$1.number}', style: t.textTheme.bodySmall),
-              for (final (s, _) in h.numbers.skip(1)) SongRow(song: s, showBook: true),
+              Text('Also number ${h.numbers.first.song.number}', style: t.textTheme.bodySmall),
+              for (final x in h.numbers.skip(1)) SongRow(song: x.song, showBook: true),
             ],
+          ],
+          if (h.close.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('No exact match. Closest titles:', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            ),
+            for (final x in h.close.take(20)) SongRow(song: x.song, showBook: true),
           ],
           if (h.titles.isNotEmpty) ...[
             const BethelSectionTitle('Titles'),
-            for (final (s, _) in h.titles.take(40)) SongRow(song: s, showBook: true),
+            for (final x in h.titles.take(40)) SongRow(song: x.song, showBook: true),
+          ],
+          if (h.firstLines.isNotEmpty) ...[
+            if (h.titles.isNotEmpty) const SizedBox(height: 20),
+            const BethelSectionTitle('First lines'),
+            for (final x in h.firstLines.take(40)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
           ],
           if (h.lyrics.isNotEmpty) ...[
-            if (h.titles.isNotEmpty) const SizedBox(height: 20),
+            if (h.titles.isNotEmpty || h.firstLines.isNotEmpty) const SizedBox(height: 20),
             const BethelSectionTitle('In lyrics'),
-            for (final (s, _) in h.lyrics.take(40)) SongRow(song: s, showBook: true, lyricMatch: _lyricLine(s, query.toLowerCase())),
+            for (final x in h.lyrics.take(40)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
           ],
         ]),
       ),
     ];
   }
 
-  static String? _lyricLine(Song s, String q) {
-    for (final l in s.lyrics.values) {
-      for (final line in l.split('\n')) {
-        if (line.toLowerCase().contains(q)) return '“${line.trim()}”';
-      }
-    }
-    return null;
-  }
 }
 
 String _year(Album a) => RegExp(r'\d{4}').firstMatch('${a.title} ${a.dates}')?.group(0) ?? '';
