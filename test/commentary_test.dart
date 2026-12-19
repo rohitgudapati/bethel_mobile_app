@@ -31,6 +31,15 @@ void main() {
     expect(whole.sectionFor(4)!.text, 'All of it.');
   });
 
+  test('long paragraphs are split after sentences, nothing lost', () {
+    final long = List.generate(40, (i) => 'Sentence number $i is here, and it says something true.').join(' ');
+    final parts = splitLongParagraph(long);
+    expect(parts.length, greaterThan(2));
+    expect(parts.every((p) => p.endsWith('.')), isTrue);
+    expect(parts.join(' ').replaceAll(RegExp(r'\s+'), ' '), long);
+    expect(splitLongParagraph('Short one.'), ['Short one.']);
+  });
+
   test('the bundled commentary covers every chapter of the Bible', () {
     final data = decodeCommentary(File('assets/bible/mhcc.json.gz').readAsBytesSync());
     expect(data, hasLength(66));

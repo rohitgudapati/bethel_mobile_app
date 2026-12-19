@@ -492,6 +492,8 @@ class _ActionBar extends StatelessWidget {
     Widget action(IconData icon, String label, VoidCallback onTap, {String? semantics}) => Expanded(
           child: Semantics(
           label: semantics,
+          button: semantics != null,
+          excludeSemantics: semantics != null,
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),

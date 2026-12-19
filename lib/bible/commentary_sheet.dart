@@ -38,12 +38,13 @@ class _CommentaryViewState extends State<CommentaryView> {
   final _target = GlobalKey();
   bool _scrolled = false;
 
-  void _scrollToTarget() {
-    if (_scrolled || widget.verse == null) return;
+  void _scrollToTarget(bool first) {
+    if (_scrolled || widget.verse == null || first) return;
     _scrolled = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    // After the sheet has finished opening, so the part's heading stays in view.
+    Future.delayed(const Duration(milliseconds: 350), () {
       final ctx = _target.currentContext;
-      if (ctx != null) Scrollable.ensureVisible(ctx, alignment: .02, duration: const Duration(milliseconds: 250));
+      if (mounted && ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 250));
     });
   }
 
@@ -71,7 +72,7 @@ class _CommentaryViewState extends State<CommentaryView> {
           return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('No commentary for this chapter.', style: t.textTheme.bodyMedium)));
         }
         final target = widget.verse == null ? null : c.sectionFor(widget.verse!);
-        _scrollToTarget();
+        _scrollToTarget(identical(target, c.sections.first));
         final body = TextStyle(fontFamily: BethelFonts.display, fontSize: 17, height: 1.6, color: t.colorScheme.onSurface);
         return ListView(
           controller: widget.scroll,
@@ -130,7 +131,7 @@ class _CommentaryViewState extends State<CommentaryView> {
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
                     ),
                   ]),
-                  for (final p in s.paragraphs) Padding(padding: const EdgeInsets.only(top: 6), child: Text(p, style: body)),
+                  for (final p in s.paragraphs) Padding(padding: const EdgeInsets.only(top: 10), child: Text(p, style: body)),
                 ]),
               ),
             const SizedBox(height: 20),

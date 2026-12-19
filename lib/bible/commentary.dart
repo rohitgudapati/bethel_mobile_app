@@ -16,7 +16,38 @@ class CommentarySection {
   final String text;
 
   bool covers(int verse) => verse >= from && verse <= to;
-  List<String> get paragraphs => text.split('\n\n');
+
+  /// The text in paragraphs. The source has long single paragraphs, so a long one is split
+  /// after a sentence once it passes about 600 characters, to read easily on a phone.
+  List<String> get paragraphs => [for (final p in text.split('\n\n')) ...splitLongParagraph(p)];
+}
+
+/// Splits [p] after sentences into parts of roughly [target] characters (never mid-sentence).
+List<String> splitLongParagraph(String p, {int target = 600}) {
+  if (p.length <= target * 1.4) return [p];
+  final sentences = RegExp(r'[^.!?]+[.!?]+["”’)]*\s*').allMatches(p).map((m) => m.group(0)!).toList();
+  final joined = sentences.join();
+  if (sentences.isEmpty || joined.length < p.length * .9) return [p];
+  final out = <String>[];
+  var buf = StringBuffer();
+  for (final s in sentences) {
+    buf.write(s);
+    if (buf.length >= target) {
+      out.add(buf.toString().trim());
+      buf = StringBuffer();
+    }
+  }
+  final rest = buf.toString().trim();
+  if (rest.isNotEmpty) {
+    // A short tail joins the part before it.
+    if (rest.length < target / 3 && out.isNotEmpty) {
+      out[out.length - 1] = '${out.last} $rest';
+    } else {
+      out.add(rest);
+    }
+  }
+  if (joined.length < p.length) out[out.length - 1] = '${out.last}${p.substring(joined.length)}'.trim();
+  return out;
 }
 
 /// The commentary on one chapter: the outline Matthew Henry gives, then the sections.
