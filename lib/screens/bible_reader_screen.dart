@@ -6,6 +6,8 @@ import '../app/app_state.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
 import '../bible/bible_search_screen.dart';
+import '../bible/commentary.dart';
+import '../bible/commentary_sheet.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
 import '../bible/verse_counts.dart';
@@ -267,8 +269,35 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               key: PageStorageKey('${s.bibleBook}:${s.bibleChapter}'),
               controller: _scroll,
               padding: EdgeInsets.fromLTRB(24, 8, 24, _selected.isEmpty ? 24 : 120),
-              itemCount: verses.length + 1,
+              itemCount: verses.length + 2,
               itemBuilder: (context, i) {
+                if (i == verses.length + 1) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Material(
+                      color: tk.card,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: tk.hairline)),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => showCommentary(context, book: s.bibleBook, chapter: s.bibleChapter),
+                        child: Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Row(children: [
+                            Icon(Icons.menu_book_outlined, color: t.colorScheme.primary),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text('Commentary on ${bibleRef(s.bibleBook, s.bibleChapter)}', style: t.textTheme.titleSmall),
+                                Text('${Commentary.name} · works without internet', style: t.textTheme.bodySmall),
+                              ]),
+                            ),
+                            Icon(Icons.arrow_forward_rounded, color: t.colorScheme.onSurfaceVariant),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 if (i == 0) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 20),
@@ -349,6 +378,11 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             onCopy: () => _copy(s),
             onShare: () => _share(s),
             onCompare: () => _compare(s),
+            onExplain: () {
+              final first = (_selected.toList()..sort()).first;
+              setState(_selected.clear);
+              showCommentary(context, book: s.bibleBook, chapter: s.bibleChapter, verse: first);
+            },
             onClear: () => setState(_selected.clear),
           ),
       ]),
@@ -444,17 +478,20 @@ class _ActionBar extends StatelessWidget {
     required this.onCopy,
     required this.onShare,
     required this.onCompare,
+    required this.onExplain,
     required this.onClear,
   });
   final int count;
 
   /// Every selected verse is saved already: the button removes them.
   final bool saved;
-  final VoidCallback onHighlight, onSave, onNote, onCopy, onShare, onCompare, onClear;
+  final VoidCallback onHighlight, onSave, onNote, onCopy, onShare, onCompare, onExplain, onClear;
 
   @override
   Widget build(BuildContext context) {
-    Widget action(IconData icon, String label, VoidCallback onTap) => Expanded(
+    Widget action(IconData icon, String label, VoidCallback onTap, {String? semantics}) => Expanded(
+          child: Semantics(
+          label: semantics,
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(12),
@@ -463,9 +500,10 @@ class _ActionBar extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(icon, size: 20, color: BethelColors.ivory),
                 const SizedBox(height: 4),
-                Text(label, style: const TextStyle(fontSize: 11, color: BethelColors.ivory)),
+                Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: const TextStyle(fontSize: 11, color: BethelColors.ivory)),
               ]),
             ),
+          ),
           ),
         );
     return SafeArea(
@@ -481,6 +519,7 @@ class _ActionBar extends StatelessWidget {
           action(Icons.copy_rounded, 'Copy', onCopy),
           action(Icons.ios_share_rounded, 'Share', onShare),
           action(Icons.compare_arrows_rounded, 'Compare', onCompare),
+          action(Icons.menu_book_outlined, 'Explain', onExplain, semantics: 'Commentary'),
           action(Icons.close_rounded, 'Clear', onClear),
         ]),
       ),
