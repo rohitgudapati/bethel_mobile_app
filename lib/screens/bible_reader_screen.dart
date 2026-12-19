@@ -502,7 +502,8 @@ class _ActionBar extends StatelessWidget {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(icon, size: 20, color: BethelColors.ivory),
                 const SizedBox(height: 4),
-                Text(label, maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: const TextStyle(fontSize: 11, color: BethelColors.ivory)),
+                // Shrinks a little on small phones so every label fits.
+                FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, style: const TextStyle(fontSize: 11, color: BethelColors.ivory))),
               ]),
             ),
           ),
@@ -522,7 +523,11 @@ class _ActionBar extends StatelessWidget {
           action(Icons.ios_share_rounded, 'Share', onShare),
           action(Icons.compare_arrows_rounded, 'Compare', onCompare),
           action(Icons.menu_book_outlined, 'Explain', onExplain, semantics: 'Commentary'),
-          action(Icons.close_rounded, 'Clear', onClear),
+          // Clear: icon only, so the other labels have room.
+          SizedBox(
+            width: 40,
+            child: IconButton(tooltip: 'Clear', onPressed: onClear, icon: const Icon(Icons.close_rounded, size: 20, color: BethelColors.ivory)),
+          ),
         ]),
       ),
     );
