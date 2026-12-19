@@ -5,8 +5,10 @@ import 'package:share_plus/share_plus.dart';
 import '../app/app_state.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
+import '../bible/bible_search_screen.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
+import '../bible/verse_counts.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'reading_plan_screen.dart';
@@ -27,11 +29,53 @@ class BibleReaderScreen extends StatefulWidget {
 
 class _BibleReaderScreenState extends State<BibleReaderScreen> {
   final Set<int> _selected = {};
+  final _scroll = ScrollController();
+
+  // After a search: the verse to bring into view and mark.
+  int? _jumpVerse;
+  final _jumpKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search(AppState s) async {
+    final r = await Navigator.push<BibleJump>(context, MaterialPageRoute(builder: (_) => BibleSearchScreen(version: s.bibleVersion)));
+    if (r == null || !mounted) return;
+    if (r.version != s.bibleVersion && !s.bibleParallel) s.setBibleVersion(r.version);
+    _go(s, r.book, r.chapter);
+    setState(() {
+      _jumpVerse = r.verse;
+      if (r.verse != null) _selected.add(r.verse!);
+    });
+    if (r.verse != null) _bringIntoView(r.verse!, bibleVerseCounts[r.book][r.chapter - 1], 0);
+  }
+
+  /// Scrolls until the searched verse is built, then lines it up near the top.
+  void _bringIntoView(int verse, int count, int tries) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _jumpVerse != verse) return;
+      final ctx = _jumpKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: .15, duration: const Duration(milliseconds: 250));
+        return;
+      }
+      if (!_scroll.hasClients || tries > 6) return;
+      final p = _scroll.position;
+      _scroll.jumpTo((p.maxScrollExtent * (verse - 1) / count).clamp(0, p.maxScrollExtent));
+      _bringIntoView(verse, count, tries + 1);
+    });
+  }
 
   String _key(AppState s, int verse) => '${s.bibleBook}:${s.bibleChapter}:$verse';
 
   void _go(AppState s, int book, int chapter) {
-    setState(_selected.clear);
+    setState(() {
+      _selected.clear();
+      _jumpVerse = null;
+    });
     s.openBible(book, chapter);
   }
 
@@ -166,6 +210,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               ]),
             ),
           ),
+          IconButton(tooltip: 'Search the Bible', onPressed: () => _search(s), icon: const Icon(Icons.search_rounded)),
           IconButton(tooltip: 'Text size', onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
         ],
       ),
@@ -220,6 +265,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             final others = other?[s.bibleBook][s.bibleChapter - 1];
             return ListView.builder(
               key: PageStorageKey('${s.bibleBook}:${s.bibleChapter}'),
+              controller: _scroll,
               padding: EdgeInsets.fromLTRB(24, 8, 24, _selected.isEmpty ? 24 : 120),
               itemCount: verses.length + 1,
               itemBuilder: (context, i) {
@@ -239,6 +285,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 }
                 final n = i;
                 return _VerseBlock(
+                  key: n == _jumpVerse ? _jumpKey : null,
                   number: n,
                   text: verses[n - 1],
                   telugu: telugu,
@@ -311,6 +358,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
 class _VerseBlock extends StatelessWidget {
   const _VerseBlock({
+    super.key,
     required this.number,
     required this.text,
     required this.telugu,
