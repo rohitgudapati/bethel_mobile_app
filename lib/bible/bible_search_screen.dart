@@ -111,10 +111,13 @@ class _BibleSearchScreenState extends State<BibleSearchScreen> {
     final results = data == null || _query.isEmpty ? null : BibleSearch.words(data, _query, scope: _scope, book: _book);
     final teluguQuery = BibleSearch.isTelugu(_query);
 
-    Widget chip(String label, bool on, VoidCallback onTap, {bool telugu = false}) => Padding(
+    Widget chip(String label, bool on, VoidCallback onTap, {bool telugu = false, bool menu = false}) => Padding(
           padding: const EdgeInsets.only(right: 8, bottom: 8),
           child: ChoiceChip(
-            label: Text(label, style: telugu ? const TextStyle(fontFamily: BethelFonts.telugu) : null),
+            label: Row(mainAxisSize: MainAxisSize.min, children: [
+              Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: telugu ? const TextStyle(fontFamily: BethelFonts.telugu) : null)),
+              if (menu) const Icon(Icons.expand_more_rounded, size: 18),
+            ]),
             selected: on,
             onSelected: (_) => onTap(),
           ),
@@ -124,8 +127,8 @@ class _BibleSearchScreenState extends State<BibleSearchScreen> {
       chip('All', _scope == BibleScope.all, () => setState(() => _scope = BibleScope.all)),
       chip('Old Testament', _scope == BibleScope.oldTestament, () => setState(() => _scope = BibleScope.oldTestament)),
       chip('New Testament', _scope == BibleScope.newTestament, () => setState(() => _scope = BibleScope.newTestament)),
-      chip(_scope == BibleScope.book && _book != null ? (_version.telugu ? bibleBooks[_book!].teName : bibleBooks[_book!].name) : 'Book ▾',
-          _scope == BibleScope.book, _pickBook, telugu: _version.telugu && _scope == BibleScope.book),
+      chip(_scope == BibleScope.book && _book != null ? (_version.telugu ? bibleBooks[_book!].teName : bibleBooks[_book!].name) : 'Book',
+          _scope == BibleScope.book, _pickBook, telugu: _version.telugu && _scope == BibleScope.book, menu: true),
     ]);
 
     return Scaffold(
