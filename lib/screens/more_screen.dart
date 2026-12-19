@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/app_state.dart';
+import '../app/calendar.dart';
 import 'appearance_screen.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
@@ -151,6 +152,14 @@ class _MoreScreenState extends State<MoreScreen> {
             subtitle: 'Text size, bold text, light or dark · $mode',
             onTap: () => _push(context, const AppearanceScreen()),
           ),
+          // Only iPhones get the Apple / Google choice; Android uses its own calendar app.
+          if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS)
+            _V6Row(
+              icon: Icons.calendar_month_outlined,
+              title: 'Calendar',
+              subtitle: 'Add to calendar: ${calendarSettingLabel(state.calendarChoice)}',
+              onTap: () => pickCalendarSetting(context),
+            ),
           // Church admins only (custom claim `admin`). Firestore and Storage rules check it too.
           if (state.isAdmin && !guest) ...[
             const SizedBox(height: 32),
