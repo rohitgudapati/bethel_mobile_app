@@ -169,6 +169,10 @@ abstract class BethelRepository {
   });
   Future<void> prayFor(int prayerId);
 
+  /// The person who asked marks their request answered, with an optional line of thanks
+  /// (shown on the wall's Answered list; everyone who prayed is told).
+  Future<void> answerPrayer(int prayerId, {String note = ''});
+
   // Private prayer requests (submitPrayer with shareOnWall: false). See lib/prayer/private_prayer.dart.
 
   /// The elders who read private requests ("Pastor John", "Samuel Raju"). Empty when the church

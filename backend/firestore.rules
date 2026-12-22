@@ -142,7 +142,14 @@ service cloud.firestore {
         && request.resource.data.public is bool
         && request.resource.data.prayedCount == 0
         && request.resource.data.createdAt == request.time;
-      allow update: if admin();
+      // The person who asked marks it answered, with an optional line of thanks
+      // (onPrayerAnswered checks the line and tells everyone who prayed).
+      allow update: if admin()
+        || (member() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered', 'answeredAt', 'answerNote'])
+          && request.resource.data.answered == true
+          && request.resource.data.answeredAt == request.time
+          && str(request.resource.data.answerNote, 300));
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
 
       // "I prayed": one document per person; a function increments prayedCount.

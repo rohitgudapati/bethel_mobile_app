@@ -11,6 +11,7 @@ import '../data/models.dart';
 import '../songs/catalog.dart';
 import '../songs/catalog_store.dart';
 import '../songs/lyrics_view.dart';
+import '../songs/song_search.dart';
 import '../songs/stanzas.dart';
 import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
@@ -112,9 +113,8 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
   }
 
   void _openFirst(SongCatalog c) {
-    final hits = _hits(c, _search.text.trim());
-    final first = [...hits.numbers, ...hits.titles, ...hits.lyrics].firstOrNull;
-    if (first != null) openSong(context, first.$1);
+    final first = SongSearch.search(c, _search.text.trim()).first;
+    if (first != null) openSong(context, first.song);
   }
 
   void _maybeOpenLaunchBook(SongCatalog c) {
@@ -214,7 +214,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
     final topicBook = c.books.where((b) => b.topics.isNotEmpty).firstOrNull;
     Widget section(Widget child, {double top = 32}) =>
         SliverPadding(padding: EdgeInsets.fromLTRB(20, top, 20, 0), sliver: SliverToBoxAdapter(child: child));
-    void openBook(SongBook b) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b)));
+    void openBook(SongBook b, {String? view}) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b, view: view)));
     return [
       if (c.books.isNotEmpty) section(SongBookCovers(books: c.books, onOpen: openBook), top: 24),
       if (favourites.isNotEmpty) ...[
@@ -244,7 +244,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       if (topicBook != null) ...[
         section(V6SectionTitle('Browse by topic',
             action: 'All ${topicBook.topics.length}',
-            onAction: () => openBook(topicBook))),
+            onAction: () => openBook(topicBook, view: 'topics'))),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           sliver: SliverGrid.builder(
@@ -305,31 +305,6 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
 
   // ------------------------------------------------------------------ search
 
-  static bool _matches(Song s, String q) =>
-      s.title.toLowerCase().contains(q) ||
-      s.altTitle.toLowerCase().contains(q) ||
-      s.lyricist.toLowerCase().contains(q) ||
-      s.artist.toLowerCase().contains(q);
-
-  ({List<(Song, String)> numbers, List<(Song, String)> titles, List<(Song, String)> lyrics}) _hits(SongCatalog c, String query) {
-    final q = query.toLowerCase();
-    final n = int.tryParse(q);
-    final numbers = <(Song, String)>[], titles = <(Song, String)>[], lyrics = <(Song, String)>[];
-    if (q.isEmpty) return (numbers: numbers, titles: titles, lyrics: lyrics);
-    for (final b in c.books) {
-      for (final s in b.songs) {
-        if (n != null) {
-          if (s.number == n) numbers.add((s, b.album.title));
-        } else if (_matches(s, q)) {
-          titles.add((s, b.album.title));
-        } else if (s.lyrics.values.any((l) => l.toLowerCase().contains(q))) {
-          lyrics.add((s, b.album.title));
-        }
-      }
-    }
-    return (numbers: numbers, titles: titles, lyrics: lyrics);
-  }
-
   List<Widget> _searchResults(SongCatalog c, String query, ThemeData t) {
     if (query.isEmpty) {
       return [
@@ -337,15 +312,15 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
           sliver: SliverToBoxAdapter(
             child: Text(
-              _numbers ? 'Type a song number. Return opens the first match.' : 'Search by title, words from the song, or a number. Tap # for the number pad.',
+              _numbers ? 'Type a song number. Return opens the first match.' : 'Search by title, first line, words from the song or a number. Telugu titles can be typed in English letters. Tap # for the number pad.',
               style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
             ),
           ),
         ),
       ];
     }
-    final h = _hits(c, query);
-    if (h.numbers.isEmpty && h.titles.isEmpty && h.lyrics.isEmpty) {
+    final h = SongSearch.search(c, query);
+    if (h.isEmpty) {
       final n = int.tryParse(query);
       final max = c.books.isEmpty ? 0 : c.books.map((b) => b.songs.isEmpty ? 0 : b.songs.last.number).reduce((a, b) => a > b ? a : b);
       return [
@@ -353,7 +328,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           child: BethelEmptyState(
             icon: Icons.search_rounded,
             title: n != null ? 'No song number $n' : 'No songs match “$query”',
-            message: n != null ? 'Our books go up to $max' : 'Try a song number, a shorter word or another spelling',
+            message: n != null ? 'Our books go up to $max' : 'Try a song number, the first line, or a shorter word',
           ),
         ),
       ];
@@ -366,20 +341,20 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
           if (h.numbers.isNotEmpty) ...[
             // The first match gets a big card; the same number in other books follows.
             Pressable(
-              semanticLabel: 'Song ${h.numbers.first.$1.number}, ${h.numbers.first.$1.title}',
-              onTap: () => openSong(context, h.numbers.first.$1),
+              semanticLabel: 'Song ${h.numbers.first.song.number}, ${h.numbers.first.song.title}',
+              onTap: () => openSong(context, h.numbers.first.song),
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
                 child: Row(children: [
-                  HymnPlaque('${h.numbers.first.$1.number}', large: true),
+                  HymnPlaque('${h.numbers.first.song.number}', large: true),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(h.numbers.first.$2, style: t.textTheme.bodySmall),
+                      Text(h.numbers.first.book, style: t.textTheme.bodySmall),
                       const SizedBox(height: 2),
-                      Text(_display(h.numbers.first.$1), style: _titleStyle(context, _display(h.numbers.first.$1), size: BethelType.lead)),
-                      if (_isTelugu(_display(h.numbers.first.$1))) Text(h.numbers.first.$1.title, style: t.textTheme.bodySmall),
+                      Text(_display(h.numbers.first.song), style: _titleStyle(context, _display(h.numbers.first.song), size: BethelType.lead)),
+                      if (_isTelugu(_display(h.numbers.first.song))) Text(h.numbers.first.song.title, style: t.textTheme.bodySmall),
                     ]),
                   ),
                   Icon(Icons.arrow_forward_rounded, color: t.colorScheme.primary),
@@ -388,32 +363,36 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
             ),
             if (h.numbers.length > 1) ...[
               const SizedBox(height: 16),
-              Text('Also number ${h.numbers.first.$1.number}', style: t.textTheme.bodySmall),
-              for (final (s, _) in h.numbers.skip(1)) SongRow(song: s, showBook: true),
+              Text('Also number ${h.numbers.first.song.number}', style: t.textTheme.bodySmall),
+              for (final x in h.numbers.skip(1)) SongRow(song: x.song, showBook: true),
             ],
+          ],
+          if (h.close.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text('No exact match. Closest titles:', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            ),
+            for (final x in h.close.take(20)) SongRow(song: x.song, showBook: true),
           ],
           if (h.titles.isNotEmpty) ...[
             const BethelSectionTitle('Titles'),
-            for (final (s, _) in h.titles.take(40)) SongRow(song: s, showBook: true),
+            for (final x in h.titles.take(40)) SongRow(song: x.song, showBook: true),
+          ],
+          if (h.firstLines.isNotEmpty) ...[
+            if (h.titles.isNotEmpty) const SizedBox(height: 20),
+            const BethelSectionTitle('First lines'),
+            for (final x in h.firstLines.take(40)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
           ],
           if (h.lyrics.isNotEmpty) ...[
-            if (h.titles.isNotEmpty) const SizedBox(height: 20),
+            if (h.titles.isNotEmpty || h.firstLines.isNotEmpty) const SizedBox(height: 20),
             const BethelSectionTitle('In lyrics'),
-            for (final (s, _) in h.lyrics.take(40)) SongRow(song: s, showBook: true, lyricMatch: _lyricLine(s, query.toLowerCase())),
+            for (final x in h.lyrics.take(40)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
           ],
         ]),
       ),
     ];
   }
 
-  static String? _lyricLine(Song s, String q) {
-    for (final l in s.lyrics.values) {
-      for (final line in l.split('\n')) {
-        if (line.toLowerCase().contains(q)) return '“${line.trim()}”';
-      }
-    }
-    return null;
-  }
 }
 
 String _year(Album a) => RegExp(r'\d{4}').firstMatch('${a.title} ${a.dates}')?.group(0) ?? '';
@@ -831,19 +810,27 @@ class SongRow extends StatelessWidget {
 
 // ===================================================================== song book
 
-/// A song book: topics (by number range), A–Z, or every song by number.
+/// A song book: every song by number (first), A–Z, or topics (by number range).
 class SongBookScreen extends StatefulWidget {
-  const SongBookScreen({super.key, required this.book});
+  const SongBookScreen({super.key, required this.book, this.view});
   final SongBook book;
+
+  /// Open on this tab ('number', 'az', 'topics') instead of the member's last one,
+  /// e.g. "All 24" under Browse by topic opens Topics.
+  final String? view;
 
   @override
   State<SongBookScreen> createState() => _SongBookScreenState();
 }
 
 class _SongBookScreenState extends State<SongBookScreen> {
-  late int _tab = widget.book.topics.isEmpty ? 1 : 0;
+  /// 'number' (first, default), 'az' or 'topics': the member's last choice is remembered.
+  late String? _view = widget.view;
   bool _teluguSort = false;
   String? _letter;
+
+  /// The topic whose number range the By number list is showing; null = all songs.
+  String? _range;
 
   final _query = TextEditingController();
 
@@ -885,8 +872,11 @@ class _SongBookScreenState extends State<SongBookScreen> {
     final tk = BethelTokens.of(context);
     final b = widget.book;
     final zion = b.album.title == 'Songs of Zion';
-    final tabs = [if (b.topics.isNotEmpty) 'Topics', 'A–Z', 'By number'];
-    final tab = b.topics.isEmpty ? _tab - 1 : _tab;
+    final state = AppScope.read(context);
+    final views = ['number', 'az', if (b.topics.isNotEmpty) 'topics'];
+    var view = _view ?? state.songBookView;
+    if (!views.contains(view)) view = 'number';
+    const names = {'number': 'By number', 'az': 'A–Z', 'topics': 'Topics'};
     return Scaffold(
       appBar: BethelAppBar(),
       body: CustomScrollView(slivers: [
@@ -919,7 +909,15 @@ class _SongBookScreenState extends State<SongBookScreen> {
                     ),
             ),
             const SizedBox(height: 12),
-            if (_query.text.trim().isEmpty) UnderlineTabs(labels: tabs, selected: tab.clamp(0, tabs.length - 1), onSelected: (i) => setState(() => _tab = b.topics.isEmpty ? i + 1 : i)),
+            if (_query.text.trim().isEmpty)
+              UnderlineTabs(
+                labels: [for (final v in views) names[v]!],
+                selected: views.indexOf(view),
+                onSelected: (i) {
+                  setState(() => _view = views[i]);
+                  state.setSongBookView(views[i]);
+                },
+              ),
           ]),
         ),
         if (_query.text.trim().isNotEmpty)
@@ -928,7 +926,7 @@ class _SongBookScreenState extends State<SongBookScreen> {
           const SliverToBoxAdapter(
             child: BethelEmptyState(icon: Icons.library_music_outlined, title: 'No songs in this book yet', message: 'Songs appear here once the church adds them'),
           )
-        else if (_tab == 0)
+        else if (view == 'topics')
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverGrid.builder(
@@ -941,15 +939,42 @@ class _SongBookScreenState extends State<SongBookScreen> {
               ),
             ),
           )
-        else if (_tab == 1)
+        else if (view == 'az')
           ..._az(b, t)
         else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            sliver: SliverList.builder(itemCount: b.songs.length, itemBuilder: (_, i) => SongRow(song: b.songs[i])),
-          ),
+          ..._byNumber(b),
       ]),
     );
+  }
+
+  /// Every song in number order. When the book has topics, chips jump to a number range.
+  List<Widget> _byNumber(SongBook b) {
+    final topic = b.topics.where((x) => x.en == _range).firstOrNull;
+    final songs = topic == null ? b.songs : b.inTopic(topic);
+    return [
+      if (b.topics.isNotEmpty)
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 56,
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(20, 12, 20, 4), children: [
+              for (final x in [null, ...b.topics])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(x == null ? 'All' : '${x.range} ${x.en}'),
+                    selected: x?.en == _range,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _range = x?.en),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        sliver: SliverList.builder(itemCount: songs.length, itemBuilder: (_, i) => SongRow(song: songs[i])),
+      ),
+    ];
   }
 
   List<Widget> _az(SongBook b, ThemeData t) {

@@ -1236,6 +1236,9 @@ class MockRepository implements BethelRepository {
             prayedCount: d.integer('prayedCount'),
             isMine: d.str('uid') == 'me',
             held: d.flag('held') && !d.flag('public'),
+            answered: d.flag('answered'),
+            answeredAt: d.date('answeredAt'),
+            answerNote: d.str('answerNote'),
           ),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return _delay(out);
@@ -1351,6 +1354,13 @@ class MockRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final d = await admin.get('prayerRequests', 'p$prayerId');
     if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
+  }
+
+  @override
+  Future<void> answerPrayer(int prayerId, {String note = ''}) async {
+    final d = await admin.get('prayerRequests', 'p$prayerId');
+    if (d == null || d.str('uid') != 'me') throw StateError('Only the person who asked can mark it answered');
+    await _store.put('prayerRequests', d.id, {'answered': true, 'answeredAt': DateTime.now(), 'answerNote': note.trim()});
   }
 
   final Map<int, int> _reports = {};
