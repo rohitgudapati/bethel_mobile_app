@@ -72,6 +72,53 @@ test('"I prayed" is one document per member', async () => {
   await assertFails(setDoc(doc(member('m1'), 'prayerRequests/private1/prayedBy/m1'), {}));
 });
 
+test('answered: only the person who asked, only the answered fields, a short note', async () => {
+  const mark = (who: ReturnType<typeof member>, extra: Record<string, unknown> = {}) =>
+    updateDoc(doc(who, 'prayerRequests/public1'), { answered: true, answeredAt: serverTimestamp(), answerNote: 'Thank you all!', ...extra });
+  await assertFails(mark(member('bob')));
+  await assertFails(mark(member('alice'), { prayedCount: 99 }));
+  await assertFails(mark(member('alice'), { answerNote: 'x'.repeat(301) }));
+  await assertFails(mark(member('alice'), { answered: false }));
+  await assertSucceeds(mark(member('alice')));
+});
+
+test('polls: members answer once each, only while open, only a real option', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    const db = c.firestore();
+    await setDoc(doc(db, 'polls/open1'), { question: 'Picnic?', options: ['Jan 10', 'Jan 17'], closesAt: new Date(Date.now() + 86400_000) });
+    await setDoc(doc(db, 'polls/closed1'), { question: 'Old', options: ['A', 'B'], closesAt: new Date(Date.now() - 1000) });
+  });
+  const vote = (who: ReturnType<typeof member>, poll: string, uid: string, choice: unknown) =>
+    setDoc(doc(who, `polls/${poll}/votes/${uid}`), { choice, at: serverTimestamp() });
+  await assertSucceeds(getDoc(doc(member('m1'), 'polls/open1')));
+  await assertFails(getDoc(doc(guest('g1'), 'polls/open1')));
+  await assertSucceeds(vote(member('m1'), 'open1', 'm1', 1));
+  await assertSucceeds(vote(member('m1'), 'open1', 'm1', 0));
+  await assertFails(vote(member('m1'), 'open1', 'm2', 0));
+  await assertFails(vote(member('m1'), 'open1', 'm1', 2));
+  await assertFails(vote(member('m1'), 'closed1', 'm1', 0));
+  await assertFails(vote(guest('g1'), 'open1', 'g1', 0));
+  await assertFails(setDoc(doc(member('m1'), 'polls/open1'), { question: 'x', options: ['a', 'b'], closesAt: new Date() }));
+  await assertFails(getDoc(doc(member('m2'), 'polls/open1/votes/m1')));
+});
+
+test('RSVP: only on events that ask, one answer each, real answers only', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'events/picnic'), { title: 'Picnic', rsvp: true });
+    await setDoc(doc(c.firestore(), 'events/plain'), { title: 'Plain' });
+  });
+  const say = (who: ReturnType<typeof member>, ev: string, uid: string, extra: Record<string, unknown> = {}) =>
+    setDoc(doc(who, `events/${ev}/rsvps/${uid}`), { answer: 'yes', people: 4, name: 'Sam', at: serverTimestamp(), ...extra });
+  await assertSucceeds(say(member('m1'), 'picnic', 'm1'));
+  await assertSucceeds(say(member('m1'), 'picnic', 'm1', { answer: 'maybe', people: 2 }));
+  await assertFails(say(member('m1'), 'picnic', 'm2'));
+  await assertFails(say(member('m1'), 'plain', 'm1'));
+  await assertFails(say(member('m1'), 'picnic', 'm1', { answer: 'definitely' }));
+  await assertFails(say(member('m1'), 'picnic', 'm1', { people: 50 }));
+  await assertFails(say(guest('g1'), 'picnic', 'g1'));
+  await assertFails(getDoc(doc(member('m2'), 'events/picnic/rsvps/m1')));
+});
+
 test('sermon comments need a real account and the right author', async () => {
   const ok = { uid: 'alice', name: 'Alice', text: 'Great message', createdAt: serverTimestamp() };
   await assertFails(addDoc(collection(guest('alice'), 'videos/vid1/comments'), ok));

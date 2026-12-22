@@ -100,6 +100,13 @@ class ChurchEvent {
   /// Saved as a draft in Church admin: members don't see it anywhere yet.
   final bool draft;
 
+  /// Admins asked who is coming (Coming / Maybe / Can't come, and how many from the family).
+  final bool rsvp;
+
+  /// People coming and people who said maybe, so far (kept by the server).
+  final int rsvpComing;
+  final int rsvpMaybe;
+
   const ChurchEvent({
     required this.id,
     required this.title,
@@ -120,6 +127,9 @@ class ChurchEvent {
     this.albumId = '',
     this.bannerHidden = false,
     this.draft = false,
+    this.rsvp = false,
+    this.rsvpComing = 0,
+    this.rsvpMaybe = 0,
   });
 
   /// The same event with its banner taken off Home (or put back).
@@ -143,6 +153,9 @@ class ChurchEvent {
         albumId: albumId,
         bannerHidden: hidden,
         draft: draft,
+        rsvp: rsvp,
+        rsvpComing: rsvpComing,
+        rsvpMaybe: rsvpMaybe,
       );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
@@ -176,6 +189,15 @@ class ChurchEvent {
   }
 
   int get days => lastDay.difference(firstDay).inDays + 1;
+}
+
+/// A member's answer for an event: 'yes', 'maybe' or 'no', and how many people (them included).
+class Rsvp {
+  const Rsvp({required this.answer, this.people = 1});
+  final String answer;
+  final int people;
+
+  static const answers = ['yes', 'maybe', 'no'];
 }
 
 /// One song in a service's song list: enough to show it and to open it from its book.
@@ -547,6 +569,11 @@ class PrayerRequest {
 
   /// Who shared it (their account id), so a member can block them. '' when unknown.
   final String authorId;
+
+  /// The person who asked marked it answered; [answerNote] is their line of thanks (may be empty).
+  final bool answered;
+  final DateTime? answeredAt;
+  final String answerNote;
   const PrayerRequest({
     required this.id,
     required this.name,
@@ -557,6 +584,9 @@ class PrayerRequest {
     this.isMine = false,
     this.held = false,
     this.authorId = '',
+    this.answered = false,
+    this.answeredAt,
+    this.answerNote = '',
   });
 
   PrayerRequest copyWith({int? prayedCount}) => PrayerRequest(
@@ -569,7 +599,45 @@ class PrayerRequest {
         isMine: isMine,
         held: held,
         authorId: authorId,
+        answered: answered,
+        answeredAt: answeredAt,
+        answerNote: answerNote,
       );
+}
+
+/// A quick poll an admin asked (Home card). [counts] has one number per option.
+class Poll {
+  const Poll({
+    required this.id,
+    required this.question,
+    required this.options,
+    required this.closesAt,
+    this.counts = const [],
+    this.myChoice,
+    this.showResults = true,
+  });
+  final String id;
+  final String question;
+  final List<String> options;
+  final DateTime closesAt;
+  final List<int> counts;
+
+  /// This member's answer (index into [options]); null before they answer.
+  final int? myChoice;
+
+  /// Members see the results after they answer (admins can keep them private).
+  final bool showResults;
+
+  int get total => counts.fold(0, (a, b) => a + b);
+  int countOf(int i) => i < counts.length ? counts[i] : 0;
+  bool isOpen(DateTime now) => now.isBefore(closesAt);
+
+  Poll answered(int choice) {
+    final c = List<int>.generate(options.length, countOf);
+    if (myChoice != null && myChoice! < c.length && c[myChoice!] > 0) c[myChoice!]--;
+    c[choice]++;
+    return Poll(id: id, question: question, options: options, closesAt: closesAt, counts: c, myChoice: choice, showResults: showResults);
+  }
 }
 
 /// Church admin › Trivia › Insights, and a member's own "My trivia" page.

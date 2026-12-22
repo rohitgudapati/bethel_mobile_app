@@ -9,7 +9,7 @@
 ///   Verse             the daily verse (gold card)
 ///   Under the verse   the event banner on the event's days before 11 AM, or before its days;
 ///                     the online meeting later today, or the next service
-///   Today        event today, "Missed it?" (a service recording, 24 h), a new song/testimony/
+///   Today        event today, a quick poll, "Missed it?" (a service recording, 24 h), a new song/testimony/
 ///                message (3 days), last week's winners (Mon),
 ///                final day of the leaderboard (Sun), today's trivia, reading behind
 ///   Browse       this week, reading plan, coming up (next event after this week), YouTube playlists,
@@ -25,6 +25,7 @@ enum HomeSection {
   verse,
   todaysSongs,
   eventToday,
+  poll,
   onlineToday,
   replay,
   newVideo,
@@ -65,8 +66,12 @@ class HomeSignals {
     this.comingUp = false,
     this.banner = BannerPhase.none,
     this.newVideo = false,
+    this.poll = false,
     this.songs = false,
   });
+
+  /// A quick poll is open (members only; Church admin › Quick polls).
+  final bool poll;
 
   /// Today's songs are showing (the evening before a service until the end of its day).
   final bool songs;
@@ -172,6 +177,7 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (s.banner == BannerPhase.before) HomeSection.eventBanner,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
+    if (s.poll && !s.guest) HomeSection.poll,
     if (s.replay) HomeSection.replay,
     if (s.newVideo) HomeSection.newVideo,
     if (monday && !s.guest) HomeSection.lastWeekWinners,
