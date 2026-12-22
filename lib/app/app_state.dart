@@ -56,6 +56,8 @@ class AppState extends ChangeNotifier {
       }
     }
     askedNotifications = _store.read('askedNotifications') == true;
+    final cal = _store.read('calendar');
+    calendarChoice = cal is String && (cal == 'apple' || cal == 'google') ? cal : null;
 
     // Who was here last time: a member still signed in (checked with the sign-in service,
     // never trusted from the phone alone), a guest, or nobody.
@@ -727,6 +729,15 @@ class AppState extends ChangeNotifier {
   /// Events (by key) whose sessions this member asked to be reminded about.
   final Set<String> eventReminders = {};
   bool askedNotifications = false;
+
+  /// Where "Add to calendar" puts events on this phone: 'apple', 'google', or null to ask each time.
+  String? calendarChoice;
+
+  void setCalendarChoice(String? choice) {
+    calendarChoice = choice;
+    _store.write('calendar', choice);
+    notifyListeners();
+  }
 
   /// A notification the member tapped, waiting for the app to open its screen.
   final ValueNotifier<String?> openRoute = ValueNotifier(null);
