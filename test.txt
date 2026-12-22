@@ -1,0 +1,654 @@
+00:00 +0: loading /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart
+00:00 +0: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: merge rules first time on a phone: both copies are kept
+00:00 +1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: merge rules changed only on the other phone (a favourite removed there): take the account
+00:00 +2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: merge rules changed only here: push; changed on both: merge; nothing new: keep
+00:00 +3: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: merge rules libraries merge without repeats; a saved verse keeps its latest time
+00:00 +4: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: merge rules notes: the newer version wins, and a newer deleted marker removes the note
+00:00 +5: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account notes, favourites, highlights and saved verses written on one phone appear on the other
+00:00 +6: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account a note deleted on one phone disappears from the other
+00:00 +7: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account a favourite removed on one phone stays removed on the other
+00:00 +8: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account the reading plan and ticked days follow the member to the other phone
+00:00 +9: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account an account copy saved before plans were synced keeps the phone's plan
+00:00 +10: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: two phones, one account guests keep everything on the phone only
+00:00 +11: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/account_sync_test.dart: Save in the Bible: saves the verses, again removes them
+00:05 +12: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +13: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +14: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +15: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +16: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +17: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +18: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +19: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +20: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +21: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +22: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +23: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +24: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +25: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: the Give card in More: no "Tithes & Offerings", Apple Pay or card
+00:05 +26: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/give_card_test.dart: Apple Pay sheet: Donate button, the fund and the church, the exact amount
+00:06 +27: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notch_bar_test.dart: every tab shows its name; the open one sits in the gold circle
+00:06 +28: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notch_bar_test.dart: tapping a name selects it and the circle glides there
+00:07 +29: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notch_bar_test.dart: large text still fits
+00:07 +30: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notch_bar_test.dart: the page runs down to the dark bar: no strip of background above it
+00:08 +31: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: gallery: this year first, earlier years as folders
+00:11 +32: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: an album made on Dec 24 stays in its own year when the year turns
+00:12 +33: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: pages: add a ministry and it shows in the app
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:14 +34: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Appearance: Largest and Bold change the whole app, and are remembered
+00:15 +34: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: photos: a new album is saved with its date
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:15 +35: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: photos: a new album is saved with its date
+00:15 +36: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_d_test.dart: photos: a new album is saved with its date
+00:15 +37: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Home at Largest + Bold: nothing overflows
+00:16 +38: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Songs at Largest + Bold: nothing overflows
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:16 +39: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Watch at Largest + Bold: nothing overflows
+00:16 +40: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Bible at Largest + Bold: nothing overflows
+00:17 +41: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: More at Largest + Bold: nothing overflows
+00:17 +42: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:17 +43: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:17 +44: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +45: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +46: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +47: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +48: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +49: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:18 +50: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:19 +51: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_file_admin_test.dart: update from a file: new and changed songs, publish, then undo
+00:19 +52: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/large_text_test.dart: Church admin at Largest + Bold: nothing overflows
+00:20 +53: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: on Thursday, Wednesday's Bible Study is gone and next Wednesday's is at the end
+00:20 +54: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: a Zoom Bible Study stays 90 minutes with NOW, then leaves
+00:20 +55: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: an event leaves 3 hours after it starts, not at midnight
+00:20 +56: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: all-night prayer as an event stays until 6 AM the next morning
+00:20 +57: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: a multi-day event already under way shows today, until its last day ends
+00:20 +58: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: on Wednesday night, next Wednesday's Bible Study is back at the end of the row
+00:20 +59: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/this_week_test.dart: soonest first, and nothing past the next 7 days
+00:21 +60: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notification_settings_test.dart: never asked: a "Turn on notifications" card; allowing hides it
+00:21 +61: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notification_settings_test.dart: "Don't Allow": the card says notifications are off for Bethel
+00:22 +62: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notification_settings_test.dart: allowed: no card
+00:22 +63: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notification_settings_test.dart: only admins see "Send me a test notification"; it reports what happened
+00:22 +64: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notification_settings_test.dart: test notification with no token explains the Apple push key
+00:23 +65: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Sunday 3:10 PM: the live stream comes first
+00:24 +66: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +67: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +68: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +69: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +70: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +71: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a report waits for an admin, and two reports hide the comment for everyone
+00:24 +72: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: the day after Special Meetings: the banner is gone
+00:24 +73: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +74: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +75: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +76: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +77: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +78: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +79: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:25 +80: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +81: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:25 +82: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:26 +83: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:26 +84: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:26 +85: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:26 +86: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: own comments are marked as yours; admins can hide and delete
+00:26 +87: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_smart_test.dart: Wednesday 12:30: once it has started, Bible Study tonight takes the top card
+00:26 +88: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:26 +89: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +90: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +91: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +92: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +93: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +94: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +95: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +96: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: a member reports a comment from its menu and it disappears for them
+00:28 +97: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/phone_test.dart: sign in with an Indian number from the country picker
+00:29 +97: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: admins see Hide and Delete on comments
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:29 +98: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: admins see Hide and Delete on comments
+00:29 +99: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: Church admin › Video comments: keep a reported comment, or hide and put it back
+00:30 +100: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: Church admin › Video comments: keep a reported comment, or hide and put it back
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:33 +101: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/comment_moderation_test.dart: Church admin › Video comments: keep a reported comment, or hide and put it back
+00:33 +102: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: swipe removes one; Clear all empties the bell; new ones still show
+00:34 +103: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: swiped and cleared follow the member to their other phone
+00:34 +104: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: Events with nothing planned says so instead of a blank page
+00:34 +105: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: removing an announcement takes it out of the bell too (new and old entries)
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:34 +106: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: deleting a song book removes its songs and Recently deleted brings all of it back
+00:34 +107: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: word filter: blocks rude words, not normal ones that contain them
+00:34 +108: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bell_and_admin_delete_test.dart: announcement Open button only where it goes somewhere
+00:35 +109: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: filter by speaker, date range, book and words
+00:35 +110: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: sermon notes become notes with the speaker and date; clearing removes them
+00:35 +111: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: write a note with a speaker and passage, then filter by speaker
+00:36 +112: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_test.dart: write a note with a speaker and passage, then filter by speaker
+00:36 +113: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/elders_test.dart: the form names the elders, and a private request reaches only them
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:38 +114: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/delete_account_test.dart: You: Delete my account asks first, then deletes and signs out
+00:38 +114: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/elders_test.dart: with no elders, private requests go to the church admins and the form says so
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:38 +115: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/delete_account_test.dart: You: Delete my account asks first, then deletes and signs out
+00:38 +116: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/elders_test.dart: the private list is only for elders
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:39 +117: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/elders_test.dart: Church admin › Admins: the Elder switch calls setElder
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:40 +118: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: Google Calendar link a timed event in Central time
+00:40 +119: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: Google Calendar link an all-day event
+00:40 +120: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: phone calendar event timed: start, end and a reminder 30 minutes before
+00:40 +121: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: phone calendar event all day: the whole day
+00:40 +122: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: choice sheet shows both calendars and the event; a choice is not kept unless asked
+00:40 +123: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: choice sheet "Remember my choice" keeps it
+00:40 +124: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/calendar_test.dart: settings label
+00:41 +125: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/rsvp_test.dart: food is planned for everyone coming plus half of maybe
+00:41 +126: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/rsvp_test.dart: Are you coming? Coming with the family, then change to Can’t come
+00:43 +127: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: signed out: the sign-in page (Google, Apple, phone)
+00:43 +128: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: a member who is not an admin is stopped politely
+00:43 +129: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: an admin gets the side menu and the dashboard; menu opens each section
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:44 +130: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: an admin gets the side menu and the dashboard; menu opens each section
+00:44 +131: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: an admin gets the side menu and the dashboard; menu opens each section
+00:44 +132: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: an admin gets the side menu and the dashboard; menu opens each section
+00:44 +133: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: an admin gets the side menu and the dashboard; menu opens each section
+00:44 +134: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_copy_admin_test.dart: a book: Add songs › From existing songs adds copies, already-there songs are disabled
+00:44 +134: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: signed out after 30 minutes without a click or key
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+00:44 +134: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_copy_admin_test.dart: a book: Add songs › From existing songs adds copies, already-there songs are disabled
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:44 +134: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_web_test.dart: signed out after 30 minutes without a click or key
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:45 +135: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_copy_admin_test.dart: a book: Add songs › From existing songs adds copies, already-there songs are disabled
+00:46 +135: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: song books and albums are listed
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:47 +136: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_copy_admin_test.dart: a book: Add songs › From existing songs adds copies, already-there songs are disabled
+00:47 +136: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:47 +137: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:49 +138: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:49 +139: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: add a song: a taken number is refused, a free one is saved
+00:49 +140: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: event page: speaker, schedule and Songs for these meetings
+00:49 +140: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:49 +140: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: event page: speaker, schedule and Songs for these meetings
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:50 +141: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:50 +141: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: Add a banner: the form, and it asks for an image first
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:50 +142: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:50 +143: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:50 +143: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: Banners and events: take a banner off Home early, then show it again
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:51 +144: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:51 +144: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banners_test.dart: Home drops a banner as soon as an admin takes it off, with no pull to refresh
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+00:52 +145: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +146: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +147: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +148: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +149: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +150: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +151: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/songs_admin_test.dart: a new song made inside an album lives only there, and the Songs tab shows it
+00:53 +152: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_editor_test.dart: editor saves by itself while typing: no Save button
+00:54 +153: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_editor_test.dart: editor a typed verse shows an Open chip at the cursor
+00:54 +154: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/notes_editor_test.dart: editor groups: a retreat lists Day 1, Day 2, Day 3 in date order; other notes below
+00:54 +155: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: signing out puts every personal setting back to the default
+00:54 +156: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: each person on a shared phone gets back only their own settings
+00:54 +157: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a member still signed in comes back after a restart; a signed-out one does not
+00:54 +158: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: the phone alone never decides who is signed in
+00:54 +159: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a guest’s settings last while they are a guest and are deleted when they leave
+00:54 +160: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: settings saved before this update move to the first member, then nowhere else
+00:54 +161: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: delete account forgets everything this person kept on the phone
+00:54 +162: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +163: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +164: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +165: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +166: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +167: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +168: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +169: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +170: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: after signing out, Welcome is in normal text, not the last person’s bold
+00:55 +171: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a service page never asks anyone to give
+00:56 +172: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a service page never asks anyone to give
+00:56 +173: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a service page never asks anyone to give
+00:56 +174: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a service page never asks anyone to give
+00:56 +174: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_catalog_test.dart: an old or damaged saved copy is ignored, not shown
+[catalog:93] type 'String' is not a subtype of type 'List<dynamic>' in type cast
+00:56 +175: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/session_state_test.dart: a service page never asks anyone to give
+00:56 +176: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_catalog_test.dart: Songs tab opens instantly from the copy on the phone, then shows the fresh songs
+00:57 +177: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_catalog_test.dart: Songs tab with no saved copy and no connection, Try again loads the songs
+[songs_screen:85] Bad state: offline
+00:57 +178: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_catalog_test.dart: Songs tab offline with a saved copy: the saved songs stay, no error
+[songs_screen:85] Bad state: offline
+00:57 +179: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/song_catalog_test.dart: Songs tab pull down to refresh fetches the songs again
+00:57 +180: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_fast_test.dart: Home opens with the copy on the phone, then shows the fresh verse
+00:58 +181: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_fast_test.dart: one slow part (the leaderboard) no longer holds back the rest of Home
+00:58 +182: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_fast_test.dart: one slow part (the leaderboard) no longer holds back the rest of Home
+00:59 +183: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_fast_test.dart: one slow part (the leaderboard) no longer holds back the rest of Home
+00:59 +184: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/home_fast_test.dart: a slider step redraws only what uses it, not the whole app
+01:00 +185: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: bundled texts line up: 66 books, same chapters and verses
+01:00 +186: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +187: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +188: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +189: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +190: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +191: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +192: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +193: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +194: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +195: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +196: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +197: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +198: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +199: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +200: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +201: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +202: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +203: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +204: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +205: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +206: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +207: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +208: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +209: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +210: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +211: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +212: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +213: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:00 +214: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: read John 3, go to the next chapter, switch to Telugu, highlight
+01:01 +215: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +216: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +217: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +218: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +219: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +220: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +221: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +222: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +223: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: pick Psalms 23 from the book list
+01:02 +224: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/stanzas_test.dart: LyricsView adds "Verse 1, 2" only to songs without their own labels
+01:02 +225: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +226: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +227: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +228: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +229: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +230: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: passage picker: type “jn 3 16”, or pick a verse; recent places are remembered
+01:03 +231: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/bible_test.dart: verse of the day: English first, swipe or tap for Telugu
+01:04 +232: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion has all 24 topics, back to back from song 1
+01:04 +233: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: the demo schedule is the real one
+01:04 +234: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Add to calendar: a Google Calendar link pinned to Central time
+01:04 +235: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are one book: one wide card
+01:04 +235: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/quiet_errors_test.dart: a recovered error is kept and handed to crash reporting, not lost
+[songs:12] Bad state: offline
+01:04 +236: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are one book: one wide card
+01:04 +236: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/quiet_errors_test.dart: only the last 50 are kept, and a failing reporter never breaks the app
+[x] 0
+[x] 1
+[x] 2
+[x] 3
+[x] 4
+[x] 5
+[x] 6
+[x] 7
+[x] 8
+[x] 9
+[x] 10
+[x] 11
+[x] 12
+[x] 13
+[x] 14
+[x] 15
+[x] 16
+[x] 17
+[x] 18
+[x] 19
+[x] 20
+[x] 21
+[x] 22
+[x] 23
+[x] 24
+[x] 25
+[x] 26
+[x] 27
+[x] 28
+[x] 29
+[x] 30
+[x] 31
+[x] 32
+[x] 33
+[x] 34
+[x] 35
+[x] 36
+[x] 37
+[x] 38
+[x] 39
+[x] 40
+[x] 41
+[x] 42
+[x] 43
+[x] 44
+[x] 45
+[x] 46
+[x] 47
+[x] 48
+[x] 49
+[x] 50
+[x] 51
+[x] 52
+[x] 53
+[x] 54
+[x] 55
+[x] 56
+[x] 57
+[x] 58
+[x] 59
+01:04 +237: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are one book: one wide card
+01:04 +238: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are two books: two large covers side by side
+01:04 +239: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: song books size to how many there are three or more: smaller covers in a row you swipe
+01:05 +240: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: leaderboard podium: 2 · 1 · 3 in the warm colours, then your row
+01:05 +241: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: This week tiles: TODAY and ZOOM pills, weekday, and the event date block
+01:05 +242: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +243: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +244: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +245: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +246: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +247: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +248: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +249: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +250: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +251: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +252: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +253: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: after answering, Report this question sends a report once
+01:05 +254: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +255: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +256: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +257: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +258: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +259: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +260: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +261: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +262: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +263: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +264: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +265: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +266: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +267: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +268: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +269: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: trivia: true or false and pick all that apply
+01:06 +270: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: pick-all answers travel as bitmasks
+01:06 +271: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Songs of Zion: text-only topic tiles, all 24, and search inside the book
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:07 +272: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: service page: next time, Remind me, Add to calendar; no request form
+01:07 +273: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: service page: next time, Remind me, Add to calendar; no request form
+01:07 +274: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: admin asks a poll; a member answers on Home, sees the bars, can change it
+01:07 +275: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: admin asks a poll; a member answers on Home, sees the bars, can change it
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:08 +276: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: admin asks a poll; a member answers on Home, sees the bars, can change it
+01:08 +277: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: admin asks a poll; a member answers on Home, sees the bars, can change it
+01:09 +278: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/v6_test.dart: Give: More card, amount, demo payment, thank you, then My giving
+01:09 +278: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:09 +279: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+01:09 +280: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+01:09 +281: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+01:10 +282: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+01:10 +283: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/polls_test.dart: Church admin › Quick polls: results, and Close now takes it off Home
+01:11 +284: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: which prayer requests wait for a look
+01:11 +285: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: My trivia: streaks, the last seven days and parts of the Bible
+01:11 +286: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+01:12 +287: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:13 +288: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+01:13 +289: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+01:13 +290: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: a request with a phone number waits; an admin posts it
+01:13 +291: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+01:14 +292: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+01:14 +293: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+01:14 +294: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+01:14 +295: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: approve every request first: new requests wait
+01:14 +296: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +297: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +298: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +299: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +300: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +301: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +302: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +303: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +304: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +305: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +306: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +307: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +308: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:15 +309: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:16 +310: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: verse of the day: pick one for a day
+01:16 +311: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_c_test.dart: trivia: a reported question can be retired
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:17 +312: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/go_home_test.dart: Home button shows three screens deep and closes every screen
+01:18 +313: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/go_home_test.dart: Home button shows three screens deep and closes every screen
+01:18 +314: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/go_home_test.dart: Home button shows three screens deep and closes every screen
+01:19 +315: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/go_home_test.dart: holding back lists the screens on the way, and a form asks before leaving
+01:20 +316: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +317: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +318: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +319: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +320: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +321: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+01:20 +322: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: guest can reach every tab
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:22 +323: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/keyboard_dismiss_test.dart: scrolling with a finger closes the keyboard
+01:22 +324: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+01:23 +325: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+01:23 +326: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: submitting a prayer request adds it to the wall
+01:24 +327: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: a request with a phone number says it waits for a check, not that it is on the wall
+01:24 +327: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book: search by number, open lyrics, save
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:24 +328: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: a request with a phone number says it waits for a check, not that it is on the wall
+01:24 +328 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: a request with a phone number says it waits for a check, not that it is on the wall
+01:25 +329 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: sign up with a phone number and a texted code
+01:25 +330 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: sign up with a phone number and a texted code
+01:25 +331 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: sign up with a phone number and a texted code
+01:25 +332 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: after Make admin, the emptied field shows no error
+01:25 +333 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: after Make admin, the emptied field shows no error
+01:25 +334 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: after Make admin, the emptied field shows no error
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:25 +335 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: after Make admin, the emptied field shows no error
+01:25 +335 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:25 +336 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+01:25 +337 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/widget_test.dart: song book topics, A–Z, and an album with Present all
+01:25 +337 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:25 +338 ~1: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+01:25 +338 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+01:26 +339 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+01:26 +340 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+01:26 +341 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a song an admin adds shows for members, and a deleted banner can be put back
+01:26 +342 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/e2e_fixes_test.dart: demo: a sent announcement shows in members’ notifications
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:27 +343 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banner_editor_test.dart: the frame is the widest 16:9 window at zoom 1, and stays inside the picture
+01:27 +344 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banner_editor_test.dart: sharpness: 1600 px or more is sharp, smaller is soft, under 1200 too small
+01:27 +345 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/banner_editor_test.dart: a draft banner never shows on Home
+01:27 +346 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/keep_favourites_test.dart: favourites, recent songs, likes, RSVPs and lyrics size survive closing the app
+01:27 +347 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/keep_favourites_test.dart: un-saving is remembered too, and each person keeps their own
+01:27 +348 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/keep_favourites_test.dart: cleared recent songs stay cleared
+01:28 +349 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: schedule sentence weekly, with an end time, and monthly
+01:28 +350 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: schedule sentence reads back the sentences services already have
+01:28 +351 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: schedule sentence Home understands every sentence the editor writes
+01:28 +352 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: missing or bad values keep the defaults
+01:28 +353 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: Recently deleted puts things back, and the history records it all
+01:28 +354 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: the hub lists every admin area
+01:29 +355 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: pick a new day; the app writes the sentence and Home sees it
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:30 +356 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: services: a phone meeting saves without a number; an online one without a link
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:30 +357 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: removing a Give fund reaches the Give screen
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:30 +358 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: church details: a link must start with https://
+01:31 +359 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: announcements: preview, confirm, then it is listed
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:31 +360 ~2: /home/runner/work/bethel_mobile_app/bethel_mobile_app/test/admin_test.dart: admins: add someone, then remove them
+[mock_repository:901] Unable to load asset: "assets/songs/songs_of_zion.json".
+The asset does not exist or has empty data.
+[mock_repository:901] Unable to load asset: "assets/songs/bethel_english.json".
+The asset does not exist or has empty data.
+01:31 +361 ~2: All tests passed!
+exit code: 0
