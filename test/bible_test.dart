@@ -105,11 +105,54 @@ void main() {
     final ch23 = find.widgetWithText(InkWell, '23');
     await tester.scrollUntilVisible(ch23, 200, scrollable: find.byType(Scrollable).last);
     await tester.tap(ch23);
+    await tester.pumpAndSettle();
+    // Third step: a verse, or the whole chapter.
+    expect(find.text('Psalms 23 · 6 verses'), findsOneWidget);
+    await tester.tap(find.text('Whole chapter'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(state.bibleBook, 18);
     expect(state.bibleChapter, 23);
     expect(find.textContaining('The LORD is my shepherd', findRichText: true), findsOneWidget);
+  });
+
+  testWidgets('passage picker: type “jn 3 16”, or pick a verse; recent places are remembered', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.runAsync(() => BibleText.load(BibleVersion.kjv));
+
+    final state = AppState(repository: MockRepository());
+    await tester.pumpWidget(_app(state));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('John 3').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a passage'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'rom 8 28');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Go to Romans 8:28'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect((state.bibleBook, state.bibleChapter), (44, 8));
+
+    // Book → chapter → verse.
+    await tester.tap(find.text('Romans 8').first);
+    await tester.pumpAndSettle();
+    expect(find.text('RECENT'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'Romans 8'), findsOneWidget, reason: 'places opened are remembered');
+    await tester.tap(find.text('New Testament'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('John, 21 chapters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('John chapter 3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('John 3 verse 16'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect((state.bibleBook, state.bibleChapter), (42, 3));
+    expect(state.recentBible.take(2).toList(), [(42, 3), (44, 8)]);
   });
 
   testWidgets('verse of the day: English first, swipe or tap for Telugu', (tester) async {
