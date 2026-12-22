@@ -97,17 +97,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Old Testament'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Psalms'), 300, scrollable: find.byType(Scrollable).last);
     await tester.ensureVisible(find.text('Psalms'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Psalms'));
     await tester.pumpAndSettle();
-    final ch23 = find.widgetWithText(InkWell, '23');
-    await tester.scrollUntilVisible(ch23, 200, scrollable: find.byType(Scrollable).last);
+    final ch23 = find.bySemanticsLabel('Psalms chapter 23');
+    await tester.ensureVisible(ch23);
+    await tester.pumpAndSettle();
     await tester.tap(ch23);
     await tester.pumpAndSettle();
     // Third step: a verse, or the whole chapter.
     expect(find.text('Psalms 23 · 6 verses'), findsOneWidget);
+    await tester.ensureVisible(find.text('Whole chapter'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Whole chapter'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
@@ -144,9 +146,13 @@ void main() {
     expect(find.widgetWithText(ActionChip, 'Romans 8'), findsOneWidget, reason: 'places opened are remembered');
     await tester.tap(find.text('New Testament'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('John, 21 chapters'));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('John, 21 chapters'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('John chapter 3'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.bySemanticsLabel('John 3 verse 16'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('John 3 verse 16'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
