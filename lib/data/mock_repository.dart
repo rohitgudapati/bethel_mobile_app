@@ -700,6 +700,9 @@ class MockRepository implements BethelRepository {
         description: 'Carols, the Christmas story and a meal together. Bring your family and friends.',
         image: 'assets/church/building.jpg',
         category: 'Special',
+        rsvp: true,
+        rsvpComing: 82,
+        rsvpMaybe: 11,
       ),
       ..._addedEvents,
     ]
@@ -1245,6 +1248,25 @@ class MockRepository implements BethelRepository {
   }
 
   MemoryAdminStore get _store => admin as MemoryAdminStore;
+
+  String _eventKey(ChurchEvent e) => e.docId.isNotEmpty ? e.docId : 'e${e.id}';
+
+  @override
+  Future<Rsvp?> myRsvp(ChurchEvent event) async {
+    final d = await admin.get('events/${_eventKey(event)}/rsvps', 'me');
+    if (d == null) return null;
+    return _delay(Rsvp(answer: d.str('answer'), people: d.integer('people', 1)));
+  }
+
+  @override
+  Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp) async {
+    await _store.put('events/${_eventKey(event)}/rsvps', 'me', {
+      'answer': rsvp.answer,
+      'people': rsvp.answer == 'no' ? 0 : rsvp.people,
+      'name': _current?.name ?? 'You',
+      'at': appNow(),
+    });
+  }
 
   @override
   Future<Poll?> openPoll() async {

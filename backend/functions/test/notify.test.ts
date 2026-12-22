@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { answeredPush, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 import { pollCounts } from '../src/pollFunctions';
+import { rsvpTotals } from '../src/rsvpFunctions';
 
 // December is CST: Central = UTC − 6.
 const ct = (day: string, hour: number) => new Date(new Date(`${day}T00:00:00Z`).getTime() + (hour + 6) * 3600_000);
@@ -108,4 +109,11 @@ test('the starter list has at least a year of verses, each with its words and no
 test('poll counts: one number per option, odd answers ignored', () => {
   assert.deepEqual(pollCounts(3, [0, 2, 2, 5, -1, 1.5]), [1, 0, 2]);
   assert.deepEqual(pollCounts(0, [0]), []);
+});
+
+test('RSVP totals: families count their people, maybe apart, odd sizes kept in range', () => {
+  assert.deepEqual(
+    rsvpTotals([{ answer: 'yes', people: 4 }, { answer: 'yes' }, { answer: 'maybe', people: 3 }, { answer: 'no', people: 0 }, { answer: 'yes', people: 99 }]),
+    { coming: 25, maybe: 3, no: 1, families: 3 },
+  );
 });

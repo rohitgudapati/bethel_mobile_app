@@ -139,6 +139,13 @@ abstract class BethelRepository {
   /// Answers (or changes the answer to) a poll while it is open.
   Future<void> votePoll(String pollId, int choice);
 
+  // Event RSVP
+  /// This member's answer for [event] (events with RSVP on); null before they answer.
+  Future<Rsvp?> myRsvp(ChurchEvent event);
+
+  /// Saves (or changes) this member's answer.
+  Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp);
+
   // Prayer
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.

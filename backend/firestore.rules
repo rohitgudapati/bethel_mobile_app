@@ -221,9 +221,19 @@ service cloud.firestore {
     }
 
     // Event RSVPs: one document per person per event.
+    // "Are you coming?" on events with RSVP on: one answer per member, changeable;
+    // onRsvp keeps the totals on the event. Only admins see the list of names.
     match /events/{eventId}/rsvps/{uid} {
       allow read: if admin() || (signedIn() && uid == request.auth.uid);
-      allow create, delete: if member() && uid == request.auth.uid;
+      allow create, update: if member() && uid == request.auth.uid
+        && get(/databases/$(database)/documents/events/$(eventId)).data.get('rsvp', false) == true
+        && request.resource.data.keys().hasOnly(['answer', 'people', 'name', 'at'])
+        && request.resource.data.answer in ['yes', 'maybe', 'no']
+        && request.resource.data.people is int
+        && request.resource.data.people >= 0 && request.resource.data.people <= 20
+        && str(request.resource.data.name, 60)
+        && request.resource.data.at == request.time;
+      allow delete: if member() && uid == request.auth.uid;
     }
 
     // ---------------------------------------------------------- daily questions
