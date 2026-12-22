@@ -94,11 +94,16 @@ void main() {
     // The save, then the list loading again: let each finish.
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
     }
-    expect(find.text('Closed'), findsOneWidget);
+    await tester.pumpAndSettle();
     late Poll? open;
     await tester.runAsync(() async => open = await repo.openPoll());
-    expect(open, isNull);
+    expect(open, isNull, reason: 'closed: off Home');
+    // The list loads again after closing.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pumpAndSettle();
+    expect(find.text('Close now'), findsNothing);
+    expect(find.text('Closed'), findsOneWidget);
   });
 }
