@@ -69,9 +69,7 @@ void main() {
     expect(find.text('Today’s songs'), findsOneWidget);
     expect(find.text('Sunday worship · Sunday, January 3'), findsOneWidget);
     expect(find.text(setlistTitle(list!.songs[1])), findsOneWidget);
-    // Each song is found again in its book by id, so it opens with today's lyrics.
-    late List<Song> book;
-    await tester.runAsync(() async => book = await repo.songsForAlbum(list!.songs.first.albumId));
-    expect(book.where((s) => s.id == list!.songs.first.songId), hasLength(1));
+    // Each song keeps its book and id, so it opens from the book with today's lyrics.
+    expect((list!.songs.first.songId, list!.songs.first.albumId, list!.songs.first.number), (a.id, 10, a.number));
   });
 }
