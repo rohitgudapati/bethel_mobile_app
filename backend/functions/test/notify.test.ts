@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { pollCounts } from '../src/pollFunctions';
 import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
@@ -96,4 +97,9 @@ test('the starter list has at least a year of verses, each with its words and no
   assert.ok(STARTER_VERSES.length >= 365);
   assert.equal(new Set(STARTER_VERSES.map((v) => v.ref)).size, STARTER_VERSES.length);
   for (const v of STARTER_VERSES) assert.ok(v.text.length > 10, v.ref);
+});
+
+test('poll counts: one number per option, odd answers ignored', () => {
+  assert.deepEqual(pollCounts(3, [0, 2, 2, 5, -1, 1.5]), [1, 0, 2]);
+  assert.deepEqual(pollCounts(0, [0]), []);
 });

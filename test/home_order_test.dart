@@ -14,6 +14,13 @@ void main() {
     expect(o, isNot(contains(HomeSection.leaderboard)), reason: 'on Sunday the leaderboard is the final-day card');
   });
 
+  test('a quick poll sits with today’s items, never for guests', () {
+    final o = order(HomeSignals(now: sun(10), poll: true, eventToday: true, triviaTotal: 5));
+    expect(o.indexOf(HomeSection.poll), o.indexOf(HomeSection.eventToday) + 1);
+    expect(o.indexOf(HomeSection.poll), lessThan(o.indexOf(HomeSection.trivia)));
+    expect(order(HomeSignals(now: sun(10), poll: true, guest: true)), isNot(contains(HomeSection.poll)));
+  });
+
   test('more than an hour before, no starting-soon card', () {
     expect(order(HomeSignals(now: sun(13, 30), nextStart: service)).first, HomeSection.verse);
   });

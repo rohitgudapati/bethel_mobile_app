@@ -1338,6 +1338,39 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<Poll?> openPoll() async {
+    final uid = _auth.currentUser?.uid;
+    final snap = await _db.collection('polls').where('closesAt', isGreaterThan: Timestamp.now()).orderBy('closesAt').limit(5).get(_opts);
+    if (snap.docs.isEmpty) return null;
+    final d = snap.docs.reduce((a, b) => _date(b.data()['createdAt']).isAfter(_date(a.data()['createdAt'])) ? b : a);
+    final m = d.data();
+    int? mine;
+    if (uid != null) {
+      try {
+        mine = ((await d.reference.collection('votes').doc(uid).get(_opts)).data()?['choice'] as num?)?.toInt();
+      } catch (err, st) {
+        logQuietly('firebase_repository:pollVote', err, st);
+      }
+    }
+    final counts = m['counts'] is List ? [for (final v in m['counts'] as List) (v as num?)?.toInt() ?? 0] : const <int>[];
+    return Poll(
+      id: d.id,
+      question: _s(m, 'question'),
+      options: [for (final o in (m['options'] is List ? m['options'] as List : const [])) if (o is String) o],
+      closesAt: _date(m['closesAt']),
+      counts: counts,
+      myChoice: mine,
+      showResults: m['showResults'] != false,
+    );
+  }
+
+  @override
+  Future<void> votePoll(String pollId, int choice) async {
+    final uid = await _uid();
+    await _db.doc('polls/$pollId/votes/$uid').set({'choice': choice, 'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});

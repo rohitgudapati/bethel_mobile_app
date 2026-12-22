@@ -19,6 +19,17 @@ import '../app/log.dart';
 
 /// Sample content for demo mode. Dates are relative to "now" so the demo
 /// always looks current. Scripture is KJV (public domain).
+/// A poll document as members see it (shared with the tests).
+Poll mockPoll(AdminDoc d, int? myChoice) => Poll(
+      id: d.id,
+      question: d.str('question'),
+      options: d.strings('options'),
+      closesAt: d.date('closesAt') ?? appNow(),
+      counts: [for (final v in (d.data['counts'] is List ? d.data['counts'] as List : const [])) (v as num?)?.toInt() ?? 0],
+      myChoice: myChoice,
+      showResults: d.data['showResults'] != false,
+    );
+
 class MockRepository implements BethelRepository {
   @override
   BethelRepository? get phoneCopy => null;
@@ -1231,6 +1242,26 @@ class MockRepository implements BethelRepository {
   }
 
   MemoryAdminStore get _store => admin as MemoryAdminStore;
+
+  @override
+  Future<Poll?> openPoll() async {
+    final now = appNow();
+    final open = (await admin.list('polls')).where((d) => d.date('closesAt')?.isAfter(now) == true).toList()
+      ..sort((a, b) => (b.date('createdAt') ?? now).compareTo(a.date('createdAt') ?? now));
+    if (open.isEmpty) return null;
+    return _delay(mockPoll(open.first, _pollVotes[open.first.id]));
+  }
+
+  final Map<String, int> _pollVotes = {};
+
+  @override
+  Future<void> votePoll(String pollId, int choice) async {
+    final d = await admin.get('polls', pollId);
+    if (d == null || d.date('closesAt')?.isAfter(appNow()) != true) throw StateError('This poll has closed');
+    final p = mockPoll(d, _pollVotes[pollId]).answered(choice);
+    _pollVotes[pollId] = choice;
+    await _store.put('polls', pollId, {'counts': p.counts});
+  }
 
   @override
   Future<PrayerRequest> submitPrayer({
