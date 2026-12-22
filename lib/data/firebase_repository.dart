@@ -1078,6 +1078,9 @@ class FirebaseRepository implements BethelRepository {
       isMine: myUid != null && m['uid'] == myUid,
       held: m['held'] == true && m['public'] != true,
       authorId: _s(m, 'uid'),
+      answered: m['answered'] == true,
+      answeredAt: m['answeredAt'] == null ? null : _date(m['answeredAt']),
+      answerNote: _s(m, 'answerNote'),
     );
   }
 
@@ -1241,8 +1244,22 @@ class FirebaseRepository implements BethelRepository {
     final mine = uid == null
         ? const <QueryDocumentSnapshot<Map<String, dynamic>>>[]
         : (await _db.collection('prayerRequests').where('uid', isEqualTo: uid).limit(20).get()).docs;
+    // Answered ones stay on the Answered list even when they are older than the newest 50.
+    var answered = const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    try {
+      answered = (await _db
+              .collection('prayerRequests')
+              .where('public', isEqualTo: true)
+              .where('answered', isEqualTo: true)
+              .orderBy('answeredAt', descending: true)
+              .limit(30)
+              .get())
+          .docs;
+    } catch (err, st) {
+      logQuietly('firebase_repository:answered', err, st);
+    }
     final all = {
-      for (final d in [...public.docs, ...mine]) d.id: _prayer(d, uid)
+      for (final d in [...public.docs, ...mine, ...answered]) d.id: _prayer(d, uid)
     }.values.toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return all;
@@ -1370,6 +1387,16 @@ class FirebaseRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> answerPrayer(int prayerId, {String note = ''}) async {
+    await _uid();
+    await _db.doc('prayerRequests/${_doc(prayerId)}').update({
+      'answered': true,
+      'answeredAt': FieldValue.serverTimestamp(),
+      'answerNote': note.trim(),
+    });
   }
 
   @override

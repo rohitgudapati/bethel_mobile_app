@@ -100,6 +100,26 @@ void main() {
 
     expect(find.text('Please pray for our exams this week.'), findsOneWidget);
     expect(find.textContaining('Your request'), findsOneWidget);
+
+    // The person who asked marks it answered, with a line of thanks; it moves to Answered.
+    await tester.tap(find.text('Mark as answered'));
+    await tester.pumpAndSettle();
+    expect(find.text('How did God answer?'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Call me at 555-201-3344');
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark as answered'));
+    await tester.pumpAndSettle();
+    expect(find.text('Please leave out links, phone numbers and emails.'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).last, 'Passed every exam. Thank you all!');
+    await tester.tap(find.widgetWithText(FilledButton, 'Mark as answered'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await tester.pumpAndSettle();
+    expect(find.text('Please pray for our exams this week.'), findsNothing, reason: 'Praying shows only unanswered requests');
+    await tester.tap(find.text('Answered'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
+    await tester.pumpAndSettle();
+    expect(find.text('Please pray for our exams this week.'), findsOneWidget);
+    expect(find.textContaining('Passed every exam. Thank you all!'), findsOneWidget);
+    expect(find.text('Mark as answered'), findsNothing);
   });
 
   testWidgets('song book: search by number, open lyrics, save', (tester) async {
