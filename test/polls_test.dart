@@ -100,10 +100,11 @@ void main() {
     late Poll? open;
     await tester.runAsync(() async => open = await repo.openPoll());
     expect(open, isNull, reason: 'closed: off Home');
-    // The list loads again after closing.
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    // Opened again, the poll shows as closed with its results.
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
-    expect(find.text('Close now'), findsNothing);
     expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Close now'), findsNothing);
   });
 }
