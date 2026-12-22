@@ -15,6 +15,8 @@ import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/home_videos.dart';
+import '../year/year_log.dart';
+import '../year/year_screen.dart';
 import '../home/trivia.dart';
 import '../home/home_sections.dart';
 import '../home/schedule.dart';
@@ -298,6 +300,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
         planStatus = PlanStatus.done;
       }
     }
+    final recap = recapYear(now);
+    final recapStats = recap == null ? null : state.yearLog.of(recap);
     final order = orderHome(HomeSignals(
       now: now,
       live: live != null,
@@ -305,6 +309,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       eventToday: today.isNotEmpty,
       lastStreamEnded: replay == null ? null : replay.video.published.add(videoLength(replay.video.duration)),
       newVideo: fresh != null,
+      yearRecap: recapStats != null && recapStats.days.length >= 3,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -350,6 +355,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.nextUp => upcoming == null ? null : TopServiceCard(service: upcoming.service, when: upcoming.when),
           HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
           HomeSection.eventToday => EventTodayCard(event: today.first),
+          HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),

@@ -24,6 +24,7 @@ enum HomeSection {
   nextUp,
   verse,
   eventToday,
+  yearRecap,
   onlineToday,
   replay,
   newVideo,
@@ -64,7 +65,11 @@ class HomeSignals {
     this.comingUp = false,
     this.banner = BannerPhase.none,
     this.newVideo = false,
+    this.yearRecap = false,
   });
+
+  /// Dec 20 – Jan 6, for a member with something to show: Your year at Bethel.
+  final bool yearRecap;
 
   /// A new song, testimony, interview or message from the last 3 days (see home_videos.dart).
   final bool newVideo;
@@ -165,6 +170,7 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (s.banner == BannerPhase.before) HomeSection.eventBanner,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
+    if (s.yearRecap && !s.guest) HomeSection.yearRecap,
     if (s.replay) HomeSection.replay,
     if (s.newVideo) HomeSection.newVideo,
     if (monday && !s.guest) HomeSection.lastWeekWinners,

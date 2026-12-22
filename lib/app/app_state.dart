@@ -18,9 +18,11 @@ import '../home/schedule.dart';
 import 'config.dart';
 import 'launch.dart';
 import 'church_settings.dart';
+import 'clock.dart';
 import 'account_sync.dart';
 import 'local_store.dart';
 import 'log.dart';
+import '../year/year_log.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
 /// personal toggles. Exposed to widgets through [AppScope].
@@ -208,6 +210,7 @@ class AppState extends ChangeNotifier {
     lyricsScale = 1;
     prayedFor.clear();
     rsvps.clear();
+    yearLog = YearLog();
     readNotifications.clear();
     hiddenNotifications.clear();
     notificationsClearedAt = 0;
@@ -262,6 +265,10 @@ class AppState extends ChangeNotifier {
     bibleBook = book;
     bibleChapter = chapter;
     _saveBible();
+    if (!guest) {
+      yearLog.openedChapter(book, chapter, appNow());
+      _saveLibrary();
+    }
     notifyListeners();
   }
 
@@ -305,6 +312,9 @@ class AppState extends ChangeNotifier {
   final Set<int> prayedFor = {};
   final Set<int> rsvps = {};
 
+  /// What this member did each year, for Your year at Bethel (lib/year/year_log.dart).
+  YearLog yearLog = YearLog();
+
   /// Verses saved from the Bible's verse menu ("book:chapter:verse" → when, in ms).
   final Map<String, int> savedVerses = {};
 
@@ -337,6 +347,7 @@ class AppState extends ChangeNotifier {
       'notesCleared': notificationsClearedAt,
       'lyricsScale': lyricsScale,
       'recent': _recentJson(),
+      'year': yearLog.toJson(),
       'stamp': _libStamp,
       if (_libSeen != null) 'seen': _libSeen,
     });
@@ -366,6 +377,7 @@ class AppState extends ChangeNotifier {
         'rsvps': rsvps.toList(),
         'prayedFor': prayedFor.toList(),
         'recent': _recentJson(),
+        'year': yearLog.toJson(),
         'noteGroups': [for (final g in noteGroups) g.toJson()],
         'plan': plan?.toJson(),
         'planProgress': planProgress.toJson(),
@@ -397,6 +409,7 @@ class AppState extends ChangeNotifier {
       ..clear()
       ..addAll(((m['highlights'] as List?) ?? const []).whereType<String>());
     savedVerses.clear();
+    if (m.containsKey('year')) yearLog = YearLog.fromJson(m['year']);
     final v = m['savedVerses'];
     if (v is Map) {
       for (final e in v.entries) {
@@ -543,6 +556,7 @@ class AppState extends ChangeNotifier {
     }
     final groups = v['noteGroups'];
     if (groups is List) noteGroups.addAll(groups.map(NoteGroup.fromJson).whereType<NoteGroup>());
+    if (v.containsKey('year')) yearLog = YearLog.fromJson(v['year']);
     if (v['stamp'] is num) _libStamp = (v['stamp'] as num).toInt();
     if (v['seen'] is num) _libSeen = (v['seen'] as num).toInt();
     final recent = v['recent'];
@@ -1122,6 +1136,10 @@ class AppState extends ChangeNotifier {
     recentSongs.removeWhere((s) => s.id == song.id);
     recentSongs.insert(0, song);
     if (recentSongs.length > 12) recentSongs.removeLast();
+    if (!guest) {
+      final name = song.altTitle.isNotEmpty ? song.altTitle : song.title;
+      yearLog.openedSong(song.id, song.number > 0 ? '${song.number} · $name' : name, appNow());
+    }
     _saveLibrary();
     notifyListeners();
   }
@@ -1204,6 +1222,7 @@ class AppState extends ChangeNotifier {
   Future<void> prayFor(int id) async {
     if (prayedFor.contains(id)) return;
     prayedFor.add(id);
+    yearLog.prayed(id, appNow());
     _saveLibrary();
     notifyListeners();
     await repo.prayFor(id);

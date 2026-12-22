@@ -7,6 +7,8 @@
 /// with `updated`; a deleted note leaves a small `deleted` marker so other phones drop it too.
 library;
 
+import '../year/year_log.dart';
+
 /// What this member keeps in their account: the library document and their notes.
 class AccountData {
   const AccountData({this.library, this.notes = const []});
@@ -20,6 +22,7 @@ class AccountData {
 const syncedLibraryKeys = [
   'saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress',
   'notesHidden', 'notesCleared', // the bell: swiped away and Clear all
+  'year', // Your year at Bethel: counts per year
 ];
 
 /// What to do with the library when the phone meets the account's copy.
@@ -73,6 +76,7 @@ Map<String, Object?> mergeLibraries(Map<String, Object?> phone, Map<String, Obje
     // The reading plan: the phone's if it has one, else the account's; ticked days from both.
     'plan': phone['plan'] ?? account['plan'],
     'planProgress': _mergeProgress(phone['planProgress'], account['planProgress']),
+    'year': YearLog.fromJson(phone['year']).merge(YearLog.fromJson(account['year'])).toJson(),
   };
 }
 
