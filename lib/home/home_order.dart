@@ -26,6 +26,7 @@ enum HomeSection {
   todaysSongs,
   eventToday,
   poll,
+  yearRecap,
   onlineToday,
   replay,
   newVideo,
@@ -68,6 +69,7 @@ class HomeSignals {
     this.newVideo = false,
     this.poll = false,
     this.songs = false,
+    this.yearRecap = false,
   });
 
   /// A quick poll is open (members only; Church admin › Quick polls).
@@ -75,6 +77,9 @@ class HomeSignals {
 
   /// Today's songs are showing (the evening before a service until the end of its day).
   final bool songs;
+
+  /// Dec 20 – Jan 6, for a member with something to show: Your year at Bethel.
+  final bool yearRecap;
 
   /// A new song, testimony, interview or message from the last 3 days (see home_videos.dart).
   final bool newVideo;
@@ -178,6 +183,7 @@ List<HomeSection> orderHome(HomeSignals s) {
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
     if (s.poll && !s.guest) HomeSection.poll,
+    if (s.yearRecap && !s.guest) HomeSection.yearRecap,
     if (s.replay) HomeSection.replay,
     if (s.newVideo) HomeSection.newVideo,
     if (monday && !s.guest) HomeSection.lastWeekWinners,
