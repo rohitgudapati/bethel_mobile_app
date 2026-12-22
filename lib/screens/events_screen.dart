@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../app/calendar.dart';
+import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../events/rsvp_card.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 
@@ -135,7 +138,6 @@ class EventRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
-    final going = AppScope.of(context).rsvps.contains(event.id);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -157,7 +159,6 @@ class EventRow extends StatelessWidget {
                     style: TextStyle(fontSize: 12.5, color: t.colorScheme.onSurfaceVariant)),
               ]),
             ),
-            if (going) const Icon(Icons.check_circle_rounded, color: Color(0xFF4E7D6A)),
           ]),
         ),
       ),
@@ -171,9 +172,9 @@ class EventDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final going = state.rsvps.contains(event.id);
     final t = Theme.of(context);
+    final now = appNow();
+    final open = event.rsvp && !event.lastDay.isBefore(DateTime(now.year, now.month, now.day));
     return Scaffold(
       body: CustomScrollView(slivers: [
         SliverAppBar(
@@ -197,6 +198,7 @@ class EventDetailScreen extends StatelessWidget {
               if (event.speakers.isNotEmpty) _InfoRow(icon: Icons.mic_none_rounded, text: event.speakers.join(', ')),
               const SizedBox(height: 16),
               Text(event.description, style: const TextStyle(fontSize: 15, height: 1.6)),
+              if (open) ...[const SizedBox(height: 24), RsvpCard(event: event)],
             ]),
           ),
         ),
@@ -204,26 +206,18 @@ class EventDetailScreen extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: Row(children: [
-            Expanded(
-              child: OutlinedButton.icon(
-                onPressed: () => showToast(context, 'Added to your calendar.'),
-                icon: const Icon(Icons.event_available_rounded),
-                label: const Text('Save date'),
-              ),
+          child: OutlinedButton.icon(
+            onPressed: () => addToCalendar(
+              context,
+              title: event.title,
+              start: event.date,
+              hasTime: event.date.hour != 0 || event.date.minute != 0,
+              details: event.description,
+              location: AppConfig.churchAddress,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: FilledButton.icon(
-                onPressed: () {
-                  state.toggleRsvp(event.id);
-                  showToast(context, going ? 'RSVP removed.' : 'See you there! We saved your spot.');
-                },
-                icon: Icon(going ? Icons.check_rounded : Icons.how_to_reg_rounded),
-                label: Text(going ? 'Going' : 'RSVP'),
-              ),
-            ),
-          ]),
+            icon: const Icon(Icons.event_available_rounded),
+            label: const Text('Add to calendar'),
+          ),
         ),
       ),
     );

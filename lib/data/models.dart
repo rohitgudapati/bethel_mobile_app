@@ -100,6 +100,13 @@ class ChurchEvent {
   /// Saved as a draft in Church admin: members don't see it anywhere yet.
   final bool draft;
 
+  /// Admins asked who is coming (Coming / Maybe / Can't come, and how many from the family).
+  final bool rsvp;
+
+  /// People coming and people who said maybe, so far (kept by the server).
+  final int rsvpComing;
+  final int rsvpMaybe;
+
   const ChurchEvent({
     required this.id,
     required this.title,
@@ -120,6 +127,9 @@ class ChurchEvent {
     this.albumId = '',
     this.bannerHidden = false,
     this.draft = false,
+    this.rsvp = false,
+    this.rsvpComing = 0,
+    this.rsvpMaybe = 0,
   });
 
   /// The same event with its banner taken off Home (or put back).
@@ -143,6 +153,9 @@ class ChurchEvent {
         albumId: albumId,
         bannerHidden: hidden,
         draft: draft,
+        rsvp: rsvp,
+        rsvpComing: rsvpComing,
+        rsvpMaybe: rsvpMaybe,
       );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
@@ -176,6 +189,15 @@ class ChurchEvent {
   }
 
   int get days => lastDay.difference(firstDay).inDays + 1;
+}
+
+/// A member's answer for an event: 'yes', 'maybe' or 'no', and how many people (them included).
+class Rsvp {
+  const Rsvp({required this.answer, this.people = 1});
+  final String answer;
+  final int people;
+
+  static const answers = ['yes', 'maybe', 'no'];
 }
 
 class LiveStream {

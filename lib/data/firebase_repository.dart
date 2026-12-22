@@ -691,6 +691,9 @@ class FirebaseRepository implements BethelRepository {
       albumId: _s(m, 'albumId'),
       bannerHidden: m['bannerHidden'] == true,
       draft: m['draft'] == true,
+      rsvp: m['rsvp'] == true,
+      rsvpComing: ((m['rsvpCounts'] as Map?)?['coming'] as num?)?.toInt() ?? 0,
+      rsvpMaybe: ((m['rsvpCounts'] as Map?)?['maybe'] as num?)?.toInt() ?? 0,
       sessions: [
         for (final x in (m['sessions'] as List? ?? const []))
           if (x is Map && x['start'] != null) EventSession(title: '${x['title'] ?? ''}', start: _date(x['start'])),
@@ -1335,6 +1338,27 @@ class FirebaseRepository implements BethelRepository {
     // isAdmin() has just refreshed the token, so its claims are current.
     final c = (await u.getIdTokenResult()).claims;
     return c?['admin'] == true && c?['elder'] == true;
+  }
+
+  @override
+  Future<Rsvp?> myRsvp(ChurchEvent event) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null || event.docId.isEmpty) return null;
+    final m = (await _db.doc('events/${event.docId}/rsvps/$uid').get(_opts)).data();
+    if (m == null || !Rsvp.answers.contains(m['answer'])) return null;
+    return Rsvp(answer: m['answer'] as String, people: (m['people'] as num?)?.toInt() ?? 1);
+  }
+
+  @override
+  Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp) async {
+    final uid = await _uid();
+    final name = _auth.currentUser?.displayName?.trim() ?? '';
+    await _db.doc('events/${event.docId}/rsvps/$uid').set({
+      'answer': rsvp.answer,
+      'people': rsvp.answer == 'no' ? 0 : rsvp.people.clamp(1, 20),
+      'name': name.length > 60 ? name.substring(0, 60) : name,
+      'at': FieldValue.serverTimestamp(),
+    });
   }
 
   @override

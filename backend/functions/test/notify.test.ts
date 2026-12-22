@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { rsvpTotals } from '../src/rsvpFunctions';
 import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
@@ -96,4 +97,11 @@ test('the starter list has at least a year of verses, each with its words and no
   assert.ok(STARTER_VERSES.length >= 365);
   assert.equal(new Set(STARTER_VERSES.map((v) => v.ref)).size, STARTER_VERSES.length);
   for (const v of STARTER_VERSES) assert.ok(v.text.length > 10, v.ref);
+});
+
+test('RSVP totals: families count their people, maybe apart, odd sizes kept in range', () => {
+  assert.deepEqual(
+    rsvpTotals([{ answer: 'yes', people: 4 }, { answer: 'yes' }, { answer: 'maybe', people: 3 }, { answer: 'no', people: 0 }, { answer: 'yes', people: 99 }]),
+    { coming: 25, maybe: 3, no: 1, families: 3 },
+  );
 });

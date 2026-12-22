@@ -72,6 +72,23 @@ test('"I prayed" is one document per member', async () => {
   await assertFails(setDoc(doc(member('m1'), 'prayerRequests/private1/prayedBy/m1'), {}));
 });
 
+test('RSVP: only on events that ask, one answer each, real answers only', async () => {
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'events/picnic'), { title: 'Picnic', rsvp: true });
+    await setDoc(doc(c.firestore(), 'events/plain'), { title: 'Plain' });
+  });
+  const say = (who: ReturnType<typeof member>, ev: string, uid: string, extra: Record<string, unknown> = {}) =>
+    setDoc(doc(who, `events/${ev}/rsvps/${uid}`), { answer: 'yes', people: 4, name: 'Sam', at: serverTimestamp(), ...extra });
+  await assertSucceeds(say(member('m1'), 'picnic', 'm1'));
+  await assertSucceeds(say(member('m1'), 'picnic', 'm1', { answer: 'maybe', people: 2 }));
+  await assertFails(say(member('m1'), 'picnic', 'm2'));
+  await assertFails(say(member('m1'), 'plain', 'm1'));
+  await assertFails(say(member('m1'), 'picnic', 'm1', { answer: 'definitely' }));
+  await assertFails(say(member('m1'), 'picnic', 'm1', { people: 50 }));
+  await assertFails(say(guest('g1'), 'picnic', 'g1'));
+  await assertFails(getDoc(doc(member('m2'), 'events/picnic/rsvps/m1')));
+});
+
 test('sermon comments need a real account and the right author', async () => {
   const ok = { uid: 'alice', name: 'Alice', text: 'Great message', createdAt: serverTimestamp() };
   await assertFails(addDoc(collection(guest('alice'), 'videos/vid1/comments'), ok));

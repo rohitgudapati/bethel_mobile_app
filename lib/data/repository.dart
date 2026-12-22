@@ -132,6 +132,13 @@ abstract class BethelRepository {
   /// Full song with lyrics in every available language, lyricist and chords.
   Future<Song> songDetail(Song song);
 
+  // Event RSVP
+  /// This member's answer for [event] (events with RSVP on); null before they answer.
+  Future<Rsvp?> myRsvp(ChurchEvent event);
+
+  /// Saves (or changes) this member's answer.
+  Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp);
+
   // Prayer
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.

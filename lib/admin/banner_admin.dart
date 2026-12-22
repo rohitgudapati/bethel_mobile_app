@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../app/log.dart';
 import 'banner_crop.dart';
+import 'rsvp_admin.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -159,6 +160,12 @@ class _BannerListScreenState extends State<BannerListScreen> {
                               icon: Icon(e.bannerHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
                               label: Text(e.bannerHidden ? 'Show on Home again' : 'Take off Home'),
                             ),
+                          if (e.rsvp)
+                            TextButton.icon(
+                              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => RsvpAdminScreen(event: e))),
+                              icon: const Icon(Icons.how_to_reg_outlined, size: 18),
+                              label: Text('Who is coming${e.rsvpComing > 0 ? ' · ${e.rsvpComing}' : ''}'),
+                            ),
                           TextButton.icon(onPressed: () => _edit(e), icon: const Icon(Icons.edit_outlined, size: 18), label: const Text('Edit')),
                           TextButton.icon(
                             onPressed: () => _delete(e),
@@ -211,6 +218,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
   late final List<_Session> _sessions = [for (final s in _e?.sessions ?? const <EventSession>[]) _Session(s.title, s.start)];
   late String _albumId = _e?.albumId ?? '';
   bool _notify = true;
+  late bool _rsvp = _e?.rsvp ?? false;
   bool _saving = false;
   late final Future<List<Album>> _albums = _loadAlbums();
 
@@ -362,6 +370,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         'venue': AppConfig.churchName,
         'category': 'Special',
         'notify': _notify,
+        'rsvp': _rsvp,
         'draft': draft,
         if (_e == null) 'description': '',
       });
@@ -552,6 +561,19 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
             subtitle: const Text('When it appears, and the evening before it starts'),
             value: _notify,
             onChanged: (v) => setState(() => _notify = v),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Material(
+          color: tk.card,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: tk.hairline)),
+          clipBehavior: Clip.antiAlias,
+          child: SwitchListTile(
+            contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+            title: Text('Ask who is coming', style: t.textTheme.titleSmall),
+            subtitle: const Text('Members answer Coming, Maybe or Can’t come, and how many from their family'),
+            value: _rsvp,
+            onChanged: (v) => setState(() => _rsvp = v),
           ),
         ),
         const SizedBox(height: 24),
