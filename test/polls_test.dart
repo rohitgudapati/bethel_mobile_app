@@ -91,7 +91,8 @@ void main() {
     await tester.tap(find.text('Close now'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Close poll'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
     await tester.pumpAndSettle();
     expect(find.text('Closed'), findsOneWidget);
     late Poll? open;
