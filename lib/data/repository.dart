@@ -132,6 +132,13 @@ abstract class BethelRepository {
   /// Full song with lyrics in every available language, lyricist and chords.
   Future<Song> songDetail(Song song);
 
+  // Quick polls
+  /// The newest poll still open, with this member's answer; null when there is none.
+  Future<Poll?> openPoll();
+
+  /// Answers (or changes the answer to) a poll while it is open.
+  Future<void> votePoll(String pollId, int choice);
+
   // Event RSVP
   /// This member's answer for [event] (events with RSVP on); null before they answer.
   Future<Rsvp?> myRsvp(ChurchEvent event);
@@ -168,6 +175,10 @@ abstract class BethelRepository {
     required bool shareOnWall,
   });
   Future<void> prayFor(int prayerId);
+
+  /// The person who asked marks their request answered, with an optional line of thanks
+  /// (shown on the wall's Answered list; everyone who prayed is told).
+  Future<void> answerPrayer(int prayerId, {String note = ''});
 
   // Private prayer requests (submitPrayer with shareOnWall: false). See lib/prayer/private_prayer.dart.
 

@@ -56,6 +56,16 @@ export function prayerPush(count: number): Push | null {
   };
 }
 
+/** Told to everyone who prayed when the person who asked marks it answered. */
+export function answeredPush(name: string): Push {
+  const who = name.trim() && name.trim() !== 'Anonymous' ? name.trim() : 'Someone';
+  return {
+    title: 'A prayer was answered',
+    body: `${who} marked a request you prayed for as answered. Tap to read.`,
+    route: 'prayer',
+  };
+}
+
 export interface EventForNotice {
   id: string;
   title: string;

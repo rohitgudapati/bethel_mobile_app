@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { answeredPush, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
+import { pollCounts } from '../src/pollFunctions';
 import { rsvpTotals } from '../src/rsvpFunctions';
-import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
 const ct = (day: string, hour: number) => new Date(new Date(`${day}T00:00:00Z`).getTime() + (hour + 6) * 3600_000);
@@ -18,6 +19,12 @@ test('prayer pushes only at milestones', () => {
   assert.equal(prayerPush(1)?.title, 'Someone prayed for you');
   assert.equal(prayerPush(2), null);
   assert.equal(prayerPush(10)?.title, '10 people prayed for you');
+});
+
+test('answered prayer: everyone who prayed hears, without the request itself', () => {
+  assert.equal(answeredPush('Grace').body, 'Grace marked a request you prayed for as answered. Tap to read.');
+  assert.match(answeredPush('Anonymous').body, /^Someone /);
+  assert.equal(answeredPush('').route, 'prayer');
 });
 
 test('We’re live: once per stream', () => {
@@ -97,6 +104,11 @@ test('the starter list has at least a year of verses, each with its words and no
   assert.ok(STARTER_VERSES.length >= 365);
   assert.equal(new Set(STARTER_VERSES.map((v) => v.ref)).size, STARTER_VERSES.length);
   for (const v of STARTER_VERSES) assert.ok(v.text.length > 10, v.ref);
+});
+
+test('poll counts: one number per option, odd answers ignored', () => {
+  assert.deepEqual(pollCounts(3, [0, 2, 2, 5, -1, 1.5]), [1, 0, 2]);
+  assert.deepEqual(pollCounts(0, [0]), []);
 });
 
 test('RSVP totals: families count their people, maybe apart, odd sizes kept in range', () => {

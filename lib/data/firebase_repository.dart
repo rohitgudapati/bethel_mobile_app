@@ -6,7 +6,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show compute, debugPrint, kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, compute, debugPrint, defaultTargetPlatform, kIsWeb;
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
@@ -22,6 +23,7 @@ import 'daily_verses.dart';
 import 'models.dart';
 import 'repository.dart';
 import '../app/log.dart';
+import '../firebase_options.dart';
 
 /// Reads and writes church content in Firebase (see `backend/`).
 ///
@@ -191,6 +193,27 @@ class FirebaseRepository implements BethelRepository {
     }
   }
 
+  /// iPhone: Google's own sign-in (asks for google.com, not firebaseapp.com). Android and the
+  /// web keep Firebase's Google sign-in.
+  static bool get _nativeGoogle => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+  static Future<void>? _googleInit;
+
+  /// A Firebase credential from Google's own sign-in sheet.
+  Future<AuthCredential> _googleCredential() async {
+    final g = GoogleSignIn.instance;
+    try {
+      await (_googleInit ??= g.initialize(clientId: DefaultFirebaseOptions.ios.iosClientId));
+      final account = await g.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) throw 'Sign in with Google failed. Please try again.';
+      return GoogleAuthProvider.credential(idToken: idToken);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) throw 'Sign in with Google was cancelled.';
+      logQuietly('firebase_repository:googleNative', e, StackTrace.current);
+      throw 'Sign in with Google failed. Please try again.';
+    }
+  }
+
   @override
   Future<UserProfile> signInWithProvider(String provider) async {
     // Firebase console: enable Apple and Google under Authentication > Sign-in method.
@@ -203,7 +226,11 @@ class FirebaseRepository implements BethelRepository {
           ..addScope('name'))
         : GoogleAuthProvider();
     try {
-      final cred = kIsWeb ? await _auth.signInWithPopup(p) : await _auth.signInWithProvider(p);
+      final cred = kIsWeb
+          ? await _auth.signInWithPopup(p)
+          : (provider == 'google' && _nativeGoogle
+              ? await _auth.signInWithCredential(await _googleCredential())
+              : await _auth.signInWithProvider(p));
       final u = cred.user!;
       await _db.doc('users/${u.uid}').set(
           {'email': u.email ?? '', 'provider': provider, 'lastSignIn': FieldValue.serverTimestamp()}, SetOptions(merge: true));
@@ -303,6 +330,8 @@ class FirebaseRepository implements BethelRepository {
         try {
           if (kIsWeb) {
             await u.reauthenticateWithPopup(p);
+          } else if (_nativeGoogle) {
+            await u.reauthenticateWithCredential(await _googleCredential());
           } else {
             await u.reauthenticateWithProvider(p);
           }
@@ -1052,6 +1081,9 @@ class FirebaseRepository implements BethelRepository {
       isMine: myUid != null && m['uid'] == myUid,
       held: m['held'] == true && m['public'] != true,
       authorId: _s(m, 'uid'),
+      answered: m['answered'] == true,
+      answeredAt: m['answeredAt'] == null ? null : _date(m['answeredAt']),
+      answerNote: _s(m, 'answerNote'),
     );
   }
 
@@ -1215,8 +1247,22 @@ class FirebaseRepository implements BethelRepository {
     final mine = uid == null
         ? const <QueryDocumentSnapshot<Map<String, dynamic>>>[]
         : (await _db.collection('prayerRequests').where('uid', isEqualTo: uid).limit(20).get()).docs;
+    // Answered ones stay on the Answered list even when they are older than the newest 50.
+    var answered = const <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    try {
+      answered = (await _db
+              .collection('prayerRequests')
+              .where('public', isEqualTo: true)
+              .where('answered', isEqualTo: true)
+              .orderBy('answeredAt', descending: true)
+              .limit(30)
+              .get())
+          .docs;
+    } catch (err, st) {
+      logQuietly('firebase_repository:answered', err, st);
+    }
     final all = {
-      for (final d in [...public.docs, ...mine]) d.id: _prayer(d, uid)
+      for (final d in [...public.docs, ...mine, ...answered]) d.id: _prayer(d, uid)
     }.values.toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return all;
@@ -1341,6 +1387,39 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<Poll?> openPoll() async {
+    final uid = _auth.currentUser?.uid;
+    final snap = await _db.collection('polls').where('closesAt', isGreaterThan: Timestamp.now()).orderBy('closesAt').limit(5).get(_opts);
+    if (snap.docs.isEmpty) return null;
+    final d = snap.docs.reduce((a, b) => _date(b.data()['createdAt']).isAfter(_date(a.data()['createdAt'])) ? b : a);
+    final m = d.data();
+    int? mine;
+    if (uid != null) {
+      try {
+        mine = ((await d.reference.collection('votes').doc(uid).get(_opts)).data()?['choice'] as num?)?.toInt();
+      } catch (err, st) {
+        logQuietly('firebase_repository:pollVote', err, st);
+      }
+    }
+    final counts = m['counts'] is List ? [for (final v in m['counts'] as List) (v as num?)?.toInt() ?? 0] : const <int>[];
+    return Poll(
+      id: d.id,
+      question: _s(m, 'question'),
+      options: [for (final o in (m['options'] is List ? m['options'] as List : const [])) if (o is String) o],
+      closesAt: _date(m['closesAt']),
+      counts: counts,
+      myChoice: mine,
+      showResults: m['showResults'] != false,
+    );
+  }
+
+  @override
+  Future<void> votePoll(String pollId, int choice) async {
+    final uid = await _uid();
+    await _db.doc('polls/$pollId/votes/$uid').set({'choice': choice, 'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
   Future<Rsvp?> myRsvp(ChurchEvent event) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null || event.docId.isEmpty) return null;
@@ -1365,6 +1444,16 @@ class FirebaseRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> answerPrayer(int prayerId, {String note = ''}) async {
+    await _uid();
+    await _db.doc('prayerRequests/${_doc(prayerId)}').update({
+      'answered': true,
+      'answeredAt': FieldValue.serverTimestamp(),
+      'answerNote': note.trim(),
+    });
   }
 
   @override
@@ -1510,6 +1599,14 @@ class FirebaseRepository implements BethelRepository {
     _webConfirmation = null;
     _verificationId = null;
     _pendingPhone = '';
+    if (_nativeGoogle && _googleInit != null) {
+      // So the next Google sign-in shows the account list again.
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (err, st) {
+        logQuietly('firebase_repository:googleSignOut', err, st);
+      }
+    }
     await _auth.signOut();
   }
 

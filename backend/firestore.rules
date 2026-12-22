@@ -105,6 +105,24 @@ service cloud.firestore {
       }
     }
 
+    // ---------------------------------------------------------- quick polls
+    // polls/{id}: question, options (2–5), closesAt, showResults, counts (kept by onPollVote).
+    match /polls/{id} {
+      allow read: if member() || admin();
+      allow write: if admin();
+      // One answer per member, changeable until the poll closes.
+      match /votes/{uid} {
+        allow read: if (signedIn() && uid == request.auth.uid) || admin();
+        allow create, update: if member() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['choice', 'at'])
+          && request.resource.data.choice is int
+          && request.resource.data.choice >= 0
+          && request.resource.data.choice < get(/databases/$(database)/documents/polls/$(id)).data.options.size()
+          && get(/databases/$(database)/documents/polls/$(id)).data.closesAt > request.time
+          && request.resource.data.at == request.time;
+      }
+    }
+
     // ---------------------------------------------------------- prayer
     // The request text is public only when the person chose to share it.
     // Contact details go in prayerContacts, which only admins can read.
@@ -124,7 +142,14 @@ service cloud.firestore {
         && request.resource.data.public is bool
         && request.resource.data.prayedCount == 0
         && request.resource.data.createdAt == request.time;
-      allow update: if admin();
+      // The person who asked marks it answered, with an optional line of thanks
+      // (onPrayerAnswered checks the line and tells everyone who prayed).
+      allow update: if admin()
+        || (member() && resource.data.uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['answered', 'answeredAt', 'answerNote'])
+          && request.resource.data.answered == true
+          && request.resource.data.answeredAt == request.time
+          && str(request.resource.data.answerNote, 300));
       allow delete: if admin() || (signedIn() && resource.data.uid == request.auth.uid);
 
       // "I prayed": one document per person; a function increments prayedCount.
