@@ -91,9 +91,11 @@ void main() {
     await tester.tap(find.text('Close now'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Close poll'));
-    await tester.pumpAndSettle();
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 600)));
-    await tester.pumpAndSettle();
+    // The save, then the list loading again: let each finish.
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pumpAndSettle();
+    }
     expect(find.text('Closed'), findsOneWidget);
     late Poll? open;
     await tester.runAsync(() async => open = await repo.openPoll());
