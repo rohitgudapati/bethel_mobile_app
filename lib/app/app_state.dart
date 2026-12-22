@@ -111,6 +111,14 @@ class AppState extends ChangeNotifier {
     if (_account != null) _store.write(_key(key), value);
   }
 
+  /// Which tab a song book opens on: 'number' (default), 'az' or 'topics'. The last one used.
+  String get songBookView {
+    final v = _read('songBookView');
+    return v is String && const ['number', 'az', 'topics'].contains(v) ? v : 'number';
+  }
+
+  void setSongBookView(String view) => _save('songBookView', view);
+
   /// Reads this account's personal state. The first member to sign in after the update keeps
   /// what this phone had saved before (it belonged to the one person who used the app).
   void _loadAccount() {

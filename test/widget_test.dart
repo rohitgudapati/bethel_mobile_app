@@ -272,6 +272,11 @@ void main() {
 
     await tester.tap(find.text('Songs of Zion').first);
     await tester.pumpAndSettle();
+    // A book opens By number first; the chips jump to a topic's range.
+    expect(find.text('By number'), findsOneWidget);
+    expect(find.text('76–201 Worship'), findsOneWidget);
+    await tester.tap(find.text('Topics'));
+    await tester.pumpAndSettle();
     expect(find.text('Worship'), findsOneWidget);
     expect(find.text('76–201'), findsOneWidget);
     await tester.tap(find.text('Psalms'));

@@ -214,7 +214,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
     final topicBook = c.books.where((b) => b.topics.isNotEmpty).firstOrNull;
     Widget section(Widget child, {double top = 32}) =>
         SliverPadding(padding: EdgeInsets.fromLTRB(20, top, 20, 0), sliver: SliverToBoxAdapter(child: child));
-    void openBook(SongBook b) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b)));
+    void openBook(SongBook b, {String? view}) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b, view: view)));
     return [
       if (c.books.isNotEmpty) section(SongBookCovers(books: c.books, onOpen: openBook), top: 24),
       if (favourites.isNotEmpty) ...[
@@ -244,7 +244,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       if (topicBook != null) ...[
         section(V6SectionTitle('Browse by topic',
             action: 'All ${topicBook.topics.length}',
-            onAction: () => openBook(topicBook))),
+            onAction: () => openBook(topicBook, view: 'topics'))),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           sliver: SliverGrid.builder(
@@ -810,19 +810,27 @@ class SongRow extends StatelessWidget {
 
 // ===================================================================== song book
 
-/// A song book: topics (by number range), A–Z, or every song by number.
+/// A song book: every song by number (first), A–Z, or topics (by number range).
 class SongBookScreen extends StatefulWidget {
-  const SongBookScreen({super.key, required this.book});
+  const SongBookScreen({super.key, required this.book, this.view});
   final SongBook book;
+
+  /// Open on this tab ('number', 'az', 'topics') instead of the member's last one,
+  /// e.g. "All 24" under Browse by topic opens Topics.
+  final String? view;
 
   @override
   State<SongBookScreen> createState() => _SongBookScreenState();
 }
 
 class _SongBookScreenState extends State<SongBookScreen> {
-  late int _tab = widget.book.topics.isEmpty ? 1 : 0;
+  /// 'number' (first, default), 'az' or 'topics': the member's last choice is remembered.
+  late String? _view = widget.view;
   bool _teluguSort = false;
   String? _letter;
+
+  /// The topic whose number range the By number list is showing; null = all songs.
+  String? _range;
 
   final _query = TextEditingController();
 
@@ -864,8 +872,11 @@ class _SongBookScreenState extends State<SongBookScreen> {
     final tk = BethelTokens.of(context);
     final b = widget.book;
     final zion = b.album.title == 'Songs of Zion';
-    final tabs = [if (b.topics.isNotEmpty) 'Topics', 'A–Z', 'By number'];
-    final tab = b.topics.isEmpty ? _tab - 1 : _tab;
+    final state = AppScope.read(context);
+    final views = ['number', 'az', if (b.topics.isNotEmpty) 'topics'];
+    var view = _view ?? state.songBookView;
+    if (!views.contains(view)) view = 'number';
+    const names = {'number': 'By number', 'az': 'A–Z', 'topics': 'Topics'};
     return Scaffold(
       appBar: BethelAppBar(),
       body: CustomScrollView(slivers: [
@@ -898,7 +909,15 @@ class _SongBookScreenState extends State<SongBookScreen> {
                     ),
             ),
             const SizedBox(height: 12),
-            if (_query.text.trim().isEmpty) UnderlineTabs(labels: tabs, selected: tab.clamp(0, tabs.length - 1), onSelected: (i) => setState(() => _tab = b.topics.isEmpty ? i + 1 : i)),
+            if (_query.text.trim().isEmpty)
+              UnderlineTabs(
+                labels: [for (final v in views) names[v]!],
+                selected: views.indexOf(view),
+                onSelected: (i) {
+                  setState(() => _view = views[i]);
+                  state.setSongBookView(views[i]);
+                },
+              ),
           ]),
         ),
         if (_query.text.trim().isNotEmpty)
@@ -907,7 +926,7 @@ class _SongBookScreenState extends State<SongBookScreen> {
           const SliverToBoxAdapter(
             child: BethelEmptyState(icon: Icons.library_music_outlined, title: 'No songs in this book yet', message: 'Songs appear here once the church adds them'),
           )
-        else if (_tab == 0)
+        else if (view == 'topics')
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             sliver: SliverGrid.builder(
@@ -920,15 +939,42 @@ class _SongBookScreenState extends State<SongBookScreen> {
               ),
             ),
           )
-        else if (_tab == 1)
+        else if (view == 'az')
           ..._az(b, t)
         else
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-            sliver: SliverList.builder(itemCount: b.songs.length, itemBuilder: (_, i) => SongRow(song: b.songs[i])),
-          ),
+          ..._byNumber(b),
       ]),
     );
+  }
+
+  /// Every song in number order. When the book has topics, chips jump to a number range.
+  List<Widget> _byNumber(SongBook b) {
+    final topic = b.topics.where((x) => x.en == _range).firstOrNull;
+    final songs = topic == null ? b.songs : b.inTopic(topic);
+    return [
+      if (b.topics.isNotEmpty)
+        SliverToBoxAdapter(
+          child: SizedBox(
+            height: 56,
+            child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(20, 12, 20, 4), children: [
+              for (final x in [null, ...b.topics])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(x == null ? 'All' : '${x.range} ${x.en}'),
+                    selected: x?.en == _range,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _range = x?.en),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+        sliver: SliverList.builder(itemCount: songs.length, itemBuilder: (_, i) => SongRow(song: songs[i])),
+      ),
+    ];
   }
 
   List<Widget> _az(SongBook b, ThemeData t) {
