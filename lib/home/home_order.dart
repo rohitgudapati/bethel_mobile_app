@@ -9,7 +9,7 @@
 ///   Verse             the daily verse (gold card)
 ///   Under the verse   the event banner on the event's days before 11 AM, or before its days;
 ///                     the online meeting later today, or the next service
-///   Today        event today, "Missed it?" (a service recording, 24 h), a new song/testimony/
+///   Today        event today, a quick poll, "Missed it?" (a service recording, 24 h), a new song/testimony/
 ///                message (3 days), last week's winners (Mon),
 ///                final day of the leaderboard (Sun), today's trivia, reading behind
 ///   Browse       this week, reading plan, coming up (next event after this week), YouTube playlists,
@@ -23,7 +23,9 @@ enum HomeSection {
   startingSoon,
   nextUp,
   verse,
+  todaysSongs,
   eventToday,
+  poll,
   yearRecap,
   onlineToday,
   replay,
@@ -65,8 +67,16 @@ class HomeSignals {
     this.comingUp = false,
     this.banner = BannerPhase.none,
     this.newVideo = false,
+    this.poll = false,
+    this.songs = false,
     this.yearRecap = false,
   });
+
+  /// A quick poll is open (members only; Church admin › Quick polls).
+  final bool poll;
+
+  /// Today's songs are showing (the evening before a service until the end of its day).
+  final bool songs;
 
   /// Dec 20 – Jan 6, for a member with something to show: Your year at Bethel.
   final bool yearRecap;
@@ -164,12 +174,15 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (bannerUp) HomeSection.eventBanner,
     if (urgent != null && !(bannerUp && urgent == HomeSection.live)) urgent,
     HomeSection.verse,
+    // Right under the verse: people open it during worship.
+    if (s.songs) HomeSection.todaysSongs,
     if (during && !bannerUp) HomeSection.eventBanner,
     // The plain "next service" gives way to the event on its days.
     if (later != null && !(during && later == HomeSection.nextUp)) later,
     if (s.banner == BannerPhase.before) HomeSection.eventBanner,
     // Today, for you
     if (s.eventToday) HomeSection.eventToday,
+    if (s.poll && !s.guest) HomeSection.poll,
     if (s.yearRecap && !s.guest) HomeSection.yearRecap,
     if (s.replay) HomeSection.replay,
     if (s.newVideo) HomeSection.newVideo,

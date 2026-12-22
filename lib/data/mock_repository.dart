@@ -19,6 +19,17 @@ import '../app/log.dart';
 
 /// Sample content for demo mode. Dates are relative to "now" so the demo
 /// always looks current. Scripture is KJV (public domain).
+/// A poll document as members see it (shared with the tests).
+Poll mockPoll(AdminDoc d, int? myChoice) => Poll(
+      id: d.id,
+      question: d.str('question'),
+      options: d.strings('options'),
+      closesAt: d.date('closesAt') ?? appNow(),
+      counts: [for (final v in (d.data['counts'] is List ? d.data['counts'] as List : const [])) (v as num?)?.toInt() ?? 0],
+      myChoice: myChoice,
+      showResults: d.data['showResults'] != false,
+    );
+
 class MockRepository implements BethelRepository {
   @override
   BethelRepository? get phoneCopy => null;
@@ -689,6 +700,9 @@ class MockRepository implements BethelRepository {
         description: 'Carols, the Christmas story and a meal together. Bring your family and friends.',
         image: 'assets/church/building.jpg',
         category: 'Special',
+        rsvp: true,
+        rsvpComing: 82,
+        rsvpMaybe: 11,
       ),
       ..._addedEvents,
     ]
@@ -1225,12 +1239,72 @@ class MockRepository implements BethelRepository {
             prayedCount: d.integer('prayedCount'),
             isMine: d.str('uid') == 'me',
             held: d.flag('held') && !d.flag('public'),
+            answered: d.flag('answered'),
+            answeredAt: d.date('answeredAt'),
+            answerNote: d.str('answerNote'),
           ),
     ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return _delay(out);
   }
 
   MemoryAdminStore get _store => admin as MemoryAdminStore;
+
+  String _eventKey(ChurchEvent e) => e.docId.isNotEmpty ? e.docId : 'e${e.id}';
+
+  @override
+  Future<Rsvp?> myRsvp(ChurchEvent event) async {
+    final d = await admin.get('events/${_eventKey(event)}/rsvps', 'me');
+    if (d == null) return null;
+    return _delay(Rsvp(answer: d.str('answer'), people: d.integer('people', 1)));
+  }
+
+  @override
+  Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp) async {
+    await _store.put('events/${_eventKey(event)}/rsvps', 'me', {
+      'answer': rsvp.answer,
+      'people': rsvp.answer == 'no' ? 0 : rsvp.people,
+      'name': _current?.name ?? 'You',
+      'at': appNow(),
+    });
+  }
+
+  @override
+  Future<Poll?> openPoll() async {
+    final now = appNow();
+    final open = (await admin.list('polls')).where((d) => d.date('closesAt')?.isAfter(now) == true).toList()
+      ..sort((a, b) => (b.date('createdAt') ?? now).compareTo(a.date('createdAt') ?? now));
+    if (open.isEmpty) return null;
+    return _delay(mockPoll(open.first, _pollVotes[open.first.id]));
+  }
+
+  final Map<String, int> _pollVotes = {};
+
+  @override
+  Future<void> votePoll(String pollId, int choice) async {
+    final d = await admin.get('polls', pollId);
+    if (d == null || d.date('closesAt')?.isAfter(appNow()) != true) throw StateError('This poll has closed');
+    final p = mockPoll(d, _pollVotes[pollId]).answered(choice);
+    _pollVotes[pollId] = choice;
+    await _store.put('polls', pollId, {'counts': p.counts});
+  }
+
+  @override
+  Future<Setlist?> todaysSongs() async {
+    final now = appNow();
+    for (final d in await admin.list('setlists')) {
+      if (!d.flag('published')) continue;
+      final s = Setlist(
+        id: d.id,
+        title: d.str('title', 'Sunday worship'),
+        date: d.date('date') ?? now,
+        showFrom: d.date('showFrom') ?? now,
+        showUntil: d.date('showUntil') ?? now,
+        songs: (d.data['songs'] as List? ?? const []).map(SetlistSong.fromMap).whereType<SetlistSong>().toList(),
+      );
+      if (s.showing(now)) return _delay(s);
+    }
+    return null;
+  }
 
   @override
   Future<PrayerRequest> submitPrayer({
@@ -1320,6 +1394,13 @@ class MockRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final d = await admin.get('prayerRequests', 'p$prayerId');
     if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
+  }
+
+  @override
+  Future<void> answerPrayer(int prayerId, {String note = ''}) async {
+    final d = await admin.get('prayerRequests', 'p$prayerId');
+    if (d == null || d.str('uid') != 'me') throw StateError('Only the person who asked can mark it answered');
+    await _store.put('prayerRequests', d.id, {'answered': true, 'answeredAt': DateTime.now(), 'answerNote': note.trim()});
   }
 
   final Map<int, int> _reports = {};

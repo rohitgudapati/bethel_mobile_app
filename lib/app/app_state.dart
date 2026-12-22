@@ -58,6 +58,8 @@ class AppState extends ChangeNotifier {
       }
     }
     askedNotifications = _store.read('askedNotifications') == true;
+    final cal = _store.read('calendar');
+    calendarChoice = cal is String && (cal == 'apple' || cal == 'google') ? cal : null;
 
     // Who was here last time: a member still signed in (checked with the sign-in service,
     // never trusted from the phone alone), a guest, or nobody.
@@ -113,6 +115,14 @@ class AppState extends ChangeNotifier {
     if (_account != null) _store.write(_key(key), value);
   }
 
+  /// Which tab a song book opens on: 'number' (default), 'az' or 'topics'. The last one used.
+  String get songBookView {
+    final v = _read('songBookView');
+    return v is String && const ['number', 'az', 'topics'].contains(v) ? v : 'number';
+  }
+
+  void setSongBookView(String view) => _save('songBookView', view);
+
   /// Reads this account's personal state. The first member to sign in after the update keeps
   /// what this phone had saved before (it belonged to the one person who used the app).
   void _loadAccount() {
@@ -136,6 +146,7 @@ class AppState extends ChangeNotifier {
       bibleParallel = b['parallel'] == true;
       bibleScale = ((b['scale'] as num?) ?? 1).toDouble().clamp(0.8, 1.6);
     }
+    recentBible = _places(_read('bibleRecent'));
     final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
     plan = ReadingPlan.fromJson(_read('plan'));
@@ -265,11 +276,26 @@ class AppState extends ChangeNotifier {
     bibleBook = book;
     bibleChapter = chapter;
     _saveBible();
+    _rememberPlace(book, chapter);
     if (!guest) {
       yearLog.openedChapter(book, chapter, appNow());
       _saveLibrary();
     }
     notifyListeners();
+  }
+
+  /// The last five chapters opened, newest first (shown as "Recent" in the passage picker).
+  List<(int, int)> recentBible = [];
+
+  static List<(int, int)> _places(Object? r) => [
+        if (r is List)
+          for (final e in r)
+            if (e is List && e.length == 2 && e[0] is int && e[1] is int && (e[0] as int) >= 0 && (e[0] as int) < 66) (e[0] as int, e[1] as int),
+      ];
+
+  void _rememberPlace(int book, int chapter) {
+    recentBible = [(book, chapter), ...recentBible.where((p) => p != (book, chapter))].take(5).toList();
+    _save('bibleRecent', [for (final p in recentBible) [p.$1, p.$2]]);
   }
 
   void setBibleVersion(BibleVersion v) {
@@ -717,6 +743,15 @@ class AppState extends ChangeNotifier {
   /// Events (by key) whose sessions this member asked to be reminded about.
   final Set<String> eventReminders = {};
   bool askedNotifications = false;
+
+  /// Where "Add to calendar" puts events on this phone: 'apple', 'google', or null to ask each time.
+  String? calendarChoice;
+
+  void setCalendarChoice(String? choice) {
+    calendarChoice = choice;
+    _store.write('calendar', choice);
+    notifyListeners();
+  }
 
   /// A notification the member tapped, waiting for the app to open its screen.
   final ValueNotifier<String?> openRoute = ValueNotifier(null);
