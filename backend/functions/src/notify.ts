@@ -123,6 +123,37 @@ export function livePush(before: { status?: string; videoId?: string | null } | 
   return { topic: 'live', title: 'We’re live', body: after.title ? `${after.title}. Tap to watch.` : 'Tap to watch.', route: 'live', urgent: true };
 }
 
+type LiveDoc = { status?: string; videoId?: string | null; title?: string } | undefined;
+
+/** "We're live" on iPhone Lock Screens: start it when a stream goes live, end it when it stops. */
+export function liveActivityChange(before: LiveDoc, after: LiveDoc): 'start' | 'end' | null {
+  const wasLive = before?.status === 'live' && !!before.videoId;
+  const isLive = after?.status === 'live' && !!after?.videoId;
+  if (isLive && (!wasLive || before!.videoId !== after!.videoId)) return 'start';
+  if (wasLive && !isLive) return 'end';
+  return null;
+}
+
+/** The APNs part of a Live Activity message (FCM HTTP v1 `apns`), for [token]. */
+export function liveActivityApns(kind: 'start' | 'end', token: string, title: string, now: Date) {
+  const ts = Math.floor(now.getTime() / 1000);
+  const state = { title: title || 'Live now', detail: '' };
+  const aps: Record<string, unknown> =
+    kind === 'start'
+      ? {
+          timestamp: ts,
+          event: 'start',
+          'content-state': state,
+          'attributes-type': 'BethelLiveAttributes',
+          attributes: { church: 'Bethel Prayer House' },
+          alert: { title: 'We’re live', body: title ? `${title}. Tap to watch.` : 'Tap to watch.' },
+          // If the end never arrives (phone offline), it goes quiet after three hours.
+          'stale-date': ts + 3 * 3600,
+        }
+      : { timestamp: ts, event: 'end', 'content-state': state, 'dismissal-date': ts };
+  return { liveActivityToken: token, headers: { 'apns-priority': '10' }, payload: { aps } };
+}
+
 /**
  * A new private prayer request: only to the elders (or to the church admins when the church
  * had no elders when it was sent). Never the request itself, so a lock screen shows nothing private.

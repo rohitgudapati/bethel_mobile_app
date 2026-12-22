@@ -1490,6 +1490,17 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<void> saveLiveActivity({required String pushToken, String? start, String? activity, required bool on}) async {
+    if (_auth.currentUser == null || pushToken.length > 300) return;
+    await _db.doc('liveActivities/$pushToken').set({
+      if (start != null) 'start': start,
+      if (activity != null) 'activity': activity,
+      'on': on,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+  }
+
+  @override
   Future<void> savePushToken(String token, {bool prayer = true}) async {
     final u = _auth.currentUser;
     if (u == null || u.isAnonymous) return;

@@ -347,6 +347,18 @@ service cloud.firestore {
       }
     }
     // This member's phones, for prayer updates (Cloud Functions read them).
+    // "We're live" on iPhone Lock Screens: tokens Apple gives each phone, keyed by its push
+    // token. Written by the phone (guests too), read only by the server (onLiveChanged).
+    match /liveActivities/{pushToken} {
+      allow create, update: if signedIn() && pushToken.size() <= 300
+        && request.resource.data.keys().hasOnly(['start', 'activity', 'on', 'updatedAt'])
+        && (!('start' in request.resource.data) || str(request.resource.data.start, 300))
+        && (!('activity' in request.resource.data) || str(request.resource.data.activity, 300))
+        && request.resource.data.on is bool
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if signedIn();
+    }
+
     match /pushTokens/{uid} {
       allow read, delete: if member() && uid == request.auth.uid;
       allow create, update: if member() && uid == request.auth.uid

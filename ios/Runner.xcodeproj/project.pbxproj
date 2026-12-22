@@ -18,6 +18,10 @@
 		B3FE68A010920C83755D6086 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D32E51D6625D7657809388D4 /* Pods_RunnerTests.framework */; };
 		C6BA03B00CF9AA9F1AB237BA /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 2856C06447CE3199050C8C72 /* GoogleService-Info.plist */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		BE7E1A000000000000000006 /* BethelLiveAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7E1A000000000000000001 /* BethelLiveAttributes.swift */; };
+		BE7E1A000000000000000007 /* BethelLiveAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7E1A000000000000000001 /* BethelLiveAttributes.swift */; };
+		BE7E1A000000000000000008 /* BethelLiveWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE7E1A000000000000000002 /* BethelLiveWidget.swift */; };
+		BE7E1A000000000000000009 /* BethelLive.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BE7E1A000000000000000005 /* BethelLive.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -27,6 +31,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
 			remoteInfo = Runner;
+		};
+		BE7E1A000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BE7E1A00000000000000000B;
+			remoteInfo = BethelLive;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -39,6 +50,17 @@
 			files = (
 			);
 			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7E1A00000000000000000F /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BE7E1A000000000000000009 /* BethelLive.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -70,6 +92,11 @@
 		D32E51D6625D7657809388D4 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		E49D49EAB440718E06CC4357 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		BE7E1A000000000000000001 /* BethelLiveAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BethelLiveAttributes.swift; sourceTree = "<group>"; };
+		BE7E1A000000000000000002 /* BethelLiveWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BethelLiveWidget.swift; sourceTree = "<group>"; };
+		BE7E1A000000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BE7E1A000000000000000004 /* BethelLive.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = BethelLive.xcconfig; sourceTree = "<group>"; };
+		BE7E1A000000000000000005 /* BethelLive.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BethelLive.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +114,13 @@
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				8D7AE1849551A7AB2A4606DE /* Pods_Runner.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7E1A00000000000000000D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +163,7 @@
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
 				331C8082294A63A400263BE5 /* RunnerTests */,
+				BE7E1A00000000000000000A /* BethelLive */,
 				2856C06447CE3199050C8C72 /* GoogleService-Info.plist */,
 				D0DB4C2B2E566C711646668F /* Pods */,
 				24A5063DB86E2AC48CE0059D /* Frameworks */,
@@ -140,6 +175,7 @@
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
+				BE7E1A000000000000000005 /* BethelLive.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -155,6 +191,7 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
+				BE7E1A000000000000000001 /* BethelLiveAttributes.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -171,6 +208,16 @@
 				26239792EE621CCACC305984 /* Pods-RunnerTests.profile.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		BE7E1A00000000000000000A /* BethelLive */ = {
+			isa = PBXGroup;
+			children = (
+				BE7E1A000000000000000002 /* BethelLiveWidget.swift */,
+				BE7E1A000000000000000003 /* Info.plist */,
+				BE7E1A000000000000000004 /* BethelLive.xcconfig */,
+			);
+			path = BethelLive;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -208,16 +255,35 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				BE7E1A00000000000000000F /* Embed App Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BE7E1A000000000000000011 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			productName = Runner;
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
+		};
+		BE7E1A00000000000000000B /* BethelLive */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE7E1A000000000000000012 /* Build configuration list for PBXNativeTarget "BethelLive" */;
+			buildPhases = (
+				BE7E1A00000000000000000C /* Sources */,
+				BE7E1A00000000000000000D /* Frameworks */,
+				BE7E1A00000000000000000E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BethelLive;
+			productName = BethelLive;
+			productReference = BE7E1A000000000000000005 /* BethelLive.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -240,6 +306,9 @@
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
 					};
+					BE7E1A00000000000000000B = {
+						CreatedOnToolsVersion = 15.0;
+					};
 				};
 			};
 			buildConfigurationList = 97C146E91CF9000F007C117D /* Build configuration list for PBXProject "Runner" */;
@@ -257,6 +326,7 @@
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
+				BE7E1A00000000000000000B /* BethelLive */,
 			);
 		};
 /* End PBXProject section */
@@ -278,6 +348,13 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				C6BA03B00CF9AA9F1AB237BA /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7E1A00000000000000000E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -375,7 +452,17 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				BE7E1A000000000000000006 /* BethelLiveAttributes.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BE7E1A00000000000000000C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BE7E1A000000000000000008 /* BethelLiveWidget.swift in Sources */,
+				BE7E1A000000000000000007 /* BethelLiveAttributes.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -386,6 +473,11 @@
 			isa = PBXTargetDependency;
 			target = 97C146ED1CF9000F007C117D /* Runner */;
 			targetProxy = 331C8085294A63A400263BE5 /* PBXContainerItemProxy */;
+		};
+		BE7E1A000000000000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BE7E1A00000000000000000B /* BethelLive */;
+			targetProxy = BE7E1A000000000000000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -686,6 +778,90 @@
 			};
 			name = Release;
 		};
+		BE7E1A000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE7E1A000000000000000004 /* BethelLive.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = MPFQM74VR9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BethelLive/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bethelprayerhouse.heits.BethelLive;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BE7E1A000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE7E1A000000000000000004 /* BethelLive.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = MPFQM74VR9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BethelLive/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bethelprayerhouse.heits.BethelLive;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		BE7E1A000000000000000015 /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = BE7E1A000000000000000004 /* BethelLive.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
+				DEVELOPMENT_TEAM = MPFQM74VR9;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BethelLive/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.1;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.bethelprayerhouse.heits.BethelLive;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -715,6 +891,16 @@
 				97C147061CF9000F007C117D /* Debug */,
 				97C147071CF9000F007C117D /* Release */,
 				249021D4217E4FDB00AE95B9 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE7E1A000000000000000012 /* Build configuration list for PBXNativeTarget "BethelLive" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BE7E1A000000000000000013 /* Debug */,
+				BE7E1A000000000000000014 /* Release */,
+				BE7E1A000000000000000015 /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

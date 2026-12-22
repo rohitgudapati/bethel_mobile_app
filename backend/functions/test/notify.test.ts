@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
+import { liveActivityApns, liveActivityChange, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
 const ct = (day: string, hour: number) => new Date(new Date(`${day}T00:00:00Z`).getTime() + (hour + 6) * 3600_000);
@@ -96,4 +96,17 @@ test('the starter list has at least a year of verses, each with its words and no
   assert.ok(STARTER_VERSES.length >= 365);
   assert.equal(new Set(STARTER_VERSES.map((v) => v.ref)).size, STARTER_VERSES.length);
   for (const v of STARTER_VERSES) assert.ok(v.text.length > 10, v.ref);
+});
+
+test('Lock Screen live card: starts with a new stream, ends when it stops', () => {
+  assert.equal(liveActivityChange({ status: 'upcoming', videoId: 'a' }, { status: 'live', videoId: 'a', title: 'Sunday' }), 'start');
+  assert.equal(liveActivityChange({ status: 'live', videoId: 'a' }, { status: 'live', videoId: 'a' }), null);
+  assert.equal(liveActivityChange({ status: 'live', videoId: 'a' }, { status: 'none', videoId: null }), 'end');
+  const start = liveActivityApns('start', 'tok', 'Sunday worship', new Date(1_800_000_000_000));
+  const aps = start.payload.aps as Record<string, unknown>;
+  assert.equal(start.liveActivityToken, 'tok');
+  assert.equal(aps['attributes-type'], 'BethelLiveAttributes');
+  assert.deepEqual(aps['content-state'], { title: 'Sunday worship', detail: '' });
+  assert.equal(aps['stale-date'], 1_800_000_000 + 3 * 3600);
+  assert.equal((liveActivityApns('end', 't', '', new Date(0)).payload.aps as Record<string, unknown>).event, 'end');
 });

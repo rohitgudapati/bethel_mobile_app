@@ -1407,6 +1407,9 @@ class MockRepository implements BethelRepository {
 
   // ------------------------------------------------------------ notifications and admin (demo)
   @override
+  Future<void> saveLiveActivity({required String pushToken, String? start, String? activity, required bool on}) async {}
+
+  @override
   Future<void> savePushToken(String token, {bool prayer = true}) async {}
 
   @override

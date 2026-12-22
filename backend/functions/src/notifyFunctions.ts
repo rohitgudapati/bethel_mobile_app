@@ -23,7 +23,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
-import { Push, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
+import { Push, liveActivityApns, liveActivityChange, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
 import { pickVerseFor } from './verseFunctions';
@@ -59,9 +59,34 @@ async function sendPush(p: Push) {
 }
 
 export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
-  const p = livePush(event.data?.before?.data(), event.data?.after?.data());
+  const before = event.data?.before?.data(), after = event.data?.after?.data();
+  const p = livePush(before, after);
   if (p) await sendPush(p);
+  const change = liveActivityChange(before, after);
+  if (change) await sendLiveActivities(change, String((change === 'start' ? after : before)?.title ?? ''));
 });
+
+/**
+ * Starts (or ends) "We're live" on the Lock Screen of every iPhone that gave us its token and
+ * has We're live on. Tokens Apple no longer accepts are removed.
+ */
+async function sendLiveActivities(kind: 'start' | 'end', title: string) {
+  const db = getFirestore();
+  const field = kind === 'start' ? 'start' : 'activity';
+  const docs = (await db.collection('liveActivities').where('on', '==', true).get()).docs.filter((d) => typeof d.get(field) === 'string');
+  const now = new Date();
+  for (let i = 0; i < docs.length; i += 500) {
+    const part = docs.slice(i, i + 500);
+    const r = await getMessaging().sendEach(part.map((d) => ({ token: d.id, apns: liveActivityApns(kind, String(d.get(field)), title, now) })));
+    r.responses.forEach((res, j) => {
+      const code = res.error?.code ?? '';
+      if (code === 'messaging/registration-token-not-registered' || code === 'messaging/invalid-registration-token') {
+        part[j].ref.delete().catch(() => undefined);
+      }
+    });
+    logger.info('Live Activity sent', { kind, sent: r.successCount, failed: r.failureCount });
+  }
+}
 
 /** Sends an announcement now and copies it to the in-app notifications list. */
 async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: FirebaseFirestore.DocumentData) {

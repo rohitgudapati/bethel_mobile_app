@@ -9,6 +9,7 @@ import '../data/models.dart';
 import '../data/repository.dart';
 import '../bible/bible_text.dart';
 import '../notes/note.dart';
+import '../notifications/live_activity.dart';
 import '../notifications/notification_service.dart';
 import '../plan/plan_messages.dart';
 import '../plan/reading_plan.dart';
@@ -732,6 +733,7 @@ class AppState extends ChangeNotifier {
   Future<void> startNotifications() async {
     try {
       await notifications.init(onOpen: (route) => openRoute.value = route);
+      await LiveActivityBridge.start(onOpen: (route) => openRoute.value = route, onTokens: () => syncPush().ignore());
       await syncPush();
     } catch (err, st) {
       logQuietly('app_state:694', err, st);
@@ -790,6 +792,17 @@ class AppState extends ChangeNotifier {
         await repo.savePushToken(token, prayer: notify['prayer'] ?? true);
       } catch (err, st) {
         logQuietly('app_state:742', err, st);
+      }
+    }
+    // "We're live" on the Lock Screen follows the We're live switch.
+    if (token != null && LiveActivityBridge.supported) {
+      final t = await LiveActivityBridge.tokens();
+      if (t.start != null || t.activity != null) {
+        try {
+          await repo.saveLiveActivity(pushToken: token, start: t.start, activity: t.activity, on: notify['live'] ?? true);
+        } catch (err, st) {
+          logQuietly('app_state:liveActivity', err, st);
+        }
       }
     }
   }

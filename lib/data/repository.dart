@@ -191,6 +191,10 @@ abstract class BethelRepository {
 
   // Notifications and admin
 
+  /// This iPhone's Lock Screen tokens for "We're live" ([start] starts the card, [activity] ends
+  /// it), keyed by its push token. [on]: the member's We're live switch.
+  Future<void> saveLiveActivity({required String pushToken, String? start, String? activity, required bool on});
+
   /// Saves this phone's push token so the church can send it prayer updates.
   Future<void> savePushToken(String token, {bool prayer = true});
 
