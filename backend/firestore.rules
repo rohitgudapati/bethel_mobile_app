@@ -105,6 +105,24 @@ service cloud.firestore {
       }
     }
 
+    // ---------------------------------------------------------- quick polls
+    // polls/{id}: question, options (2–5), closesAt, showResults, counts (kept by onPollVote).
+    match /polls/{id} {
+      allow read: if member() || admin();
+      allow write: if admin();
+      // One answer per member, changeable until the poll closes.
+      match /votes/{uid} {
+        allow read: if (signedIn() && uid == request.auth.uid) || admin();
+        allow create, update: if member() && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['choice', 'at'])
+          && request.resource.data.choice is int
+          && request.resource.data.choice >= 0
+          && request.resource.data.choice < get(/databases/$(database)/documents/polls/$(id)).data.options.size()
+          && get(/databases/$(database)/documents/polls/$(id)).data.closesAt > request.time
+          && request.resource.data.at == request.time;
+      }
+    }
+
     // ---------------------------------------------------------- prayer
     // The request text is public only when the person chose to share it.
     // Contact details go in prayerContacts, which only admins can read.

@@ -11,6 +11,7 @@ import 'church_details_admin.dart';
 import 'comments_admin.dart';
 import 'history_admin.dart';
 import 'pages_admin.dart';
+import 'polls_admin.dart';
 import 'prayer_admin.dart';
 import 'services_admin.dart';
 import 'songs_admin.dart';
@@ -110,6 +111,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
             onTap: () => _go(const CommentsAdminScreen()),
           ),
           AdminRow(icon: Icons.campaign_outlined, title: 'Announcements', subtitle: 'Send a notification to everyone', onTap: () => _go(const AnnouncementsScreen())),
+          AdminRow(icon: Icons.how_to_vote_outlined, title: 'Quick polls', subtitle: 'Ask members something on Home', onTap: () => _go(const PollsAdminScreen())),
           AdminRow(icon: Icons.admin_panel_settings_outlined, title: 'Admins', subtitle: 'Who can change things', onTap: () => _go(const AdminsScreen()), last: true),
         ]),
         const AdminEyebrow('Church'),

@@ -550,6 +550,41 @@ class PrayerRequest {
       );
 }
 
+/// A quick poll an admin asked (Home card). [counts] has one number per option.
+class Poll {
+  const Poll({
+    required this.id,
+    required this.question,
+    required this.options,
+    required this.closesAt,
+    this.counts = const [],
+    this.myChoice,
+    this.showResults = true,
+  });
+  final String id;
+  final String question;
+  final List<String> options;
+  final DateTime closesAt;
+  final List<int> counts;
+
+  /// This member's answer (index into [options]); null before they answer.
+  final int? myChoice;
+
+  /// Members see the results after they answer (admins can keep them private).
+  final bool showResults;
+
+  int get total => counts.fold(0, (a, b) => a + b);
+  int countOf(int i) => i < counts.length ? counts[i] : 0;
+  bool isOpen(DateTime now) => now.isBefore(closesAt);
+
+  Poll answered(int choice) {
+    final c = List<int>.generate(options.length, countOf);
+    if (myChoice != null && myChoice! < c.length && c[myChoice!] > 0) c[myChoice!]--;
+    c[choice]++;
+    return Poll(id: id, question: question, options: options, closesAt: closesAt, counts: c, myChoice: choice, showResults: showResults);
+  }
+}
+
 /// Church admin › Trivia › Insights, and a member's own "My trivia" page.
 class TriviaPart {
   const TriviaPart(this.name, this.right, this.answered);

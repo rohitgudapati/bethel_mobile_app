@@ -132,6 +132,13 @@ abstract class BethelRepository {
   /// Full song with lyrics in every available language, lyricist and chords.
   Future<Song> songDetail(Song song);
 
+  // Quick polls
+  /// The newest poll still open, with this member's answer; null when there is none.
+  Future<Poll?> openPoll();
+
+  /// Answers (or changes the answer to) a poll while it is open.
+  Future<void> votePoll(String pollId, int choice);
+
   // Prayer
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.
