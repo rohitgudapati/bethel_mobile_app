@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
 import '../app/config.dart';
+import '../app/log.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../moderation/content_filter.dart';
+import '../prayer/prayer_safety.dart';
 import '../prayer/private_prayer.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/sign_in_prompt.dart';
+
+const _monthsShort = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+String _asked(DateTime d) => '${_monthsShort[d.month - 1]} ${d.day}';
 
 const prayerCategories = ['Healing', 'Family', 'Work', 'Church', 'Thanksgiving', 'Other'];
 
@@ -26,7 +31,7 @@ Future<void> openPrayerWall(BuildContext context, {bool replace = false}) {
   return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);
 }
 
-/// The prayer wall: everyone's shared requests (or just yours), with "I prayed".
+/// The prayer wall: Praying (everyone's shared requests), Answered, and Mine, with "I prayed".
 class PrayerWallScreen extends StatefulWidget {
   const PrayerWallScreen({super.key});
 
@@ -36,7 +41,8 @@ class PrayerWallScreen extends StatefulWidget {
 
 class _PrayerWallScreenState extends State<PrayerWallScreen> {
   late Future<List<PrayerRequest>> _wall = AppScope.read(context).repo.prayerWall();
-  bool _mine = false;
+  /// 'praying', 'answered' or 'mine'.
+  String _tab = 'praying';
 
   void _reload() {
     final wall = AppScope.read(context).repo.prayerWall();
@@ -78,11 +84,16 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
               final all = snap.data ?? const <PrayerRequest>[];
               final st = AppScope.of(context);
               final visible = all.where((p) => !st.reportedPrayers.contains(p.id) && !st.isBlocked(p.authorId)).toList();
-              final list = _mine ? visible.where((p) => p.isMine).toList() : visible;
+              final list = switch (_tab) {
+                'mine' => visible.where((p) => p.isMine).toList(),
+                'answered' => visible.where((p) => p.answered).toList()
+                  ..sort((a, b) => (b.answeredAt ?? b.createdAt).compareTo(a.answeredAt ?? a.createdAt)),
+                _ => visible.where((p) => !p.answered).toList(),
+              };
               return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 104), children: [
                 Wrap(spacing: 8, children: [
-                  ChoiceChip(label: const Text('All'), selected: !_mine, showCheckmark: false, onSelected: (_) => setState(() => _mine = false)),
-                  ChoiceChip(label: const Text('Mine'), selected: _mine, showCheckmark: false, onSelected: (_) => setState(() => _mine = true)),
+                  for (final (id, name) in const [('praying', 'Praying'), ('answered', 'Answered'), ('mine', 'Mine')])
+                    ChoiceChip(label: Text(name), selected: _tab == id, showCheckmark: false, onSelected: (_) => setState(() => _tab = id)),
                 ]),
                 const SizedBox(height: 12),
                 if (snap.connectionState != ConnectionState.done)
@@ -97,13 +108,25 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
                 else if (list.isEmpty)
                   BethelEmptyState(
                     icon: Icons.favorite_border_rounded,
-                    title: _mine ? 'You haven’t shared a request yet' : 'The wall is quiet right now',
-                    message: !AppConfig.isDemo && !AppConfig.isFirebase
-                        ? 'Requests the church shares will appear here once the church server supports listing them.'
-                        : 'Requests the church shares will appear here. Yours can be the first.',
+                    title: switch (_tab) {
+                      'mine' => 'You haven’t shared a request yet',
+                      'answered' => 'No answered prayers yet',
+                      _ => 'The wall is quiet right now',
+                    },
+                    message: _tab == 'answered'
+                        ? 'When someone marks their request answered, it shows here so the church remembers what God has done.'
+                        : !AppConfig.isDemo && !AppConfig.isFirebase
+                            ? 'Requests the church shares will appear here once the church server supports listing them.'
+                            : 'Requests the church shares will appear here. Yours can be the first.',
                   )
-                else
-                  for (final p in list) PrayerCard(prayer: p),
+                else ...[
+                  for (final p in list) PrayerCard(prayer: p, onChanged: _reload),
+                  if (_tab == 'answered')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: Text('Answered requests stay here so the church can remember what God has done.', style: t.textTheme.bodySmall),
+                    ),
+                ],
               ]);
             },
           ),
@@ -115,8 +138,30 @@ class _PrayerWallScreenState extends State<PrayerWallScreen> {
 
 /// One request on the wall: name and category, the request, and "I prayed".
 class PrayerCard extends StatelessWidget {
-  const PrayerCard({super.key, required this.prayer});
+  const PrayerCard({super.key, required this.prayer, this.onChanged});
   final PrayerRequest prayer;
+
+  /// Called after the person who asked marks it answered, so the wall reloads.
+  final VoidCallback? onChanged;
+
+  Future<void> _markAnswered(BuildContext context) async {
+    final note = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => const _AnsweredSheet(),
+    );
+    if (note == null || !context.mounted) return;
+    try {
+      await AppScope.read(context).repo.answerPrayer(prayer.id, note: note);
+      if (!context.mounted) return;
+      showBethelToast(context, 'Marked as answered. Everyone who prayed will hear.', icon: Icons.check_rounded);
+      onChanged?.call();
+    } catch (err, st) {
+      logQuietly('prayer_screen:answer', err, st);
+      if (context.mounted) showBethelToast(context, 'Couldn’t save. Check your connection and try again.');
+    }
+  }
 
   void _pray(BuildContext context) {
     final state = AppScope.read(context);
@@ -175,7 +220,24 @@ class PrayerCard extends StatelessWidget {
         const SizedBox(height: 8),
         Text(prayer.request, style: t.textTheme.bodyMedium?.copyWith(height: 1.5)),
         const SizedBox(height: 4),
-        if (prayer.isMine && prayer.held)
+        if (prayer.answered) ...[
+          const SizedBox(height: 6),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: 'Answered', style: TextStyle(fontWeight: FontWeight.w600, color: tk.brassText)),
+                if (prayer.answerNote.isNotEmpty) TextSpan(text: ' · ${prayer.answerNote}'),
+              ]),
+              style: t.textTheme.bodyMedium?.copyWith(height: 1.45),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(count == 0 ? 'Asked ${_asked(prayer.createdAt)}' : 'Asked ${_asked(prayer.createdAt)} · $count prayed',
+              style: t.textTheme.bodySmall),
+        ] else if (prayer.isMine && prayer.held)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Row(children: [
@@ -190,6 +252,12 @@ class PrayerCard extends StatelessWidget {
         else
           Row(children: [
             Expanded(child: _prayButton(context, onTap, prayed, count, color)),
+            if (prayer.isMine)
+              TextButton.icon(
+                onPressed: () => _markAnswered(context),
+                icon: const Icon(Icons.check_rounded, size: 18),
+                label: const Text('Mark as answered'),
+              ),
             if (!prayer.isMine)
               TextButton(
                 onPressed: () => _report(context),
@@ -209,7 +277,7 @@ class PrayerCard extends StatelessWidget {
         Semantics(
           button: onTap != null,
           label: prayer.isMine
-              ? (count == 0 ? 'Your request is on the prayer wall' : '$count praying for your request')
+              ? (count == 0 ? 'Your request is on the prayer wall' : count == 1 ? '1 person prayed for you' : '$count people prayed for you')
               : prayed
                   ? 'You prayed. $count praying'
                   : 'I prayed for ${prayer.name}. $count praying',
@@ -226,7 +294,7 @@ class PrayerCard extends StatelessWidget {
                 Flexible(
                   child: Text(
                   prayer.isMine
-                      ? (count == 0 ? 'Shared on the prayer wall' : '$count praying')
+                      ? (count == 0 ? 'Shared on the prayer wall' : count == 1 ? '1 person prayed for you' : '$count people prayed for you')
                       : '${prayed ? 'You prayed' : 'I prayed'} · $count',
                   style: TextStyle(fontSize: BethelType.caption, fontWeight: FontWeight.w500, color: color),
                   ),
@@ -235,6 +303,68 @@ class PrayerCard extends StatelessWidget {
             ),
           ),
         ),
+    );
+  }
+}
+
+/// "How did God answer?": an optional line of thanks, then Mark as answered. Returns the line
+/// ('' for none), or null when closed.
+class _AnsweredSheet extends StatefulWidget {
+  const _AnsweredSheet();
+
+  @override
+  State<_AnsweredSheet> createState() => _AnsweredSheetState();
+}
+
+class _AnsweredSheetState extends State<_AnsweredSheet> {
+  final _note = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final note = _note.text.trim();
+    final problem = hasBlockedWords(note)
+        ? blockedWordsMessage
+        : prayerHoldReason(note) != null
+            ? 'Please leave out links, phone numbers and emails.'
+            : null;
+    if (problem != null) {
+      setState(() => _error = problem);
+      return;
+    }
+    Navigator.pop(context, note);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('How did God answer?', style: t.textTheme.headlineSmall),
+        const SizedBox(height: 4),
+        Text('Shown on the Answered list. You can leave it empty.', style: t.textTheme.bodySmall),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _note,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 5,
+          maxLength: 300,
+          textCapitalization: TextCapitalization.sentences,
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          decoration: InputDecoration(hintText: 'Thank you all for praying…', errorText: _error, errorMaxLines: 2),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(onPressed: _save, icon: const Icon(Icons.check_rounded), label: const Text('Mark as answered')),
+      ]),
     );
   }
 }

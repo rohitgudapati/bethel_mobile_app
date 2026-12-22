@@ -1,0 +1,110 @@
+import 'package:bethelprayerhouse/admin/polls_admin.dart';
+import 'package:bethelprayerhouse/app/app_state.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
+import 'package:bethelprayerhouse/data/mock_repository.dart';
+import 'package:bethelprayerhouse/data/models.dart';
+import 'package:bethelprayerhouse/home/poll_card.dart';
+import 'package:bethelprayerhouse/app/theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Widget _app(AppState state, Widget child) => AppScope(
+      state: state,
+      child: MaterialApp(theme: BethelTheme.light(), home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(20), child: child))),
+    );
+
+void main() {
+  test('changing an answer moves the vote, it never counts twice', () {
+    final p = Poll(id: 'p', question: 'Q', options: const ['A', 'B', 'C'], closesAt: DateTime(2030), counts: const [3, 1, 0]);
+    final a = p.answered(1);
+    expect(a.counts, [3, 2, 0]);
+    expect(a.answered(2).counts, [3, 1, 1]);
+    expect(a.answered(2).total, 5);
+  });
+
+  testWidgets('admin asks a poll; a member answers on Home, sees the bars, can change it', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
+    await tester.runAsync(() => repo.admin.save(
+          'polls',
+          'picnic',
+          {
+            'question': 'Which Saturday for the church picnic?',
+            'options': ['Sat, Jan 10', 'Sat, Jan 17', 'Sat, Jan 24'],
+            'closesAt': appNow().add(const Duration(days: 3)),
+            'counts': [5, 3, 1],
+            'createdAt': appNow(),
+          },
+          summary: 'Asked the poll',
+        ));
+    late Poll? poll;
+    await tester.runAsync(() async => poll = await repo.openPoll());
+    expect(poll?.question, 'Which Saturday for the church picnic?');
+    expect(poll?.myChoice, isNull);
+
+    await tester.pumpWidget(_app(state, PollCard(poll: poll!)));
+    await tester.pumpAndSettle();
+    expect(find.text('Tap one · results show after you answer'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing, reason: 'no results before answering');
+
+    await tester.tap(find.text('Sat, Jan 10'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('60%'), findsOneWidget, reason: '6 of 10');
+    expect(find.text('10 answers · you chose Sat, Jan 10 · tap to change'), findsOneWidget);
+
+    await tester.tap(find.text('Sat, Jan 24'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('10 answers · you chose Sat, Jan 24 · tap to change'), findsOneWidget);
+    await tester.runAsync(() async => poll = await repo.openPoll());
+    expect(poll!.counts, [5, 3, 2]);
+    expect(poll!.myChoice, 2);
+  });
+
+  testWidgets('Church admin › Quick polls: results, and Close now takes it off Home', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
+    await tester.runAsync(() => repo.admin.save(
+          'polls',
+          'picnic',
+          {
+            'question': 'Picnic day?',
+            'options': ['Jan 10', 'Jan 17'],
+            'closesAt': appNow().add(const Duration(days: 3)),
+            'counts': [3, 1],
+            'createdAt': appNow(),
+          },
+          summary: 'Asked the poll',
+        ));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const PollsAdminScreen())));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('Picnic day?'), findsOneWidget);
+    expect(find.text('3 · 75%'), findsOneWidget);
+    await tester.tap(find.text('Close now'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Close poll'));
+    // The save, then the list loading again: let each finish.
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+    await tester.pumpAndSettle();
+    late Poll? open;
+    await tester.runAsync(() async => open = await repo.openPoll());
+    expect(open, isNull, reason: 'closed: off Home');
+    // Opened again, the poll shows as closed with its results.
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('Closed'), findsOneWidget);
+    expect(find.text('Close now'), findsNothing);
+  });
+}

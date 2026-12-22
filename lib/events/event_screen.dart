@@ -14,6 +14,7 @@ import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import 'event_banner.dart';
 import '../app/log.dart';
+import 'rsvp_card.dart';
 
 const _short = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -148,6 +149,10 @@ class _EventScreenState extends State<EventScreen> {
               const SizedBox(width: 10),
               _Action(icon: Icons.ios_share_rounded, label: 'Share', onTap: _share),
             ]),
+            if (e.rsvp && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day))) ...[
+              const SizedBox(height: 20),
+              RsvpCard(event: e),
+            ],
             FutureBuilder<Album?>(
               future: _album,
               builder: (context, snap) {

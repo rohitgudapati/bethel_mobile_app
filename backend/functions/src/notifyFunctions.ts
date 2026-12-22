@@ -17,13 +17,14 @@
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions';
-import { onDocumentCreated, onDocumentWritten } from 'firebase-functions/v2/firestore';
+import { onDocumentCreated, onDocumentUpdated, onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
-import { Push, liveActivityApns, liveActivityChange, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
+import { answeredPush, eventNoticesDue, isQuiet, liveActivityApns, liveActivityChange, livePush, prayerPush, privatePrayerPush, Push, triviaPush, versePush } from './notify';
+import { prayerHoldReason } from './prayerSafety';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
 import { pickVerseFor } from './verseFunctions';
@@ -121,6 +122,32 @@ export const onPrayedNotify = onDocumentCreated('prayerRequests/{id}/prayedBy/{u
   const count = (await req.ref.collection('prayedBy').count().get()).data().count;
   const p = prayerPush(count);
   if (p) await queuePush({ ...p, uid: owner });
+});
+
+/**
+ * prayerRequests/{id} marked answered by the person who asked: the line of thanks gets the same
+ * check as a new request (a link or phone number is taken off and an admin takes a look), then
+ * everyone who prayed is told, once.
+ */
+export const onPrayerAnswered = onDocumentUpdated('prayerRequests/{id}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after || before.answered === true || after.answered !== true) return;
+  const note = String(after.answerNote ?? '');
+  if (note && prayerHoldReason(note)) {
+    await event.data!.after.ref.update({ answerNote: '', needsReview: true, heldReason: `Answer note: ${prayerHoldReason(note)}` });
+  }
+  if (after.public !== true) return;
+  const prayed = await event.data!.after.ref.collection('prayedBy').get();
+  const p = answeredPush(String(after.name ?? ''));
+  for (const d of prayed.docs) {
+    if (d.id === after.uid) continue;
+    try {
+      await queuePush({ ...p, uid: d.id });
+    } catch (e) {
+      logger.warn('Answered prayer push failed', { uid: d.id, error: String(e) });
+    }
+  }
 });
 
 /**

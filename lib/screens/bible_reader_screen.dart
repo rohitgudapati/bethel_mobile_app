@@ -5,8 +5,11 @@ import 'package:share_plus/share_plus.dart';
 import '../app/app_state.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
+import '../bible/bible_search.dart';
+import '../bible/bible_search_screen.dart';
 import '../bible/bible_text.dart';
 import '../bible/books.dart';
+import '../bible/verse_counts.dart';
 import '../widgets/common.dart';
 import 'notes_screen.dart';
 import 'reading_plan_screen.dart';
@@ -27,11 +30,49 @@ class BibleReaderScreen extends StatefulWidget {
 
 class _BibleReaderScreenState extends State<BibleReaderScreen> {
   final Set<int> _selected = {};
+  final _scroll = ScrollController();
+
+  // After a search: the verse to bring into view and mark.
+  int? _jumpVerse;
+  final _jumpKey = GlobalKey();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search(AppState s) async {
+    final r = await Navigator.push<BibleJump>(context, MaterialPageRoute(builder: (_) => BibleSearchScreen(version: s.bibleVersion)));
+    if (r == null || !mounted) return;
+    if (r.version != s.bibleVersion && !s.bibleParallel) s.setBibleVersion(r.version);
+    _go(s, r.book, r.chapter);
+    _openAt(r.book, r.chapter, r.verse);
+  }
+
+  /// Scrolls until the searched verse is built, then lines it up near the top.
+  void _bringIntoView(int verse, int count, int tries) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _jumpVerse != verse) return;
+      final ctx = _jumpKey.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(ctx, alignment: .15, duration: const Duration(milliseconds: 250));
+        return;
+      }
+      if (!_scroll.hasClients || tries > 6) return;
+      final p = _scroll.position;
+      _scroll.jumpTo((p.maxScrollExtent * (verse - 1) / count).clamp(0, p.maxScrollExtent));
+      _bringIntoView(verse, count, tries + 1);
+    });
+  }
 
   String _key(AppState s, int verse) => '${s.bibleBook}:${s.bibleChapter}:$verse';
 
   void _go(AppState s, int book, int chapter) {
-    setState(_selected.clear);
+    setState(() {
+      _selected.clear();
+      _jumpVerse = null;
+    });
     s.openBible(book, chapter);
   }
 
@@ -105,11 +146,26 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
   }
 
   Future<void> _pick(AppState s) async {
-    final picked = await Navigator.push<(int, int)>(
+    final picked = await Navigator.push<BiblePlace>(
       context,
-      MaterialPageRoute(builder: (_) => BiblePickerScreen(book: s.bibleBook, chapter: s.bibleChapter)),
+      MaterialPageRoute(builder: (_) => BiblePickerScreen(book: s.bibleBook, chapter: s.bibleChapter, recent: s.recentBible)),
     );
-    if (picked != null && mounted) _go(s, picked.$1, picked.$2);
+    if (picked == null || !mounted) return;
+    _go(s, picked.book, picked.chapter);
+    _openAt(picked.book, picked.chapter, picked.verse);
+  }
+
+  /// Brings [verse] into view and marks it (after a search or the passage picker).
+  void _openAt(int book, int chapter, int? verse) {
+    if (verse == null) {
+      if (_scroll.hasClients) _scroll.jumpTo(0);
+      return;
+    }
+    setState(() {
+      _jumpVerse = verse;
+      _selected.add(verse);
+    });
+    _bringIntoView(verse, bibleVerseCounts[book][chapter - 1], 0);
   }
 
   @override
@@ -166,6 +222,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
               ]),
             ),
           ),
+          IconButton(tooltip: 'Search the Bible', onPressed: () => _search(s), icon: const Icon(Icons.search_rounded)),
           IconButton(tooltip: 'Text size', onPressed: _textSize, icon: const Icon(Icons.format_size_rounded)),
         ],
       ),
@@ -220,6 +277,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
             final others = other?[s.bibleBook][s.bibleChapter - 1];
             return ListView.builder(
               key: PageStorageKey('${s.bibleBook}:${s.bibleChapter}'),
+              controller: _scroll,
               padding: EdgeInsets.fromLTRB(24, 8, 24, _selected.isEmpty ? 24 : 120),
               itemCount: verses.length + 1,
               itemBuilder: (context, i) {
@@ -239,6 +297,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
                 }
                 final n = i;
                 return _VerseBlock(
+                  key: n == _jumpVerse ? _jumpKey : null,
                   number: n,
                   text: verses[n - 1],
                   telugu: telugu,
@@ -311,6 +370,7 @@ class _BibleReaderScreenState extends State<BibleReaderScreen> {
 
 class _VerseBlock extends StatelessWidget {
   const _VerseBlock({
+    super.key,
     required this.number,
     required this.text,
     required this.telugu,
@@ -513,11 +573,16 @@ class _TextSizeSheet extends StatelessWidget {
   }
 }
 
-/// Pick a book (Old or New Testament), then a chapter.
+/// What the passage picker returns: a chapter, and the verse to open at (null = from the start).
+typedef BiblePlace = ({int book, int chapter, int? verse});
+
+/// Choose a passage in three steps: Book → Chapter → Verse. Type "jn 3 16" to jump,
+/// or tap one of the recent places.
 class BiblePickerScreen extends StatefulWidget {
-  const BiblePickerScreen({super.key, required this.book, required this.chapter});
+  const BiblePickerScreen({super.key, required this.book, required this.chapter, this.recent = const []});
   final int book;
   final int chapter;
+  final List<(int, int)> recent;
 
   @override
   State<BiblePickerScreen> createState() => _BiblePickerScreenState();
@@ -525,78 +590,262 @@ class BiblePickerScreen extends StatefulWidget {
 
 class _BiblePickerScreenState extends State<BiblePickerScreen> {
   late bool _old = bibleBooks[widget.book].oldTestament;
-  late int? _open = widget.book;
+  late int _book = widget.book;
+  int? _chapter;
+  int _step = 0; // 0 book, 1 chapter, 2 verse
+  final _query = TextEditingController();
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
+
+  void _done(int book, int chapter, [int? verse]) => Navigator.pop<BiblePlace>(context, (book: book, chapter: chapter, verse: verse));
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final typed = _query.text.trim();
+    final ref = typed.isEmpty ? null : BibleSearch.reference(typed);
+    final b = bibleBooks[_book];
+    return Scaffold(
+      appBar: BethelAppBar(title: const Text('Choose a passage')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 32), children: [
+        TileField(
+          controller: _query,
+          hint: 'Type a book or “jn 3 16”',
+          label: 'Type a book or a reference',
+          textInputAction: TextInputAction.go,
+          onChanged: (_) => setState(() => _step = 0),
+          onSubmitted: (_) {
+            if (ref != null) _done(ref.book, ref.chapter, ref.verse);
+          },
+          trailing: typed.isEmpty
+              ? null
+              : IconButton(tooltip: 'Clear', icon: const Icon(Icons.close_rounded), onPressed: () => setState(_query.clear)),
+        ),
+        if (ref != null) ...[
+          const SizedBox(height: 8),
+          HairlineRow(
+            leading: const Icon(Icons.arrow_forward_rounded),
+            title: 'Go to ${bibleRef(ref.book, ref.chapter, verses: ref.verse == null ? const [] : [ref.verse!])}',
+            onTap: () => _done(ref.book, ref.chapter, ref.verse),
+          ),
+        ],
+        if (typed.isEmpty && widget.recent.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text('RECENT', style: t.textTheme.labelMedium?.copyWith(color: BethelTokens.of(context).brassText, letterSpacing: 1.3, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Wrap(spacing: 8, runSpacing: 8, children: [
+            for (final p in widget.recent) ActionChip(label: Text(bibleRef(p.$1, p.$2)), onPressed: () => _done(p.$1, p.$2)),
+          ]),
+        ],
+        const SizedBox(height: 16),
+        _Steps(
+          step: _step,
+          book: _step > 0 ? b.name : null,
+          chapter: _step > 1 ? '$_chapter' : null,
+          onStep: (i) => setState(() => _step = i),
+        ),
+        const SizedBox(height: 16),
+        ...switch (_step) {
+          0 => _books(t, typed),
+          1 => [
+              Text('${b.name} · ${b.chapters} ${b.chapters == 1 ? 'chapter' : 'chapters'}', style: t.textTheme.bodySmall),
+              const SizedBox(height: 10),
+              _NumberGrid(
+                count: b.chapters,
+                selected: _book == widget.book ? widget.chapter : null,
+                label: (n) => '${b.name} chapter $n',
+                onTap: (c) => setState(() {
+                  _chapter = c;
+                  _step = 2;
+                }),
+              ),
+            ],
+          _ => [
+              Text('${bibleRef(_book, _chapter!)} · ${bibleVerseCounts[_book][_chapter! - 1]} verses', style: t.textTheme.bodySmall),
+              const SizedBox(height: 10),
+              _NumberGrid(
+                count: bibleVerseCounts[_book][_chapter! - 1],
+                label: (n) => '${bibleRef(_book, _chapter!)} verse $n',
+                onTap: (v) => _done(_book, _chapter!, v),
+              ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => _done(_book, _chapter!),
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: const Text('Whole chapter'),
+                ),
+              ),
+            ],
+        },
+      ]),
+    );
+  }
+
+  List<Widget> _books(ThemeData t, String typed) {
+    final tk = BethelTokens.of(context);
+    // Typing a book name filters both testaments; otherwise one testament at a time.
+    final filter = typed.isEmpty || BibleSearch.reference(typed) != null ? null : typed.toLowerCase();
+    final books = filter == null
+        ? bibleBooks.where((b) => b.oldTestament == _old).toList()
+        : bibleBooks.where((b) => b.name.toLowerCase().contains(filter) || b.teName.contains(typed) || BibleSearch.bookFor(typed) == b.index).toList();
+    return [
+      if (filter == null) ...[
+        UnderlineTabs(labels: const ['Old Testament', 'New Testament'], selected: _old ? 0 : 1, onSelected: (i) => setState(() => _old = i == 0)),
+        const SizedBox(height: 12),
+      ],
+      if (books.isEmpty) Text('No book called “$typed”', style: t.textTheme.bodySmall),
+      GridView.count(
+        crossAxisCount: 2,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 3.1 / textScaleOf(context).clamp(1.0, 1.6),
+        children: [
+          for (final b in books)
+            Semantics(
+              button: true,
+              selected: b.index == widget.book,
+              label: '${b.name}, ${b.chapters} chapters',
+              excludeSemantics: true,
+              child: Material(
+                color: b.index == widget.book ? t.colorScheme.primary : tk.raised,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => setState(() {
+                    _book = b.index;
+                    _step = 1;
+                    FocusScope.of(context).unfocus();
+                  }),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(b.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: BethelType.body, color: b.index == widget.book ? t.colorScheme.onPrimary : t.colorScheme.onSurface)),
+                      Text(b.teName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontFamily: BethelFonts.telugu,
+                              fontSize: 12,
+                              color: b.index == widget.book ? t.colorScheme.onPrimary.withValues(alpha: .75) : t.colorScheme.onSurfaceVariant)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    ];
+  }
+}
+
+/// Book · Chapter · Verse: where you are in the picker. Tap an earlier step to go back.
+class _Steps extends StatelessWidget {
+  const _Steps({required this.step, required this.onStep, this.book, this.chapter});
+  final int step;
+  final String? book;
+  final String? chapter;
+  final ValueChanged<int> onStep;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
-    final books = bibleBooks.where((b) => b.oldTestament == _old).toList();
-    return Scaffold(
-      appBar: BethelAppBar(title: const Text('Go to')),
-      body: Column(children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: UnderlineTabs(
-            labels: const ['Old Testament', 'New Testament'],
-            selected: _old ? 0 : 1,
-            onSelected: (i) => setState(() => _old = i == 0),
-          ),
-        ),
+    const names = ['Book', 'Chapter', 'Verse'];
+    final values = [book, chapter, null];
+    return Row(children: [
+      for (var i = 0; i < 3; i++) ...[
+        if (i > 0) const SizedBox(width: 8),
         Expanded(
-          child: ListView.builder(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
-            itemCount: books.length,
-            itemBuilder: (_, i) {
-              final b = books[i];
-              final open = _open == b.index;
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                HairlineRow(
-                  title: b.name,
-                  subtitle: b.teName,
-                  showChevron: false,
-                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text('${b.chapters}', style: t.textTheme.bodySmall),
-                    const SizedBox(width: 4),
-                    Icon(open ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: t.colorScheme.onSurfaceVariant),
-                  ]),
-                  onTap: () => setState(() => _open = open ? null : b.index),
-                ),
-                if (open)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: GridView.count(
-                      crossAxisCount: 6,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      children: [
-                        for (var c = 1; c <= b.chapters; c++)
-                          Material(
-                            color: b.index == widget.book && c == widget.chapter ? t.colorScheme.primary : tk.raised,
-                            borderRadius: BorderRadius.circular(10),
-                            child: InkWell(
-                              borderRadius: BorderRadius.circular(10),
-                              onTap: () => Navigator.pop(context, (b.index, c)),
-                              child: Center(
-                                child: Text('$c',
-                                    style: TextStyle(
-                                        fontSize: BethelType.body,
-                                        color: b.index == widget.book && c == widget.chapter
-                                            ? t.colorScheme.onPrimary
-                                            : t.colorScheme.onSurface)),
-                              ),
-                            ),
-                          ),
-                      ],
+          child: Semantics(
+            button: i < step,
+            selected: i == step,
+            label: values[i] == null ? names[i] : '${names[i]} ${values[i]}',
+            excludeSemantics: true,
+            child: Material(
+              color: i == step ? t.colorScheme.primary : tk.raised,
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: i < step ? () => onStep(i) : null,
+                child: SizedBox(
+                  height: 44,
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(
+                        TextSpan(children: [
+                          if (values[i] != null) TextSpan(text: '${names[i]} ', style: TextStyle(fontSize: 12, color: t.colorScheme.onSurfaceVariant)),
+                          TextSpan(text: values[i] ?? names[i]),
+                        ]),
+                        style: TextStyle(
+                            fontSize: BethelType.body,
+                            fontWeight: i == step ? FontWeight.w600 : FontWeight.w400,
+                            color: i == step ? t.colorScheme.onPrimary : t.colorScheme.onSurface),
+                      ),
                     ),
                   ),
-              ]);
-            },
+                ),
+              ),
+            ),
           ),
         ),
-      ]),
+      ],
+    ]);
+  }
+}
+
+/// A grid of chapter or verse numbers.
+class _NumberGrid extends StatelessWidget {
+  const _NumberGrid({required this.count, required this.onTap, required this.label, this.selected});
+  final int count;
+  final int? selected;
+  final ValueChanged<int> onTap;
+  final String Function(int) label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return GridView.count(
+      crossAxisCount: 6,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      children: [
+        for (var n = 1; n <= count; n++)
+          Semantics(
+            button: true,
+            selected: n == selected,
+            label: label(n),
+            excludeSemantics: true,
+            child: Material(
+              color: n == selected ? t.colorScheme.primary : tk.raised,
+              borderRadius: BorderRadius.circular(10),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => onTap(n),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('$n', style: TextStyle(fontSize: BethelType.body, color: n == selected ? t.colorScheme.onPrimary : t.colorScheme.onSurface)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

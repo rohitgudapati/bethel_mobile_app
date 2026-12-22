@@ -15,6 +15,8 @@ import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/home_videos.dart';
+import '../home/poll_card.dart';
+import '../songs/todays_songs.dart';
 import '../year/year_log.dart';
 import '../year/year_screen.dart';
 import '../home/trivia.dart';
@@ -46,6 +48,11 @@ class _HomeData {
   /// The channel's newest videos (Home picks "Missed it?" and "New song" from them).
   List<ChannelVideo> videos = const [];
   DailyQuiz? quiz;
+
+  /// The newest open quick poll (members only).
+  Poll? poll;
+  /// Today's songs, while they show.
+  Setlist? songs;
   Leaderboard? board;
 
   /// Last week's final standings (loaded on Mondays).
@@ -157,6 +164,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<List<VideoPlaylist>>((r) => r.playlists(), (d, v) => d.playlists = v),
       part<List<ChannelVideo>>((r) => r.recentVideos(limit: 12), (d, v) => d.videos = v),
       part<DailyQuiz?>((r) => r.dailyQuiz(), (d, v) => d.quiz = v),
+      if (!state.guest) part<Poll?>((r) => r.openPoll(), (d, v) => d.poll = v),
+      part<Setlist?>((r) => r.todaysSongs(), (d, v) => d.songs = v),
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
     ]);
@@ -309,6 +318,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       eventToday: today.isNotEmpty,
       lastStreamEnded: replay == null ? null : replay.video.published.add(videoLength(replay.video.duration)),
       newVideo: fresh != null,
+      poll: data.poll != null && data.poll!.isOpen(now),
+      songs: data.songs?.showing(now) == true,
       yearRecap: recapStats != null && recapStats.days.length >= 3,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
@@ -354,7 +365,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.startingSoon => next != null ? TopServiceCard(service: next.service, when: next.when) : null,
           HomeSection.nextUp => upcoming == null ? null : TopServiceCard(service: upcoming.service, when: upcoming.when),
           HomeSection.verse => data.verse == null ? null : VerseCard(verse: data.verse!),
+          HomeSection.todaysSongs => TodaysSongsCard(setlist: data.songs!),
           HomeSection.eventToday => EventTodayCard(event: today.first),
+          HomeSection.poll => PollCard(poll: data.poll!),
           HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
