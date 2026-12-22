@@ -214,7 +214,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
     final topicBook = c.books.where((b) => b.topics.isNotEmpty).firstOrNull;
     Widget section(Widget child, {double top = 32}) =>
         SliverPadding(padding: EdgeInsets.fromLTRB(20, top, 20, 0), sliver: SliverToBoxAdapter(child: child));
-    void openBook(SongBook b) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b)));
+    void openBook(SongBook b, {String? view}) => Navigator.push(context, MaterialPageRoute(builder: (_) => SongBookScreen(book: b, view: view)));
     return [
       if (c.books.isNotEmpty) section(SongBookCovers(books: c.books, onOpen: openBook), top: 24),
       if (favourites.isNotEmpty) ...[
@@ -244,7 +244,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       if (topicBook != null) ...[
         section(V6SectionTitle('Browse by topic',
             action: 'All ${topicBook.topics.length}',
-            onAction: () => openBook(topicBook))),
+            onAction: () => openBook(topicBook, view: 'topics'))),
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
           sliver: SliverGrid.builder(
@@ -812,8 +812,12 @@ class SongRow extends StatelessWidget {
 
 /// A song book: every song by number (first), A–Z, or topics (by number range).
 class SongBookScreen extends StatefulWidget {
-  const SongBookScreen({super.key, required this.book});
+  const SongBookScreen({super.key, required this.book, this.view});
   final SongBook book;
+
+  /// Open on this tab ('number', 'az', 'topics') instead of the member's last one,
+  /// e.g. "All 24" under Browse by topic opens Topics.
+  final String? view;
 
   @override
   State<SongBookScreen> createState() => _SongBookScreenState();
@@ -821,7 +825,7 @@ class SongBookScreen extends StatefulWidget {
 
 class _SongBookScreenState extends State<SongBookScreen> {
   /// 'number' (first, default), 'az' or 'topics': the member's last choice is remembered.
-  String? _view;
+  late String? _view = widget.view;
   bool _teluguSort = false;
   String? _letter;
 
