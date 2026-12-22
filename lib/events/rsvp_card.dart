@@ -33,7 +33,12 @@ class _RsvpCardState extends State<RsvpCard> {
       return;
     }
     state.repo.myRsvp(widget.event).then((r) {
-      if (mounted) setState(() => (_mine, _atOpen, _loaded) = (r, r, true));
+      if (!mounted) return;
+      setState(() {
+        _mine = r;
+        _atOpen = r;
+        _loaded = true;
+      });
     }, onError: (Object err, StackTrace st) {
       logQuietly('rsvp_card:load', err, st);
       if (mounted) setState(() => _loaded = true);
