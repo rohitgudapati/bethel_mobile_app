@@ -69,7 +69,11 @@ void main() {
     expect(find.text('Today’s songs'), findsOneWidget);
     expect(find.text('Sunday worship · Sunday, January 3'), findsOneWidget);
     await tester.tap(find.text(setlistTitle(list!.songs.first)).last);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 800)));
+    // The demo book loads after a short pause: let its timer run, then the page opens.
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
     await tester.pumpAndSettle();
     expect(find.text('Today’s songs'), findsNothing, reason: 'the song opened over the list');
   });
