@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
+import { answeredPush, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 
 // December is CST: Central = UTC − 6.
 const ct = (day: string, hour: number) => new Date(new Date(`${day}T00:00:00Z`).getTime() + (hour + 6) * 3600_000);
@@ -17,6 +17,12 @@ test('prayer pushes only at milestones', () => {
   assert.equal(prayerPush(1)?.title, 'Someone prayed for you');
   assert.equal(prayerPush(2), null);
   assert.equal(prayerPush(10)?.title, '10 people prayed for you');
+});
+
+test('answered prayer: everyone who prayed hears, without the request itself', () => {
+  assert.equal(answeredPush('Grace').body, 'Grace marked a request you prayed for as answered. Tap to read.');
+  assert.match(answeredPush('Anonymous').body, /^Someone /);
+  assert.equal(answeredPush('').route, 'prayer');
 });
 
 test('We’re live: once per stream', () => {

@@ -514,6 +514,11 @@ class PrayerRequest {
 
   /// Who shared it (their account id), so a member can block them. '' when unknown.
   final String authorId;
+
+  /// The person who asked marked it answered; [answerNote] is their line of thanks (may be empty).
+  final bool answered;
+  final DateTime? answeredAt;
+  final String answerNote;
   const PrayerRequest({
     required this.id,
     required this.name,
@@ -524,6 +529,9 @@ class PrayerRequest {
     this.isMine = false,
     this.held = false,
     this.authorId = '',
+    this.answered = false,
+    this.answeredAt,
+    this.answerNote = '',
   });
 
   PrayerRequest copyWith({int? prayedCount}) => PrayerRequest(
@@ -536,6 +544,9 @@ class PrayerRequest {
         isMine: isMine,
         held: held,
         authorId: authorId,
+        answered: answered,
+        answeredAt: answeredAt,
+        answerNote: answerNote,
       );
 }
 

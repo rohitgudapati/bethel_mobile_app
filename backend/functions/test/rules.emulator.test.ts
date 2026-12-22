@@ -72,6 +72,16 @@ test('"I prayed" is one document per member', async () => {
   await assertFails(setDoc(doc(member('m1'), 'prayerRequests/private1/prayedBy/m1'), {}));
 });
 
+test('answered: only the person who asked, only the answered fields, a short note', async () => {
+  const mark = (who: ReturnType<typeof member>, extra: Record<string, unknown> = {}) =>
+    updateDoc(doc(who, 'prayerRequests/public1'), { answered: true, answeredAt: serverTimestamp(), answerNote: 'Thank you all!', ...extra });
+  await assertFails(mark(member('bob')));
+  await assertFails(mark(member('alice'), { prayedCount: 99 }));
+  await assertFails(mark(member('alice'), { answerNote: 'x'.repeat(301) }));
+  await assertFails(mark(member('alice'), { answered: false }));
+  await assertSucceeds(mark(member('alice')));
+});
+
 test('sermon comments need a real account and the right author', async () => {
   const ok = { uid: 'alice', name: 'Alice', text: 'Great message', createdAt: serverTimestamp() };
   await assertFails(addDoc(collection(guest('alice'), 'videos/vid1/comments'), ok));
