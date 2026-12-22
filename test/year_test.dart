@@ -67,9 +67,12 @@ void main() {
     await tester.tapAt(const Offset(350, 400));
     await tester.pumpAndSettle();
     expect(find.text('The song you opened most:\n47 · Yehova naa kaapari'), findsOneWidget);
-    await tester.tapAt(const Offset(350, 400));
-    await tester.pumpAndSettle();
-    expect(find.text('Share your year'), findsOneWidget);
+    // Then prayers and trivia (when there are any), then thank you.
+    for (var i = 0; i < 3 && find.text('Share your year').evaluate().isEmpty; i++) {
+      await tester.tapAt(const Offset(350, 400));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Thank you for being part of Bethel this year.'), findsOneWidget);
     await tester.tap(find.text('Share your year'));
     await tester.pumpAndSettle();
     expect(find.text('MY 2027 AT BETHEL'), findsOneWidget);
