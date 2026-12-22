@@ -146,6 +146,10 @@ abstract class BethelRepository {
   /// Saves (or changes) this member's answer.
   Future<void> saveRsvp(ChurchEvent event, Rsvp rsvp);
 
+  // Today's songs
+  /// The song list showing now (the evening before a service until the end of its day), or null.
+  Future<Setlist?> todaysSongs();
+
   // Prayer
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.

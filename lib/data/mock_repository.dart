@@ -1289,6 +1289,24 @@ class MockRepository implements BethelRepository {
   }
 
   @override
+  Future<Setlist?> todaysSongs() async {
+    final now = appNow();
+    for (final d in await admin.list('setlists')) {
+      if (!d.flag('published')) continue;
+      final s = Setlist(
+        id: d.id,
+        title: d.str('title', 'Sunday worship'),
+        date: d.date('date') ?? now,
+        showFrom: d.date('showFrom') ?? now,
+        showUntil: d.date('showUntil') ?? now,
+        songs: (d.data['songs'] as List? ?? const []).map(SetlistSong.fromMap).whereType<SetlistSong>().toList(),
+      );
+      if (s.showing(now)) return _delay(s);
+    }
+    return null;
+  }
+
+  @override
   Future<PrayerRequest> submitPrayer({
     required String name,
     required String email,

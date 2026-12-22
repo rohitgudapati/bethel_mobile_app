@@ -23,6 +23,8 @@ service cloud.firestore {
     // Read-only for everyone; written by admins (or by Cloud Functions, which bypass rules).
     match /church/{doc}          { allow read: if true; allow write: if admin(); }
     match /events/{id}           { allow read: if true; allow write: if admin(); }
+    // Today's songs: the worship team's list for a service (Church admin › Today's songs).
+    match /setlists/{id}         { allow read: if true; allow write: if admin(); }
     match /services/{id}         { allow read: if true; allow write: if admin(); }
     match /ministries/{id}       { allow read: if true; allow write: if admin(); }
     match /elders/{id}           { allow read: if true; allow write: if admin(); }

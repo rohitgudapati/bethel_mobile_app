@@ -1441,6 +1441,25 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<Setlist?> todaysSongs() async {
+    final q = await _db.collection('setlists').where('showUntil', isGreaterThan: Timestamp.now()).orderBy('showUntil').limit(5).get(_opts);
+    final now = appNow();
+    for (final d in q.docs) {
+      final m = d.data();
+      final s = Setlist(
+        id: d.id,
+        title: _s(m, 'title', 'Sunday worship'),
+        date: _date(m['date']),
+        showFrom: _date(m['showFrom']),
+        showUntil: _date(m['showUntil']),
+        songs: (m['songs'] as List? ?? const []).map(SetlistSong.fromMap).whereType<SetlistSong>().toList(),
+      );
+      if (m['published'] == true && s.showing(now)) return s;
+    }
+    return null;
+  }
+
+  @override
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
