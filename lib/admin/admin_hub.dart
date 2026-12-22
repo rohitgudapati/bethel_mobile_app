@@ -14,6 +14,7 @@ import 'pages_admin.dart';
 import 'prayer_admin.dart';
 import 'services_admin.dart';
 import 'songs_admin.dart';
+import 'todays_songs_admin.dart';
 import 'trivia_admin.dart';
 import 'verse_admin.dart';
 import '../widgets/bethel_app_bar.dart';
@@ -81,6 +82,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
         AdminCard(children: [
           AdminRow(icon: Icons.photo_outlined, title: 'Banners and events', trailing: _count(_showing, (n) => '$n showing'), onTap: () => _go(const BannerListScreen())),
           AdminRow(icon: Icons.library_music_outlined, title: 'Song books and albums', subtitle: 'Add songs, build meeting albums', onTap: () => _go(const SongsAdminScreen())),
+          AdminRow(icon: Icons.queue_music_rounded, title: 'Today’s songs', subtitle: 'The songs for Sunday, on Home', onTap: () => _go(const TodaysSongsAdminScreen())),
           AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n every week'), onTap: () => _go(const ServicesAdminScreen())),
           AdminRow(icon: Icons.smart_display_outlined, title: 'Videos', subtitle: 'What each YouTube video is: service, song…', onTap: () => _go(const VideosAdminScreen())),
           AdminRow(icon: Icons.menu_book_outlined, title: 'Verse of the day', subtitle: 'Pick the verse for any day', onTap: () => _go(const VerseAdminScreen())),

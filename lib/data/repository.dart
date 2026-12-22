@@ -132,6 +132,10 @@ abstract class BethelRepository {
   /// Full song with lyrics in every available language, lyricist and chords.
   Future<Song> songDetail(Song song);
 
+  // Today's songs
+  /// The song list showing now (the evening before a service until the end of its day), or null.
+  Future<Setlist?> todaysSongs();
+
   // Prayer
   /// Public prayer wall. The API has no list endpoint yet, so the API
   /// implementation returns only what this device submitted.

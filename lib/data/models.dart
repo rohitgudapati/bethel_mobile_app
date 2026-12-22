@@ -178,6 +178,39 @@ class ChurchEvent {
   int get days => lastDay.difference(firstDay).inDays + 1;
 }
 
+/// One song in a service's song list: enough to show it and to open it from its book.
+class SetlistSong {
+  const SetlistSong({required this.songId, required this.albumId, required this.number, required this.title, this.altTitle = ''});
+  final int songId;
+  final int albumId;
+  final int number;
+  final String title;
+  final String altTitle;
+
+  Map<String, Object?> toMap() => {'songId': songId, 'albumId': albumId, 'number': number, 'title': title, 'altTitle': altTitle};
+  static SetlistSong? fromMap(Object? m) {
+    if (m is! Map) return null;
+    final id = (m['songId'] as num?)?.toInt(), album = (m['albumId'] as num?)?.toInt();
+    if (id == null || album == null) return null;
+    return SetlistSong(
+        songId: id, albumId: album, number: (m['number'] as num?)?.toInt() ?? 0, title: '${m['title'] ?? ''}', altTitle: '${m['altTitle'] ?? ''}');
+  }
+}
+
+/// Today's songs (wireframe AH1–AH3): the worship team's list for a service, shown on Home from
+/// [showFrom] (the evening before) until [showUntil] (the end of the service day).
+class Setlist {
+  const Setlist({required this.id, required this.title, required this.date, required this.showFrom, required this.showUntil, required this.songs});
+  final String id;
+  final String title;
+  final DateTime date;
+  final DateTime showFrom;
+  final DateTime showUntil;
+  final List<SetlistSong> songs;
+
+  bool showing(DateTime now) => songs.isNotEmpty && !now.isBefore(showFrom) && now.isBefore(showUntil);
+}
+
 class LiveStream {
   final int id;
   final String title;

@@ -23,6 +23,7 @@ enum HomeSection {
   startingSoon,
   nextUp,
   verse,
+  todaysSongs,
   eventToday,
   onlineToday,
   replay,
@@ -64,7 +65,11 @@ class HomeSignals {
     this.comingUp = false,
     this.banner = BannerPhase.none,
     this.newVideo = false,
+    this.songs = false,
   });
+
+  /// Today's songs are showing (the evening before a service until the end of its day).
+  final bool songs;
 
   /// A new song, testimony, interview or message from the last 3 days (see home_videos.dart).
   final bool newVideo;
@@ -159,6 +164,8 @@ List<HomeSection> orderHome(HomeSignals s) {
     if (bannerUp) HomeSection.eventBanner,
     if (urgent != null && !(bannerUp && urgent == HomeSection.live)) urgent,
     HomeSection.verse,
+    // Right under the verse: people open it during worship.
+    if (s.songs) HomeSection.todaysSongs,
     if (during && !bannerUp) HomeSection.eventBanner,
     // The plain "next service" gives way to the event on its days.
     if (later != null && !(during && later == HomeSection.nextUp)) later,
