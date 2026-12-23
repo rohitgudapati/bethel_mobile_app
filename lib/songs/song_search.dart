@@ -268,15 +268,27 @@ class SongScripture {
 
   /// The passages a song is on: its printed reference and the verses admins tagged.
   /// "Psalm 2:1-10; Psalm 3" counts as two.
-  static List<SearchRef> refsOf(Song s) {
-    final out = <SearchRef>[];
+  static List<SearchRef> refsOf(Song s) => [for (final r in _ranges(s)) r.$1];
+
+  /// Each passage with the last verse of its range ("Psalm 100:1-2" → Psalm 100:1, to 2).
+  static List<(SearchRef, int?)> _ranges(Song s) {
+    final out = <(SearchRef, int?)>[];
     for (final text in [s.reference, ...s.refs]) {
       for (final part in text.split(RegExp(r'\s*[;,/]\s*(?=[^\d])|\s*;\s*'))) {
         final r = BibleSearch.reference(part.trim());
-        if (r != null && !out.contains(r)) out.add(r);
+        if (r == null || out.any((x) => x.$1 == r)) continue;
+        final end = int.tryParse(RegExp(r'[-–—]\s*(\d+)\s*$').firstMatch(part.trim())?.group(1) ?? '');
+        out.add((r, end));
       }
     }
     return out;
+  }
+
+  /// [r] (from a song, maybe a range up to [to]) covers what was searched.
+  static bool _covers(SearchRef r, int? to, SearchRef q) {
+    if (r.book != q.book || r.chapter != q.chapter) return false;
+    if (q.verse == null || r.verse == null) return true;
+    return q.verse! >= r.verse! && q.verse! <= (to ?? r.verse!);
   }
 
   /// When [query] is a Bible reference: the songs on it, then the rest of that book. Null when
@@ -289,8 +301,9 @@ class SongScripture {
     final hits = ScriptureHits(ref);
     for (final b in catalog.books) {
       for (final s in b.songs) {
-        final refs = refsOf(s);
-        if (refs.any((r) => r.book == ref.book && r.chapter == ref.chapter && (ref.verse == null || r.verse == null || r.verse == ref.verse))) {
+        final ranges = _ranges(s);
+        final refs = [for (final r in ranges) r.$1];
+        if (ranges.any((r) => _covers(r.$1, r.$2, ref))) {
           hits.exact.add(SongHit(s, b.album.title, 100, line: s.refs.isNotEmpty || s.reference.isNotEmpty ? _refText(s, ref.book) : null));
         } else if (refs.any((r) => r.book == ref.book)) {
           hits.sameBook.add(SongHit(s, b.album.title, 50, line: _refText(s, ref.book)));
