@@ -13,6 +13,7 @@ import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey,
 import { flagQuestion } from './quizFunctions';
 import { callable } from './security';
 import { syncChannel } from './sync';
+import { refreshThumbnails } from './thumbnails';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
@@ -75,6 +76,19 @@ export const syncYouTubeFull = onSchedule(
   { schedule: 'every day 03:15', timeZone: 'America/Chicago', secrets: [youtubeApiKey], timeoutSeconds: 540, memory: '512MiB' },
   async () => {
     await runSync(true);
+  },
+);
+
+/**
+ * Every night at 1 AM: pictures of the last three weeks' videos that changed after they were
+ * first saved (a live stream's frame replaced by the real thumbnail) get a new address so
+ * phones show the new picture.
+ */
+export const refreshVideoThumbnails = onSchedule(
+  { schedule: 'every day 01:00', timeZone: 'America/Chicago', timeoutSeconds: 300 },
+  async () => {
+    const result = await refreshThumbnails(getFirestore(), fetch);
+    logger.info('Thumbnails checked', result);
   },
 );
 
