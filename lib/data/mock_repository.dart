@@ -1405,13 +1405,16 @@ class MockRepository implements BethelRepository {
     if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
   }
 
+  /// Admins count as Bethel members (as on the server); tests turn it off to see a member's view.
+  bool adminsAreBethel = true;
+
   @override
   Future<BethelStatus> bethelStatus() async {
     final switches = await admin.get('church', 'bethelOnly');
     final me = await admin.get('bethelMembers', 'me');
     final asked = await admin.get('joinRequests', 'me');
     return _delay(BethelStatus(
-      member: me != null || await isAdmin(),
+      member: me != null || (adminsAreBethel && await isAdmin()),
       asked: asked != null,
       photosLocked: switches?.flag('photos') ?? false,
     ));

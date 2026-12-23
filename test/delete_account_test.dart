@@ -31,6 +31,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.user, isNotNull);
 
+    // The Bethel row loads in after the first look and can push the button down.
+    await tester.ensureVisible(find.text('Delete my account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete my account'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Delete account'));

@@ -24,7 +24,8 @@ void main() {
   }
 
   testWidgets('photos for Bethel members only: ask to join, then the request is waiting', (tester) async {
-    final repo = MockRepository();
+    // The demo's person is an admin, and admins always see the photos: be a member here.
+    final repo = MockRepository()..adminsAreBethel = false;
     await tester.runAsync(() => repo.admin.save('church', 'bethelOnly', {'photos': true}, summary: 'on'));
     await pump(tester, const GalleryScreen(), repo: repo);
     expect(find.text('For Bethel members'), findsOneWidget);
@@ -47,7 +48,7 @@ void main() {
       await repo.askToJoin(name: 'Samuel Raju', phone: '', reason: 'I come on Sundays');
     });
     await pump(tester, const BethelMembersScreen(), repo: repo);
-    expect(find.text('Asking to join'), findsOneWidget);
+    expect(find.text('ASKING TO JOIN'), findsOneWidget);
     expect(find.text('Grace Paul'), findsOneWidget);
     expect(find.text('Samuel Raju'), findsOneWidget);
     await tester.tap(find.widgetWithText(FilledButton, 'Add').last);
