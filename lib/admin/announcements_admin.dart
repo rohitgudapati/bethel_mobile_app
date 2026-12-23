@@ -14,6 +14,9 @@ const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 String _when(DateTime d) => '${_days[d.weekday - 1]}, ${_months[d.month - 1]} ${d.day} · ${clockTime(d)}';
 
+/// Longest announcement message. A notification holds about 4,000 characters; this leaves room.
+const announcementMaxLength = 1000;
+
 /// Church admin › Announcements: what was sent, and a button to write a new one.
 class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
@@ -235,7 +238,15 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
           AdminField(label: 'Title', controller: _title, maxLength: 65, hint: 'Short and clear', validator: (v) => requiredText(v, 'A title')),
-          AdminField(label: 'Message', controller: _body, maxLines: 4, maxLength: 180, hint: 'One or two sentences', validator: (v) => requiredText(v, 'A message')),
+          AdminField(
+            label: 'Message',
+            controller: _body,
+            maxLines: 8,
+            maxLength: announcementMaxLength,
+            hint: 'Write it the way you would say it',
+            help: 'The notification shows the first two or three lines (people can open it for the rest). The bell shows the whole message.',
+            validator: (v) => requiredText(v, 'A message'),
+          ),
           AdminChoice<String>(label: 'When they tap it, open', options: _routes, value: _route, onChanged: (v) => setState(() => _route = v)),
           AdminChoice<String>(
             label: 'Who gets it',

@@ -37,6 +37,32 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
       });
   }
 
+  Future<void> _delete(AdminDoc d) async {
+    final total = pollCountsOf(d).fold(0, (a, b) => a + b);
+    if (!await adminConfirm(context,
+        title: 'Delete “${d.str('question')}”?',
+        message: [
+          'It leaves Home and this list${total > 0 ? ', with its $total ${total == 1 ? 'answer' : 'answers'}' : ''}.',
+          'You can put it back from Recently deleted for 30 days.',
+        ].join(' '),
+        action: 'Delete',
+        destructive: true)) {
+      return;
+    }
+    if (!mounted) return;
+    try {
+      await AppScope.read(context).repo.admin.remove('polls', d.id, summary: 'Deleted the poll “${d.str('question')}”');
+      if (mounted) {
+        showToast(context, 'Deleted.');
+        setState(() {
+          _polls = _load();
+        });
+      }
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    }
+  }
+
   Future<void> _edit(AdminDoc d) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => NewPollScreen(editing: d)));
     if (saved == true && mounted) setState(() {
@@ -81,7 +107,7 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
           }
           return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
             for (final d in snap.data!) ...[
-              _PollResults(doc: d, open: d.date('closesAt')?.isAfter(now) == true, onClose: () => _close(d), onEdit: () => _edit(d)),
+              _PollResults(doc: d, open: d.date('closesAt')?.isAfter(now) == true, onClose: () => _close(d), onEdit: () => _edit(d), onDelete: () => _delete(d)),
               const SizedBox(height: 12),
             ],
             Text('Only the totals are kept. Nobody, admins included, can see who chose what.', style: t.textTheme.bodySmall),
@@ -93,11 +119,12 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
 }
 
 class _PollResults extends StatelessWidget {
-  const _PollResults({required this.doc, required this.open, required this.onClose, required this.onEdit});
+  const _PollResults({required this.doc, required this.open, required this.onClose, required this.onEdit, required this.onDelete});
   final AdminDoc doc;
   final bool open;
   final VoidCallback onClose;
   final VoidCallback onEdit;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -126,17 +153,16 @@ class _PollResults extends StatelessWidget {
                 style: t.textTheme.bodySmall),
           ]),
         ),
-      if (open)
-        Row(children: [
-          // Editing only before anyone answers: after that, close it and ask a new poll, so
-          // nobody's answer ends up under a different question.
-          Expanded(
-            child: total == 0
-                ? Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: onEdit, child: const Text('Edit')))
-                : Text('Answered, so it can’t be edited', style: t.textTheme.bodySmall),
-          ),
-          TextButton(onPressed: onClose, child: const Text('Close now')),
-        ]),
+      Row(children: [
+        TextButton(onPressed: onEdit, child: const Text('Edit')),
+        const Spacer(),
+        if (open) TextButton(onPressed: onClose, child: const Text('Close now')),
+        TextButton(
+          onPressed: onDelete,
+          style: TextButton.styleFrom(foregroundColor: t.colorScheme.error),
+          child: const Text('Delete'),
+        ),
+      ]),
     ]);
   }
 }
@@ -162,6 +188,11 @@ class _NewPollScreenState extends State<NewPollScreen> {
   late bool _showResults = _editing?.data['showResults'] != false;
   bool _busy = false;
 
+  /// Answers people have already chosen: they can be reworded, not removed (a member's choice
+  /// is kept by its place in the list). New answers can still be added.
+  late final int _answered = _editing == null ? 0 : pollCountsOf(_editing!).fold(0, (a, b) => a + b);
+  late final int _kept = _answered > 0 ? _editing!.strings('options').length : 0;
+
   /// Next Sunday at 9 PM (a week from today if today is Sunday).
   static DateTime _defaultClose() {
     final now = appNow();
@@ -181,7 +212,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
 
   Future<void> _pickClose() async {
     final now = appNow();
-    final d = await showDatePicker(context: context, initialDate: _closes, firstDate: now, lastDate: now.add(const Duration(days: 60)));
+    final d = await showDatePicker(context: context, initialDate: _closes.isBefore(now) ? now : _closes, firstDate: now, lastDate: now.add(const Duration(days: 60)));
     if (d == null || !mounted) return;
     final t = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(_closes));
     if (t == null) return;
@@ -216,10 +247,13 @@ class _NewPollScreenState extends State<NewPollScreen> {
     try {
       final admin = AppScope.read(context).repo.admin;
       if (editing != null) {
-        // Someone may have answered while this was open.
-        final now = await admin.get('polls', editing.id);
-        if (now != null && pollCountsOf(now).fold(0, (a, b) => a + b) > 0) {
-          if (mounted) showToast(context, 'Someone has answered, so it can’t be changed. Close it and ask a new poll.');
+        // Someone may have answered while this was open: then no answer may go.
+        final now = await admin.get('polls', editing.id) ?? editing;
+        final counts = pollCountsOf(now);
+        final total = counts.fold(0, (a, b) => a + b);
+        final before = now.strings('options');
+        if (total > 0 && (answers.length < before.length || [for (final o in _options.take(before.length)) o.text.trim()].any((a) => a.isEmpty))) {
+          if (mounted) showToast(context, 'People have answered, so no answer can be taken out. You can reword them or add new ones.');
           return;
         }
         await admin.save(
@@ -230,8 +264,9 @@ class _NewPollScreenState extends State<NewPollScreen> {
             'options': answers,
             'closesAt': _closes,
             'showResults': _showResults,
-            'counts': List<int>.filled(answers.length, 0),
-            'total': 0,
+            // Votes stay; new answers start at 0.
+            'counts': [for (var i = 0; i < answers.length; i++) total > 0 && i < counts.length ? counts[i] : 0],
+            'total': total,
           },
           summary: 'Edited the poll “$q”',
         );
@@ -280,6 +315,14 @@ class _NewPollScreenState extends State<NewPollScreen> {
             validator: (v) => requiredText(v, 'A question'),
           ),
           const AdminEyebrow('Answers · 2 to 5'),
+          if (_answered > 0)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AdminHint(
+                '$_answered ${_answered == 1 ? 'person has' : 'people have'} answered. Fix spelling only, don’t change what an answer means: '
+                'their choice stays with it. To ask something different, delete this poll and ask a new one.',
+              ),
+            ),
           for (final (i, c) in _options.indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -292,7 +335,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
                     decoration: InputDecoration(hintText: 'Answer ${i + 1}', counterText: ''),
                   ),
                 ),
-                if (_options.length > 2)
+                if (_options.length > 2 && i >= _kept)
                   IconButton(
                     tooltip: 'Remove answer ${i + 1}',
                     icon: const Icon(Icons.close_rounded),

@@ -1,3 +1,4 @@
+import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/polls_admin.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/clock.dart';
@@ -108,7 +109,7 @@ void main() {
     expect(find.text('Close now'), findsNothing);
   });
 
-  testWidgets('Edit only before anyone answers', (tester) async {
+  testWidgets('edit before and after answers (votes kept), and delete', , (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -136,13 +137,50 @@ void main() {
     expect(find.text('Edit poll'), findsOneWidget);
     expect(find.text('Jan 17'), findsOneWidget, reason: 'answers filled in');
 
-    // Answered: no Edit, and the reason is shown.
-    await tester.runAsync(() => poll('fresh', [1, 0]));
+    // Answered: still editable. The answers stay (no remove button), the votes are kept, and a
+    // new answer can be added.
+    await tester.runAsync(() => poll('fresh', [3, 1]));
     // A new app (the Edit screen is still open in the old one).
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(key: UniqueKey(), theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
-    expect(find.text('Edit'), findsNothing);
-    expect(find.text('Answered, so it can’t be edited'), findsOneWidget);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('4 people have answered'), findsOneWidget);
+    expect(find.byTooltip('Remove answer 1'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Jan 17'), 'Jan 17 (Sat)');
+    await tester.tap(find.text('Add an answer'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).last, 'Jan 24');
+    await tester.ensureVisible(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save changes'));
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    late AdminDoc? saved;
+    await tester.runAsync(() async => saved = await repo.admin.get('polls', 'fresh'));
+    expect(saved!.strings('options'), ['Jan 10', 'Jan 17 (Sat)', 'Jan 24']);
+    expect(pollCountsOf(saved!), [3, 1, 0], reason: 'the votes stay');
+    expect(saved!.integer('total'), 4);
+    await tester.pumpAndSettle();
+
+    // Delete: asks first, then it goes to Recently deleted.
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('with its 4 answers'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete').last);
+    for (var i = 0; i < 5; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.runAsync(() async => saved = await repo.admin.get('polls', 'fresh'));
+    expect(saved, isNull);
+    late List<AdminDoc> deleted;
+    await tester.runAsync(() async => deleted = await repo.admin.deleted());
+    expect(deleted.any((d) => d.str('docId') == 'fresh'), isTrue, reason: 'can be put back');
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
   });
 }
