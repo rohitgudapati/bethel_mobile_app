@@ -243,15 +243,8 @@ void main() {
     await tester.pump();
     final fields = find.byType(TextFormField);
     await reveal(tester, fields.first);
-    await tester.enterText(fields.first, '9.0.0');
-    await tester.enterText(fields.last, 'Giving is paused until 3 PM.');
-    await reveal(tester, find.text('Save'));
-    await tester.tap(find.text('Save'));
-    await tester.pump();
-    expect(find.textContaining('Update this phone first'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
-
     await tester.enterText(fields.first, '2.0.0');
+    await tester.enterText(fields.last, 'Giving is paused until 3 PM.');
     await reveal(tester, find.text('Save'));
     await tester.tap(find.text('Save'));
     await settle(tester);
@@ -260,6 +253,15 @@ void main() {
     expect(ChurchSettings.current.minVersion, '2.0.0');
     expect(ChurchSettings.current.maintenance, 'Giving is paused until 3 PM.');
     expect(state.updateNeeded.value, isFalse);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle(); // the "Saved" note goes away
+
+    await tester.enterText(fields.first, '9.0.0');
+    await reveal(tester, find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    expect(find.textContaining('Update this phone first'), findsOneWidget);
+    expect(ChurchSettings.current.minVersion, '2.0.0', reason: 'not saved');
     await tester.pump(const Duration(seconds: 4));
   });
 
