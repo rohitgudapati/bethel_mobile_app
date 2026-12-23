@@ -186,6 +186,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Church picnic moved to 3 PM');
     await tester.enterText(find.byType(TextFormField).at(1), 'Bring a dish to share!');
     await tester.pump();
+    // The message box is taller now (up to 1,000 characters): scroll to the preview.
+    await reveal(tester, find.byKey(const ValueKey('announcement-preview')), delta: 200);
     expect(find.descendant(of: find.byKey(const ValueKey('announcement-preview')), matching: find.text('Church picnic moved to 3 PM')), findsOneWidget);
     await reveal(tester, find.text('Send to everyone'), delta: 200);
     await tester.tap(find.text('Send to everyone'));

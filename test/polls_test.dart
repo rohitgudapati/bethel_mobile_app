@@ -109,7 +109,7 @@ void main() {
     expect(find.text('Close now'), findsNothing);
   });
 
-  testWidgets('edit before and after answers (votes kept), and delete', , (tester) async {
+  testWidgets('edit before and after answers (votes kept), and delete', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
