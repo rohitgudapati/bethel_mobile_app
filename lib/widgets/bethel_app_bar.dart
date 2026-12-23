@@ -88,6 +88,7 @@ class BethelAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.shadowColor,
     this.primary = true,
     this.trailTitle,
+    this.homeFrom = homeDepth,
   });
 
   final Widget? title;
@@ -119,6 +120,10 @@ class BethelAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Screens this many taps from the tabs get the Home button.
   static const homeDepth = 3;
 
+  /// How deep this screen must be for the Home button ([homeDepth] unless set): a song page
+  /// gets it from two deep (Songs › book › song), as it did before books opened on By number.
+  final int homeFrom;
+
   @override
   Size get preferredSize => Size.fromHeight((toolbarHeight ?? kToolbarHeight) + (bottom?.preferredSize.height ?? 0));
 
@@ -140,7 +145,7 @@ class BethelAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: automaticallyImplyLeading,
       actions: [
         ...?actions,
-        if (depth >= homeDepth)
+        if (depth >= homeFrom)
           IconButton(
             key: const ValueKey('go-home'),
             tooltip: 'Home',
