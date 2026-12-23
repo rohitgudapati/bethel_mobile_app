@@ -81,15 +81,19 @@ Future<void> addToCalendar(
 
   Future<void> phone() async {
     var ok = false;
+    var failed = false;
     try {
       ok = await cal.Add2Calendar.addEvent2Cal(
         phoneCalendarEvent(title: title, start: start, length: length, details: details, location: location, allDay: !hasTime),
       );
     } catch (err, st) {
+      failed = true;
       logQuietly('calendar:phone', err, st);
     }
-    // No calendar app, or it couldn't open: Google Calendar in the browser still works.
-    if (!ok && context.mounted) await google();
+    // The calendar couldn't open at all: Google Calendar in the browser still works. On iPhone a
+    // false answer means the member tapped Cancel or Discard in Apple's screen, so nothing opens
+    // (Android answers false only when there's no calendar app).
+    if ((failed || (!ok && _android)) && context.mounted) await google();
   }
 
   if (_android) return phone();

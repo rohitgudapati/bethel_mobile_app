@@ -10,9 +10,11 @@ import '../admin/church_details_admin.dart';
 import '../admin/comments_admin.dart';
 import '../admin/history_admin.dart';
 import '../admin/pages_admin.dart';
+import '../admin/polls_admin.dart';
 import '../admin/prayer_admin.dart';
 import '../admin/services_admin.dart';
 import '../admin/songs_admin.dart';
+import '../admin/todays_songs_admin.dart';
 import '../admin/trivia_admin.dart';
 import '../admin/verse_admin.dart';
 import '../admin/videos_admin.dart';
@@ -44,9 +46,11 @@ class _Section {
 final _sections = <_Section>[
   _Section('Overview', Icons.dashboard_outlined, 'Dashboard', () => const AdminDashboard()),
   _Section('Content', Icons.library_music_outlined, 'Songs', () => const SongsAdminScreen()),
+  _Section('Content', Icons.queue_music_rounded, 'Today’s songs', () => const TodaysSongsAdminScreen()),
   _Section('Content', Icons.photo_outlined, 'Banners & events', () => const BannerListScreen()),
   _Section('Content', Icons.schedule_rounded, 'Services', () => const ServicesAdminScreen()),
   _Section('Content', Icons.campaign_outlined, 'Announcements', () => const AnnouncementsScreen()),
+  _Section('Content', Icons.how_to_vote_outlined, 'Quick polls', () => const PollsAdminScreen()),
   _Section('Content', Icons.menu_book_outlined, 'Verse of the day', () => const VerseAdminScreen()),
   _Section('Content', Icons.quiz_outlined, 'Trivia', () => const TriviaAdminScreen()),
   _Section('Content', Icons.smart_display_outlined, 'Videos', () => const VideosAdminScreen()),

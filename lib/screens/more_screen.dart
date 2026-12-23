@@ -180,7 +180,7 @@ class _MoreScreenState extends State<MoreScreen> {
           Center(
             child: Text(
               [
-                'Version 2.0',
+                'Version 2.1',
                 if (AppConfig.isDemo) 'Demo data',
                 if (AppConfig.buildStamp.isNotEmpty) AppConfig.buildStamp,
               ].join(' · '),

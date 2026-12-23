@@ -1290,7 +1290,7 @@ class _SongScreenState extends State<SongScreen> {
           if ((song.albumTitle ?? '').isNotEmpty) song.albumTitle!,
         ].join(' · ');
         return Scaffold(
-          appBar: BethelAppBar(trailTitle: song.title, actions: [
+          appBar: BethelAppBar(trailTitle: song.title, homeFrom: 2, actions: [
             IconButton(tooltip: 'Text size', onPressed: () => _textSize(song), icon: const Icon(Icons.format_size_rounded)),
             IconButton(
               tooltip: saved ? 'Saved' : 'Save',

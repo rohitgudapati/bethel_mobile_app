@@ -1389,9 +1389,13 @@ class FirebaseRepository implements BethelRepository {
   @override
   Future<Poll?> openPoll() async {
     final uid = _auth.currentUser?.uid;
-    final snap = await _db.collection('polls').where('closesAt', isGreaterThan: Timestamp.now()).orderBy('closesAt').limit(5).get(_opts);
-    if (snap.docs.isEmpty) return null;
-    final d = snap.docs.reduce((a, b) => _date(b.data()['createdAt']).isAfter(_date(a.data()['createdAt'])) ? b : a);
+    // The newest polls, then the first that is still open. (No range query on closesAt: a poll
+    // saved with a date in another form, or a missing index, would hide every poll.)
+    final snap = await _db.collection('polls').orderBy('createdAt', descending: true).limit(10).get(_opts);
+    final now = appNow();
+    final open = snap.docs.where((d) => d.data()['closesAt'] != null && now.isBefore(_date(d.data()['closesAt']))).toList();
+    if (open.isEmpty) return null;
+    final d = open.first;
     final m = d.data();
     int? mine;
     if (uid != null) {

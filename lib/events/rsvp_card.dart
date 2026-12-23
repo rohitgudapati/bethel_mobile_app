@@ -113,7 +113,7 @@ class _RsvpCardState extends State<RsvpCard> {
             SizedBox(
               width: 44,
               child: Text('$people',
-                  textAlign: TextAlign.center, semanticsLabel: '$people people', style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28)),
+                  textAlign: TextAlign.center, semanticsLabel: people == 1 ? '1 person' : '$people people', style: const TextStyle(fontFamily: BethelFonts.display, fontSize: 28)),
             ),
             IconButton.outlined(
               tooltip: 'One more',

@@ -133,7 +133,13 @@ class _TodaysSongsAdminScreenState extends State<TodaysSongsAdminScreen> {
         summary: 'Set today’s songs for ${_day(_date)} (${_songs.length})',
       );
       if (!mounted) return;
-      showToast(context, _published ? 'Published. Members see it from ${_day(w.from)} 6 PM.' : 'Saved. Members don’t see it yet.');
+      showToast(
+          context,
+          !_published
+              ? 'Saved. Members don’t see it yet.'
+              : appNow().isBefore(w.from)
+                  ? 'Published. Members see it from ${_day(w.from)} 6 PM.'
+                  : 'Published. It’s on Home now.');
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     } finally {
