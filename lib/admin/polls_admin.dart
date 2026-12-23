@@ -35,6 +35,11 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
     if (saved == true && mounted) setState(() => _polls = _load());
   }
 
+  Future<void> _edit(AdminDoc d) async {
+    final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => NewPollScreen(editing: d)));
+    if (saved == true && mounted) setState(() => _polls = _load());
+  }
+
   Future<void> _close(AdminDoc d) async {
     if (!await adminConfirm(context,
         title: 'Close “${d.str('question')}”?', message: 'Members can’t answer any more. It leaves Home; the results stay here.', action: 'Close poll')) {
@@ -70,7 +75,7 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
           }
           return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 96), children: [
             for (final d in snap.data!) ...[
-              _PollResults(doc: d, open: d.date('closesAt')?.isAfter(now) == true, onClose: () => _close(d)),
+              _PollResults(doc: d, open: d.date('closesAt')?.isAfter(now) == true, onClose: () => _close(d), onEdit: () => _edit(d)),
               const SizedBox(height: 12),
             ],
             Text('Only the totals are kept. Nobody, admins included, can see who chose what.', style: t.textTheme.bodySmall),
@@ -82,10 +87,11 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
 }
 
 class _PollResults extends StatelessWidget {
-  const _PollResults({required this.doc, required this.open, required this.onClose});
+  const _PollResults({required this.doc, required this.open, required this.onClose, required this.onEdit});
   final AdminDoc doc;
   final bool open;
   final VoidCallback onClose;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -114,14 +120,26 @@ class _PollResults extends StatelessWidget {
                 style: t.textTheme.bodySmall),
           ]),
         ),
-      if (open) Align(alignment: Alignment.centerRight, child: TextButton(onPressed: onClose, child: const Text('Close now'))),
+      if (open)
+        Row(children: [
+          // Editing only before anyone answers: after that, close it and ask a new poll, so
+          // nobody's answer ends up under a different question.
+          Expanded(
+            child: total == 0
+                ? Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: onEdit, child: const Text('Edit')))
+                : Text('Answered, so it can’t be edited', style: t.textTheme.bodySmall),
+          ),
+          TextButton(onPressed: onClose, child: const Text('Close now')),
+        ]),
     ]);
   }
 }
 
 /// New poll: a question, 2 to 5 answers, when it closes, and whether members see results.
+/// With [editing]: the same form for a poll nobody has answered yet.
 class NewPollScreen extends StatefulWidget {
-  const NewPollScreen({super.key});
+  const NewPollScreen({super.key, this.editing});
+  final AdminDoc? editing;
 
   @override
   State<NewPollScreen> createState() => _NewPollScreenState();
@@ -129,10 +147,13 @@ class NewPollScreen extends StatefulWidget {
 
 class _NewPollScreenState extends State<NewPollScreen> {
   final _form = GlobalKey<FormState>();
-  final _question = TextEditingController();
-  final _options = [TextEditingController(), TextEditingController()];
-  late DateTime _closes = _defaultClose();
-  bool _showResults = true;
+  late final AdminDoc? _editing = widget.editing;
+  late final _question = TextEditingController(text: _editing?.str('question') ?? '');
+  late final _options = _editing == null
+      ? [TextEditingController(), TextEditingController()]
+      : [for (final o in _editing!.strings('options')) TextEditingController(text: o)];
+  late DateTime _closes = _editing?.date('closesAt') ?? _defaultClose();
+  late bool _showResults = _editing?.data['showResults'] != false;
   bool _busy = false;
 
   /// Next Sunday at 9 PM (a week from today if today is Sunday).
@@ -178,14 +199,42 @@ class _NewPollScreenState extends State<NewPollScreen> {
       return;
     }
     final q = _question.text.trim();
-    if (!await adminConfirm(context,
-        title: 'Publish this poll?', message: 'It shows on Home for members until ${_when(_closes)}. You can close it sooner.', action: 'Publish')) {
+    final editing = _editing;
+    if (editing == null &&
+        !await adminConfirm(context,
+            title: 'Publish this poll?', message: 'It shows on Home for members until ${_when(_closes)}. You can close it sooner.', action: 'Publish')) {
       return;
     }
     if (!mounted) return;
     setState(() => _busy = true);
     try {
-      await AppScope.read(context).repo.admin.save(
+      final admin = AppScope.read(context).repo.admin;
+      if (editing != null) {
+        // Someone may have answered while this was open.
+        final now = await admin.get('polls', editing.id);
+        if (now != null && pollCountsOf(now).fold(0, (a, b) => a + b) > 0) {
+          if (mounted) showToast(context, 'Someone has answered, so it can’t be changed. Close it and ask a new poll.');
+          return;
+        }
+        await admin.save(
+          'polls',
+          editing.id,
+          {
+            'question': q,
+            'options': answers,
+            'closesAt': _closes,
+            'showResults': _showResults,
+            'counts': List<int>.filled(answers.length, 0),
+            'total': 0,
+          },
+          summary: 'Edited the poll “$q”',
+        );
+        if (!mounted) return;
+        showToast(context, 'Saved.');
+        Navigator.pop(context, true);
+        return;
+      }
+      await admin.save(
         'polls',
         '',
         {
@@ -213,7 +262,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context);
     return Scaffold(
-      appBar: BethelAppBar(title: const Text('New poll')),
+      appBar: BethelAppBar(title: Text(_editing == null ? 'New poll' : 'Edit poll')),
       body: Form(
         key: _form,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
@@ -264,7 +313,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
             onChanged: (v) => setState(() => _showResults = v),
           ),
           Text('Members answer on Home. Only the totals are kept: nobody can see who chose what.', style: t.textTheme.bodySmall),
-          AdminSaveButton(label: 'Publish', busy: _busy, onPressed: _publish),
+          AdminSaveButton(label: _editing == null ? 'Publish' : 'Save changes', busy: _busy, onPressed: _publish),
         ]),
       ),
     );
