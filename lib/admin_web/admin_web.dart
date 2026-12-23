@@ -14,6 +14,7 @@ import '../admin/polls_admin.dart';
 import '../admin/prayer_admin.dart';
 import '../admin/services_admin.dart';
 import '../admin/songs_admin.dart';
+import '../admin/uploads_admin.dart';
 import '../admin/todays_songs_admin.dart';
 import '../admin/trivia_admin.dart';
 import '../admin/verse_admin.dart';
@@ -53,6 +54,7 @@ final _sections = <_Section>[
   _Section('Content', Icons.how_to_vote_outlined, 'Quick polls', () => const PollsAdminScreen()),
   _Section('Content', Icons.menu_book_outlined, 'Verse of the day', () => const VerseAdminScreen()),
   _Section('Content', Icons.quiz_outlined, 'Trivia', () => const TriviaAdminScreen()),
+  _Section('Content', Icons.upload_file_rounded, 'Uploads', () => const UploadsScreen()),
   _Section('Content', Icons.smart_display_outlined, 'Videos', () => const VideosAdminScreen()),
   _Section('Content', Icons.collections_outlined, 'Photos & pages', () => const PagesAdminScreen()),
   _Section('Care', Icons.volunteer_activism_outlined, 'Prayer', () => const PrayerAdminScreen()),

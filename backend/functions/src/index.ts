@@ -9,11 +9,12 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
-import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
 import { flagQuestion } from './quizFunctions';
 import { callable } from './security';
 import { syncChannel } from './sync';
 import { refreshThumbnails } from './thumbnails';
+import { refreshStock } from './stock';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
@@ -24,6 +25,7 @@ export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { applySongBook, deleteSongBook, readSongBook, undoSongBook } from './songBookFunctions';
 export { pickDailyVerse, readVerseFile, repickDailyVerse, saveVerseList } from './verseFunctions';
+export { triviaUpload } from './uploadFunctions';
 export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
@@ -126,7 +128,7 @@ export const onVerseUnliked = onDocumentDeleted('verses/{id}/likes/{uid}', async
 //                     builds create it themselves; onQuizAnswer then checks it, fills in
 //                     correct/answer/ref/points and adds the points to leaderboards/{monday}/scores/{uid}.
 // quizStats/{date}    how many answered / got each question right (public).
-// adminAlerts/quizBank  written when fewer than LOW_STOCK unused questions remain.
+// stock/trivia, adminAlerts/quizBank  counters and the 30/14-day alerts (stock.ts).
 
 /** Adds any question the app ships with that the bank doesn't have yet (by id, so never twice). */
 async function seedBank() {
@@ -183,18 +185,7 @@ async function publishQuizDays(days: number) {
     batch.set(db.collection('quizKeys').doc(date), { ids, answers: qs.map((q) => q.answer), refs: qs.map((q) => q.ref) });
     await batch.commit();
   }
-  const remaining = (await db.collection('questionBank').where('status', '==', 'ready').where('usedOn', '==', null).count().get()).data().count;
-  if (remaining < LOW_STOCK) {
-    await db.doc('adminAlerts/quizBank').set({
-      remaining,
-      daysLeft: Math.floor(remaining / QUESTIONS_PER_DAY),
-      message: `Only ${remaining} unused trivia questions left (about ${Math.floor(remaining / QUESTIONS_PER_DAY)} days). Please add more.`,
-      at: FieldValue.serverTimestamp(),
-    });
-    logger.warn('Trivia question bank is running low', { remaining });
-  } else {
-    await db.doc('adminAlerts/quizBank').delete().catch(() => undefined);
-  }
+  await refreshStock(db, ['trivia']);
 }
 
 /** Shortly after midnight Central: today's questions and the next two days'. */

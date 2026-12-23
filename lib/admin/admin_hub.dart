@@ -17,6 +17,7 @@ import 'services_admin.dart';
 import 'songs_admin.dart';
 import 'todays_songs_admin.dart';
 import 'trivia_admin.dart';
+import 'uploads_admin.dart';
 import 'verse_admin.dart';
 import '../widgets/bethel_app_bar.dart';
 import 'videos_admin.dart';
@@ -34,6 +35,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
   // Small counts for the subtitles, loaded in parallel; the screen never waits for them.
   // Loaded again after any admin change, so they never go stale.
   late Future<int> _showing, _services, _reported, _waiting, _comments;
+  late Future<List<AdminDoc>> _alerts;
 
   @override
   void initState() {
@@ -59,6 +61,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
     _reported = repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
     _waiting = repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
     _comments = repo.admin.listGroup('comments', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+    _alerts = repo.admin.list('adminAlerts').catchError((Object _) => <AdminDoc>[]);
   }
 
   Future<void> _go(Widget page) async {
@@ -79,6 +82,27 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
       appBar: BethelAppBar(title: const Text('Church admin')),
       body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
         Text('Only admins see this. Changes show in the app within seconds, with no new release.', style: t.textTheme.bodySmall),
+        // Running low on daily verses or trivia questions (functions/src/stock.ts).
+        FutureBuilder<List<AdminDoc>>(
+          future: _alerts,
+          builder: (context, snap) {
+            final alerts = snap.data ?? const <AdminDoc>[];
+            if (alerts.isEmpty) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.only(top: 16),
+              child: AdminCard(children: [
+                for (final (i, a) in alerts.indexed)
+                  AdminRow(
+                    icon: Icons.warning_amber_rounded,
+                    title: a.id == 'verses' ? 'Daily verses running low' : 'Trivia questions running low',
+                    subtitle: a.str('message'),
+                    onTap: () => _go(UploadsScreen(kind: a.id == 'verses' ? UploadKind.verses : UploadKind.trivia)),
+                    last: i == alerts.length - 1,
+                  ),
+              ]),
+            );
+          },
+        ),
         const AdminEyebrow('Content'),
         AdminCard(children: [
           AdminRow(icon: Icons.photo_outlined, title: 'Banners and events', trailing: _count(_showing, (n) => '$n showing'), onTap: () => _go(const BannerListScreen())),
@@ -93,6 +117,12 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
             trailing: _count(_reported, (n) => n == 0 ? '' : '$n reported'),
             subtitle: 'Reported questions, insights, new questions',
             onTap: () => _go(const TriviaAdminScreen()),
+          ),
+          AdminRow(
+            icon: Icons.upload_file_rounded,
+            title: 'Uploads',
+            subtitle: 'Daily verses and trivia questions, with how long they last',
+            onTap: () => _go(const UploadsScreen()),
             last: true,
           ),
         ]),

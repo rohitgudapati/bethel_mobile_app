@@ -136,6 +136,17 @@ abstract class AdminStore {
 
   /// Picks another verse from the list for today. Returns {ref, text}.
   Future<Map<String, dynamic>> repickVerse();
+
+  /// Uploads › Trivia questions: checks [questions] (UploadQuestion.toJson each) against the
+  /// bank; with [save], adds the good ones. Returns {ready, duplicates, saved,
+  /// problems: [{index, line, q, why}], repeats: [{index, line, q, why}]}.
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false});
+
+  /// What's left: {verses: {count, left, daysLeft, starter}, trivia: {easy, medium, hard, total, daysLeft}}.
+  Future<Map<String, dynamic>> uploadStock();
+
+  /// The references already in the church's verse list (lower case), for "already in the list".
+  Future<Set<String>> verseListRefs();
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -366,6 +377,69 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() async => {'ref': 'Psalm 31:24', 'text': ''};
+
+  @override
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) async {
+    final bank = await _col('questionBank');
+    final seen = {for (final d in bank.values) '${d['q']}'.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim()};
+    final problems = <Map<String, Object?>>[], repeats = <Map<String, Object?>>[], good = <Map<String, Object?>>[];
+    for (final (i, q) in questions.indexed) {
+      final text = '${q['q']}'.trim();
+      final key = text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim();
+      final right = (q['right'] as List).length, n = (q['choices'] as List).length, type = '${q['type']}';
+      final why = <String>[
+        if (!['easy', 'medium', 'hard'].contains(q['level'])) 'Level must be Easy, Medium or Hard',
+        if (text.isEmpty) 'No question',
+        if (type == 'pickall' && (n < 4 || n > 5 || right < 2 || right > 3)) 'Pick all needs 2–3 right of 4–5',
+        if (type != 'pickall' && right != 1) right == 0 ? 'Mark the right answer' : '$right answers marked right',
+        if ('${q['ref']}'.trim().isEmpty) 'Add a Bible reference',
+      ];
+      final entry = {'index': i, 'line': q['line'], 'q': text, 'why': why};
+      if (seen.contains(key)) {
+        repeats.add({...entry, 'why': ['Already in the questions']});
+      } else if (why.isNotEmpty) {
+        problems.add(entry);
+      } else {
+        seen.add(key);
+        good.add(q);
+      }
+    }
+    if (save) {
+      for (final q in good) {
+        final rightList = (q['right'] as List).cast<int>();
+        bank['up${_next++}'] = {
+          'q': q['q'],
+          'type': q['type'],
+          'level': q['level'],
+          'choices': q['choices'],
+          'answer': q['type'] == 'pickall' ? rightList.fold<int>(0, (m, i) => m | (1 << i)) : rightList.first,
+          'ref': q['ref'],
+          'status': 'ready',
+          'usedOn': null,
+          'source': 'upload',
+        };
+      }
+      _logIt('import', 'questionBank', 'upload', 'Uploaded ${good.length} trivia questions');
+    }
+    return {'ready': good.length, 'duplicates': repeats.length, 'saved': save ? good.length : 0, 'problems': problems, 'repeats': repeats};
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadStock() async {
+    final bank = (await _col('questionBank')).values.where((d) => d['status'] == 'ready' && d['usedOn'] == null);
+    int n(String l) => bank.where((d) => (d['level'] ?? 'medium') == l || (l == 'medium' && !['easy', 'hard'].contains(d['level']))).length;
+    final meta = (await _col('verseList'))['meta'];
+    final count = (meta?['count'] as num?)?.toInt() ?? 0;
+    final used = (meta?['used'] as List?)?.length ?? 0;
+    final total = bank.length;
+    return {
+      'verses': {'count': count > 0 ? count : 403, 'left': count > 0 ? count - used : 403, 'daysLeft': count > 0 ? count - used : 403, 'starter': count == 0},
+      'trivia': {'easy': n('easy'), 'medium': n('medium'), 'hard': n('hard'), 'total': total, 'daysLeft': total ~/ 5},
+    };
+  }
+
+  @override
+  Future<Set<String>> verseListRefs() async => {for (final d in (await _col('verseListItems')).values) '${d['ref']}'.toLowerCase()};
 
   @override
   Future<Map<String, dynamic>> applySongBook(

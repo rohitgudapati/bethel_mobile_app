@@ -227,4 +227,20 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() => call('repickDailyVerse', const {});
+
+  @override
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) =>
+      call('triviaUpload', {'questions': questions, 'save': save});
+
+  @override
+  Future<Map<String, dynamic>> uploadStock() async {
+    final v = await get('stock', 'verses'), t = await get('stock', 'trivia');
+    return {'verses': v?.data ?? const {}, 'trivia': t?.data ?? const {}};
+  }
+
+  @override
+  Future<Set<String>> verseListRefs() async {
+    final snap = await _db.collection('verseListItems').get();
+    return {for (final d in snap.docs) '${d.data()['ref'] ?? ''}'.toLowerCase()};
+  }
 }

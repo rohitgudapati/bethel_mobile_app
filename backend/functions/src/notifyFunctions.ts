@@ -30,7 +30,7 @@ import { callable, countCall, rateLimit } from './security';
 import { pickVerseFor } from './verseFunctions';
 
 /** Sends now, or (outside "urgent") holds it until quiet hours end. */
-async function queuePush(p: Push, now = new Date()) {
+export async function queuePush(p: Push, now = new Date()) {
   if (!p.urgent && isQuiet(now)) {
     await getFirestore().collection('pendingPushes').add({ ...p, createdAt: FieldValue.serverTimestamp() });
     return;
