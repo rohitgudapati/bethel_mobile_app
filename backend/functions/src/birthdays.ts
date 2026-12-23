@@ -41,21 +41,70 @@ export function dayLabel(dateKey: string): string {
 export interface BirthdayPerson {
   name: string;
   hasPromise: boolean;
+  /** 'anniversary' for a couple ("Samuel & Grace"); a birthday otherwise. */
+  kind?: 'birthday' | 'anniversary';
 }
 
-/** The admins' push the day before: one push for everyone that day. */
+/** The admins' push the day before: one push for everyone that day, birthdays and anniversaries. */
 export function dayBeforePush(people: BirthdayPerson[], dateKey: string): { title: string; body: string } | null {
   if (!people.length) return null;
   const when = dayLabel(dateKey);
+  const anniversaries = people.filter((p) => p.kind === 'anniversary').length;
   if (people.length === 1) {
     const p = people[0];
-    return { title: 'Birthday tomorrow', body: `${p.name}, ${when}.${p.hasPromise ? ' Promise ready.' : ' No promise written yet.'}` };
+    return {
+      title: p.kind === 'anniversary' ? 'Anniversary tomorrow' : 'Birthday tomorrow',
+      body: `${p.name}, ${when}.${p.hasPromise ? ' Promise ready.' : ' No promise written yet.'}`,
+    };
   }
   const missing = people.filter((p) => !p.hasPromise).length;
+  const what = anniversaries === 0 ? 'birthdays' : anniversaries === people.length ? 'anniversaries' : 'celebrations';
   return {
-    title: `${people.length} birthdays tomorrow`,
+    title: `${people.length} ${what} tomorrow`,
     body: `${people.map((p) => p.name).join(', ')} (${when}).${missing ? ` ${missing} without a promise yet.` : ' Promises ready.'}`,
   };
+}
+
+/** A child's age on [dateKey] when the birth year is known and they are under 18; adults' ages are never shown. */
+export function childAge(year: unknown, dateKey: string): number | null {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 1900) return null;
+  const age = Number(dateKey.slice(0, 4)) - y;
+  return age >= 0 && age < 18 ? age : null;
+}
+
+/** Years married on [dateKey] when the wedding year is known. */
+export function yearsMarried(year: unknown, dateKey: string): number | null {
+  const y = Number(year);
+  if (!Number.isInteger(y) || y < 1900) return null;
+  const n = Number(dateKey.slice(0, 4)) - y;
+  return n > 0 ? n : null;
+}
+
+/** "Sharon's birthday today" to each parent (every child, phone or not). */
+export function parentPush(child: string, age: number | null, hasPromise: boolean): { title: string; body: string } {
+  return {
+    title: `${child}’s birthday today 🎂`,
+    body: `${age != null ? `${child} turns ${age} today. ` : ''}The Bethel family thanks God for ${child}.${hasPromise ? ' The elders wrote a promise: it’s in the app.' : ''}`,
+  };
+}
+
+/** The couple's wish: both spouses get it. */
+export function anniversaryPush(names: string, years: number | null, hasPromise: boolean): { title: string; body: string } {
+  return {
+    title: `Happy anniversary, ${names}`,
+    body: `${years != null ? `${years} years together. ` : ''}The Bethel family thanks God for you both.${hasPromise ? ' The elders wrote you a promise: it’s in the app.' : ''}`,
+  };
+}
+
+/** "Samuel & Grace" from two names. */
+export function coupleName(a: string, b: string): string {
+  return `${firstName(a)} & ${firstName(b)}`;
+}
+
+/** The key of a promise copy under users/{uid}/promises: the person's own birthday keeps the year alone (2.1 apps read it). */
+export function promiseKey(kind: 'birthday' | 'child' | 'anniversary', year: string, id: string): string {
+  return kind === 'birthday' ? year : `${year}-${kind === 'child' ? 'c' : 'a'}-${id}`;
 }
 
 /** The member's wish on the day. */

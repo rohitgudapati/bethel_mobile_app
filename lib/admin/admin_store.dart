@@ -398,14 +398,19 @@ class MemoryAdminStore implements AdminStore {
   @override
   String get myUid => 'me';
 
+  /// The demo's upload: the same checks as the server's (functions/src/birthdayFunctions.ts),
+  /// matching by name only, with families and couples.
   @override
   Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false}) async {
     final list = await _col('birthdays');
-    var created = 0, updated = 0, same = 0;
+    final couples = await _col('anniversaries');
+    var created = 0, updated = 0, same = 0, families = 0, couplesMade = 0;
     final problems = <Map<String, Object?>>[];
     final seen = <String, Object?>{};
     final writes = <String, Map<String, dynamic>>{};
+    final ids = <String, String>{}; // name (lower case) → person id
     bool real(int m, int d) => m >= 1 && m <= 12 && d >= 1 && d <= const [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    final accepted = <(Map<String, Object?>, String)>[];
     for (final r in rows) {
       final name = '${r['name'] ?? ''}'.trim();
       final m = r['month'] as int?, d = r['day'] as int?;
@@ -413,37 +418,110 @@ class MemoryAdminStore implements AdminStore {
         problems.add({'line': r['line'], 'name': '', 'why': 'No name'});
         continue;
       }
-      if (m == null || d == null) {
-        problems.add({'line': r['line'], 'name': name, 'why': 'No birthday'});
+      final wrote = '${r['raw'] ?? ''}'.trim().isNotEmpty;
+      if ((m == null || d == null) && wrote) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'Birthday isn’t understood'});
         continue;
       }
-      if (!real(m, d)) {
+      if (m != null && d != null && !real(m, d)) {
         problems.add({'line': r['line'], 'name': name, 'why': 'Birthday is not a real date'});
         continue;
       }
-      final key = '${r['phone']}'.isNotEmpty ? 'p${r['phone']}' : '${r['email']}'.isNotEmpty ? 'e${r['email']}' : 'n${name.toLowerCase()}|$m|$d';
+      final key = '${r['phone'] ?? ''}'.isNotEmpty ? 'p${r['phone']}' : '${r['email'] ?? ''}'.isNotEmpty ? 'e${r['email']}' : 'n${name.toLowerCase()}|$m|$d';
       if (seen.containsKey(key)) {
         problems.add({'line': r['line'], 'name': name, 'why': 'In the file twice (L${seen[key]}, L${r['line']}) · first one kept'});
         continue;
       }
       seen[key] = r['line'];
       final existing = list.entries.where((e) => '${e.value['name']}'.toLowerCase() == name.toLowerCase()).firstOrNull;
-      final data = {'name': name, 'month': m, 'day': d, 'phone': '${r['phone'] ?? ''}', 'email': '${r['email'] ?? ''}', 'source': 'upload'};
+      final data = {
+        'name': name,
+        if (m != null && d != null) ...{'month': m, 'day': d},
+        if (r['year'] != null) 'year': r['year'],
+        'phone': '${r['phone'] ?? ''}',
+        'email': '${r['email'] ?? ''}',
+        if (r['child'] == true) 'child': true,
+        'source': 'upload',
+      };
+      final id = existing?.key ?? 'b${_next++}';
       if (existing == null) {
         created++;
-        writes['b${_next++}'] = {...data, 'celebrate': true};
-      } else if (existing.value['month'] != m || existing.value['day'] != d) {
+        writes[id] = {...data, 'celebrate': true};
+      } else if (existing.value['month'] != m || existing.value['day'] != d || (r['child'] == true && existing.value['child'] != true)) {
         updated++;
-        writes[existing.key] = {...existing.value, ...data};
+        writes[id] = {...existing.value, ...data};
       } else {
         same++;
       }
+      ids[name.toLowerCase()] = id;
+      accepted.add((r, id));
+    }
+    for (final e in list.entries) {
+      ids.putIfAbsent('${e.value['name']}'.toLowerCase(), () => e.key);
+    }
+    final parentWrites = <String, List<String>>{};
+    for (final (r, id) in accepted) {
+      final ps = <String>[];
+      for (final cell in [r['parent'], r['parent2']]) {
+        final c = '${cell ?? ''}'.trim();
+        if (c.isEmpty) continue;
+        final pid = ids[c.toLowerCase()];
+        if (pid == null) {
+          problems.add({'line': r['line'], 'name': r['name'], 'why': 'Parent: “$c” isn’t in the file or the list'});
+        } else if (pid != id && !ps.contains(pid)) {
+          ps.add(pid);
+        }
+      }
+      if (ps.isEmpty) continue;
+      families++;
+      parentWrites[id] = ps;
+    }
+    final coupleWrites = <String, Map<String, dynamic>>{};
+    final pairs = <String>{};
+    for (final (r, id) in accepted) {
+      final c = '${r['spouse'] ?? ''}'.trim();
+      if (c.isEmpty) continue;
+      final sid = ids[c.toLowerCase()];
+      if (sid == null) {
+        problems.add({'line': r['line'], 'name': r['name'], 'why': 'Spouse: “$c” isn’t in the file or the list'});
+        continue;
+      }
+      final pair = ([id, sid]..sort()).join('|');
+      if (!pairs.add(pair)) continue;
+      final m = r['anniversaryMonth'] as int?, d = r['anniversaryDay'] as int?;
+      if (m == null || d == null || !real(m, d)) {
+        problems.add({'line': r['line'], 'name': r['name'], 'why': '${r['anniversaryRaw'] ?? ''}'.isEmpty ? 'Spouse without an anniversary date' : 'Anniversary is not a real date'});
+        continue;
+      }
+      final had = couples.entries.where((e) => (e.value['personIds'] as List?)?.contains(id) == true || (e.value['personIds'] as List?)?.contains(sid) == true).firstOrNull;
+      coupleWrites[had?.key ?? 'a${_next++}'] = {
+        'personIds': [id, sid],
+        'month': m,
+        'day': d,
+        if (r['anniversaryYear'] != null) 'year': r['anniversaryYear'],
+        'celebrate': true,
+      };
+      couplesMade++;
     }
     if (save) {
       list.addAll(writes);
-      _logIt('import', 'birthdays', 'upload', 'Birthday list: $created new, $updated updated');
+      for (final e in parentWrites.entries) {
+        list[e.key] = {...?list[e.key], 'parentIds': e.value};
+      }
+      couples.addAll(coupleWrites);
+      _logIt('import', 'birthdays', 'upload', 'Birthday list: $created new, $updated updated, $families families, $couplesMade couples');
     }
-    return {'created': created, 'updated': updated, 'same': same, 'linked': 0, 'possible': <Object>[], 'problems': problems, 'saved': save ? writes.length : 0};
+    return {
+      'created': created,
+      'updated': updated,
+      'same': same,
+      'linked': 0,
+      'families': families,
+      'couples': couplesMade,
+      'possible': <Object>[],
+      'problems': problems,
+      'saved': save ? writes.length : 0,
+    };
   }
 
   @override

@@ -272,13 +272,19 @@ class FirebaseRepository implements BethelRepository {
       showOnLeaderboard: d['showOnLeaderboard'] != false,
       celebrate: d['celebrate'] != false,
       photoUrl: (d['photoUrl'] as String?) ?? '',
+      celebrateAnniversary: d['celebrateAnniversary'] != false,
+      celebrateChildren: d['celebrateChildren'] != false,
     );
   }
 
   @override
-  Future<void> setCelebrate(bool on) async {
+  Future<void> setCelebrate(bool on) => setCelebration('celebrate', on);
+
+  @override
+  Future<void> setCelebration(String field, bool on) async {
+    if (!const ['celebrate', 'celebrateAnniversary', 'celebrateChildren'].contains(field)) throw ArgumentError(field);
     final uid = await _uid();
-    await _db.doc('users/$uid').set({'celebrate': on, 'updatedAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+    await _db.doc('users/$uid').set({field: on, 'updatedAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
   }
 
   @override
@@ -311,25 +317,38 @@ class FirebaseRepository implements BethelRepository {
   }
 
   BirthdayPromise _promise(String id, Map<String, dynamic> m) => BirthdayPromise(
-        year: int.tryParse(id) ?? 0,
-        month: (m['month'] as num?)?.toInt() ?? 0,
-        day: (m['day'] as num?)?.toInt() ?? 0,
-        ref: _s(m, 'ref'),
-        text: _s(m, 'text'),
-        word: _s(m, 'word'),
-        signed: _s(m, 'signed'),
+        year: int.tryParse(id.split('-').first) ?? appNow().year,
+        month: (m['month'] as num?)?.toInt() ?? 1,
+        day: (m['day'] as num?)?.toInt() ?? 1,
+        ref: '${m['ref'] ?? ''}',
+        text: '${m['text'] ?? ''}',
+        word: '${m['word'] ?? ''}',
+        signed: '${m['signed'] ?? ''}',
         thanked: m['thanked'] == true,
+        key: id,
+        kind: const ['child', 'anniversary'].contains(m['kind']) ? '${m['kind']}' : 'birthday',
+        forName: '${m['forName'] ?? ''}',
+        age: (m['age'] as num?)?.toInt(),
+        years: (m['years'] as num?)?.toInt(),
+        photoUrls: [for (final u in (m['photoUrls'] is List ? m['photoUrls'] as List : const [])) if (u is String && u.isNotEmpty) u],
+        hasApp: m['hasApp'] != false,
       );
 
   @override
-  Future<BirthdayPromise?> birthdayToday() async {
+  Future<List<BirthdayPromise>> celebrationsToday() async {
     final u = _auth.currentUser;
-    if (u == null || u.isAnonymous) return null;
+    if (u == null || u.isAnonymous) return const [];
     final now = appNow();
-    final d = await _db.doc('users/${u.uid}/promises/${now.year}').get(_opts);
-    if (!d.exists) return null;
-    final p = _promise(d.id, d.data()!);
-    return p.isOn(now) ? p : null;
+    // This year's copies only (ids start with the year), then those for today.
+    final snap = await _db
+        .collection('users/${u.uid}/promises')
+        .where(FieldPath.documentId, isGreaterThanOrEqualTo: '${now.year}')
+        .where(FieldPath.documentId, isLessThan: '${now.year + 1}')
+        .get(_opts);
+    return [
+      for (final d in snap.docs)
+        if (_promise(d.id, d.data()) case final p when p.year == now.year && p.isOn(now)) p,
+    ]..sort((a, b) => a.order != b.order ? a.order.compareTo(b.order) : a.forName.compareTo(b.forName));
   }
 
   @override
@@ -345,9 +364,9 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
-  Future<void> thankPromise(int year) async {
+  Future<void> thankPromise(String key) async {
     final uid = await _uid();
-    await _db.doc('users/$uid/promises/$year').update({'thanked': true});
+    await _db.doc('users/$uid/promises/$key').update({'thanked': true});
   }
 
   @override
@@ -1826,7 +1845,8 @@ class FirebaseRepository implements BethelRepository {
     final bucket = Firebase.app().options.storageBucket;
     if (bucket == null || bucket.isEmpty) throw 'Firebase Storage is not set up yet.';
     final ext = fileName.toLowerCase().endsWith('.png') ? 'png' : 'jpg';
-    final base = folder == 'banners' ? 'banners' : 'admin/$folder';
+    // Photos of people on the church birthday list stay private (storage.rules: churchList/).
+    final base = folder == 'banners' ? 'banners' : folder == 'churchList' ? 'churchList' : 'admin/$folder';
     final name = '$base/${DateTime.now().millisecondsSinceEpoch}.$ext';
     final res = await http.post(
       Uri.https('firebasestorage.googleapis.com', '/v0/b/$bucket/o', {'name': name}),
