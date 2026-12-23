@@ -220,6 +220,8 @@ void main() {
     expect(find.text('Vinod Kumar'), findsOneWidget);
     expect(find.text('Madhavi Kumar'), findsOneWidget);
     // Take Madhavi off, save: only Vinod is her parent now.
+    await tester.scrollUntilVisible(find.byTooltip('Remove Madhavi Kumar as a parent'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Remove Madhavi Kumar as a parent'));
     await tester.pump();
     final save = find.text('Save');

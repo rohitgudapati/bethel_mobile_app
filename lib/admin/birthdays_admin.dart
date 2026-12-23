@@ -844,46 +844,44 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
           ),
           AdminField(label: 'Name', controller: _name, maxLength: 80, validator: (v) => requiredText(v, 'A name')),
           const AdminLabel('Birthday'),
-          Row(children: [
-            Expanded(
-              flex: 3,
-              child: DropdownButtonFormField<int>(
-                key: const ValueKey('birthday-month'),
-                initialValue: _month,
-                items: [
-                  const DropdownMenuItem(value: 0, child: Text('No birthday')),
-                  for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(_monthNames[m - 1])),
-                ],
-                onChanged: (v) => setState(() {
-                  _month = v ?? _month;
-                  if (_month > 0 && _day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
-                }),
-              ),
-            ),
-            if (_month > 0) ...[
-              const SizedBox(width: 10),
+          // Month on its own line, then day and year: room for large text.
+          DropdownButtonFormField<int>(
+            key: const ValueKey('birthday-month'),
+            initialValue: _month,
+            isExpanded: true,
+            items: [
+              const DropdownMenuItem(value: 0, child: Text('No birthday')),
+              for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(_monthNames[m - 1])),
+            ],
+            onChanged: (v) => setState(() {
+              _month = v ?? _month;
+              if (_month > 0 && _day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
+            }),
+          ),
+          if (_month > 0) ...[
+            const SizedBox(height: 10),
+            Row(children: [
               Expanded(
-                flex: 2,
                 child: DropdownButtonFormField<int>(
                   key: ValueKey('day-$_month'),
                   initialValue: _day,
+                  isExpanded: true,
                   items: [for (var d = 1; d <= _daysIn[_month - 1]; d++) DropdownMenuItem(value: d, child: Text('$d'))],
                   onChanged: (v) => setState(() => _day = v ?? _day),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                flex: 2,
                 child: TextFormField(
                   key: const ValueKey('birthday-year'),
                   controller: _year,
                   keyboardType: TextInputType.number,
                   maxLength: 4,
-                  decoration: const InputDecoration(hintText: 'Year', counterText: ''),
+                  decoration: const InputDecoration(hintText: 'Year (optional)', counterText: ''),
                 ),
               ),
-            ],
-          ]),
+            ]),
+          ],
           AdminHint(_month == 0 ? 'Fine for a parent or a spouse.' : 'The year is optional. Only a child’s age is ever shown, to their parents.'),
           AdminField(label: 'Phone (links them to the app)', controller: _phone, maxLength: 30, keyboardType: TextInputType.phone),
           AdminField(label: 'Email (links them to the app)', controller: _email, maxLength: 120, keyboardType: TextInputType.emailAddress, capitalization: TextCapitalization.none),
@@ -1185,38 +1183,35 @@ class _CoupleScreenState extends State<CoupleScreen> {
           : ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
               AdminCard(children: [slot(0), slot(1)]),
               const AdminLabel('Wedding anniversary'),
+              DropdownButtonFormField<int>(
+                key: const ValueKey('anniversary-month'),
+                initialValue: _month.clamp(1, 12),
+                isExpanded: true,
+                items: [for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(_monthNames[m - 1]))],
+                onChanged: (v) => setState(() {
+                  _month = v ?? _month;
+                  if (_day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
+                }),
+              ),
+              const SizedBox(height: 10),
               Row(children: [
                 Expanded(
-                  flex: 3,
-                  child: DropdownButtonFormField<int>(
-                    key: const ValueKey('anniversary-month'),
-                    initialValue: _month.clamp(1, 12),
-                    items: [for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(_monthNames[m - 1]))],
-                    onChanged: (v) => setState(() {
-                      _month = v ?? _month;
-                      if (_day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
-                    }),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
                   child: DropdownButtonFormField<int>(
                     key: ValueKey('anniversary-day-$_month'),
                     initialValue: _day.clamp(1, _daysIn[_month.clamp(1, 12) - 1]),
+                    isExpanded: true,
                     items: [for (var d = 1; d <= _daysIn[_month.clamp(1, 12) - 1]; d++) DropdownMenuItem(value: d, child: Text('$d'))],
                     onChanged: (v) => setState(() => _day = v ?? _day),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
-                  flex: 2,
                   child: TextFormField(
                     key: const ValueKey('anniversary-year'),
                     controller: _year,
                     keyboardType: TextInputType.number,
                     maxLength: 4,
-                    decoration: const InputDecoration(hintText: 'Year', counterText: ''),
+                    decoration: const InputDecoration(hintText: 'Year (optional)', counterText: ''),
                   ),
                 ),
               ]),
