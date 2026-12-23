@@ -25,6 +25,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { usersWithClaim } from './adminFunctions';
 import { addDaysKey, celebratedOn, dayBeforePush, firstName, phoneKey, realDate, wishPush } from './birthdays';
+import { dailyPushOn } from './notify';
 import { queuePush } from './notifyFunctions';
 import { centralDateKey } from './quiz';
 import { callable } from './security';
@@ -58,6 +59,7 @@ async function toAdmins(p: { title: string; body: string }) {
 }
 
 export const birthdaysTomorrow = onSchedule({ schedule: 'every day 09:00', timeZone: 'America/Chicago' }, async () => {
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'eldersBirthdays')) return;
   const today = centralDateKey(new Date());
   const tomorrow = addDaysKey(today, 1);
   const year = tomorrow.slice(0, 4);
@@ -109,6 +111,7 @@ export const birthdaysToday = onSchedule({ schedule: 'every day 00:05', timeZone
 });
 
 export const birthdayWishes = onSchedule({ schedule: 'every day 08:00', timeZone: 'America/Chicago' }, async () => {
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'birthdays')) return;
   const today = centralDateKey(new Date());
   const year = today.slice(0, 4);
   for (const d of await birthdaysOn(today)) {

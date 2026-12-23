@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../app/app_state.dart';
+import '../data/models.dart';
+import '../home/schedule.dart' show ScheduleRule;
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
@@ -38,6 +40,8 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
             final list = snap.data!;
             final next = list.isEmpty ? 0 : list.map((d) => d.integer('order')).reduce((a, b) => a > b ? a : b) + 1;
             return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 40), children: [
+              Text('Times, repeats and reminders. Members see changes at once.', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
               AdminCard(children: [
                 for (final (i, d) in list.indexed)
                   AdminRow(
@@ -89,6 +93,47 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
     _ => (_d?.str('joinUrl') ?? '').isNotEmpty ? _Where.online : _Where.church,
   };
   late String _image = _d?.str('image') ?? '';
+  late List<String> _reminders = ChurchService.readReminders(_d?.data['reminders']);
+
+  static String _ordinal(int n) => const {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}[n] ?? '1st';
+
+  Future<void> _pickDayOfMonth() async {
+    final day = await showModalBottomSheet<int>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: GridView.count(
+          crossAxisCount: 7,
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            for (var d = 1; d <= 31; d++)
+              TextButton(key: ValueKey('day-$d'), onPressed: () => Navigator.pop(context, d), child: Text('$d')),
+          ],
+        ),
+      ),
+    );
+    if (day != null) setState(() => _spec = _spec.copyWith(dayOfMonth: day));
+  }
+
+  Future<void> _pickStart() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _spec.rule.start!,
+      firstDate: DateTime(now.year - 1),
+      lastDate: DateTime(now.year + 2),
+      selectableDayPredicate: (d) => d.weekday == _spec.weekday,
+    );
+    if (d != null) setState(() => _spec = _spec.copyWith(start: d));
+  }
+
+  Future<void> _editReminders() async {
+    final next = await Navigator.push<List<String>>(
+      context,
+      MaterialPageRoute(builder: (_) => ServiceRemindersScreen(name: _name.text.trim(), spec: _spec, reminders: _reminders)),
+    );
+    if (next != null) setState(() => _reminders = next);
+  }
 
   bool get _online => _where == _Where.online || _where == _Where.both;
   late bool _paused = _d?.flag('paused') ?? false;
@@ -152,6 +197,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           'phone': _where == _Where.phone ? _phone.text.trim() : '',
           'pin': _where == _Where.phone ? _pin.text.trim() : '',
           if (_image.isNotEmpty) 'image': _image,
+          'reminders': _reminders,
           'paused': _paused,
           if (_d == null) 'order': widget.order,
           if (_d == null) 'icon': 'prayer',
@@ -192,17 +238,36 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           AdminField(label: 'Name', controller: _name, capitalization: TextCapitalization.words, hint: 'Sister’s Meeting', validator: (v) => requiredText(v, 'A name')),
           AdminChoice<Repeat>(
             label: 'Repeats',
-            options: const {Repeat.weekly: 'Every week', Repeat.monthly: 'Once a month'},
+            options: const {Repeat.weekly: 'Weekly', Repeat.biweekly: '2 weeks', Repeat.monthly: 'Monthly'},
             value: _spec.repeat,
             onChanged: (v) => setState(() => _spec = _spec.copyWith(repeat: v)),
           ),
-          if (_spec.repeat == Repeat.monthly)
+          if (_spec.repeat == Repeat.monthly) ...[
             AdminChoice<int>(
-              label: 'Which week',
-              options: const {1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', -1: 'Last'},
-              value: _spec.nth,
-              onChanged: (v) => setState(() => _spec = _spec.copyWith(nth: v)),
+              label: 'Dates',
+              options: {
+                1: 'On the ${_ordinal(_spec.nth == -1 ? 1 : _spec.nth)} ${weekdayNames[_spec.weekday - 1]}',
+                2: 'On day ${_spec.dayOfMonth} of the month',
+                3: 'On the last ${weekdayNames[_spec.weekday - 1]}',
+              },
+              value: _spec.byDayOfMonth ? 2 : (_spec.nth == -1 ? 3 : 1),
+              onChanged: (v) => setState(() => _spec = switch (v) {
+                    2 => _spec.copyWith(byDayOfMonth: true),
+                    3 => _spec.copyWith(byDayOfMonth: false, nth: -1),
+                    _ => _spec.copyWith(byDayOfMonth: false, nth: _spec.nth == -1 ? 1 : _spec.nth),
+                  }),
             ),
+            if (!_spec.byDayOfMonth && _spec.nth != -1)
+              AdminChoice<int>(
+                label: 'Which week',
+                options: const {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'},
+                value: _spec.nth,
+                onChanged: (v) => setState(() => _spec = _spec.copyWith(nth: v)),
+              ),
+            if (_spec.byDayOfMonth)
+              AdminPickerField(label: 'Day of the month', value: 'Day ${_spec.dayOfMonth}', onTap: _pickDayOfMonth),
+          ],
+          if (!(_spec.repeat == Repeat.monthly && _spec.byDayOfMonth))
           AdminChoice<int>(
             label: 'Day',
             options: {for (var i = 1; i <= 7; i++) i: weekdayNames[i - 1].substring(0, 3)},
@@ -221,6 +286,15 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
               ),
             ),
           ]),
+          if (_spec.repeat == Repeat.biweekly)
+            AdminPickerField(label: 'Starting', value: _dateLabel(_spec.rule.start!), onTap: _pickStart),
+          if (_spec.repeat == Repeat.monthly)
+            AdminHint(_spec.byDayOfMonth
+                ? (_spec.dayOfMonth > 28 ? 'Months without a day ${_spec.dayOfMonth} are skipped. Past dates never change.' : 'Past dates never change.')
+                : _spec.nth == 4
+                    ? 'Every month has a 4th ${weekdayNames[_spec.weekday - 1]}. Past dates never change.'
+                    : 'Past dates never change.'),
+          _NextDates(spec: _spec, onChanged: (next) => setState(() => _spec = next)),
           AdminChoice<_Where>(
             label: 'Where does it happen?',
             options: const {_Where.church: 'In church', _Where.online: 'Online', _Where.phone: 'Phone call', _Where.both: 'Church and online'},
@@ -272,6 +346,16 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
               if (!_spec.endIsValid) Text('The end time must be after the start.', style: TextStyle(color: t.colorScheme.error)),
             ]),
           ),
+          const AdminLabel('Reminders'),
+          AdminCard(children: [
+            AdminRow(
+              icon: Icons.notifications_none_rounded,
+              title: reminderSummary(_reminders),
+              subtitle: 'Sent to people who turned service reminders on',
+              onTap: _editReminders,
+              last: true,
+            ),
+          ]),
           if (_d != null) ...[
             const SizedBox(height: 12),
             SwitchListTile(
@@ -291,6 +375,163 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
             ),
         ]),
       ),
+    );
+  }
+}
+
+String _dateLabel(DateTime d) {
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return '${days[d.weekday - 1]}, ${months[d.month - 1]} ${d.day}';
+}
+
+/// "30 minutes before", "Day before and 2 hours before"…
+String reminderSummary(List<String> r) {
+  const words = {'dayBefore': 'Day before', 'twoHours': '2 hours before', '30min': '30 minutes before', 'start': 'When it starts'};
+  if (r.isEmpty) return 'No reminders';
+  final parts = [for (final k in r) words[k]!];
+  final s = parts.length == 1 ? parts.first : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last.toLowerCase()}';
+  return s;
+}
+
+/// The next dates (wireframe AD2): tap one to skip it, move it to another day, or put it back.
+class _NextDates extends StatelessWidget {
+  const _NextDates({required this.spec, required this.onChanged});
+  final ScheduleSpec spec;
+  final ValueChanged<ScheduleSpec> onChanged;
+
+  Future<void> _tap(BuildContext context, DateTime plain, bool skipped) async {
+    final key = ScheduleRule.key(plain);
+    final moved = spec.moves.containsKey(key);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(title: Text(_dateLabel(plain), style: Theme.of(context).textTheme.titleMedium)),
+          if (skipped || moved)
+            ListTile(leading: const Icon(Icons.undo_rounded), title: const Text('Back to normal'), onTap: () => Navigator.pop(context, 'reset'))
+          else ...[
+            ListTile(leading: const Icon(Icons.event_busy_outlined), title: const Text('Skip this date'), onTap: () => Navigator.pop(context, 'skip')),
+            ListTile(leading: const Icon(Icons.edit_calendar_outlined), title: const Text('Move to another day'), onTap: () => Navigator.pop(context, 'move')),
+          ],
+        ]),
+      ),
+    );
+    if (choice == null || !context.mounted) return;
+    final skips = {...spec.skips}..remove(key);
+    final moves = {...spec.moves}..remove(key);
+    if (choice == 'skip') skips.add(key);
+    if (choice == 'move') {
+      final to = await showDatePicker(
+        context: context,
+        initialDate: plain.add(const Duration(days: 1)),
+        firstDate: plain.subtract(const Duration(days: 6)),
+        lastDate: plain.add(const Duration(days: 13)),
+      );
+      if (to == null) return;
+      if (ScheduleRule.key(to) != key) moves[key] = ScheduleRule.key(to);
+    }
+    onChanged(spec.copyWith(skips: skips, moves: moves));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final now = DateTime.now();
+    final dates = spec.rule.upcoming(DateTime(now.year, now.month, now.day), count: 4);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const AdminLabel('Next dates · tap one to skip or move'),
+      AdminCard(children: [
+        for (final (i, (on, plain, skipped)) in dates.indexed)
+          AdminRow(
+            key: ValueKey('date-${ScheduleRule.key(plain)}'),
+            title: _dateLabel(plain),
+            trailing: Text(
+              skipped
+                  ? 'Skipped'
+                  : ScheduleRule.key(on) != ScheduleRule.key(plain)
+                      ? 'Moved to ${_dateLabel(on).split(', ').last}'
+                      : ScheduleSpec.clock(spec.hour, spec.minute),
+              style: t.textTheme.bodySmall?.copyWith(color: skipped ? t.colorScheme.error : null),
+            ),
+            onTap: () => _tap(context, plain, skipped),
+            last: i == dates.length - 1,
+          ),
+      ]),
+    ]);
+  }
+}
+
+/// Church admin › Services › Reminders (wireframe AD4): when people who turned service
+/// reminders on hear about this one. The reminders are set on each phone, so they still come
+/// with no signal.
+class ServiceRemindersScreen extends StatefulWidget {
+  const ServiceRemindersScreen({super.key, required this.name, required this.spec, required this.reminders});
+  final String name;
+  final ScheduleSpec spec;
+  final List<String> reminders;
+
+  @override
+  State<ServiceRemindersScreen> createState() => _ServiceRemindersScreenState();
+}
+
+class _ServiceRemindersScreenState extends State<ServiceRemindersScreen> {
+  late final _on = {...widget.reminders};
+
+  static const _labels = {
+    'dayBefore': ('Day before at 6:00 PM', null),
+    'twoHours': ('2 hours before', null),
+    '30min': ('30 minutes before', 'The usual one'),
+    'start': ('When it starts', null),
+  };
+
+  String get _name => widget.name.isEmpty ? 'The service' : widget.name;
+
+  /// What the first chosen reminder says, for the next date.
+  String get _preview {
+    final now = DateTime.now();
+    final next = widget.spec.rule.next(now, Duration.zero)?.start ?? now;
+    final service = ChurchService(id: 0, name: _name, description: '', image: '', reminders: [for (final k in ChurchService.reminderKinds) if (_on.contains(k)) k]);
+    final r = AppState.serviceReminders(service, next);
+    return r.isEmpty ? 'No reminders for this service.' : '“${r.first.body}”';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Scaffold(
+      appBar: BethelAppBar(title: Text('$_name reminders')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
+        Text('Sent to people who turned service reminders on (More › Notifications).', style: t.textTheme.bodySmall),
+        const AdminEyebrow('When'),
+        AdminCard(children: [
+          for (final e in _labels.entries)
+            CheckboxListTile(
+              key: ValueKey('reminder-${e.key}'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(e.value.$1),
+              subtitle: e.value.$2 == null ? null : Text(e.value.$2!),
+              value: _on.contains(e.key),
+              onChanged: (v) => setState(() => v == true ? _on.add(e.key) : _on.remove(e.key)),
+            ),
+        ]),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(16)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('PREVIEW', style: t.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+            const SizedBox(height: 4),
+            Text(_preview, key: const ValueKey('reminder-preview'), style: t.textTheme.bodyMedium),
+          ]),
+        ),
+        AdminSaveButton(
+          label: 'Done',
+          busy: false,
+          onPressed: () => Navigator.pop(context, [for (final k in ChurchService.reminderKinds) if (_on.contains(k)) k]),
+        ),
+        const AdminHint('Saved with the service.'),
+      ]),
     );
   }
 }

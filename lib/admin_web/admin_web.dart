@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../admin/admin_store.dart' show adminChanges;
 import '../admin/admins_admin.dart';
 import '../admin/announcements_admin.dart';
+import '../admin/app_control_admin.dart';
 import '../admin/banner_admin.dart';
 import '../admin/bethel_admin.dart';
 import '../admin/birthdays_admin.dart';
@@ -66,6 +67,9 @@ final _sections = <_Section>[
   _Section('Care', Icons.forum_outlined, 'Comments', () => const CommentsAdminScreen()),
   _Section('Care', Icons.groups_outlined, 'Bethel members', () => const BethelMembersScreen()),
   _Section('Care', Icons.lock_outline_rounded, 'Bethel only', () => const BethelOnlyScreen()),
+  _Section('App', Icons.dashboard_customize_outlined, 'Home layout', () => const HomeLayoutScreen()),
+  _Section('App', Icons.notifications_none_rounded, 'Notifications', () => const NotificationCentreScreen()),
+  _Section('App', Icons.toggle_on_outlined, 'Features', () => const FeaturesScreen()),
   _Section('Church', Icons.church_outlined, 'Church details', () => const ChurchDetailsScreen()),
   _Section('Church', Icons.admin_panel_settings_outlined, 'Admins & elders', () => const AdminsScreen()),
   _Section('Church', Icons.history_rounded, 'History', () => const HistoryScreen()),

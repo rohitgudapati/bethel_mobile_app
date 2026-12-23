@@ -32,12 +32,16 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
 
   Future<void> _new() async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const NewPollScreen()));
-    if (saved == true && mounted) setState(() => _polls = _load());
+    if (saved == true && mounted) setState(() {
+        _polls = _load();
+      });
   }
 
   Future<void> _edit(AdminDoc d) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => NewPollScreen(editing: d)));
-    if (saved == true && mounted) setState(() => _polls = _load());
+    if (saved == true && mounted) setState(() {
+        _polls = _load();
+      });
   }
 
   Future<void> _close(AdminDoc d) async {
@@ -48,7 +52,9 @@ class _PollsAdminScreenState extends State<PollsAdminScreen> {
     if (!mounted) return;
     try {
       await AppScope.read(context).repo.admin.save('polls', d.id, {'closesAt': appNow()}, summary: 'Closed the poll “${d.str('question')}”');
-      if (mounted) setState(() => _polls = _load());
+      if (mounted) setState(() {
+        _polls = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }

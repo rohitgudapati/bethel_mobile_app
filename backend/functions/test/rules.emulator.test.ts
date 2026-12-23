@@ -385,3 +385,12 @@ test('birthdays: the list is admin-only; members read their promise and can only
   await assertSucceeds(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: false, photoUrl: 'https://example.com/p.jpg' }));
   await assertFails(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: 'no' }));
 });
+
+test('push counts (Church admin › Notifications) are read by admins only and written by the server only', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'pushStats/2026-12-20'), { sent: 3, phones: 40 });
+  });
+  await assertSucceeds(getDoc(doc(admin(), 'pushStats/2026-12-20')));
+  await assertFails(getDoc(doc(member('bob'), 'pushStats/2026-12-20')));
+  await assertFails(setDoc(doc(admin(), 'pushStats/2026-12-21'), { sent: 1, phones: 1 }));
+});

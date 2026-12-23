@@ -367,7 +367,9 @@ class _MyGivingScreenState extends State<MyGivingScreen> {
     return (r[0] as List<Gift>, r[1] as List<MonthlyGift>);
   }
 
-  void _reload() => setState(() => _data = _load());
+  void _reload() => setState(() {
+        _data = _load();
+      });
 
   static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   static String _date(DateTime d) => '${_months[d.month - 1]} ${d.day}';

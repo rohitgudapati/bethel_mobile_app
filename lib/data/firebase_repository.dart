@@ -13,6 +13,7 @@ import '../admin/admin_store.dart';
 import '../admin/firebase_admin_store.dart';
 import '../app/app_check.dart';
 import '../app/church_settings.dart';
+import '../home/schedule.dart' show ScheduleRule, scheduleRules;
 import '../app/clock.dart';
 import '../app/config.dart';
 import '../prayer/prayer_safety.dart';
@@ -813,6 +814,8 @@ class FirebaseRepository implements BethelRepository {
     // Paused services (e.g. over the summer) stay in Church admin but leave the app.
     return q.docs.where((d) => d.data()['paused'] != true).map((d) {
       final m = d.data();
+      final rule = ScheduleRule.fromMap(m['rule']);
+      if (rule != null) scheduleRules[_s(m, 'schedule')] = rule;
       return ChurchService(
         id: _key(d.id),
         name: _s(m, 'name'),
@@ -827,6 +830,7 @@ class FirebaseRepository implements BethelRepository {
         pin: _s(m, 'pin'),
         meetingId: _s(m, 'meetingId'),
         passcode: _s(m, 'passcode'),
+        reminders: ChurchService.readReminders(m['reminders']),
       );
     }).toList();
   }

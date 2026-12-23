@@ -30,6 +30,8 @@ String? meetingKind(String text) {
 }
 
 bool isMonthlySchedule(String schedule) {
+  final rule = scheduleRules[schedule];
+  if (rule != null) return rule.monthly;
   final s = schedule.toLowerCase();
   return s.contains('month') && RegExp(r'\b(first|1st|second|2nd|third|3rd|fourth|4th|last)\b').hasMatch(s);
 }

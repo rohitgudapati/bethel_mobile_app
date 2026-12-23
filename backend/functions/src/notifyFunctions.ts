@@ -25,7 +25,7 @@ import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
 import { audienceOf } from './bethel';
 import { sendToBethel } from './bethelFunctions';
-import { Push, answeredPush, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
+import { Push, answeredPush, dailyPushOn, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { prayerHoldReason } from './prayerSafety';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
@@ -40,12 +40,24 @@ export async function queuePush(p: Push, now = new Date()) {
   await sendPush(p);
 }
 
+/** Church admin › Notifications › Last 7 days: pushes sent and phones reached, per day. */
+async function countPush(phones: number) {
+  try {
+    await getFirestore()
+      .doc(`pushStats/${centralDateKey(new Date())}`)
+      .set({ sent: FieldValue.increment(1), phones: FieldValue.increment(phones) }, { merge: true });
+  } catch (e) {
+    logger.warn('Push count failed', { error: String(e) });
+  }
+}
+
 async function sendPush(p: Push) {
   const notification = { title: p.title, body: p.body };
   const data = { route: p.route };
   const apns = { payload: { aps: { sound: 'default' } } };
   if (p.topic) {
     await getMessaging().send({ topic: p.topic, notification, data, apns, android: { priority: 'high' } });
+    await countPush(0);
     return;
   }
   if (!p.uid) return;
@@ -54,6 +66,7 @@ async function sendPush(p: Push) {
   const tokens: string[] = snap.get('tokens') ?? [];
   if (!tokens.length || snap.get('prayer') === false) return;
   const res = await getMessaging().sendEachForMulticast({ tokens, notification, data, apns });
+  await countPush(res.successCount);
   // Phones that uninstalled the app: forget their tokens.
   const dead = res.responses
     .map((r, i) => (r.error?.code === 'messaging/registration-token-not-registered' || r.error?.code === 'messaging/invalid-registration-token' ? tokens[i] : null))
@@ -268,10 +281,12 @@ export const morningVerse = onSchedule({ schedule: 'every day 06:00', timeZone: 
   // Today's verse: a pastor's, or the one picked from the list at midnight (picked now if the
   // midnight job didn't run).
   const v = await pickVerseFor(centralDateKey(new Date()));
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'verse')) return;
   await sendPush(versePush({ text: v.text, reference: v.ref }));
 });
 
 /** Every morning at 7:00 AM Central: today's 5 trivia questions are ready (topic "morningTrivia"). */
 export const morningTrivia = onSchedule({ schedule: 'every day 07:00', timeZone: 'America/Chicago' }, async () => {
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'trivia')) return;
   await sendPush(triviaPush);
 });

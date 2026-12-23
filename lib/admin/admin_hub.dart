@@ -8,6 +8,7 @@ import 'birthdays_admin.dart';
 import 'admin_ui.dart';
 import 'admins_admin.dart';
 import 'announcements_admin.dart';
+import 'app_control_admin.dart';
 import 'banner_admin.dart';
 import 'church_details_admin.dart';
 import 'comments_admin.dart';
@@ -113,7 +114,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
           AdminRow(icon: Icons.library_music_outlined, title: 'Song books and albums', subtitle: 'Add songs, build meeting albums', onTap: () => _go(const SongsAdminScreen())),
           AdminRow(icon: Icons.queue_music_rounded, title: 'Today’s songs', subtitle: 'The songs for Sunday, on Home', onTap: () => _go(const TodaysSongsAdminScreen())),
           AdminRow(icon: Icons.manage_search_rounded, title: 'Song searches', subtitle: 'What members look for, and what finds nothing', onTap: () => _go(const SongSearchesScreen())),
-          AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n every week'), onTap: () => _go(const ServicesAdminScreen())),
+          AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n · repeats'), onTap: () => _go(const ServicesAdminScreen())),
           AdminRow(icon: Icons.smart_display_outlined, title: 'Videos', subtitle: 'What each YouTube video is: service, song…', onTap: () => _go(const VideosAdminScreen())),
           AdminRow(icon: Icons.menu_book_outlined, title: 'Verse of the day', subtitle: 'Pick the verse for any day', onTap: () => _go(const VerseAdminScreen())),
           AdminRow(
@@ -164,6 +165,12 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
           ),
           AdminRow(icon: Icons.lock_outline_rounded, title: 'Bethel only', subtitle: 'What only Bethel members see', onTap: () => _go(const BethelOnlyScreen())),
           AdminRow(icon: Icons.admin_panel_settings_outlined, title: 'Admins', subtitle: 'Who can change things', onTap: () => _go(const AdminsScreen()), last: true),
+        ]),
+        const AdminEyebrow('App'),
+        AdminCard(children: [
+          AdminRow(icon: Icons.dashboard_customize_outlined, title: 'Home layout', subtitle: 'Order and show or hide tiles', onTap: () => _go(const HomeLayoutScreen())),
+          AdminRow(icon: Icons.notifications_none_rounded, title: 'Notifications', subtitle: 'Times, quiet hours, history', onTap: () => _go(const NotificationCentreScreen())),
+          AdminRow(icon: Icons.toggle_on_outlined, title: 'Features', subtitle: 'Turn parts of the app on or off', onTap: () => _go(const FeaturesScreen()), last: true),
         ]),
         const AdminEyebrow('Church'),
         AdminCard(children: [

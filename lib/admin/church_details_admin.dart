@@ -97,7 +97,7 @@ class _ChurchDetailsScreenState extends State<ChurchDetailsScreen> {
     );
     final state = AppScope.read(context);
     try {
-      await state.repo.admin.save('church', 'info', next.toMap(), summary: 'Changed church details');
+      await state.repo.admin.save('church', 'info', next.toMap()..removeWhere((k, _) => ChurchSettings.otherScreensKeys.contains(k)), summary: 'Changed church details');
       await state.refreshChurch();
       if (!mounted) return;
       showToast(context, 'Saved. Everyone sees it the next time they open the app.');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { answeredPush, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
+import { answeredPush, dailyPushOn, datesLabel, eventNoticesDue, isQuiet, livePush, prayerPush, triviaPush, versePush } from '../src/notify';
 import { pollCounts } from '../src/pollFunctions';
 import { rsvpTotals } from '../src/rsvpFunctions';
 
@@ -116,4 +116,16 @@ test('RSVP totals: families count their people, maybe apart, odd sizes kept in r
     rsvpTotals([{ answer: 'yes', people: 4 }, { answer: 'yes' }, { answer: 'maybe', people: 3 }, { answer: 'no', people: 0 }, { answer: 'yes', people: 99 }]),
     { coming: 25, maybe: 3, no: 1, families: 3 },
   );
+});
+
+test('dailyPushOn: on unless Notifications or Features turned it off', () => {
+  assert.equal(dailyPushOn(undefined, 'verse'), true);
+  assert.equal(dailyPushOn({}, 'trivia'), true);
+  assert.equal(dailyPushOn({ pushes: { verse: false } }, 'verse'), false);
+  assert.equal(dailyPushOn({ pushes: { verse: false } }, 'trivia'), true);
+  assert.equal(dailyPushOn({ features: { trivia: false } }, 'trivia'), false);
+  assert.equal(dailyPushOn({ features: { trivia: false } }, 'verse'), true);
+  assert.equal(dailyPushOn({ features: { birthdays: false } }, 'birthdays'), false);
+  assert.equal(dailyPushOn({ pushes: { eldersBirthdays: false } }, 'eldersBirthdays'), false);
+  assert.equal(dailyPushOn({ pushes: { eldersBirthdays: false } }, 'birthdays'), true);
 });
