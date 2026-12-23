@@ -442,15 +442,15 @@ class _NextDates extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const AdminLabel('Next dates · tap one to skip or move'),
       AdminCard(children: [
-        for (final (i, (when, plain, skipped)) in dates.indexed)
+        for (final (i, (on, plain, skipped)) in dates.indexed)
           AdminRow(
             key: ValueKey('date-${ScheduleRule.key(plain)}'),
             title: _dateLabel(plain),
             trailing: Text(
               skipped
                   ? 'Skipped'
-                  : ScheduleRule.key(when) != ScheduleRule.key(plain)
-                      ? 'Moved to ${_dateLabel(when).split(', ').last}'
+                  : ScheduleRule.key(on) != ScheduleRule.key(plain)
+                      ? 'Moved to ${_dateLabel(on).split(', ').last}'
                       : ScheduleSpec.clock(spec.hour, spec.minute),
               style: t.textTheme.bodySmall?.copyWith(color: skipped ? t.colorScheme.error : null),
             ),

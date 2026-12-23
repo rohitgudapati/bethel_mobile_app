@@ -112,8 +112,8 @@ class ScheduleRule {
     bool notOver(DateTime start) => hour != null ? start.isAfter(now.subtract(grace)) : !_day(start).isBefore(_day(now));
     // From a week back, so a date moved later into this week still counts.
     final dates = [
-      for (final (when, _, skipped) in upcoming(_day(now).subtract(const Duration(days: 7)), count: 30))
-        if (!skipped) at(when),
+      for (final (on, _, skipped) in upcoming(_day(now).subtract(const Duration(days: 7)), count: 30))
+        if (!skipped) at(on),
     ]..sort();
     for (final d in dates) {
       if (notOver(d)) return Occurrence(d, hasTime: hour != null);

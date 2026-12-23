@@ -7,7 +7,6 @@ import '../app/theme.dart';
 import '../home/home_layout.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/common.dart';
-import 'admin_store.dart';
 import 'admin_ui.dart';
 import 'services_admin.dart';
 
@@ -85,9 +84,10 @@ class _HomeLayoutScreenState extends State<HomeLayoutScreen> {
           }),
           children: [
             for (final (i, tile) in _tiles.indexed)
-              Container(
+              Material(
                 key: ValueKey('tile-${tile.name}'),
-                decoration: BoxDecoration(color: tk.card, border: Border(bottom: BorderSide(color: tk.hairline))),
+                color: tk.card,
+                shape: Border(bottom: BorderSide(color: tk.hairline)),
                 child: ListTile(
                   contentPadding: const EdgeInsets.only(left: 4),
                   leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_indicator_rounded)),
