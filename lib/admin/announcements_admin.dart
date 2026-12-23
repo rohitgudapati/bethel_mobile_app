@@ -49,7 +49,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       await removeAnnouncement(store, d);
       if (!mounted) return;
       showToast(context, scheduled ? 'Cancelled.' : 'Removed from the bell.');
-      setState(() => _sent = _load());
+      setState(() {
+        _sent = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }

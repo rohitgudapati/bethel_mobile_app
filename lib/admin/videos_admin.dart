@@ -52,7 +52,9 @@ class _VideosAdminScreenState extends State<VideosAdminScreen> {
       isScrollControlled: true,
       builder: (_) => _LabelSheet(video: d),
     );
-    if (changed == true && mounted) setState(() => _videos = _load());
+    if (changed == true && mounted) setState(() {
+        _videos = _load();
+      });
   }
 
   @override
