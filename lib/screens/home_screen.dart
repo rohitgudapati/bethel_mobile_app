@@ -16,6 +16,7 @@ import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/home_videos.dart';
 import '../home/poll_card.dart';
+import '../home/continue_card.dart';
 import '../songs/todays_songs.dart';
 import '../year/year_log.dart';
 import '../year/year_screen.dart';
@@ -243,6 +244,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
                       : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),
                 if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
+                if (!state.guest && state.continuePlace?.fresh(appNow()) == true) ...[
+                  const SizedBox(height: 20),
+                  ContinueCard(place: state.continuePlace!),
+                ],
                 if (data == null) ...[
                   const SizedBox(height: 20),
                   const _HomeSkeleton(),
