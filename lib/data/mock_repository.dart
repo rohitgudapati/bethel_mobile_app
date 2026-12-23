@@ -1411,7 +1411,7 @@ class MockRepository implements BethelRepository {
     final me = await admin.get('bethelMembers', 'me');
     final asked = await admin.get('joinRequests', 'me');
     return _delay(BethelStatus(
-      member: me != null || LaunchOptions.adminDemo,
+      member: me != null || await isAdmin(),
       asked: asked != null,
       photosLocked: switches?.flag('photos') ?? false,
     ));
