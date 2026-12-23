@@ -16,6 +16,7 @@ import '../app/clock.dart';
 import '../home/home_order.dart';
 import '../home/home_videos.dart';
 import '../home/poll_card.dart';
+import '../birthdays/my_promises.dart';
 import '../songs/todays_songs.dart';
 import '../year/year_log.dart';
 import '../year/year_screen.dart';
@@ -57,6 +58,9 @@ class _HomeData {
 
   /// Last week's final standings (loaded on Mondays).
   Leaderboard? lastWeek;
+
+  /// The member's birthday today, with the elders' promise.
+  BirthdayPromise? birthday;
 
   /// Nothing could be loaded: show the offline notice.
   bool offline = false;
@@ -121,6 +125,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
 
   bool _again = false;
 
+  /// The first open on the member's birthday: the welcome (wireframe Z2), once that day.
+  void _maybeWelcome() {
+    final b = _data.birthday;
+    final state = AppScope.read(context);
+    if (b == null || state.guest || !state.firstBirthdayOpen(b.year)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).push(
+        PageRouteBuilder<String>(
+          opaque: true,
+          transitionDuration: const Duration(milliseconds: 400),
+          pageBuilder: (_, __, ___) => BirthdayWelcomeScreen(promise: b),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+        ),
+      );
+    });
+  }
+
   Future<void> _load() async {
     final gen = ++_generation;
     final state = AppScope.read(context);
@@ -168,9 +190,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<Setlist?>((r) => r.todaysSongs(), (d, v) => d.songs = v),
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
+      if (!state.guest) part<BirthdayPromise?>((r) => r.birthdayToday(), (d, v) => d.birthday = v),
     ]);
     if (!mounted || gen != _generation) return;
     markLoaded();
+    _maybeWelcome();
     setState(() {
       _data.offline = failures >= 7;
       if (!monday) _data.lastWeek = null;
@@ -228,6 +252,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
                 V6Greeting(
                   name: state.guest ? 'friend' : state.greetingName,
                   initials: state.guest ? '' : (state.user?.initials ?? ''),
+                  photoUrl: state.guest ? '' : state.photoUrl,
                   unread: unread,
                   onBell: () => _push(NotificationsScreen(
                     items: data?.notifications ?? const [],
@@ -321,6 +346,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       poll: data.poll != null && data.poll!.isOpen(now),
       songs: data.songs?.showing(now) == true,
       yearRecap: recapStats != null && recapStats.days.length >= 3,
+      birthday: data.birthday != null,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -369,6 +395,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.eventToday => EventTodayCard(event: today.first),
           HomeSection.poll => PollCard(poll: data.poll!),
           HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
+          HomeSection.birthday => data.birthday == null ? null : BirthdayHomeCard(promise: data.birthday!),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),

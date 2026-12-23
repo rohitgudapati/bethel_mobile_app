@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../birthdays/my_promises.dart';
+import '../birthdays/photo_sheet.dart';
 import '../bible/saved_verses_screen.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
@@ -71,6 +73,8 @@ class _YouScreenState extends State<YouScreen> {
             streak: board.data?.streak ?? 0,
             rank: board.data?.weekRank,
             saved: state.savedSongs.length,
+            photoUrl: state.photoUrl,
+            onPhoto: () => showProfilePhotoSheet(context),
             onEdit: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
               if (!mounted) return;
@@ -87,6 +91,12 @@ class _YouScreenState extends State<YouScreen> {
           title: 'My trivia',
           subtitle: 'Points, streaks, strongest parts of the Bible',
           onTap: () => _push(const MyTriviaScreen()),
+        ),
+        HairlineRow(
+          leading: const RowIcon(Icons.cake_outlined),
+          title: 'My birthday promises',
+          subtitle: 'From the elders, every year',
+          onTap: () => _push(const MyPromisesScreen()),
         ),
         HairlineRow(
           leading: const RowIcon(Icons.favorite_border_rounded),

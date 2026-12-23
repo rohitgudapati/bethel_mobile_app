@@ -147,6 +147,7 @@ class AppState extends ChangeNotifier {
       bibleScale = ((b['scale'] as num?) ?? 1).toDouble().clamp(0.8, 1.6);
     }
     recentBible = _places(_read('bibleRecent'));
+    photoUrl = _read('photo') is String ? _read('photo') as String : '';
     final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
     plan = ReadingPlan.fromJson(_read('plan'));
@@ -194,6 +195,7 @@ class AppState extends ChangeNotifier {
     bibleChapter = 3;
     bibleParallel = false;
     bibleScale = 1;
+    photoUrl = '';
     highlights.clear();
     plan = null;
     planProgress = PlanProgress();
@@ -282,6 +284,39 @@ class AppState extends ChangeNotifier {
       _saveLibrary();
     }
     notifyListeners();
+  }
+
+  /// True the first time this is asked on a birthday (the welcome shows once that day).
+  bool firstBirthdayOpen(int year) {
+    final key = 'birthday-$year';
+    if (_read(key) == true) return false;
+    _save(key, true);
+    return true;
+  }
+
+  /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
+  String photoUrl = '';
+
+  /// Takes a photo's bytes (a small JPEG) or null to remove it.
+  Future<void> setPhoto(List<int>? jpeg) async {
+    photoUrl = await repo.setProfilePhoto(jpeg);
+    _save('photo', photoUrl);
+    notifyListeners();
+  }
+
+  /// The photo saved in the account (another phone may have changed it).
+  Future<void> refreshPhoto() async {
+    if (user == null) return;
+    try {
+      final d = await repo.profileDetails();
+      if (d.photoUrl != photoUrl) {
+        photoUrl = d.photoUrl;
+        _save('photo', photoUrl);
+        notifyListeners();
+      }
+    } catch (_) {
+      // Offline: the phone's copy stays.
+    }
   }
 
   /// The last five chapters opened, newest first (shown as "Recent" in the passage picker).
@@ -504,6 +539,7 @@ class AppState extends ChangeNotifier {
   Future<void> syncAccount() async {
     final account = _account;
     if (user == null || account == null) return;
+    refreshPhoto().ignore();
     AccountData? cloud;
     try {
       cloud = await repo.loadAccountData(account);

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onDocumentCreated, onDocumentDeleted, onDocumentWritten } from 'firebase-functions/v2/firestore';
@@ -27,6 +28,7 @@ export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
 export { answerQuiz } from './quizFunctions';
+export { birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
 
 initializeApp();
 // Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the
@@ -334,6 +336,11 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   };
   // The profile with the member's own notes and library under it (users/{uid}/notes, /private).
   await db.recursiveDelete(db.collection('users').doc(uid));
+  // Their profile photo, their place on the Bethel list and in the birthday list.
+  await getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` }).catch(() => undefined);
+  writer.delete(db.collection('bethelMembers').doc(uid));
+  writer.delete(db.collection('joinRequests').doc(uid));
+  for (const b of (await db.collection('birthdays').where('uid', '==', uid).get()).docs) writer.update(b.ref, { uid: FieldValue.delete(), photoUrl: FieldValue.delete() });
   writer.delete(db.collection('quizStreaks').doc(uid));
   writer.delete(db.collection('pushTokens').doc(uid));
   await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'privatePrayers', 'serviceRequests'].map(byUid));

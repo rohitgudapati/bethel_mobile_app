@@ -17,6 +17,7 @@
 library;
 
 enum HomeSection {
+  birthday,
   eventBanner,
   live,
   joinOnline,
@@ -70,7 +71,11 @@ class HomeSignals {
     this.poll = false,
     this.songs = false,
     this.yearRecap = false,
+    this.birthday = false,
   });
+
+  /// It's the member's birthday: one extra card on top, for the day (wireframe Z3).
+  final bool birthday;
 
   /// A quick poll is open (members only; Church admin › Quick polls).
   final bool poll;
@@ -170,6 +175,7 @@ List<HomeSection> orderHome(HomeSignals s) {
   // On the event's days the verse still leads until 11 AM; from 11 (or while it streams) the banner goes up.
   final bannerUp = during && (s.now.hour >= 11 || s.live);
   return [
+    if (s.birthday && !s.guest) HomeSection.birthday,
     // While the event streams its banner is the live card itself, so the live card isn't repeated.
     if (bannerUp) HomeSection.eventBanner,
     if (urgent != null && !(bannerUp && urgent == HomeSection.live)) urgent,

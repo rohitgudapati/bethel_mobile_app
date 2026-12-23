@@ -148,9 +148,56 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
-    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    _details = ProfileDetails(
+        email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard, celebrate: _details.celebrate, photoUrl: _details.photoUrl);
     return updateName(name);
   }
+
+  @override
+  Future<void> setCelebrate(bool on) async => _details = ProfileDetails(
+      email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: on, photoUrl: _details.photoUrl);
+
+  @override
+  Future<String> setProfilePhoto(List<int>? jpeg) async {
+    // The demo keeps no files: a stock picture stands in for the photo.
+    final url = jpeg == null ? '' : 'assets/church.jpg';
+    _details = ProfileDetails(
+        email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: _details.celebrate, photoUrl: url);
+    return url;
+  }
+
+  final Set<int> _thanked = {};
+
+  /// The demo's member has a birthday on Dec 25, with a promise from the elders.
+  BirthdayPromise _demoPromise(int year) => BirthdayPromise(
+        year: year,
+        month: 12,
+        day: 25,
+        ref: 'Numbers 6:24–25',
+        text: 'The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.',
+        word: '${(_current?.name ?? 'Friend').split(' ').first}, we thank God for your faithful service. Keep shining.',
+        signed: 'Bro. Moses, for the elders',
+        thanked: _thanked.contains(year),
+      );
+
+  @override
+  Future<BirthdayPromise?> birthdayToday() async {
+    if (_current == null || !_details.celebrate) return null;
+    final now = appNow();
+    final p = _demoPromise(now.year);
+    return p.isOn(now) ? p : null;
+  }
+
+  @override
+  Future<List<BirthdayPromise>> myPromises() async {
+    if (_current == null) return const [];
+    final now = appNow();
+    final thisYear = DateTime(now.year, 12, 25).isAfter(now) ? now.year - 1 : now.year;
+    return [_demoPromise(thisYear), _demoPromise(thisYear - 1)];
+  }
+
+  @override
+  Future<void> thankPromise(int year) async => _thanked.add(year);
 
   @override
   String get deleteConfirmedBy => '';
@@ -255,6 +302,13 @@ class MockRepository implements BethelRepository {
               'prayedCount': p.prayedCount,
               'public': true,
             }),
+        ],
+    'birthdays': () => [
+          AdminDoc('b-samuel', {'name': 'Samuel Raju', 'month': 12, 'day': 25, 'uid': 'me', 'phone': '+1 630 555 0101', 'celebrate': true, 'cake': {'2026': true}}),
+          AdminDoc('b-grace', {'name': 'Grace Kumari', 'month': 12, 'day': 26, 'uid': 'g', 'celebrate': true}),
+          AdminDoc('b-joel', {'name': 'Joel Kumari', 'month': 12, 'day': 27, 'child': true, 'celebrate': true}),
+          AdminDoc('b-ruth', {'name': 'Ruth Kumari', 'month': 1, 'day': 3, 'email': 'ruth.k@example.com', 'celebrate': true}),
+          AdminDoc('b-david', {'name': 'David Paul', 'month': 1, 'day': 9, 'uid': 'd', 'celebrate': false}),
         ],
     'questionBank': () => [
           const AdminDoc('demo-q1', {

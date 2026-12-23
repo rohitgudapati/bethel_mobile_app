@@ -269,7 +269,84 @@ class FirebaseRepository implements BethelRepository {
       email: (d['email'] as String?) ?? u.email ?? '',
       birthday: b is Timestamp ? b.toDate() : (b is String ? DateTime.tryParse(b) : null),
       showOnLeaderboard: d['showOnLeaderboard'] != false,
+      celebrate: d['celebrate'] != false,
+      photoUrl: (d['photoUrl'] as String?) ?? '',
     );
+  }
+
+  @override
+  Future<void> setCelebrate(bool on) async {
+    final uid = await _uid();
+    await _db.doc('users/$uid').set({'celebrate': on, 'updatedAt': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+  }
+
+  @override
+  Future<String> setProfilePhoto(List<int>? jpeg) async {
+    final u = _auth.currentUser;
+    if (u == null) throw 'Sign in first.';
+    final bucket = Firebase.app().options.storageBucket;
+    if (bucket == null || bucket.isEmpty) throw 'Firebase Storage is not set up yet.';
+    final userDoc = _db.doc('users/${u.uid}');
+    final old = '${(await userDoc.get()).data()?['photoUrl'] ?? ''}';
+    final auth = {'Authorization': 'Firebase ${await u.getIdToken()}'};
+    var url = '';
+    if (jpeg != null) {
+      // A new name each time, so phones never show a stale copy (storage.rules: users/{uid}/photo-N.jpg).
+      final name = 'users/${u.uid}/photo-${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final res = await http
+          .post(Uri.https('firebasestorage.googleapis.com', '/v0/b/$bucket/o', {'name': name}), headers: {...auth, 'Content-Type': 'image/jpeg'}, body: jpeg)
+          .timeout(const Duration(seconds: 60));
+      if (res.statusCode != 200) throw 'The photo could not be uploaded (${res.statusCode}).';
+      final token = '${(jsonDecode(res.body) as Map<String, dynamic>)['downloadTokens'] ?? ''}'.split(',').first;
+      url = 'https://firebasestorage.googleapis.com/v0/b/$bucket/o/${Uri.encodeComponent(name)}?alt=media&token=$token';
+    }
+    await userDoc.set({'photoUrl': url.isEmpty ? null : url, 'photoUpdated': FieldValue.serverTimestamp()}, SetOptions(merge: true));
+    // The old photo goes for good.
+    final oldName = RegExp(r'/o/([^?]+)').firstMatch(old)?.group(1);
+    if (oldName != null && Uri.decodeComponent(oldName).startsWith('users/${u.uid}/')) {
+      await http.delete(Uri.parse('https://firebasestorage.googleapis.com/v0/b/$bucket/o/$oldName'), headers: auth).catchError((Object _) => http.Response('', 0));
+    }
+    return url;
+  }
+
+  BirthdayPromise _promise(String id, Map<String, dynamic> m) => BirthdayPromise(
+        year: int.tryParse(id) ?? 0,
+        month: (m['month'] as num?)?.toInt() ?? 0,
+        day: (m['day'] as num?)?.toInt() ?? 0,
+        ref: _s(m, 'ref'),
+        text: _s(m, 'text'),
+        word: _s(m, 'word'),
+        signed: _s(m, 'signed'),
+        thanked: m['thanked'] == true,
+      );
+
+  @override
+  Future<BirthdayPromise?> birthdayToday() async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) return null;
+    final now = appNow();
+    final d = await _db.doc('users/${u.uid}/promises/${now.year}').get(_opts);
+    if (!d.exists) return null;
+    final p = _promise(d.id, d.data()!);
+    return p.isOn(now) ? p : null;
+  }
+
+  @override
+  Future<List<BirthdayPromise>> myPromises() async {
+    final u = _auth.currentUser;
+    if (u == null || u.isAnonymous) return const [];
+    final snap = await _db.collection('users/${u.uid}/promises').get(_opts);
+    final now = appNow();
+    return [
+      for (final d in snap.docs)
+        if (_promise(d.id, d.data()) case final p when p.hasPromise && !DateTime(p.year, p.month, p.day).isAfter(now)) p,
+    ]..sort((a, b) => b.year.compareTo(a.year));
+  }
+
+  @override
+  Future<void> thankPromise(int year) async {
+    final uid = await _uid();
+    await _db.doc('users/$uid/promises/$year').update({'thanked': true});
   }
 
   @override

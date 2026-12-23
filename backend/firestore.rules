@@ -303,6 +303,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // The church birthday list and the elders' promises: admins only, never members.
+    match /birthdays/{id} {
+      allow read, write: if admin();
+      match /promises/{year} {
+        allow read, write: if admin();
+      }
+    }
     match /adminAlerts/{id} {
       allow read: if admin();
       allow write: if false;
@@ -344,10 +351,12 @@ service cloud.firestore {
           && (!('phone' in d) || str(d.phone, 30))
           && (!('provider' in d) || str(d.provider, 30))
           && (!('birthday' in d) || (str(d.birthday, 10) && d.birthday.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')))
-          && (!('showOnLeaderboard' in d) || d.showOnLeaderboard is bool);
+          && (!('showOnLeaderboard' in d) || d.showOnLeaderboard is bool)
+          && (!('celebrate' in d) || d.celebrate is bool)
+          && (!('photoUrl' in d) || d.photoUrl == null || str(d.photoUrl, 1000));
       }
       function fields() {
-        return ['name', 'email', 'phone', 'provider', 'birthday', 'showOnLeaderboard', 'createdAt', 'lastSignIn', 'updatedAt'];
+        return ['name', 'email', 'phone', 'provider', 'birthday', 'showOnLeaderboard', 'celebrate', 'photoUrl', 'photoUpdated', 'createdAt', 'lastSignIn', 'updatedAt'];
       }
       allow read, delete: if member() && uid == request.auth.uid;
       allow create: if member() && uid == request.auth.uid
@@ -355,6 +364,15 @@ service cloud.firestore {
       allow update: if member() && uid == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields()) && profileOk(request.resource.data);
 
+      // Birthday promises, copied here by the server on the day: read by the member; "Say
+      // thanks" is the only change they can make.
+      match /promises/{year} {
+        allow read: if member() && uid == request.auth.uid;
+        allow update: if member() && uid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['thanked'])
+          && request.resource.data.thanked == true;
+        allow create, delete: if false;
+      }
       // The member's own notes, one document each (a deleted note leaves a small marker).
       match /notes/{noteId} {
         function noteOk(d) {
