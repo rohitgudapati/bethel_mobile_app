@@ -40,6 +40,15 @@ void main() {
     });
   });
 
+  /// The Bible tab shows a spinner while its text loads, so pumpAndSettle would never end:
+  /// let real time pass for the loading, then pump a few frames.
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+  }
+
   Future<AppState> start(WidgetTester tester, {required String tab}) async {
     setTestNow(DateTime(2026, 12, 3, 12));
     addTearDown(() => setTestNow(null));
@@ -48,10 +57,9 @@ void main() {
     addTearDown(tester.view.reset);
     final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.tap(find.text(tab).last);
-    await tester.pumpAndSettle();
+    await settle(tester);
     return state;
   }
 
@@ -63,14 +71,13 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
+    await settle(tester);
   }
 
   testWidgets('away 30 min in the Bible: Home with "Continue reading"; tap goes back', (tester) async {
     final state = await start(tester, tab: 'Bible');
     state.openBible(18, 23); // Psalms 23
-    await tester.pumpAndSettle();
+    await settle(tester);
 
     await away(tester, const Duration(minutes: 10));
     expect(find.byType(ContinueCard), findsNothing, reason: 'a short break keeps the screen');
@@ -82,7 +89,7 @@ void main() {
     expect(find.text('Continue reading Psalms 23'), findsOneWidget);
 
     await tester.tap(find.text('Continue reading Psalms 23'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(state.continuePlace, isNull, reason: 'used once');
     expect((state.bibleBook, state.bibleChapter), (18, 23));
   });
@@ -92,7 +99,7 @@ void main() {
     tester.state<NavigatorState>(find.byType(Navigator).first).push(
       MaterialPageRoute(builder: (_) => const Scaffold(body: Center(child: TextField(key: ValueKey('note'))))),
     );
-    await tester.pumpAndSettle();
+    await settle(tester);
     await away(tester, const Duration(hours: 2));
     expect(find.byKey(const ValueKey('note')), findsOneWidget, reason: 'writing is never closed');
     expect(state.continuePlace, isNull);
@@ -101,10 +108,10 @@ void main() {
   testWidgets('dismiss removes the chip', (tester) async {
     final state = await start(tester, tab: 'Home');
     state.setContinue(ContinuePlace.bible(book: 42, chapter: 3, at: appNow()));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.text('Continue reading John 3'), findsOneWidget);
     await tester.tap(find.byTooltip('Dismiss'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.text('Continue reading John 3'), findsNothing);
     expect(state.continuePlace, isNull);
   });
