@@ -1,5 +1,6 @@
 import { Firestore, Timestamp, FieldValue } from 'firebase-admin/firestore';
 
+import { thumbBase } from './thumbnails';
 import { classifyVideo, defaultRules, pickLive, playlistDoc, SyncRules, YouTubeClient } from './youtube';
 
 export interface SyncOptions {
@@ -87,6 +88,8 @@ export async function syncChannel(db: Firestore, yt: YouTubeClient, opts: SyncOp
         ref,
         {
           ...doc,
+          // Keep the nightly version tag while the picture address is the same (thumbnails.ts).
+          ...(prev?.thumbnail && thumbBase(prev.thumbnail) === doc.thumbnail ? { thumbnail: prev.thumbnail } : {}),
           publishedAt: Timestamp.fromDate(new Date(doc.publishedAt)),
           kind: prev?.typeOverride ?? doc.type,
           removed: false,
