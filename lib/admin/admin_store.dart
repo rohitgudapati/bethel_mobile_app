@@ -15,6 +15,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../app/clock.dart';
+
 /// Goes up after every admin change (save, delete, put back), so screens that show
 /// church content, like Home, load again and show the change straight away.
 final adminChanges = ValueNotifier<int>(0);
@@ -136,6 +138,13 @@ abstract class AdminStore {
 
   /// Picks another verse from the list for today. Returns {ref, text}.
   Future<Map<String, dynamic>> repickVerse();
+
+  /// Church admin › Bethel members: adds [uid] to the list (or takes them off). [visitorUntil]
+  /// ends a visitor's access after that day.
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil});
+
+  /// People who signed in with an account and aren't on the list: [{uid, name, contact, lastSignIn}].
+  Future<List<Map<String, dynamic>>> bethelPeople();
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -366,6 +375,40 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() async => {'ref': 'Psalm 31:24', 'text': ''};
+
+  @override
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil}) async {
+    final col = await _col('bethelMembers');
+    final asked = (await _col('joinRequests'))[uid];
+    if (on) {
+      final person = asked ?? (await _col('users'))[uid] ?? {};
+      col[uid] = {
+        'name': person['name'] ?? 'Member',
+        'phone': person['phone'] ?? '',
+        'email': person['email'] ?? '',
+        'source': asked != null ? 'request' : 'admin',
+        'visitorUntil': visitorUntil == null ? null : '${visitorUntil.year}-${visitorUntil.month.toString().padLeft(2, '0')}-${visitorUntil.day.toString().padLeft(2, '0')}',
+        'since': col[uid]?['since'] ?? appNow(),
+      };
+    } else {
+      col.remove(uid);
+    }
+    (await _col('joinRequests')).remove(uid);
+    _logIt(on ? 'edit' : 'delete', 'bethelMembers', uid, on ? 'Added someone to the Bethel list' : 'Took someone off the Bethel list');
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> bethelPeople() async {
+    final on = (await _col('bethelMembers')).keys.toSet();
+    return [
+      for (final p in const [
+        {'uid': 'p-joel', 'name': 'Joel Raju', 'contact': 'joel@example.com'},
+        {'uid': 'p-hannah', 'name': 'Hannah David', 'contact': '+1 630 555 0187'},
+        {'uid': 'p-mark', 'name': 'Mark Samuel', 'contact': 'mark@example.com'},
+      ])
+        if (!on.contains(p['uid'])) {...p, 'lastSignIn': ''},
+    ];
+  }
 
   @override
   Future<Map<String, dynamic>> applySongBook(

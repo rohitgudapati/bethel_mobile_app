@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app/app_state.dart';
 import '../app/clock.dart';
 import 'admin_store.dart';
+import 'bethel_admin.dart';
 import 'admin_ui.dart';
 import 'admins_admin.dart';
 import 'announcements_admin.dart';
@@ -33,7 +34,7 @@ class AdminHubScreen extends StatefulWidget {
 class _AdminHubScreenState extends State<AdminHubScreen> {
   // Small counts for the subtitles, loaded in parallel; the screen never waits for them.
   // Loaded again after any admin change, so they never go stale.
-  late Future<int> _showing, _services, _reported, _waiting, _comments;
+  late Future<int> _showing, _services, _reported, _waiting, _comments, _asking;
 
   @override
   void initState() {
@@ -59,6 +60,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
     _reported = repo.admin.list('questionBank', where: {'status': 'reported'}).then((l) => l.length, onError: (_) => -1);
     _waiting = repo.admin.list('prayerRequests', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
     _comments = repo.admin.listGroup('comments', where: {'needsReview': true}).then((l) => l.length, onError: (_) => -1);
+    _asking = repo.admin.list('joinRequests').then((l) => l.length, onError: (_) => -1);
   }
 
   Future<void> _go(Widget page) async {
@@ -114,6 +116,14 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
           ),
           AdminRow(icon: Icons.campaign_outlined, title: 'Announcements', subtitle: 'Send a notification to everyone', onTap: () => _go(const AnnouncementsScreen())),
           AdminRow(icon: Icons.how_to_vote_outlined, title: 'Quick polls', subtitle: 'Ask members something on Home', onTap: () => _go(const PollsAdminScreen())),
+          AdminRow(
+            icon: Icons.groups_outlined,
+            title: 'Bethel members',
+            trailing: _count(_asking, (n) => n == 0 ? '' : '$n asking'),
+            subtitle: 'Who worships at Bethel: photos and Bethel notifications',
+            onTap: () => _go(const BethelMembersScreen()),
+          ),
+          AdminRow(icon: Icons.lock_outline_rounded, title: 'Bethel only', subtitle: 'What only Bethel members see', onTap: () => _go(const BethelOnlyScreen())),
           AdminRow(icon: Icons.admin_panel_settings_outlined, title: 'Admins', subtitle: 'Who can change things', onTap: () => _go(const AdminsScreen()), last: true),
         ]),
         const AdminEyebrow('Church'),

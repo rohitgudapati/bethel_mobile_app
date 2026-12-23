@@ -256,6 +256,15 @@ class MockRepository implements BethelRepository {
               'public': true,
             }),
         ],
+    'bethelMembers': () => [
+          AdminDoc('b-anil', {'name': 'Anil Kumar', 'phone': '+1 630 555 0101', 'source': 'list', 'since': DateTime(2024, 1, 7)}),
+          AdminDoc('b-moses', {'name': 'Bro. Moses', 'phone': '+1 630 555 0102', 'source': 'admin', 'role': 'Elder', 'since': DateTime(2023, 6, 4)}),
+          AdminDoc('b-esther', {'name': 'Esther John', 'phone': '+1 630 555 0103', 'source': 'request', 'visitorUntil': '2027-03-01', 'since': DateTime(2026, 11, 29)}),
+        ],
+    'joinRequests': () => [
+          AdminDoc('p-grace', {'name': 'Grace Paul', 'phone': '+1 512 555 0142', 'reason': 'I come on Sundays', 'at': appNow()}),
+          AdminDoc('p-daniel', {'name': 'Daniel K', 'phone': '+1 630 555 0177', 'reason': 'My family attends', 'at': appNow().subtract(const Duration(days: 1))}),
+        ],
     'questionBank': () => [
           const AdminDoc('demo-q1', {
             'q': 'How many years did Solomon spend building the temple?',
@@ -1395,6 +1404,22 @@ class MockRepository implements BethelRepository {
     final d = await admin.get('prayerRequests', 'p$prayerId');
     if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
   }
+
+  @override
+  Future<BethelStatus> bethelStatus() async {
+    final switches = await admin.get('church', 'bethelOnly');
+    final me = await admin.get('bethelMembers', 'me');
+    final asked = await admin.get('joinRequests', 'me');
+    return _delay(BethelStatus(
+      member: me != null || LaunchOptions.adminDemo,
+      asked: asked != null,
+      photosLocked: switches?.flag('photos') ?? false,
+    ));
+  }
+
+  @override
+  Future<void> askToJoin({required String name, required String phone, required String reason}) =>
+      _store.put('joinRequests', 'me', {'name': name, 'phone': phone, 'reason': reason, 'at': appNow()});
 
   @override
   Future<void> answerPrayer(int prayerId, {String note = ''}) async {

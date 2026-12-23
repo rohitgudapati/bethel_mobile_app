@@ -1026,3 +1026,21 @@ class MonthlyGift {
         _ => MonthlyStatus.active,
       };
 }
+
+/// Where the signed-in person stands with the Bethel list (wireframes AC1, AC2).
+class BethelStatus {
+  const BethelStatus({this.member = false, this.asked = false, this.photosLocked = false});
+
+  /// On the list (or an admin).
+  final bool member;
+
+  /// Asked to join and waiting.
+  final bool asked;
+
+  /// Church admin › Bethel only › Photos is on.
+  final bool photosLocked;
+
+  /// The gallery is closed to this person.
+  bool get galleryLocked => photosLocked && !member;
+}
+

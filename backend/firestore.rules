@@ -17,6 +17,13 @@ service cloud.firestore {
     function member() { return signedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous'; }
     function admin() { return signedIn() && request.auth.token.admin == true; }
     function elder() { return admin() && request.auth.token.elder == true; }
+    // On the Bethel list (Church admin › Bethel members); admins always are.
+    function bethel() { return admin() || (signedIn() && request.auth.token.bethel == true); }
+    // Church admin › Bethel only › Photos for Bethel members only.
+    function photosLocked() {
+      return exists(/databases/$(database)/documents/church/bethelOnly)
+        && get(/databases/$(database)/documents/church/bethelOnly).data.get('photos', false) == true;
+    }
     function str(v, max) { return v is string && v.size() <= max; }
 
     // ---------------------------------------------------------- church content
@@ -33,8 +40,8 @@ service cloud.firestore {
     match /albums/{id}           { allow read: if true; allow write: if admin(); }
     match /books/{id}            { allow read: if true; allow write: if admin(); }
     match /pictures/{id}         { allow read: if true; allow write: if admin(); }
-    match /galleryAlbums/{id}    { allow read: if true; allow write: if admin(); }
-    match /galleryPhotos/{id}    { allow read: if true; allow write: if admin(); }
+    match /galleryAlbums/{id}    { allow read: if !photosLocked() || bethel(); allow write: if admin(); }
+    match /galleryPhotos/{id}    { allow read: if !photosLocked() || bethel(); allow write: if admin(); }
     match /readingPlan/{id}      { allow read: if true; allow write: if admin(); }
 
     // YouTube videos are written by the sync function. Admins may hide a video,
@@ -302,6 +309,22 @@ service cloud.firestore {
     match /quizStats/{date} {
       allow read: if true;
       allow write: if false;
+    }
+    // The Bethel list: each person reads their own entry; only the server writes (setBethelMember).
+    match /bethelMembers/{uid} {
+      allow read: if (signedIn() && uid == request.auth.uid) || admin();
+      allow write: if false;
+    }
+    // "I attend Bethel · Ask to join": one request per person, read by them and the admins.
+    match /joinRequests/{uid} {
+      allow read, delete: if (member() && uid == request.auth.uid) || admin();
+      allow create: if member() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'reason', 'at'])
+        && str(request.resource.data.name, 80) && request.resource.data.name.size() > 0
+        && str(request.resource.data.phone, 30)
+        && str(request.resource.data.reason, 60)
+        && request.resource.data.at == request.time;
+      allow update: if false;
     }
     match /adminAlerts/{id} {
       allow read: if admin();

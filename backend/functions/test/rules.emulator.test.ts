@@ -320,3 +320,32 @@ test('private prayer requests: only the author and the elders (admins only when 
   await assertFails(deleteDoc(doc(member('bob'), 'privatePrayers/p1')));
   await assertSucceeds(deleteDoc(doc(member('alice'), 'privatePrayers/p1')));
 });
+
+test('Bethel members: ask to join, the list, and photos for Bethel members only', async () => {
+  const bethelMember = () => env.authenticatedContext('ruth', { bethel: true, firebase: { sign_in_provider: 'password' } }).firestore();
+  const ask = { name: 'Grace Paul', phone: '+15125550142', reason: 'I come on Sundays', at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(member('grace'), 'joinRequests/grace'), ask));
+  await assertFails(setDoc(doc(member('grace'), 'joinRequests/other'), ask));
+  await assertFails(setDoc(doc(guest('g1'), 'joinRequests/g1'), ask));
+  await assertFails(setDoc(doc(member('dan'), 'joinRequests/dan'), { ...ask, approved: true }));
+  await assertSucceeds(getDoc(doc(member('grace'), 'joinRequests/grace')));
+  await assertFails(getDoc(doc(member('bob'), 'joinRequests/grace')));
+  await assertSucceeds(getDocs(collection(admin(), 'joinRequests')));
+  await assertFails(setDoc(doc(member('grace'), 'bethelMembers/grace'), { name: 'Grace' }));
+
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'galleryAlbums/a1'), { title: 'Christmas 2026' });
+  });
+  // Switch off: everyone sees the gallery, as before.
+  await assertSucceeds(getDoc(doc(anyone(), 'galleryAlbums/a1')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'church/bethelOnly'), { photos: true, notifications: true });
+  });
+  await assertFails(getDoc(doc(anyone(), 'galleryAlbums/a1')));
+  await assertFails(getDoc(doc(member('grace'), 'galleryAlbums/a1')));
+  await assertSucceeds(getDoc(doc(bethelMember(), 'galleryAlbums/a1')));
+  await assertSucceeds(getDoc(doc(admin(), 'galleryAlbums/a1')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'church/bethelOnly'), { photos: false, notifications: false });
+  });
+});

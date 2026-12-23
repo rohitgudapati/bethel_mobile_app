@@ -1470,6 +1470,32 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
+  Future<BethelStatus> bethelStatus() async {
+    final user = _auth.currentUser;
+    final switches = (await _db.doc('church/bethelOnly').get(_opts)).data();
+    final locked = switches?['photos'] == true;
+    if (user == null || user.isAnonymous) return BethelStatus(photosLocked: locked);
+    var claims = (await user.getIdTokenResult()).claims ?? const {};
+    var listed = false;
+    try {
+      listed = (await _db.doc('bethelMembers/${user.uid}').get(_opts)).exists;
+    } catch (_) {
+      // Offline, or no read yet: the claim alone decides.
+    }
+    // Added since this phone last signed in: refresh the sign-in so the rules see it.
+    if (listed && claims['bethel'] != true) claims = (await user.getIdTokenResult(true)).claims ?? const {};
+    final member = claims['admin'] == true || claims['bethel'] == true || listed;
+    final asked = !member && (await _db.doc('joinRequests/${user.uid}').get(_opts).then((d) => d.exists, onError: (Object _) => false));
+    return BethelStatus(member: member, asked: asked, photosLocked: locked);
+  }
+
+  @override
+  Future<void> askToJoin({required String name, required String phone, required String reason}) async {
+    final uid = await _uid();
+    await _db.doc('joinRequests/$uid').set({'name': name, 'phone': phone, 'reason': reason, 'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
   Future<void> answerPrayer(int prayerId, {String note = ''}) async {
     await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}').update({
