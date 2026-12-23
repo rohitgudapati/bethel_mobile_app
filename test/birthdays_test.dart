@@ -217,6 +217,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
     }
     expect(find.text('Add a photo'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Madhavi Kumar'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Vinod Kumar'), findsOneWidget);
     expect(find.text('Madhavi Kumar'), findsOneWidget);
     // Take Madhavi off, save: only Vinod is her parent now.
