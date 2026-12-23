@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../app/resume_home.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -7,6 +9,7 @@ import '../app/config.dart';
 import '../app/launch.dart';
 import '../app/refresh_on_resume.dart';
 import '../app/theme.dart';
+import '../app/clock.dart';
 import '../data/models.dart';
 import '../songs/catalog.dart';
 import '../songs/catalog_store.dart';
@@ -1278,6 +1281,15 @@ class _SongScreenState extends State<SongScreen> {
       future: _detail,
       builder: (context, snap) {
         final song = snap.data ?? widget.song;
+        // Back after a long time away: this song may close, and Home offers "Back to Song N".
+        ResumeMarks.mark(context, () {
+          final album = widget.song.albumId;
+          return album == null
+              ? null
+              : ContinuePlace.song(
+                  song: SetlistSong(songId: widget.song.id, albumId: album, number: widget.song.number, title: widget.song.title, altTitle: widget.song.altTitle),
+                  at: appNow());
+        });
         final langs = song.lyrics.keys.toList();
         final lang = _lang != null && langs.contains(_lang) ? _lang! : (langs.isEmpty ? null : langs.first);
         final lyrics = lang == null ? null : song.lyrics[lang];

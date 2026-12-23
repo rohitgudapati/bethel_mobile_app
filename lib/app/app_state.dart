@@ -22,6 +22,7 @@ import 'clock.dart';
 import 'account_sync.dart';
 import 'local_store.dart';
 import 'log.dart';
+import 'resume_home.dart';
 import '../year/year_log.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
@@ -147,6 +148,7 @@ class AppState extends ChangeNotifier {
       bibleScale = ((b['scale'] as num?) ?? 1).toDouble().clamp(0.8, 1.6);
     }
     recentBible = _places(_read('bibleRecent'));
+    continuePlace = ContinuePlace.fromMap(_read('continue'));
     final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
     plan = ReadingPlan.fromJson(_read('plan'));
@@ -195,6 +197,7 @@ class AppState extends ChangeNotifier {
     bibleParallel = false;
     bibleScale = 1;
     highlights.clear();
+    continuePlace = null;
     plan = null;
     planProgress = PlanProgress();
     reminderPrefs = const ReminderPrefs();
@@ -284,6 +287,16 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Where the member was when a long time away brought them back to Home (Home's
+  /// "Continue reading" chip). Null when there's nothing to offer.
+  ContinuePlace? continuePlace;
+
+  void setContinue(ContinuePlace? p) {
+    continuePlace = p;
+    _save('continue', p?.toMap());
+    notifyListeners();
+  }
+
   /// The last five chapters opened, newest first (shown as "Recent" in the passage picker).
   List<(int, int)> recentBible = [];
 
@@ -301,6 +314,7 @@ class AppState extends ChangeNotifier {
   void setBibleVersion(BibleVersion v) {
     bibleVersion = v;
     _saveBible();
+    _saveLibrary(); // follows the member to their other phones
     notifyListeners();
   }
 
@@ -409,7 +423,31 @@ class AppState extends ChangeNotifier {
         'planProgress': planProgress.toJson(),
         'notesHidden': hiddenNotifications.toList(),
         'notesCleared': notificationsClearedAt,
+        'settings': _settingsJson(),
       };
+
+  /// Settings that follow the member to their other phones: theme, text size, bold, Bible
+  /// version, lyrics size. (Notification switches stay per phone: each phone asks iOS itself.)
+  Map<String, Object?> _settingsJson() => {
+        'theme': themeMode.name,
+        'textSize': textSize,
+        'bold': boldText,
+        'bibleVersion': bibleVersion.name,
+        'lyricsScale': lyricsScale,
+      };
+
+  void _applySettings(Object? m) {
+    if (m is! Map) return;
+    themeMode = ThemeMode.values.where((x) => x.name == m['theme']).firstOrNull ?? themeMode;
+    final size = m['textSize'];
+    if (size is num && textSizes.contains(size.toDouble())) textSize = size.toDouble();
+    if (m['bold'] is bool) boldText = m['bold'] as bool;
+    if (m['bibleVersion'] is String) bibleVersion = BibleVersion.fromName(m['bibleVersion'] as String);
+    final ls = m['lyricsScale'];
+    if (ls is num) lyricsScale = ls.toDouble().clamp(0.8, 1.8);
+    _save('appearance', {'theme': themeMode.name, 'textSize': textSize, 'bold': boldText});
+    _saveBible();
+  }
 
   /// Takes the account's library (replacing what follows the member; this phone's downloads and
   /// read marks stay).
@@ -451,6 +489,7 @@ class AppState extends ChangeNotifier {
       _loadLibrary({'recent': recent});
     }
     _save('highlights', highlights.toList());
+    if (m.containsKey('settings')) _applySettings(m['settings']);
     // The reading plan (started or ticked on another phone).
     // (Saved from build 8 had no plan: then keep this phone's.)
     final hadPlan = plan?.toJson().toString();
@@ -1151,11 +1190,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _saveAppearance() => _save('appearance', {
-        'theme': themeMode.name,
-        'textSize': textSize,
-        'bold': boldText,
-      });
+  void _saveAppearance() {
+    _save('appearance', {'theme': themeMode.name, 'textSize': textSize, 'bold': boldText});
+    _saveLibrary(); // follows the member to their other phones
+  }
 
   bool isVerseLiked(int id) => likedVerses.contains(id);
 

@@ -23,6 +23,7 @@ const syncedLibraryKeys = [
   'saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress',
   'notesHidden', 'notesCleared', // the bell: swiped away and Clear all
   'year', // Your year at Bethel: counts per year
+  'settings', // theme, text size, bold, Bible version, lyrics size
 ];
 
 /// What to do with the library when the phone meets the account's copy.
@@ -77,6 +78,8 @@ Map<String, Object?> mergeLibraries(Map<String, Object?> phone, Map<String, Obje
     'plan': phone['plan'] ?? account['plan'],
     'planProgress': _mergeProgress(phone['planProgress'], account['planProgress']),
     'year': YearLog.fromJson(phone['year']).merge(YearLog.fromJson(account['year'])).toJson(),
+    // First time on this phone: the member's own settings from their account, else this phone's.
+    'settings': account['settings'] ?? phone['settings'],
   };
 }
 
