@@ -43,7 +43,7 @@ export interface DraftQuestion {
   ref: string;
   /** Words copied exactly from the passage that contain the right answer. */
   quote: string;
-  level?: 'hard' | 'medium';
+  level?: 'easy' | 'medium' | 'hard';
 }
 
 /** The KJV as bundled in the app: books → chapters → verses. */

@@ -12,6 +12,7 @@ import '../bible/verse_counts.dart';
 import '../data/daily_verses.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
+import 'uploads_admin.dart' show UploadsScreen;
 import 'admin_ui.dart';
 import 'pick_files_stub.dart' if (dart.library.js_interop) 'pick_files_web.dart';
 import '../widgets/bethel_app_bar.dart';
@@ -55,7 +56,7 @@ class _VerseAdminScreenState extends State<VerseAdminScreen> {
   }
 
   Future<void> _upload() async {
-    final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const VerseListUploadScreen()));
+    final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const UploadsScreen()));
     if (saved == true && mounted) {
       setState(() {
         _meta = AppScope.read(context).repo.admin.get('verseList', 'meta');

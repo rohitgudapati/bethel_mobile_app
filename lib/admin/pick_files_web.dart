@@ -9,7 +9,7 @@ Future<List<(String, List<int>)>?> pickSongFiles() async {
   final input = web.HTMLInputElement()
     ..type = 'file'
     ..multiple = true
-    ..accept = '.docx,.doc,.pdf,.txt,.json';
+    ..accept = '.docx,.doc,.pdf,.txt,.json,.xml';
   final chosen = Completer<web.FileList?>();
   input.onchange = ((web.Event _) {
     if (!chosen.isCompleted) chosen.complete(input.files);
@@ -28,4 +28,16 @@ Future<List<(String, List<int>)>?> pickSongFiles() async {
     out.add((f.name, buffer.toDart.asUint8List()));
   }
   return out;
+}
+
+/// Saves [text] as a file named [name] in the browser's downloads.
+Future<bool> downloadTextFile(String name, String text) async {
+  final blob = web.Blob([text.toJS].toJS, web.BlobPropertyBag(type: 'text/plain;charset=utf-8'));
+  final url = web.URL.createObjectURL(blob);
+  final a = web.HTMLAnchorElement()
+    ..href = url
+    ..download = name;
+  a.click();
+  web.URL.revokeObjectURL(url);
+  return true;
 }
