@@ -1,3 +1,5 @@
+import '../bible/bible_search.dart';
+import '../bible/books.dart';
 import '../data/models.dart';
 import 'catalog.dart';
 
@@ -246,6 +248,86 @@ class SongSearch {
       prev = cur;
     }
     return prev.reduce((a, b) => a < b ? a : b);
+  }
+}
+
+/// Songs for a Bible reference typed into song search ("psalm 100", "ps 100",
+/// "కీర్తనలు 100"): the songs on that passage, then the others from the same book.
+class ScriptureHits {
+  ScriptureHits(this.ref);
+  final SearchRef ref;
+  final exact = <SongHit>[];
+  final sameBook = <SongHit>[];
+
+  String get label => ref.label().replaceFirst(RegExp(r'^Psalms '), 'Psalm ');
+  String get bookName => bibleBooks[ref.book].name;
+}
+
+class SongScripture {
+  SongScripture._();
+
+  /// The passages a song is on: its printed reference and the verses admins tagged.
+  /// "Psalm 2:1-10; Psalm 3" counts as two.
+  static List<SearchRef> refsOf(Song s) => [for (final r in _ranges(s)) r.$1];
+
+  /// Each passage with the last verse of its range ("Psalm 100:1-2" → Psalm 100:1, to 2).
+  static List<(SearchRef, int?)> _ranges(Song s) {
+    final out = <(SearchRef, int?)>[];
+    for (final text in [s.reference, ...s.refs]) {
+      for (final part in text.split(RegExp(r'\s*[;,/]\s*(?=[^\d])|\s*;\s*'))) {
+        final r = BibleSearch.reference(part.trim());
+        if (r == null || out.any((x) => x.$1 == r)) continue;
+        final end = int.tryParse(RegExp(r'[-–—]\s*(\d+)\s*$').firstMatch(part.trim())?.group(1) ?? '');
+        out.add((r, end));
+      }
+    }
+    return out;
+  }
+
+  /// [r] (from a song, maybe a range up to [to]) covers what was searched.
+  static bool _covers(SearchRef r, int? to, SearchRef q) {
+    if (r.book != q.book || r.chapter != q.chapter) return false;
+    if (q.verse == null || r.verse == null) return true;
+    return q.verse! >= r.verse! && q.verse! <= (to ?? r.verse!);
+  }
+
+  /// When [query] is a Bible reference: the songs on it, then the rest of that book. Null when
+  /// it isn't a reference (or is only a book name with a number that's a song number).
+  static ScriptureHits? search(SongCatalog catalog, String query) {
+    final q = query.trim();
+    if (int.tryParse(q) != null) return null;
+    final ref = BibleSearch.reference(q);
+    if (ref == null) return null;
+    final hits = ScriptureHits(ref);
+    for (final b in catalog.books) {
+      for (final s in b.songs) {
+        final ranges = _ranges(s);
+        final refs = [for (final r in ranges) r.$1];
+        if (ranges.any((r) => _covers(r.$1, r.$2, ref))) {
+          hits.exact.add(SongHit(s, b.album.title, 100, line: s.refs.isNotEmpty || s.reference.isNotEmpty ? _refText(s, ref.book) : null));
+        } else if (refs.any((r) => r.book == ref.book)) {
+          hits.sameBook.add(SongHit(s, b.album.title, 50, line: _refText(s, ref.book)));
+        }
+      }
+    }
+    int byChapter(SongHit a, SongHit b) {
+      int ch(SongHit h) => refsOf(h.song).where((r) => r.book == ref.book).map((r) => r.chapter).fold(999, (m, c) => c < m ? c : m);
+      final c = ch(a).compareTo(ch(b));
+      return c != 0 ? c : a.song.number.compareTo(b.song.number);
+    }
+
+    hits.exact.sort(byChapter);
+    hits.sameBook.sort(byChapter);
+    return hits;
+  }
+
+  /// The song's reference in [book], as written ("Psalm 100:1–2").
+  static String _refText(Song s, int book) {
+    for (final text in [s.reference, ...s.refs]) {
+      final r = BibleSearch.reference(text.trim());
+      if (r != null && r.book == book) return text.trim();
+    }
+    return s.reference;
   }
 }
 

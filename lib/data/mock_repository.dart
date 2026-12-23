@@ -1397,6 +1397,10 @@ class MockRepository implements BethelRepository {
   }
 
   @override
+  Future<void> logSongSearch(String words, {required bool found}) async =>
+      _store.put('songSearches', 's${_nextId++}', {'q': words, 'found': found, 'at': appNow()});
+
+  @override
   Future<void> answerPrayer(int prayerId, {String note = ''}) async {
     final d = await admin.get('prayerRequests', 'p$prayerId');
     if (d == null || d.str('uid') != 'me') throw StateError('Only the person who asked can mark it answered');

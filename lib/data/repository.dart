@@ -184,6 +184,10 @@ abstract class BethelRepository {
   /// (shown on the wall's Answered list; everyone who prayed is told).
   Future<void> answerPrayer(int prayerId, {String note = ''});
 
+  /// Song searches, for Church admin › Song searches (AB5): only the words and whether a song was
+  /// found, never who searched. Failing quietly is fine.
+  Future<void> logSongSearch(String words, {required bool found});
+
   // Private prayer requests (submitPrayer with shareOnWall: false). See lib/prayer/private_prayer.dart.
 
   /// The elders who read private requests ("Pastor John", "Samuel Raju"). Empty when the church

@@ -13,6 +13,7 @@ import '../admin/pages_admin.dart';
 import '../admin/polls_admin.dart';
 import '../admin/prayer_admin.dart';
 import '../admin/services_admin.dart';
+import '../admin/song_searches_admin.dart';
 import '../admin/songs_admin.dart';
 import '../admin/uploads_admin.dart';
 import '../admin/todays_songs_admin.dart';
@@ -48,6 +49,7 @@ final _sections = <_Section>[
   _Section('Overview', Icons.dashboard_outlined, 'Dashboard', () => const AdminDashboard()),
   _Section('Content', Icons.library_music_outlined, 'Songs', () => const SongsAdminScreen()),
   _Section('Content', Icons.queue_music_rounded, 'Today’s songs', () => const TodaysSongsAdminScreen()),
+  _Section('Content', Icons.manage_search_rounded, 'Song searches', () => const SongSearchesScreen()),
   _Section('Content', Icons.photo_outlined, 'Banners & events', () => const BannerListScreen()),
   _Section('Content', Icons.schedule_rounded, 'Services', () => const ServicesAdminScreen()),
   _Section('Content', Icons.campaign_outlined, 'Announcements', () => const AnnouncementsScreen()),

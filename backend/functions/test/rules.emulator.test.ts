@@ -325,3 +325,15 @@ test('private prayer requests: only the author and the elders (admins only when 
   await assertFails(deleteDoc(doc(member('bob'), 'privatePrayers/p1')));
   await assertSucceeds(deleteDoc(doc(member('alice'), 'privatePrayers/p1')));
 });
+
+test('song searches: anyone signed in adds words only; only admins read them', async () => {
+  const s = (q: unknown, extra: Record<string, unknown> = {}) => ({ q, found: true, at: serverTimestamp(), ...extra });
+  await assertSucceeds(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23')));
+  await assertSucceeds(addDoc(collection(guest('g1'), 'songSearches'), s('yesu')));
+  await assertFails(addDoc(collection(anyone(), 'songSearches'), s('yesu')));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23', { uid: 'bob' })));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('x'.repeat(41))));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23', { at: new Date(2020, 1, 1) })));
+  await assertFails(getDocs(collection(member('bob'), 'songSearches')));
+  await assertSucceeds(getDocs(collection(admin(), 'songSearches')));
+});

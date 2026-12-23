@@ -303,6 +303,17 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // Song searches for the admins' report: the words and whether a song was found, never who.
+    match /songSearches/{id} {
+      allow read: if admin();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['q', 'found', 'at'])
+        && request.resource.data.q is string
+        && request.resource.data.q.size() >= 2 && request.resource.data.q.size() <= 40
+        && request.resource.data.found is bool
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
     match /adminAlerts/{id} {
       allow read: if admin();
       allow write: if false;

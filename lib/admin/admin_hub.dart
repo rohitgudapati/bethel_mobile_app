@@ -15,6 +15,7 @@ import 'polls_admin.dart';
 import 'prayer_admin.dart';
 import 'services_admin.dart';
 import 'songs_admin.dart';
+import 'song_searches_admin.dart';
 import 'todays_songs_admin.dart';
 import 'trivia_admin.dart';
 import 'uploads_admin.dart';
@@ -108,6 +109,7 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
           AdminRow(icon: Icons.photo_outlined, title: 'Banners and events', trailing: _count(_showing, (n) => '$n showing'), onTap: () => _go(const BannerListScreen())),
           AdminRow(icon: Icons.library_music_outlined, title: 'Song books and albums', subtitle: 'Add songs, build meeting albums', onTap: () => _go(const SongsAdminScreen())),
           AdminRow(icon: Icons.queue_music_rounded, title: 'Today’s songs', subtitle: 'The songs for Sunday, on Home', onTap: () => _go(const TodaysSongsAdminScreen())),
+          AdminRow(icon: Icons.manage_search_rounded, title: 'Song searches', subtitle: 'What members look for, and what finds nothing', onTap: () => _go(const SongSearchesScreen())),
           AdminRow(icon: Icons.schedule_rounded, title: 'Services', trailing: _count(_services, (n) => '$n every week'), onTap: () => _go(const ServicesAdminScreen())),
           AdminRow(icon: Icons.smart_display_outlined, title: 'Videos', subtitle: 'What each YouTube video is: service, song…', onTap: () => _go(const VideosAdminScreen())),
           AdminRow(icon: Icons.menu_book_outlined, title: 'Verse of the day', subtitle: 'Pick the verse for any day', onTap: () => _go(const VerseAdminScreen())),

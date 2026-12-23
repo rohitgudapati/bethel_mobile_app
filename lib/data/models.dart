@@ -325,6 +325,10 @@ class Song {
   /// Bible reference printed with the song, e.g. "Psalm 2:1-10".
   final String reference;
 
+  /// More Bible verses in the song, tagged by admins (Edit song › Bible verses in this song),
+  /// e.g. ["Psalm 100", "Psalm 95:1"]. Searching one of them finds the song first.
+  final List<String> refs;
+
   /// Singer or composer.
   final String artist;
   final String lyricist;
@@ -346,6 +350,7 @@ class Song {
     this.number = 0,
     this.altTitle = '',
     this.reference = '',
+    this.refs = const [],
     this.lyricist = '',
     this.albumId,
     this.albumTitle,
@@ -363,6 +368,7 @@ class Song {
         title: title,
         altTitle: altTitle,
         reference: reference,
+        refs: refs,
         artist: artist,
         lyricist: lyricist ?? this.lyricist,
         image: image,

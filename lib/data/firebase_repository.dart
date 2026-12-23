@@ -950,6 +950,7 @@ class FirebaseRepository implements BethelRepository {
       title: _s(m, 'title'),
       altTitle: _s(m, 'altTitle'),
       reference: _s(m, 'reference'),
+      refs: [for (final v in (m['refs'] is List ? m['refs'] as List : const [])) '$v'],
       artist: _s(m, 'artist'),
       lyricist: _s(m, 'lyricist'),
       image: _s(m, 'image', 'assets/church.jpg'),
@@ -1014,6 +1015,7 @@ class FirebaseRepository implements BethelRepository {
             title: '${m['t'] ?? ''}',
             altTitle: '${m['tt'] ?? ''}',
             reference: '${m['r'] ?? ''}',
+            refs: [for (final v in (m['v'] is List ? m['v'] as List : const [])) '$v'],
             artist: '',
             lyricist: '${m['a'] ?? ''}',
             image: 'assets/church.jpg',
@@ -1467,6 +1469,15 @@ class FirebaseRepository implements BethelRepository {
   Future<void> prayFor(int prayerId) async {
     final uid = await _uid();
     await _db.doc('prayerRequests/${_doc(prayerId)}/prayedBy/$uid').set({'at': FieldValue.serverTimestamp()});
+  }
+
+  @override
+  Future<void> logSongSearch(String words, {required bool found}) async {
+    try {
+      await _db.collection('songSearches').add({'q': words, 'found': found, 'at': FieldValue.serverTimestamp()});
+    } catch (err, st) {
+      logQuietly('songs:search-log', err, st);
+    }
   }
 
   @override
