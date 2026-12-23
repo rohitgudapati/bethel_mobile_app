@@ -19,6 +19,7 @@ export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from
 export { morningTrivia, morningVerse, onAnnouncementCreated, onLiveChanged, onPrayedNotify, onPrayerAnswered, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
 export { onPollVote } from './pollFunctions';
 export { onRsvp } from './rsvpFunctions';
+export { trimSongSearches } from './songSearchFunctions';
 export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { applySongBook, deleteSongBook, readSongBook, undoSongBook } from './songBookFunctions';

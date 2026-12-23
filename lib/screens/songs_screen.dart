@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -35,6 +37,23 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
   final _focus = FocusNode();
   bool _numbers = false;
 
+  /// Song searches are counted for the admins (words and found or not, never who): once per
+  /// search, after the member stops typing for two seconds.
+  Timer? _logTimer;
+  final _logged = <String>{};
+
+  void _logSoon() {
+    _logTimer?.cancel();
+    _logTimer = Timer(const Duration(seconds: 2), () {
+      final c = _catalog;
+      final words = _search.text.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+      if (c == null || words.length < 2 || words.length > 40 || !_logged.add(words) || !mounted) return;
+      final sc = SongScripture.search(c, words);
+      final found = !SongSearch.search(c, words).isEmpty || (sc != null && (sc.exact.isNotEmpty || sc.sameBook.isNotEmpty));
+      AppScope.read(context).repo.logSongSearch(words, found: found).ignore();
+    });
+  }
+
   /// Search results replace the library while this is on. Tapping the field or typing
   /// turns it on; Cancel turns it off.
   bool _searchMode = false;
@@ -60,6 +79,7 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
 
   @override
   void dispose() {
+    _logTimer?.cancel();
     _search.dispose();
     _focus.dispose();
     super.dispose();
@@ -113,7 +133,8 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
   }
 
   void _openFirst(SongCatalog c) {
-    final first = SongSearch.search(c, _search.text.trim()).first;
+    final q = _search.text.trim();
+    final first = SongScripture.search(c, q)?.exact.firstOrNull ?? SongSearch.search(c, q).first;
     if (first != null) openSong(context, first.song);
   }
 
@@ -169,7 +190,10 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
                           controller: _search,
                           focus: _focus,
                           numbers: _numbers,
-                          onChanged: () => setState(() => _searchMode = true),
+                          onChanged: () {
+                            setState(() => _searchMode = true);
+                            _logSoon();
+                          },
                           onTap: () => setState(() => _searchMode = true),
                           onToggleNumbers: _toggleNumbers,
                           onSubmitted: c == null ? null : () => _openFirst(c),
@@ -320,7 +344,8 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       ];
     }
     final h = SongSearch.search(c, query);
-    if (h.isEmpty) {
+    final scripture = SongScripture.search(c, query);
+    if (h.isEmpty && scripture == null) {
       final n = int.tryParse(query);
       final max = c.books.isEmpty ? 0 : c.books.map((b) => b.songs.isEmpty ? 0 : b.songs.last.number).reduce((a, b) => a > b ? a : b);
       return [
@@ -338,6 +363,30 @@ class _SongsScreenState extends State<SongsScreen> with WidgetsBindingObserver, 
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
         sliver: SliverList.list(children: [
+          // A Bible reference ("psalm 100"): songs on it first, then the rest of that book (AB2, AB3).
+          if (scripture != null) ...[
+            if (scripture.exact.isNotEmpty) ...[
+              BethelSectionTitle('Songs on ${scripture.label} · ${scripture.exact.length}'),
+              for (final x in scripture.exact.take(40)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
+            ] else
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  scripture.sameBook.isEmpty
+                      ? 'No songs on ${scripture.label} yet.'
+                      : 'No songs on ${scripture.label} yet. Here are songs from ${scripture.bookName}.',
+                  style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            if (scripture.sameBook.isNotEmpty) ...[
+              if (scripture.exact.isNotEmpty) const SizedBox(height: 20),
+              BethelSectionTitle(scripture.exact.isEmpty
+                  ? 'Songs from ${scripture.bookName} · ${scripture.sameBook.length}'
+                  : 'Other songs from ${scripture.bookName}'),
+              for (final x in scripture.sameBook.take(60)) SongRow(song: x.song, showBook: true, lyricMatch: x.line),
+            ],
+            if (!h.isEmpty) const SizedBox(height: 20),
+          ],
           if (h.numbers.isNotEmpty) ...[
             // The first match gets a big card; the same number in other books follows.
             Pressable(

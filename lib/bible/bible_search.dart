@@ -76,6 +76,11 @@ class BibleSearch {
     if (telugu) {
       // Telugu numbered books are written "సమూయేలు మొదటి గ్రంథము", so match the start of the name.
       found = bibleBooks.where((b) => numberOk(b) && t.length >= 2 && _stripped(b.teName).startsWith(t)).toList();
+      // "కీర్తనలు" for "కీర్తనల గ్రంథము": the plural ending people write.
+      if (found.isEmpty && t.endsWith('ు') && t.length > 3) {
+        final u = t.substring(0, t.length - 1);
+        found = bibleBooks.where((b) => numberOk(b) && _stripped(b.teName).startsWith(u)).toList();
+      }
     } else {
       final want = _short[t];
       if (want != null) {
