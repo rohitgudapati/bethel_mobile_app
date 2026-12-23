@@ -138,7 +138,8 @@ void main() {
 
     // Answered: no Edit, and the reason is shown.
     await tester.runAsync(() => poll('fresh', [1, 0]));
-    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
+    // A new app (the Edit screen is still open in the old one).
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(key: UniqueKey(), theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsNothing);
