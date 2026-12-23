@@ -1573,6 +1573,7 @@ class MockRepository implements BethelRepository {
       category: 'Special',
       draft: data['draft'] == true,
       bannerHidden: data['bannerHidden'] == true,
+      rsvp: data['rsvp'] == true,
       sessions: [
         for (final x in (data['sessions'] as List? ?? const []))
           if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),

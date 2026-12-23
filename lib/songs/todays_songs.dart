@@ -4,7 +4,9 @@ import '../app/app_state.dart';
 import '../app/log.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../data/repository.dart';
 import '../screens/songs_screen.dart' show openSong;
+import 'catalog.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../widgets/common.dart';
 
@@ -22,12 +24,26 @@ TextStyle? _style(BuildContext context, String title) {
 }
 
 /// Opens one of today's songs from its book (from the phone's copy when offline).
+/// The book is found by its id, which the app only knows once the song books have loaded in
+/// this session; opened straight from Home they may not have, so the song books load first.
 Future<void> openSetlistSong(BuildContext context, SetlistSong s) async {
   final repo = AppScope.read(context).repo;
+  Future<Song?> inBook(BethelRepository? r) async {
+    if (r == null) return null;
+    try {
+      return (await r.songsForAlbum(s.albumId)).where((x) => x.id == s.songId).firstOrNull;
+    } catch (_) {
+      return null; // book not known yet in this session, or offline
+    }
+  }
+
   try {
-    final songs = await (repo.phoneCopy?.songsForAlbum(s.albumId).catchError((Object _) => <Song>[]) ?? Future.value(<Song>[]));
-    var song = songs.where((x) => x.id == s.songId).firstOrNull;
-    song ??= (await repo.songsForAlbum(s.albumId)).where((x) => x.id == s.songId).firstOrNull;
+    var song = await inBook(repo.phoneCopy) ?? await inBook(repo);
+    if (song == null) {
+      final all = (await SongCatalog.load(repo)).allSongs;
+      song = all.where((x) => x.id == s.songId).firstOrNull ??
+          all.where((x) => x.albumId == s.albumId && x.number == s.number && x.title == s.title).firstOrNull;
+    }
     if (!context.mounted) return;
     if (song == null) {
       showBethelToast(context, 'This song isn’t in the song book any more.');
