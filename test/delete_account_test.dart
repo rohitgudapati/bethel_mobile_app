@@ -16,6 +16,11 @@ void main() {
     addTearDown(tester.view.reset);
     final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Ruth Kumar', email: 'ruth@example.com'));
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const YouScreen())));
+    // Let every row that loads in (Bethel, birthday promises) arrive before scrolling.
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(find.text('Delete my account'), 200,
@@ -31,6 +36,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.user, isNotNull);
 
+    // The Bethel row loads in after the first look and can push the button down.
+    await tester.ensureVisible(find.text('Delete my account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete my account'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(TextButton, 'Delete account'));

@@ -20,6 +20,12 @@ class ChurchSettings {
     this.giveFunds = const ['Tithe', 'Offering', 'Missions', 'Building fund'],
     this.eldersIntro = defaultEldersIntro,
     this.prayerApproval = false,
+    this.homeOrder = const [],
+    this.homeHidden = const {},
+    this.featuresOff = const {},
+    this.minVersion = '',
+    this.maintenance = '',
+    this.pushesOff = const {},
   });
 
   final String name;
@@ -43,6 +49,24 @@ class ChurchSettings {
   /// Prayer wall: every new public request waits for an admin (off: they post right away).
   final bool prayerApproval;
 
+  /// Church admin › Home layout (AE1): the order of Home's movable tiles (HomeTile names) and
+  /// the ones hidden. Empty: the app's own order.
+  final List<String> homeOrder;
+  final Set<String> homeHidden;
+
+  /// Church admin › Features (AE2): parts of the app turned off for everyone (Feature names).
+  final Set<String> featuresOff;
+
+  /// Older apps than this see "Please update" ('' for none), and a message shown on Home
+  /// while something is being fixed ('' for none).
+  final String minVersion;
+  final String maintenance;
+
+  /// Church admin › Notifications (AD5): the daily pushes turned off.
+  final Set<String> pushesOff;
+
+  bool featureOn(String feature) => !featuresOff.contains(feature);
+
   /// The church's privacy policy and terms, served by the web admin site (web/privacy.html,
   /// web/terms.html) until the church website has its own pages.
   static const defaultPrivacyUrl = 'https://bethel-prayer-house-admin.web.app/privacy.html';
@@ -65,6 +89,11 @@ class ChurchSettings {
     final v = m[k];
     return v is num && v >= 0 && v <= max ? v.toInt() : fallback;
   }
+
+  static List<String> _list(Object? v) => v is List ? v.whereType<String>().toList() : const [];
+
+  /// {trivia: false, gallery: true} → {trivia}.
+  static Set<String> _off(Object? v) => v is Map ? {for (final e in v.entries) if (e.value == false) '${e.key}'} : const {};
 
   /// From `church/info` (or the phone's saved copy). Missing or bad values keep the defaults,
   /// so a half-filled document can never break the app.
@@ -93,8 +122,18 @@ class ChurchSettings {
       giveFunds: funds.isEmpty ? d.giveFunds : funds,
       eldersIntro: _s(m, 'eldersIntro', d.eldersIntro),
       prayerApproval: m['prayerApproval'] == true,
+      homeOrder: _list(m['homeLayout'] is Map ? (m['homeLayout'] as Map)['order'] : null),
+      homeHidden: _list(m['homeLayout'] is Map ? (m['homeLayout'] as Map)['hidden'] : null).toSet(),
+      featuresOff: _off(m['features']),
+      minVersion: _s(m, 'minVersion', ''),
+      maintenance: _s(m, 'maintenance', ''),
+      pushesOff: _off(m['pushes']),
     );
   }
+
+  /// Fields Church admin › Church details does not edit (Home layout, Features, Notifications
+  /// save their own), so saving the details never resets them.
+  static const otherScreensKeys = {'homeLayout', 'features', 'minVersion', 'maintenance', 'pushes'};
 
   Map<String, Object> toMap() => {
         'name': name,
@@ -113,5 +152,10 @@ class ChurchSettings {
         'giveFunds': giveFunds,
         'eldersIntro': eldersIntro,
         'prayerApproval': prayerApproval,
+        'homeLayout': {'order': homeOrder, 'hidden': homeHidden.toList()},
+        'features': {for (final f in featuresOff) f: false},
+        'minVersion': minVersion,
+        'maintenance': maintenance,
+        'pushes': {for (final f in pushesOff) f: false},
       };
 }

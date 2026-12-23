@@ -25,6 +25,7 @@ export function catalogEntry(id: string, m: FirebaseFirestore.DocumentData) {
   if (m.altTitle) e.tt = m.altTitle;
   if (m.reference) e.r = m.reference;
   if (m.referenceTelugu) e.rt = m.referenceTelugu;
+  if (Array.isArray(m.refs) && m.refs.length) e.v = m.refs.filter((r: unknown) => typeof r === 'string' && r.trim()).slice(0, 12);
   if (m.lyricist) e.a = m.lyricist;
   if (lyrics.Telugu) e.te = lyrics.Telugu;
   if (lyrics.English) e.en = lyrics.English;

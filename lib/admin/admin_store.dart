@@ -15,6 +15,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../app/clock.dart';
+
 /// Goes up after every admin change (save, delete, put back), so screens that show
 /// church content, like Home, load again and show the change straight away.
 final adminChanges = ValueNotifier<int>(0);
@@ -136,6 +138,32 @@ abstract class AdminStore {
 
   /// Picks another verse from the list for today. Returns {ref, text}.
   Future<Map<String, dynamic>> repickVerse();
+
+  /// The birthday upload (wireframe Z9): [rows] (BirthdayRow.toJson each) checked against the
+  /// list and the people in the app. Returns {created, updated, same, linked, possible: [{line,
+  /// name, contact}], problems: [{line, name, why}], saved}. With [save], writes them.
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false});
+
+  /// The signed-in admin's account id (who signed a birthday promise, for "Say thanks").
+  String get myUid;
+
+  /// Uploads › Trivia questions: checks [questions] (UploadQuestion.toJson each) against the
+  /// bank; with [save], adds the good ones. Returns {ready, duplicates, saved,
+  /// problems: [{index, line, q, why}], repeats: [{index, line, q, why}]}.
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false});
+
+  /// What's left: {verses: {count, left, daysLeft, starter}, trivia: {easy, medium, hard, total, daysLeft}}.
+  Future<Map<String, dynamic>> uploadStock();
+
+  /// The references already in the church's verse list (lower case), for "already in the list".
+  Future<Set<String>> verseListRefs();
+
+  /// Church admin › Bethel members: adds [uid] to the list (or takes them off). [visitorUntil]
+  /// ends a visitor's access after that day.
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil});
+
+  /// People who signed in with an account and aren't on the list: [{uid, name, contact, lastSignIn}].
+  Future<List<Map<String, dynamic>>> bethelPeople();
 }
 
 /// Kept in memory: the demo build and tests. Collections start from [seeds] the first time
@@ -366,6 +394,154 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() async => {'ref': 'Psalm 31:24', 'text': ''};
+
+  @override
+  String get myUid => 'me';
+
+  @override
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false}) async {
+    final list = await _col('birthdays');
+    var created = 0, updated = 0, same = 0;
+    final problems = <Map<String, Object?>>[];
+    final seen = <String, Object?>{};
+    final writes = <String, Map<String, dynamic>>{};
+    bool real(int m, int d) => m >= 1 && m <= 12 && d >= 1 && d <= const [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    for (final r in rows) {
+      final name = '${r['name'] ?? ''}'.trim();
+      final m = r['month'] as int?, d = r['day'] as int?;
+      if (name.isEmpty) {
+        problems.add({'line': r['line'], 'name': '', 'why': 'No name'});
+        continue;
+      }
+      if (m == null || d == null) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'No birthday'});
+        continue;
+      }
+      if (!real(m, d)) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'Birthday is not a real date'});
+        continue;
+      }
+      final key = '${r['phone']}'.isNotEmpty ? 'p${r['phone']}' : '${r['email']}'.isNotEmpty ? 'e${r['email']}' : 'n${name.toLowerCase()}|$m|$d';
+      if (seen.containsKey(key)) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'In the file twice (L${seen[key]}, L${r['line']}) · first one kept'});
+        continue;
+      }
+      seen[key] = r['line'];
+      final existing = list.entries.where((e) => '${e.value['name']}'.toLowerCase() == name.toLowerCase()).firstOrNull;
+      final data = {'name': name, 'month': m, 'day': d, 'phone': '${r['phone'] ?? ''}', 'email': '${r['email'] ?? ''}', 'source': 'upload'};
+      if (existing == null) {
+        created++;
+        writes['b${_next++}'] = {...data, 'celebrate': true};
+      } else if (existing.value['month'] != m || existing.value['day'] != d) {
+        updated++;
+        writes[existing.key] = {...existing.value, ...data};
+      } else {
+        same++;
+      }
+    }
+    if (save) {
+      list.addAll(writes);
+      _logIt('import', 'birthdays', 'upload', 'Birthday list: $created new, $updated updated');
+    }
+    return {'created': created, 'updated': updated, 'same': same, 'linked': 0, 'possible': <Object>[], 'problems': problems, 'saved': save ? writes.length : 0};
+  }
+
+  @override
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) async {
+    final bank = await _col('questionBank');
+    final seen = {for (final d in bank.values) '${d['q']}'.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim()};
+    final problems = <Map<String, Object?>>[], repeats = <Map<String, Object?>>[], good = <Map<String, Object?>>[];
+    for (final (i, q) in questions.indexed) {
+      final text = '${q['q']}'.trim();
+      final key = text.toLowerCase().replaceAll(RegExp(r'[^a-z0-9 ]'), '').trim();
+      final right = (q['right'] as List).length, n = (q['choices'] as List).length, type = '${q['type']}';
+      final why = <String>[
+        if (!['easy', 'medium', 'hard'].contains(q['level'])) 'Level must be Easy, Medium or Hard',
+        if (text.isEmpty) 'No question',
+        if (type == 'pickall' && (n < 4 || n > 5 || right < 2 || right > 3)) 'Pick all needs 2–3 right of 4–5',
+        if (type != 'pickall' && right != 1) right == 0 ? 'Mark the right answer' : '$right answers marked right',
+        if ('${q['ref']}'.trim().isEmpty) 'Add a Bible reference',
+      ];
+      final entry = {'index': i, 'line': q['line'], 'q': text, 'why': why};
+      if (seen.contains(key)) {
+        repeats.add({...entry, 'why': ['Already in the questions']});
+      } else if (why.isNotEmpty) {
+        problems.add(entry);
+      } else {
+        seen.add(key);
+        good.add(q);
+      }
+    }
+    if (save) {
+      for (final q in good) {
+        final rightList = (q['right'] as List).cast<int>();
+        bank['up${_next++}'] = {
+          'q': q['q'],
+          'type': q['type'],
+          'level': q['level'],
+          'choices': q['choices'],
+          'answer': q['type'] == 'pickall' ? rightList.fold<int>(0, (m, i) => m | (1 << i)) : rightList.first,
+          'ref': q['ref'],
+          'status': 'ready',
+          'usedOn': null,
+          'source': 'upload',
+        };
+      }
+      _logIt('import', 'questionBank', 'upload', 'Uploaded ${good.length} trivia questions');
+    }
+    return {'ready': good.length, 'duplicates': repeats.length, 'saved': save ? good.length : 0, 'problems': problems, 'repeats': repeats};
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadStock() async {
+    final bank = (await _col('questionBank')).values.where((d) => d['status'] == 'ready' && d['usedOn'] == null);
+    int n(String l) => bank.where((d) => (d['level'] ?? 'medium') == l || (l == 'medium' && !['easy', 'hard'].contains(d['level']))).length;
+    final meta = (await _col('verseList'))['meta'];
+    final count = (meta?['count'] as num?)?.toInt() ?? 0;
+    final used = (meta?['used'] as List?)?.length ?? 0;
+    final total = bank.length;
+    return {
+      'verses': {'count': count > 0 ? count : 403, 'left': count > 0 ? count - used : 403, 'daysLeft': count > 0 ? count - used : 403, 'starter': count == 0},
+      'trivia': {'easy': n('easy'), 'medium': n('medium'), 'hard': n('hard'), 'total': total, 'daysLeft': total ~/ 5},
+    };
+  }
+
+  @override
+  Future<Set<String>> verseListRefs() async => {for (final d in (await _col('verseListItems')).values) '${d['ref']}'.toLowerCase()};
+
+  @override
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil}) async {
+    final col = await _col('bethelMembers');
+    final asked = (await _col('joinRequests'))[uid];
+    if (on) {
+      final person = asked ?? (await _col('users'))[uid] ?? {};
+      col[uid] = {
+        'name': person['name'] ?? 'Member',
+        'phone': person['phone'] ?? '',
+        'email': person['email'] ?? '',
+        'source': asked != null ? 'request' : 'admin',
+        'visitorUntil': visitorUntil == null ? null : '${visitorUntil.year}-${visitorUntil.month.toString().padLeft(2, '0')}-${visitorUntil.day.toString().padLeft(2, '0')}',
+        'since': col[uid]?['since'] ?? appNow(),
+      };
+    } else {
+      col.remove(uid);
+    }
+    (await _col('joinRequests')).remove(uid);
+    _logIt(on ? 'edit' : 'delete', 'bethelMembers', uid, on ? 'Added someone to the Bethel list' : 'Took someone off the Bethel list');
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> bethelPeople() async {
+    final on = (await _col('bethelMembers')).keys.toSet();
+    return [
+      for (final p in const [
+        {'uid': 'p-joel', 'name': 'Joel Raju', 'contact': 'joel@example.com'},
+        {'uid': 'p-hannah', 'name': 'Hannah David', 'contact': '+1 630 555 0187'},
+        {'uid': 'p-mark', 'name': 'Mark Samuel', 'contact': 'mark@example.com'},
+      ])
+        if (!on.contains(p['uid'])) {...p, 'lastSignIn': ''},
+    ];
+  }
 
   @override
   Future<Map<String, dynamic>> applySongBook(

@@ -45,6 +45,22 @@ abstract class BethelRepository {
   /// Saves the Edit profile form and returns the updated profile.
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true});
 
+  /// "Let the church celebrate my birthday".
+  Future<void> setCelebrate(bool on);
+
+  /// The profile photo: [jpeg] replaces it (null removes it). Returns the new address or ''.
+  Future<String> setProfilePhoto(List<int>? jpeg);
+
+  /// Today's birthday for the signed-in member, with the elders' promise if there is one;
+  /// null on other days (and for guests).
+  Future<BirthdayPromise?> birthdayToday();
+
+  /// Every promise the elders gave this member, newest first.
+  Future<List<BirthdayPromise>> myPromises();
+
+  /// "Say thanks": tells the elder who signed it.
+  Future<void> thankPromise(int year);
+
   /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
   Future<void> deleteAccount();
 
@@ -168,8 +184,12 @@ abstract class BethelRepository {
   /// take it out of use on the server.
   Future<void> reportQuestion(DailyQuiz quiz, int index, String reason);
 
-  /// This week's leaderboard, or last week's final standings.
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false});
+  /// This week's leaderboard, or last week's final standings; with [period], this month's
+  /// board or the all-time board.
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week});
+
+  /// Last month's champion, on the 1st and 2nd of the month (Central time); otherwise null.
+  Future<Champion?> champion();
   Future<PrayerRequest> submitPrayer({
     required String name,
     required String email,
@@ -180,9 +200,19 @@ abstract class BethelRepository {
   });
   Future<void> prayFor(int prayerId);
 
+  /// Where the signed-in person stands with the Bethel list.
+  Future<BethelStatus> bethelStatus();
+
+  /// "I attend Bethel · Ask to join" (wireframe AC2): the admins are told.
+  Future<void> askToJoin({required String name, required String phone, required String reason});
+
   /// The person who asked marks their request answered, with an optional line of thanks
   /// (shown on the wall's Answered list; everyone who prayed is told).
   Future<void> answerPrayer(int prayerId, {String note = ''});
+
+  /// Song searches, for Church admin › Song searches (AB5): only the words and whether a song was
+  /// found, never who searched. Failing quietly is fine.
+  Future<void> logSongSearch(String words, {required bool found});
 
   // Private prayer requests (submitPrayer with shareOnWall: false). See lib/prayer/private_prayer.dart.
 

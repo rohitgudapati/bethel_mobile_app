@@ -12,6 +12,18 @@ class RouteTrail extends NavigatorObserver {
   final List<Route<dynamic>> _pages = [];
   final Map<Route<dynamic>, String> _titles = {};
 
+  /// Every open route, sheets and dialogs too, newest last.
+  final List<Route<dynamic>> _all = [];
+
+  /// The route on top (a sheet or dialog when one is open), or null before the first.
+  Route<dynamic>? get top => _all.isEmpty ? null : _all.last;
+
+  /// Whether every route above the tabs marked itself as safe to close on return
+  /// (`ResumeMarks`). Set by resume_home.dart.
+  static bool Function(Route<dynamic>) closable = (_) => false;
+
+  bool get allClosable => _all.skip(1).every(closable);
+
   /// 0 for the tabs, 1 for the first screen opened from a tab, and so on.
   int depthOf(Route<dynamic>? r) => r == null ? 0 : _pages.indexOf(r);
 
@@ -41,21 +53,32 @@ class RouteTrail extends NavigatorObserver {
     if (previousRoute == null) {
       _pages.clear();
       _titles.clear();
+      _all.clear();
     }
     if (route is PageRoute) _pages.add(route);
+    _all.add(route);
   }
 
   @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _drop(route);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _drop(route);
+    _all.remove(route);
+  }
 
   @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _drop(route);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _drop(route);
+    _all.remove(route);
+  }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     final i = oldRoute == null ? -1 : _pages.indexOf(oldRoute);
     _drop(oldRoute);
     if (newRoute is PageRoute) i >= 0 ? _pages.insert(i, newRoute) : _pages.add(newRoute);
+    final j = oldRoute == null ? -1 : _all.indexOf(oldRoute);
+    _all.remove(oldRoute);
+    if (newRoute != null) j >= 0 ? _all.insert(j, newRoute) : _all.add(newRoute);
   }
 }
 

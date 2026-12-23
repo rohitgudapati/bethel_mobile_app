@@ -135,6 +135,7 @@ void main() {
     await tester.pumpWidget(app(state, const ServiceEditScreen()));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Sister’s Prayer Call');
+    await reveal(tester, find.text('Phone call'), delta: 200);
     await tester.tap(find.text('Phone call'));
     await tester.pumpAndSettle();
     expect(find.text('Phone number to call (optional)'), findsOneWidget);

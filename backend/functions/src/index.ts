@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
 import { defineSecret, defineString } from 'firebase-functions/params';
 import { onDocumentCreated, onDocumentDeleted, onDocumentWritten } from 'firebase-functions/v2/firestore';
@@ -9,24 +10,31 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { setGlobalOptions } from 'firebase-functions/v2';
 
-import { LOW_STOCK, QUESTIONS_PER_DAY, REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
+import { REPORTS_TO_FLAG, addDays, centralDateKey, centralDayBounds, pickDaily, scoreAnswer, seedQuestions, shouldFlagLowScore, weekKey } from './quiz';
 import { flagQuestion } from './quizFunctions';
 import { callable } from './security';
 import { syncChannel } from './sync';
+import { refreshThumbnails } from './thumbnails';
+import { refreshStock } from './stock';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
 export { morningTrivia, morningVerse, onAnnouncementCreated, onLiveChanged, onPrayedNotify, onPrayerAnswered, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
 export { onPollVote } from './pollFunctions';
 export { onRsvp } from './rsvpFunctions';
+export { trimSongSearches } from './songSearchFunctions';
 export { listAdmins, purgeDeleted, setAdmin, setElder } from './adminFunctions';
 export { nightlyCatalogs, onSongWritten } from './songCatalog';
 export { applySongBook, deleteSongBook, readSongBook, undoSongBook } from './songBookFunctions';
 export { pickDailyVerse, readVerseFile, repickDailyVerse, saveVerseList } from './verseFunctions';
+export { triviaUpload } from './uploadFunctions';
 export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
 export { answerQuiz } from './quizFunctions';
+export { monthChampion } from './championFunctions';
+export { bethelPeople, expireVisitors, onJoinRequest, setBethelMember } from './bethelFunctions';
+export { birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
 
 initializeApp();
 // Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the
@@ -78,6 +86,19 @@ export const syncYouTubeFull = onSchedule(
   },
 );
 
+/**
+ * Every night at 1 AM: pictures of the last three weeks' videos that changed after they were
+ * first saved (a live stream's frame replaced by the real thumbnail) get a new address so
+ * phones show the new picture.
+ */
+export const refreshVideoThumbnails = onSchedule(
+  { schedule: 'every day 01:00', timeZone: 'America/Chicago', timeoutSeconds: 300 },
+  async () => {
+    const result = await refreshThumbnails(getFirestore(), fetch);
+    logger.info('Thumbnails checked', result);
+  },
+);
+
 /** Admins can trigger a sync from the app (e.g. right after going live). */
 export const syncYouTubeNow = onCall({ ...callable, secrets: [youtubeApiKey], timeoutSeconds: 540 }, async (req) => {
   if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can run a sync.');
@@ -112,7 +133,7 @@ export const onVerseUnliked = onDocumentDeleted('verses/{id}/likes/{uid}', async
 //                     builds create it themselves; onQuizAnswer then checks it, fills in
 //                     correct/answer/ref/points and adds the points to leaderboards/{monday}/scores/{uid}.
 // quizStats/{date}    how many answered / got each question right (public).
-// adminAlerts/quizBank  written when fewer than LOW_STOCK unused questions remain.
+// stock/trivia, adminAlerts/quizBank  counters and the 30/14-day alerts (stock.ts).
 
 /** Adds any question the app ships with that the bank doesn't have yet (by id, so never twice). */
 async function seedBank() {
@@ -169,18 +190,7 @@ async function publishQuizDays(days: number) {
     batch.set(db.collection('quizKeys').doc(date), { ids, answers: qs.map((q) => q.answer), refs: qs.map((q) => q.ref) });
     await batch.commit();
   }
-  const remaining = (await db.collection('questionBank').where('status', '==', 'ready').where('usedOn', '==', null).count().get()).data().count;
-  if (remaining < LOW_STOCK) {
-    await db.doc('adminAlerts/quizBank').set({
-      remaining,
-      daysLeft: Math.floor(remaining / QUESTIONS_PER_DAY),
-      message: `Only ${remaining} unused trivia questions left (about ${Math.floor(remaining / QUESTIONS_PER_DAY)} days). Please add more.`,
-      at: FieldValue.serverTimestamp(),
-    });
-    logger.warn('Trivia question bank is running low', { remaining });
-  } else {
-    await db.doc('adminAlerts/quizBank').delete().catch(() => undefined);
-  }
+  await refreshStock(db, ['trivia']);
 }
 
 /** Shortly after midnight Central: today's questions and the next two days'. */
@@ -334,6 +344,11 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   };
   // The profile with the member's own notes and library under it (users/{uid}/notes, /private).
   await db.recursiveDelete(db.collection('users').doc(uid));
+  // Their profile photo, their place on the Bethel list and in the birthday list.
+  await getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` }).catch(() => undefined);
+  writer.delete(db.collection('bethelMembers').doc(uid));
+  writer.delete(db.collection('joinRequests').doc(uid));
+  for (const b of (await db.collection('birthdays').where('uid', '==', uid).get()).docs) writer.update(b.ref, { uid: FieldValue.delete(), photoUrl: FieldValue.delete() });
   writer.delete(db.collection('quizStreaks').doc(uid));
   writer.delete(db.collection('pushTokens').doc(uid));
   await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'privatePrayers', 'serviceRequests'].map(byUid));

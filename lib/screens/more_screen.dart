@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
+
+import '../app/church_settings.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -98,7 +100,7 @@ class _MoreScreenState extends State<MoreScreen> {
           const ScreenTitle('More'),
           const SizedBox(height: 16),
           // Give is the first thing in More, the same for guests and members (wireframe 10a).
-          const GiveCard(),
+          if (ChurchSettings.current.featureOn('give')) const GiveCard(),
           if (guest) ...[const SizedBox(height: 16), const _GuestCard()],
           // Guests are usually visitors: where we are and when we meet comes first.
           if (guest) ...[
@@ -129,7 +131,8 @@ class _MoreScreenState extends State<MoreScreen> {
           _V6Row(icon: Icons.groups_outlined, title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
           if (!guest && elders.isNotEmpty)
             _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, EldersScreen(intro: eldersIntro))),
-          _V6Row(icon: Icons.photo_library_outlined, title: 'Photo gallery', onTap: () => _push(context, const GalleryScreen())),
+          if (ChurchSettings.current.featureOn('gallery'))
+            _V6Row(icon: Icons.photo_library_outlined, title: 'Photo gallery', onTap: () => _push(context, const GalleryScreen())),
           _V6Row(icon: Icons.auto_stories_outlined, title: 'Books', onTap: () => _push(context, const BooksScreen())),
           if (!guest) ...[
             const SizedBox(height: 32),

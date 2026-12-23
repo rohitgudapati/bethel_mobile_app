@@ -61,6 +61,11 @@ test('answerQuiz checks, scores and replies in one go; the trigger leaves its an
   assert.equal(score.played, 3);
   assert.equal(score.streak, 7);
   assert.equal(score.name, 'Ann');
+  // The same scores on the month's board and the all-time board, with one day played.
+  for (const board of ['2031-03', 'all']) {
+    const m = (await db.doc(`monthBoards/${board}/scores/ann`).get()).data()!;
+    assert.deepEqual([m.points, m.correct, m.days], [30, 2, 1], board);
+  }
   assert.deepEqual((await db.doc('quizStreaks/ann').get()).data(), { last: date, streak: 7 });
   const progress = (await db.doc(`quizProgress/${date}_ann`).get()).data()!;
   assert.equal(progress.done, 3);
@@ -115,4 +120,16 @@ test('onQuizAnswer still scores answers from older app builds, and only once', a
 
   // And the new call refuses a second answer to it.
   await assert.rejects(answer('cara', date, 0, 1), /already answered/);
+});
+
+test('champion of the month: most points, then more right answers', async () => {
+  const { championOf } = await import('../src/championFunctions');
+  const db = getFirestore();
+  const at = (ms: number) => Timestamp.fromMillis(ms);
+  await db.doc('monthBoards/2030-12/scores/x').set({ name: 'Esther', points: 412, correct: 30, days: 28, updatedAt: at(1) });
+  await db.doc('monthBoards/2030-12/scores/y').set({ name: 'Anil Kumar', points: 455, correct: 33, days: 29, updatedAt: at(2) });
+  await db.doc('monthBoards/2030-12/scores/z').set({ name: 'Grace', points: 455, correct: 31, days: 30, updatedAt: at(0) });
+  const c = await championOf('2030-12');
+  assert.deepEqual([c?.name, c?.points, c?.days, c?.monthName], ['Anil Kumar', 455, 29, 'December']);
+  assert.equal(await championOf('2030-11'), null, 'nobody played');
 });

@@ -1,11 +1,13 @@
 import 'package:bethelprayerhouse/app/account_sync.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/local_store.dart';
+import 'package:bethelprayerhouse/bible/bible_text.dart';
 import 'package:bethelprayerhouse/data/mock_repository.dart';
 import 'package:bethelprayerhouse/data/models.dart';
 import 'package:bethelprayerhouse/notes/note.dart';
 import 'package:bethelprayerhouse/plan/reading_plan.dart';
 import 'package:bethelprayerhouse/plan/reminder_planner.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -89,6 +91,36 @@ void main() {
       expect(b.highlights, {'42:3:16'});
       expect(b.savedVerses.keys, ['42:3:16']);
       expect(b.notes.map((n) => n.title), ['Day 1 · Called by name']);
+    });
+
+    test('settings follow the member: theme, text size, bold, Bible version, lyrics size', () async {
+      final cloud = MockRepository();
+      final a = await _phone(cloud);
+      a.signInAs(_samuel);
+      await _settle();
+      a
+        ..setThemeMode(ThemeMode.dark)
+        ..setTextSize(1.3)
+        ..setBoldText(true)
+        ..setBibleVersion(BibleVersion.te)
+        ..setLyricsScale(1.4);
+      await _settle();
+
+      final b = await _phone(cloud);
+      b.signInAs(_samuel);
+      await _settle();
+      expect(b.themeMode, ThemeMode.dark);
+      expect(b.textSize, 1.3);
+      expect(b.boldText, isTrue);
+      expect(b.bibleVersion, BibleVersion.te);
+      expect(b.lyricsScale, 1.4);
+
+      // Changed on the second phone: the first takes it at its next start.
+      b.setTextSize(1.0);
+      await _settle();
+      await a.syncAccount();
+      expect(a.textSize, 1.0);
+      expect(a.themeMode, ThemeMode.dark);
     });
 
     test('a note deleted on one phone disappears from the other', () async {

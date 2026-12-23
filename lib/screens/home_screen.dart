@@ -14,8 +14,13 @@ import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
+import '../home/home_layout.dart';
+import '../app/church_settings.dart';
 import '../home/home_videos.dart';
 import '../home/poll_card.dart';
+import '../home/continue_card.dart';
+import '../home/champion_card.dart';
+import '../birthdays/my_promises.dart';
 import '../songs/todays_songs.dart';
 import '../year/year_log.dart';
 import '../year/year_screen.dart';
@@ -57,6 +62,11 @@ class _HomeData {
 
   /// Last week's final standings (loaded on Mondays).
   Leaderboard? lastWeek;
+
+  /// Last month's trivia champion (the 1st and 2nd of the month).
+  Champion? champion;
+  /// The member's birthday today, with the elders' promise.
+  BirthdayPromise? birthday;
 
   /// Nothing could be loaded: show the offline notice.
   bool offline = false;
@@ -121,6 +131,24 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
 
   bool _again = false;
 
+  /// The first open on the member's birthday: the welcome (wireframe Z2), once that day.
+  void _maybeWelcome() {
+    final b = _data.birthday;
+    final state = AppScope.read(context);
+    if (b == null || state.guest || !ChurchSettings.current.featureOn('birthdays') || !state.firstBirthdayOpen(b.year)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context, rootNavigator: true).push(
+        PageRouteBuilder<String>(
+          opaque: true,
+          transitionDuration: const Duration(milliseconds: 400),
+          pageBuilder: (_, __, ___) => BirthdayWelcomeScreen(promise: b),
+          transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
+        ),
+      );
+    });
+  }
+
   Future<void> _load() async {
     final gen = ++_generation;
     final state = AppScope.read(context);
@@ -168,9 +196,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<Setlist?>((r) => r.todaysSongs(), (d, v) => d.songs = v),
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
+      if (appNow().day <= 2) part<Champion?>((r) => r.champion(), (d, v) => d.champion = v),
+      if (!state.guest) part<BirthdayPromise?>((r) => r.birthdayToday(), (d, v) => d.birthday = v),
+      // The profile photo may have changed on another phone.
+      if (!state.guest) part<void>((r) => state.refreshPhoto(), (d, v) {}),
     ]);
     if (!mounted || gen != _generation) return;
     markLoaded();
+    _maybeWelcome();
     setState(() {
       _data.offline = failures >= 7;
       if (!monday) _data.lastWeek = null;
@@ -228,6 +261,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
                 V6Greeting(
                   name: state.guest ? 'friend' : state.greetingName,
                   initials: state.guest ? '' : (state.user?.initials ?? ''),
+                  photoUrl: state.guest ? '' : state.photoUrl,
                   unread: unread,
                   onBell: () => _push(NotificationsScreen(
                     items: data?.notifications ?? const [],
@@ -243,11 +277,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
                       : Navigator.push(context, MaterialPageRoute(builder: (_) => const YouScreen())),
                 ),
                 if (state.guest) ...[const SizedBox(height: 20), _SignInNudge(onTap: state.signOut)],
+                if (!state.guest && state.continuePlace?.fresh(appNow()) == true) ...[
+                  const SizedBox(height: 20),
+                  ContinueCard(place: state.continuePlace!),
+                ],
                 if (data == null) ...[
                   const SizedBox(height: 20),
                   const _HomeSkeleton(),
                 ] else ...[
                   if (data.offline) ...[const SizedBox(height: 20), _OfflineNotice(onRetry: _refresh)],
+                  if (ChurchSettings.current.maintenance.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    _MaintenanceNotice(text: ChurchSettings.current.maintenance),
+                  ],
                   ..._sections(state, data),
                   const SizedBox(height: 32),
                   const FollowUsSection(),
@@ -311,7 +353,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
     }
     final recap = recapYear(now);
     final recapStats = recap == null ? null : state.yearLog.of(recap);
-    final order = orderHome(HomeSignals(
+    final church = ChurchSettings.current;
+    final order = applyHomeLayout(orderHome(HomeSignals(
       now: now,
       live: live != null,
       nextStart: nextStart,
@@ -321,6 +364,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       poll: data.poll != null && data.poll!.isOpen(now),
       songs: data.songs?.showing(now) == true,
       yearRecap: recapStats != null && recapStats.days.length >= 3,
+      champion: data.champion != null && now.day <= 2,
+      birthday: data.birthday != null,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -329,7 +374,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       hasNext: upcoming != null,
       comingUp: comingUp != null,
       banner: banner == null ? BannerPhase.none : banner.isOn(now) ? BannerPhase.during : BannerPhase.before,
-    ));
+    )), order: church.homeOrder, hidden: church.homeHidden, featuresOff: church.featuresOff);
     // The service in the top card is left out of "This week".
     final topService = order.contains(HomeSection.live) || order.contains(HomeSection.startingSoon)
         ? next?.service
@@ -369,6 +414,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.eventToday => EventTodayCard(event: today.first),
           HomeSection.poll => PollCard(poll: data.poll!),
           HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
+          HomeSection.champion => data.champion == null ? null : ChampionCard(champion: data.champion!),
+          HomeSection.birthday => data.birthday == null ? null : BirthdayHomeCard(promise: data.birthday!),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),
@@ -447,6 +494,27 @@ class _SignInNudge extends StatelessWidget {
           Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
         ]),
       ),
+    );
+  }
+}
+
+/// Church admin › Features › Maintenance message: one line on Home while something is fixed.
+class _MaintenanceNotice extends StatelessWidget {
+  const _MaintenanceNotice({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(border: Border.all(color: tk.hairline), borderRadius: BorderRadius.circular(14)),
+      child: Row(children: [
+        const RowIcon(Icons.build_outlined),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: t.textTheme.bodyMedium)),
+      ]),
     );
   }
 }

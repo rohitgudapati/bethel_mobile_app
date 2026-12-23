@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import '../admin/admin_store.dart' show adminChanges;
 import '../admin/admins_admin.dart';
 import '../admin/announcements_admin.dart';
+import '../admin/app_control_admin.dart';
 import '../admin/banner_admin.dart';
+import '../admin/bethel_admin.dart';
+import '../admin/birthdays_admin.dart';
 import '../admin/church_details_admin.dart';
 import '../admin/comments_admin.dart';
 import '../admin/history_admin.dart';
@@ -13,7 +16,9 @@ import '../admin/pages_admin.dart';
 import '../admin/polls_admin.dart';
 import '../admin/prayer_admin.dart';
 import '../admin/services_admin.dart';
+import '../admin/song_searches_admin.dart';
 import '../admin/songs_admin.dart';
+import '../admin/uploads_admin.dart';
 import '../admin/todays_songs_admin.dart';
 import '../admin/trivia_admin.dart';
 import '../admin/verse_admin.dart';
@@ -47,16 +52,24 @@ final _sections = <_Section>[
   _Section('Overview', Icons.dashboard_outlined, 'Dashboard', () => const AdminDashboard()),
   _Section('Content', Icons.library_music_outlined, 'Songs', () => const SongsAdminScreen()),
   _Section('Content', Icons.queue_music_rounded, 'Today’s songs', () => const TodaysSongsAdminScreen()),
+  _Section('Content', Icons.manage_search_rounded, 'Song searches', () => const SongSearchesScreen()),
   _Section('Content', Icons.photo_outlined, 'Banners & events', () => const BannerListScreen()),
   _Section('Content', Icons.schedule_rounded, 'Services', () => const ServicesAdminScreen()),
   _Section('Content', Icons.campaign_outlined, 'Announcements', () => const AnnouncementsScreen()),
   _Section('Content', Icons.how_to_vote_outlined, 'Quick polls', () => const PollsAdminScreen()),
   _Section('Content', Icons.menu_book_outlined, 'Verse of the day', () => const VerseAdminScreen()),
   _Section('Content', Icons.quiz_outlined, 'Trivia', () => const TriviaAdminScreen()),
+  _Section('Content', Icons.upload_file_rounded, 'Uploads', () => const UploadsScreen()),
   _Section('Content', Icons.smart_display_outlined, 'Videos', () => const VideosAdminScreen()),
   _Section('Content', Icons.collections_outlined, 'Photos & pages', () => const PagesAdminScreen()),
+  _Section('Care', Icons.cake_outlined, 'Birthdays', () => const BirthdaysAdminScreen()),
   _Section('Care', Icons.volunteer_activism_outlined, 'Prayer', () => const PrayerAdminScreen()),
   _Section('Care', Icons.forum_outlined, 'Comments', () => const CommentsAdminScreen()),
+  _Section('Care', Icons.groups_outlined, 'Bethel members', () => const BethelMembersScreen()),
+  _Section('Care', Icons.lock_outline_rounded, 'Bethel only', () => const BethelOnlyScreen()),
+  _Section('App', Icons.dashboard_customize_outlined, 'Home layout', () => const HomeLayoutScreen()),
+  _Section('App', Icons.notifications_none_rounded, 'Notifications', () => const NotificationCentreScreen()),
+  _Section('App', Icons.toggle_on_outlined, 'Features', () => const FeaturesScreen()),
   _Section('Church', Icons.church_outlined, 'Church details', () => const ChurchDetailsScreen()),
   _Section('Church', Icons.admin_panel_settings_outlined, 'Admins & elders', () => const AdminsScreen()),
   _Section('Church', Icons.history_rounded, 'History', () => const HistoryScreen()),

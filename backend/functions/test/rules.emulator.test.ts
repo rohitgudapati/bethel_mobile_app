@@ -198,6 +198,11 @@ test('notes and the library follow the member, and nobody else can read them', a
   await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: [12, 34], notesCleared: 1765000000000 }));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: Array.from({ length: 501 }, (_, i) => i) }));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesCleared: 'yesterday' }));
+  // 2.1: Your year at Bethel and the settings that follow the member.
+  const year = { '2026': { days: ['2026-12-20'], chapters: ['42:3'], songs: 2, songNames: { '7': 'Aadhaaram' }, prayed: [3] } };
+  const settings = { theme: 'dark', textSize: 1.15, bold: false, bibleVersion: 'kjv', lyricsScale: 1 };
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, year, settings }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, year: 'lots' }));
 });
 
 test('push tokens: own document, small list only', async () => {
@@ -319,4 +324,73 @@ test('private prayer requests: only the author and the elders (admins only when 
   // The author can delete their own request.
   await assertFails(deleteDoc(doc(member('bob'), 'privatePrayers/p1')));
   await assertSucceeds(deleteDoc(doc(member('alice'), 'privatePrayers/p1')));
+});
+
+test('song searches: anyone signed in adds words only; only admins read them', async () => {
+  const s = (q: unknown, extra: Record<string, unknown> = {}) => ({ q, found: true, at: serverTimestamp(), ...extra });
+  await assertSucceeds(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23')));
+  await assertSucceeds(addDoc(collection(guest('g1'), 'songSearches'), s('yesu')));
+  await assertFails(addDoc(collection(anyone(), 'songSearches'), s('yesu')));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23', { uid: 'bob' })));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('x'.repeat(41))));
+  await assertFails(addDoc(collection(member('bob'), 'songSearches'), s('psalm 23', { at: new Date(2020, 1, 1) })));
+  await assertFails(getDocs(collection(member('bob'), 'songSearches')));
+  await assertSucceeds(getDocs(collection(admin(), 'songSearches')));
+});
+
+test('Bethel members: ask to join, the list, and photos for Bethel members only', async () => {
+  const bethelMember = () => env.authenticatedContext('ruth', { bethel: true, firebase: { sign_in_provider: 'password' } }).firestore();
+  const ask = { name: 'Grace Paul', phone: '+15125550142', reason: 'I come on Sundays', at: serverTimestamp() };
+  await assertSucceeds(setDoc(doc(member('grace'), 'joinRequests/grace'), ask));
+  await assertFails(setDoc(doc(member('grace'), 'joinRequests/other'), ask));
+  await assertFails(setDoc(doc(guest('g1'), 'joinRequests/g1'), ask));
+  await assertFails(setDoc(doc(member('dan'), 'joinRequests/dan'), { ...ask, approved: true }));
+  await assertSucceeds(getDoc(doc(member('grace'), 'joinRequests/grace')));
+  await assertFails(getDoc(doc(member('bob'), 'joinRequests/grace')));
+  await assertSucceeds(getDocs(collection(admin(), 'joinRequests')));
+  await assertFails(setDoc(doc(member('grace'), 'bethelMembers/grace'), { name: 'Grace' }));
+
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'galleryAlbums/a1'), { title: 'Christmas 2026' });
+  });
+  // Switch off: everyone sees the gallery, as before.
+  await assertSucceeds(getDoc(doc(anyone(), 'galleryAlbums/a1')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'church/bethelOnly'), { photos: true, notifications: true });
+  });
+  await assertFails(getDoc(doc(anyone(), 'galleryAlbums/a1')));
+  await assertFails(getDoc(doc(member('grace'), 'galleryAlbums/a1')));
+  await assertSucceeds(getDoc(doc(bethelMember(), 'galleryAlbums/a1')));
+  await assertSucceeds(getDoc(doc(admin(), 'galleryAlbums/a1')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'church/bethelOnly'), { photos: false, notifications: false });
+  });
+});
+
+test('birthdays: the list is admin-only; members read their promise and can only say thanks', async () => {
+  await assertFails(getDoc(doc(member('sam'), 'birthdays/b1')));
+  await assertFails(setDoc(doc(member('sam'), 'birthdays/b1'), { name: 'Sam', month: 12, day: 25 }));
+  await assertSucceeds(setDoc(doc(admin(), 'birthdays/b1'), { name: 'Sam', month: 12, day: 25, uid: 'sam' }));
+  await assertSucceeds(setDoc(doc(admin(), 'birthdays/b1/promises/2026'), { ref: 'Numbers 6:24-25', word: 'Keep shining.' }));
+  await assertFails(getDoc(doc(member('sam'), 'birthdays/b1/promises/2026')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'users/sam/promises/2026'), { ref: 'Numbers 6:24-25', thanked: false, byUid: 'pastor' });
+  });
+  await assertSucceeds(getDoc(doc(member('sam'), 'users/sam/promises/2026')));
+  await assertFails(getDoc(doc(member('bob'), 'users/sam/promises/2026')));
+  await assertFails(updateDoc(doc(member('sam'), 'users/sam/promises/2026'), { word: 'changed' }));
+  await assertSucceeds(updateDoc(doc(member('sam'), 'users/sam/promises/2026'), { thanked: true }));
+  await assertFails(setDoc(doc(member('sam'), 'users/sam/promises/2027'), { ref: 'John 3:16' }));
+  // Profile: celebrations off, and a photo.
+  await assertSucceeds(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: false, photoUrl: 'https://example.com/p.jpg' }));
+  await assertFails(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: 'no' }));
+});
+
+test('push counts (Church admin › Notifications) are read by admins only and written by the server only', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'pushStats/2026-12-20'), { sent: 3, phones: 40 });
+  });
+  await assertSucceeds(getDoc(doc(admin(), 'pushStats/2026-12-20')));
+  await assertFails(getDoc(doc(member('bob'), 'pushStats/2026-12-20')));
+  await assertFails(setDoc(doc(admin(), 'pushStats/2026-12-21'), { sent: 1, phones: 1 }));
 });

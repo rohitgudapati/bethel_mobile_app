@@ -150,10 +150,13 @@ class AdminCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tk = BethelTokens.of(context);
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(color: tk.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: tk.hairline)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+    // A Material, not a coloured box: switches and check rows (ListTiles) inside need one to
+    // paint their ink on.
+    return Material(
+      color: tk.card,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: tk.hairline)),
+      clipBehavior: Clip.antiAlias,
+      child: Padding(padding: padding, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children)),
     );
   }
 }

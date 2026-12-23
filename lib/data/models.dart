@@ -325,6 +325,10 @@ class Song {
   /// Bible reference printed with the song, e.g. "Psalm 2:1-10".
   final String reference;
 
+  /// More Bible verses in the song, tagged by admins (Edit song › Bible verses in this song),
+  /// e.g. ["Psalm 100", "Psalm 95:1"]. Searching one of them finds the song first.
+  final List<String> refs;
+
   /// Singer or composer.
   final String artist;
   final String lyricist;
@@ -346,6 +350,7 @@ class Song {
     this.number = 0,
     this.altTitle = '',
     this.reference = '',
+    this.refs = const [],
     this.lyricist = '',
     this.albumId,
     this.albumTitle,
@@ -363,6 +368,7 @@ class Song {
         title: title,
         altTitle: altTitle,
         reference: reference,
+        refs: refs,
         artist: artist,
         lyricist: lyricist ?? this.lyricist,
         image: image,
@@ -438,6 +444,11 @@ class ChurchService {
   final String meetingId;
   final String passcode;
 
+  /// Church admin › Services › Reminders (AD4): when people who turned service reminders on
+  /// hear about it: 'dayBefore' (6 PM the day before), 'twoHours', '30min' (the default),
+  /// 'start'.
+  final List<String> reminders;
+
   const ChurchService({
     required this.id,
     required this.name,
@@ -452,7 +463,17 @@ class ChurchService {
     this.pin = '',
     this.meetingId = '',
     this.passcode = '',
+    this.reminders = defaultReminders,
   });
+
+  static const defaultReminders = ['30min'];
+  static const reminderKinds = ['dayBefore', 'twoHours', '30min', 'start'];
+
+  /// From a saved list; unknown words dropped, an empty or missing list is the default.
+  static List<String> readReminders(Object? v) {
+    if (v is! List) return defaultReminders;
+    return [for (final k in reminderKinds) if (v.contains(k)) k];
+  }
 
   /// Held online (on its own, or with the church).
   bool get isOnline => where == 'online' || where == 'both' || (where.isEmpty && joinUrl.isNotEmpty);
@@ -788,7 +809,13 @@ class UserProfile {
 
 /// The parts of a member's profile that live in `users/{uid}` beside the name.
 class ProfileDetails {
-  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true});
+  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true, this.celebrate = true, this.photoUrl = ''});
+
+  /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
+  final bool celebrate;
+
+  /// The profile photo (You › tap your photo), or empty.
+  final String photoUrl;
 
   /// Optional contact email (phone members sign in without one).
   final String email;
@@ -940,12 +967,34 @@ class DailyQuiz {
 }
 
 class LeaderboardEntry {
-  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0});
+  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0, this.days = 0});
   final String uid;
   final String name;
   final int points;
   final int correct;
   final int streak;
+
+  /// Days played (the month's and all-time boards).
+  final int days;
+}
+
+/// Which board: this week's (starts over every Monday), this month's, or all time.
+enum BoardPeriod { week, month, allTime }
+
+/// Last month's trivia champion, on Home on the 1st and 2nd (wireframe AF2).
+class Champion {
+  const Champion({required this.month, required this.monthName, required this.name, required this.points, this.days = 0});
+  final String month;
+  final String monthName;
+  final String name;
+  final int points;
+  final int days;
+
+  String get initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '';
+    return (parts.length == 1 ? parts.first.substring(0, 1) : '${parts.first[0]}${parts.last[0]}').toUpperCase();
+  }
 }
 
 /// This week's leaderboard: the top players and where the signed-in member stands.
@@ -1026,3 +1075,54 @@ class MonthlyGift {
         _ => MonthlyStatus.active,
       };
 }
+
+/// Where the signed-in person stands with the Bethel list (wireframes AC1, AC2).
+class BethelStatus {
+  const BethelStatus({this.member = false, this.asked = false, this.photosLocked = false});
+
+  /// On the list (or an admin).
+  final bool member;
+
+  /// Asked to join and waiting.
+  final bool asked;
+
+  /// Church admin › Bethel only › Photos is on.
+  final bool photosLocked;
+
+  /// The gallery is closed to this person.
+  bool get galleryLocked => photosLocked && !member;
+}
+
+/// A birthday promise from the elders (wireframes Z2–Z4): a Bible promise, a personal word and
+/// who signed it. The member sees it from their birthday on, in More › My birthday promises.
+class BirthdayPromise {
+  const BirthdayPromise({
+    required this.year,
+    required this.month,
+    required this.day,
+    this.ref = '',
+    this.text = '',
+    this.word = '',
+    this.signed = '',
+    this.thanked = false,
+  });
+  final int year;
+  final int month;
+  final int day;
+
+  /// "Numbers 6:24–25" and its KJV words; empty when the elders wrote no promise.
+  final String ref;
+  final String text;
+  final String word;
+
+  /// "Bro. Moses, for the elders".
+  final String signed;
+  final bool thanked;
+
+  bool get hasPromise => ref.isNotEmpty;
+
+  bool isOn(DateTime d) => d.month == month && d.day == day || (month == 2 && day == 29 && d.month == 2 && d.day == 28 && !_leap(d.year));
+
+  static bool _leap(int y) => (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+}
+

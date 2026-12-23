@@ -49,7 +49,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       await removeAnnouncement(store, d);
       if (!mounted) return;
       showToast(context, scheduled ? 'Cancelled.' : 'Removed from the bell.');
-      setState(() => _sent = _load());
+      setState(() {
+        _sent = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }
@@ -132,6 +134,11 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
   DateTime? _sendAt;
   bool _busy = false;
 
+  /// Who gets it (wireframe AC4): Bethel members' phones, or everyone with the app. Starts on
+  /// Bethel members once Church admin › Bethel only › notifications is on.
+  String _audience = 'everyone';
+  int? _bethelCount;
+
   static const _routes = {'home': 'Home', 'watch': 'Watch', 'prayer': 'Prayer wall'};
 
   @override
@@ -139,6 +146,22 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
     super.initState();
     _title.addListener(() => setState(() {}));
     _body.addListener(() => setState(() {}));
+    _loadAudience();
+  }
+
+  Future<void> _loadAudience() async {
+    final admin = AppScope.read(context).repo.admin;
+    try {
+      final only = await admin.get('church', 'bethelOnly');
+      final n = (await admin.list('bethelMembers', limit: 3000)).length;
+      if (!mounted) return;
+      setState(() {
+        _bethelCount = n;
+        if (only?.flag('notifications') ?? false) _audience = 'bethel';
+      });
+    } catch (_) {
+      // The choice stays on Everyone.
+    }
   }
 
   @override
@@ -167,10 +190,11 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
     final later = _sendAt != null;
     final ok = await adminConfirm(
       context,
-      title: later ? 'Schedule this announcement?' : 'Send to everyone now?',
-      message: later
-          ? 'It goes to every phone with announcements turned on at ${_when(_sendAt!)}. You can’t change it after it’s sent.'
-          : 'It goes to every phone with announcements turned on. You can’t take it back.',
+      title: later ? 'Schedule this announcement?' : (_audience == 'bethel' ? 'Send to Bethel members now?' : 'Send to everyone now?'),
+      message: [
+        _audience == 'bethel' ? 'It goes to the phones of the people on the Bethel list' : 'It goes to every phone with announcements turned on',
+        later ? ' at ${_when(_sendAt!)}. You can’t change it after it’s sent.' : '. You can’t take it back.',
+      ].join(),
       action: later ? 'Schedule' : 'Send',
     );
     if (!ok || !mounted) return;
@@ -184,6 +208,7 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
           'title': title,
           'body': _body.text.trim(),
           'route': _route,
+          'audience': _audience,
           'createdAt': appNow(),
           'status': later ? 'scheduled' : 'queued',
           if (later) 'sendAt': _sendAt,
@@ -212,6 +237,15 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
           AdminField(label: 'Title', controller: _title, maxLength: 65, hint: 'Short and clear', validator: (v) => requiredText(v, 'A title')),
           AdminField(label: 'Message', controller: _body, maxLines: 4, maxLength: 180, hint: 'One or two sentences', validator: (v) => requiredText(v, 'A message')),
           AdminChoice<String>(label: 'When they tap it, open', options: _routes, value: _route, onChanged: (v) => setState(() => _route = v)),
+          AdminChoice<String>(
+            label: 'Who gets it',
+            options: const {'bethel': 'Bethel members', 'everyone': 'Everyone with the app'},
+            value: _audience,
+            onChanged: (v) => setState(() => _audience = v),
+          ),
+          AdminHint(_audience == 'bethel'
+              ? '${_bethelCount == null ? 'The people on the Bethel list' : '$_bethelCount people'} · their phones only'
+              : 'Members, family abroad, guests: every phone with announcements on'),
           AdminChoice<bool>(
             label: 'Send',
             options: const {false: 'Now', true: 'At a time…'},
@@ -225,7 +259,8 @@ class _NewAnnouncementScreenState extends State<NewAnnouncementScreen> {
           const SizedBox(height: 8),
           Text('Goes to everyone who has announcements on. Between 9 PM and 7 AM it waits until 7 AM. It also appears in the app’s notifications list.',
               style: t.textTheme.bodySmall?.copyWith(color: BethelTokens.of(context).brassText)),
-          AdminSaveButton(label: _sendAt == null ? 'Send to everyone' : 'Schedule', busy: _busy, onPressed: _send),
+          AdminSaveButton(
+              label: _sendAt != null ? 'Schedule' : (_audience == 'bethel' ? 'Send to Bethel members' : 'Send to everyone'), busy: _busy, onPressed: _send),
         ]),
       ),
     );

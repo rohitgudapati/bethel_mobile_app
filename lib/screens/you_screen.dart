@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../bethel/ask_to_join.dart';
+import '../birthdays/my_promises.dart';
+import '../birthdays/photo_sheet.dart';
 import '../bible/saved_verses_screen.dart';
 import '../app/clock.dart';
 import '../app/theme.dart';
@@ -26,6 +29,7 @@ class YouScreen extends StatefulWidget {
 class _YouScreenState extends State<YouScreen> {
   // The same numbers as My trivia, so the two never disagree.
   late Future<MyTriviaStats?> _board = _loadBoard();
+  late Future<BethelStatus> _bethel = AppScope.read(context).repo.bethelStatus();
 
   Future<MyTriviaStats?> _loadBoard() =>
       AppScope.read(context).repo.myTriviaStats().then<MyTriviaStats?>((b) => b).catchError((Object _) => null);
@@ -71,6 +75,8 @@ class _YouScreenState extends State<YouScreen> {
             streak: board.data?.streak ?? 0,
             rank: board.data?.weekRank,
             saved: state.savedSongs.length,
+            photoUrl: state.photoUrl,
+            onPhoto: () => showProfilePhotoSheet(context),
             onEdit: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
               if (!mounted) return;
@@ -87,6 +93,12 @@ class _YouScreenState extends State<YouScreen> {
           title: 'My trivia',
           subtitle: 'Points, streaks, strongest parts of the Bible',
           onTap: () => _push(const MyTriviaScreen()),
+        ),
+        HairlineRow(
+          leading: const RowIcon(Icons.cake_outlined),
+          title: 'My birthday promises',
+          subtitle: 'From the elders, every year',
+          onTap: () => _push(const MyPromisesScreen()),
         ),
         HairlineRow(
           leading: const RowIcon(Icons.favorite_border_rounded),
@@ -117,6 +129,31 @@ class _YouScreenState extends State<YouScreen> {
               ? 'Tap a verse in the Bible, then Save'
               : '${state.savedVerses.length} ${state.savedVerses.length == 1 ? 'verse' : 'verses'}',
           onTap: () => _push(const SavedVersesScreen()),
+        ),
+        // The Bethel list (wireframe AC2): on it, waiting, or ask.
+        FutureBuilder<BethelStatus>(
+          future: _bethel,
+          builder: (context, b) {
+            final s = b.data;
+            if (s == null) return const SizedBox.shrink();
+            return HairlineRow(
+              leading: const RowIcon(Icons.groups_outlined),
+              title: s.member ? 'On the Bethel list' : 'I attend Bethel',
+              subtitle: s.member
+                  ? 'Church photos and Bethel notifications'
+                  : s.asked
+                      ? 'Request sent · usually within a day'
+                      : 'Ask to join: church photos and Bethel notifications',
+              onTap: s.member || s.asked
+                  ? null
+                  : () async {
+                      final sent = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const AskToJoinScreen()));
+                      if (sent == true && mounted) setState(() {
+        _bethel = AppScope.read(this.context).repo.bethelStatus();
+      });
+                    },
+            );
+          },
         ),
         if (state.blockedPeople.isNotEmpty)
           HairlineRow(

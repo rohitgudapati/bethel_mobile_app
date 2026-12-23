@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../app/app_state.dart';
+import '../widgets/profile_photo.dart';
 import '../app/calendar.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
@@ -951,7 +952,10 @@ class LeaderboardList extends StatelessWidget {
 
 /// Greeting row: date, "Good morning, Samuel", the bell and the avatar.
 class V6Greeting extends StatelessWidget {
-  const V6Greeting({super.key, required this.name, required this.initials, required this.unread, required this.onBell, required this.onAvatar});
+  const V6Greeting({super.key, required this.name, required this.initials, required this.unread, required this.onBell, required this.onAvatar, this.photoUrl = ''});
+
+  /// The member's profile photo, shown in place of the initials.
+  final String photoUrl;
   final String name;
   final String initials;
   final int unread;
@@ -1014,7 +1018,9 @@ class V6Greeting extends StatelessWidget {
               : const BoxDecoration(color: BethelColors.forest, shape: BoxShape.circle),
           child: initials.isEmpty
               ? Icon(Icons.person_outline_rounded, size: 20, color: t.colorScheme.primary)
-              : Text(initials, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
+              : photoUrl.isNotEmpty
+                  ? ProfilePhoto(url: photoUrl, initials: initials, size: 40)
+                  : Text(initials, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: BethelColors.ivory)),
         ),
       ),
     ]);

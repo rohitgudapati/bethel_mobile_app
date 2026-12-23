@@ -227,4 +227,44 @@ class FirebaseAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() => call('repickDailyVerse', const {});
+
+  @override
+  String get myUid => _auth.currentUser?.uid ?? '';
+
+  @override
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false}) =>
+      call('importBirthdays', {'rows': rows, 'save': save});
+
+  @override
+  Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) =>
+      call('triviaUpload', {'questions': questions, 'save': save});
+
+  @override
+  Future<Map<String, dynamic>> uploadStock() async {
+    final v = await get('stock', 'verses'), t = await get('stock', 'trivia');
+    return {'verses': v?.data ?? const {}, 'trivia': t?.data ?? const {}};
+  }
+
+  @override
+  Future<Set<String>> verseListRefs() async {
+    final snap = await _db.collection('verseListItems').get();
+    return {for (final d in snap.docs) '${d.data()['ref'] ?? ''}'.toLowerCase()};
+  }
+
+  @override
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil}) async {
+    await call('setBethelMember', {
+      'uid': uid,
+      'on': on,
+      if (visitorUntil != null)
+        'visitorUntil': '${visitorUntil.year}-${visitorUntil.month.toString().padLeft(2, '0')}-${visitorUntil.day.toString().padLeft(2, '0')}',
+    });
+    adminChanged();
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> bethelPeople() async {
+    final r = await call('bethelPeople', const {});
+    return [for (final p in (r['people'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+  }
 }

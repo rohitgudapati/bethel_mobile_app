@@ -23,19 +23,32 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
-import { Push, answeredPush, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
+import { audienceOf } from './bethel';
+import { sendToBethel } from './bethelFunctions';
+import { Push, answeredPush, dailyPushOn, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { prayerHoldReason } from './prayerSafety';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
 import { pickVerseFor } from './verseFunctions';
 
 /** Sends now, or (outside "urgent") holds it until quiet hours end. */
-async function queuePush(p: Push, now = new Date()) {
+export async function queuePush(p: Push, now = new Date()) {
   if (!p.urgent && isQuiet(now)) {
     await getFirestore().collection('pendingPushes').add({ ...p, createdAt: FieldValue.serverTimestamp() });
     return;
   }
   await sendPush(p);
+}
+
+/** Church admin › Notifications › Last 7 days: pushes sent and phones reached, per day. */
+async function countPush(phones: number) {
+  try {
+    await getFirestore()
+      .doc(`pushStats/${centralDateKey(new Date())}`)
+      .set({ sent: FieldValue.increment(1), phones: FieldValue.increment(phones) }, { merge: true });
+  } catch (e) {
+    logger.warn('Push count failed', { error: String(e) });
+  }
 }
 
 async function sendPush(p: Push) {
@@ -44,6 +57,7 @@ async function sendPush(p: Push) {
   const apns = { payload: { aps: { sound: 'default' } } };
   if (p.topic) {
     await getMessaging().send({ topic: p.topic, notification, data, apns, android: { priority: 'high' } });
+    await countPush(0);
     return;
   }
   if (!p.uid) return;
@@ -52,6 +66,7 @@ async function sendPush(p: Push) {
   const tokens: string[] = snap.get('tokens') ?? [];
   if (!tokens.length || snap.get('prayer') === false) return;
   const res = await getMessaging().sendEachForMulticast({ tokens, notification, data, apns });
+  await countPush(res.successCount);
   // Phones that uninstalled the app: forget their tokens.
   const dead = res.responses
     .map((r, i) => (r.error?.code === 'messaging/registration-token-not-registered' || r.error?.code === 'messaging/invalid-registration-token' ? tokens[i] : null))
@@ -65,8 +80,17 @@ export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
 });
 
 /** Sends an announcement now and copies it to the in-app notifications list. */
+/** church/bethelOnly {photos, notifications}: Church admin › Bethel only (wireframe AC5). */
+async function bethelOnly(): Promise<{ photos: boolean; notifications: boolean }> {
+  const d = (await getFirestore().doc('church/bethelOnly').get()).data();
+  return { photos: d?.photos === true, notifications: d?.notifications === true };
+}
+
 async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: FirebaseFirestore.DocumentData) {
-  await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
+  const audience = audienceOf(d, (await bethelOnly()).notifications);
+  const push = { title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') };
+  if (audience === 'bethel') await sendToBethel(push);
+  else await queuePush({ topic: 'announcements', ...push });
   // Same id as the announcement, so removing the announcement in the admin removes it from the bell.
   await getFirestore().collection('notifications').doc(ref.id).set({
     title: String(d.title),
@@ -74,6 +98,7 @@ async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: Fir
     kind: 'announcement',
     route: String(d.route ?? 'home'),
     announcementId: ref.id,
+    audience,
     at: FieldValue.serverTimestamp(),
   });
   await ref.update({ sentAt: FieldValue.serverTimestamp(), status: 'sent' });
@@ -209,9 +234,11 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
       },
       now,
     );
+    const toBethel = due.length > 0 && (await bethelOnly()).notifications;
     for (const n of due) {
       try {
-        await sendPush(n.push);
+        if (toBethel) await sendToBethel({ title: n.push.title, body: n.push.body, route: n.push.route });
+        else await sendPush(n.push);
         await d.ref.update({ [`notices.${n.key}`]: true });
       } catch (e) {
         logger.warn('Event notice failed', { id: d.id, key: n.key, error: String(e) });
@@ -254,10 +281,12 @@ export const morningVerse = onSchedule({ schedule: 'every day 06:00', timeZone: 
   // Today's verse: a pastor's, or the one picked from the list at midnight (picked now if the
   // midnight job didn't run).
   const v = await pickVerseFor(centralDateKey(new Date()));
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'verse')) return;
   await sendPush(versePush({ text: v.text, reference: v.ref }));
 });
 
 /** Every morning at 7:00 AM Central: today's 5 trivia questions are ready (topic "morningTrivia"). */
 export const morningTrivia = onSchedule({ schedule: 'every day 07:00', timeZone: 'America/Chicago' }, async () => {
+  if (!dailyPushOn((await getFirestore().doc('church/info').get()).data(), 'trivia')) return;
   await sendPush(triviaPush);
 });

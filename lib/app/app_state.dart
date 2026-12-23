@@ -22,6 +22,7 @@ import 'clock.dart';
 import 'account_sync.dart';
 import 'local_store.dart';
 import 'log.dart';
+import 'resume_home.dart';
 import '../year/year_log.dart';
 
 /// Small app-wide state: data source, signed-in user, theme and a few
@@ -51,6 +52,7 @@ class AppState extends ChangeNotifier {
     // Church details as last seen on this phone: no waiting for the network at startup.
     final church = _store.read('church');
     if (church is Map) ChurchSettings.current = ChurchSettings.fromMap(church);
+    updateNeeded.value = versionBelow(appVersion, ChurchSettings.current.minVersion);
     final nf = _store.read('notify');
     if (nf is Map) {
       for (final k in notify.keys.toList()) {
@@ -147,6 +149,8 @@ class AppState extends ChangeNotifier {
       bibleScale = ((b['scale'] as num?) ?? 1).toDouble().clamp(0.8, 1.6);
     }
     recentBible = _places(_read('bibleRecent'));
+    continuePlace = ContinuePlace.fromMap(_read('continue'));
+    photoUrl = _read('photo') is String ? _read('photo') as String : '';
     final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
     plan = ReadingPlan.fromJson(_read('plan'));
@@ -194,7 +198,9 @@ class AppState extends ChangeNotifier {
     bibleChapter = 3;
     bibleParallel = false;
     bibleScale = 1;
+    photoUrl = '';
     highlights.clear();
+    continuePlace = null;
     plan = null;
     planProgress = PlanProgress();
     reminderPrefs = const ReminderPrefs();
@@ -284,6 +290,53 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Where the member was when a long time away brought them back to Home (Home's
+  /// "Continue reading" chip). Null when there's nothing to offer.
+  ContinuePlace? continuePlace;
+
+  void setContinue(ContinuePlace? p) {
+    continuePlace = p;
+    _save('continue', p?.toMap());
+    notifyListeners();
+  }
+
+  /// True the first time this is asked on a birthday (the welcome shows once that day).
+  bool firstBirthdayOpen(int year) {
+    final key = 'birthday-$year';
+    if (_birthdaysShown.contains(year) || _read(key) == true) return false;
+    _birthdaysShown.add(year);
+    _save(key, true);
+    return true;
+  }
+
+  /// Also kept for this run, for a phone not yet tied to an account.
+  final Set<int> _birthdaysShown = {};
+
+  /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
+  String photoUrl = '';
+
+  /// Takes a photo's bytes (a small JPEG) or null to remove it.
+  Future<void> setPhoto(List<int>? jpeg) async {
+    photoUrl = await repo.setProfilePhoto(jpeg);
+    _save('photo', photoUrl);
+    notifyListeners();
+  }
+
+  /// The photo saved in the account (another phone may have changed it).
+  Future<void> refreshPhoto() async {
+    if (user == null) return;
+    try {
+      final d = await repo.profileDetails();
+      if (d.photoUrl != photoUrl) {
+        photoUrl = d.photoUrl;
+        _save('photo', photoUrl);
+        notifyListeners();
+      }
+    } catch (_) {
+      // Offline: the phone's copy stays.
+    }
+  }
+
   /// The last five chapters opened, newest first (shown as "Recent" in the passage picker).
   List<(int, int)> recentBible = [];
 
@@ -301,6 +354,7 @@ class AppState extends ChangeNotifier {
   void setBibleVersion(BibleVersion v) {
     bibleVersion = v;
     _saveBible();
+    _saveLibrary(); // follows the member to their other phones
     notifyListeners();
   }
 
@@ -409,7 +463,31 @@ class AppState extends ChangeNotifier {
         'planProgress': planProgress.toJson(),
         'notesHidden': hiddenNotifications.toList(),
         'notesCleared': notificationsClearedAt,
+        'settings': _settingsJson(),
       };
+
+  /// Settings that follow the member to their other phones: theme, text size, bold, Bible
+  /// version, lyrics size. (Notification switches stay per phone: each phone asks iOS itself.)
+  Map<String, Object?> _settingsJson() => {
+        'theme': themeMode.name,
+        'textSize': textSize,
+        'bold': boldText,
+        'bibleVersion': bibleVersion.name,
+        'lyricsScale': lyricsScale,
+      };
+
+  void _applySettings(Object? m) {
+    if (m is! Map) return;
+    themeMode = ThemeMode.values.where((x) => x.name == m['theme']).firstOrNull ?? themeMode;
+    final size = m['textSize'];
+    if (size is num && textSizes.contains(size.toDouble())) textSize = size.toDouble();
+    if (m['bold'] is bool) boldText = m['bold'] as bool;
+    if (m['bibleVersion'] is String) bibleVersion = BibleVersion.fromName(m['bibleVersion'] as String);
+    final ls = m['lyricsScale'];
+    if (ls is num) lyricsScale = ls.toDouble().clamp(0.8, 1.8);
+    _save('appearance', {'theme': themeMode.name, 'textSize': textSize, 'bold': boldText});
+    _saveBible();
+  }
 
   /// Takes the account's library (replacing what follows the member; this phone's downloads and
   /// read marks stay).
@@ -451,6 +529,7 @@ class AppState extends ChangeNotifier {
       _loadLibrary({'recent': recent});
     }
     _save('highlights', highlights.toList());
+    if (m.containsKey('settings')) _applySettings(m['settings']);
     // The reading plan (started or ticked on another phone).
     // (Saved from build 8 had no plan: then keep this phone's.)
     final hadPlan = plan?.toJson().toString();
@@ -851,17 +930,10 @@ class AppState extends ChangeNotifier {
       for (final s in services) {
         for (final start in upcomingStarts(s.schedule, at, days: 7)) {
           if (replacementOn(s, start, services, _events) != null) continue;
-          items.add(PlannedNotification(
-            id: items.length,
-            when: start.subtract(const Duration(minutes: 30)),
-            title: '${s.name} in 30 minutes',
-            body: s.isPhone
-                ? (s.canJoin ? 'Tap to call in.' : 'The leader will call you.')
-                : s.isOnline
-                    ? (s.canJoin ? 'Tap to join on ${s.platformName}.' : 'Online on ${s.platformName}.')
-                    : 'See you at Bethel.',
-            route: s.isRemote ? 'services' : 'home',
-          ));
+          for (final r in serviceReminders(s, start)) {
+            if (!r.when.isAfter(at)) continue;
+            items.add(PlannedNotification(id: items.length, when: r.when, title: r.title, body: r.body, route: s.isRemote ? 'services' : 'home'));
+          }
         }
       }
     }
@@ -870,6 +942,29 @@ class AppState extends ChangeNotifier {
     } catch (err, st) {
       logQuietly('app_state:780', err, st);
     }
+  }
+
+  /// The reminders for one time of [s] (Church admin › Services › Reminders, AD4).
+  static List<({DateTime when, String title, String body})> serviceReminders(ChurchService s, DateTime start) {
+    final how = s.isPhone
+        ? (s.canJoin ? 'Tap to call in.' : 'The leader will call you.')
+        : s.isOnline
+            ? (s.canJoin ? 'Tap to join on ${s.platformName}.' : 'Online on ${s.platformName}.')
+            : 'See you at Bethel.';
+    final at = _clock(start);
+    return [
+      for (final k in s.reminders)
+        switch (k) {
+          'dayBefore' => (
+              when: DateTime(start.year, start.month, start.day - 1, 18),
+              title: '${s.name} tomorrow',
+              body: '${s.name} tomorrow, $at${s.isRemote ? '' : ' at Bethel'}. See you there!',
+            ),
+          'twoHours' => (when: start.subtract(const Duration(hours: 2)), title: '${s.name} at $at', body: 'In 2 hours. $how'),
+          'start' => (when: start, title: '${s.name} is starting', body: how),
+          _ => (when: start.subtract(const Duration(minutes: 30)), title: '${s.name} in 30 minutes', body: how),
+        },
+    ];
   }
 
   /// 7 PM today, only while today's trivia isn't finished.
@@ -927,6 +1022,7 @@ class AppState extends ChangeNotifier {
       final next = ChurchSettings.fromMap(m);
       if (jsonEncode(next.toMap()) == jsonEncode(ChurchSettings.current.toMap())) return;
       ChurchSettings.current = next;
+      updateNeeded.value = versionBelow(appVersion, next.minVersion);
       _store.write('church', next.toMap());
       notifyListeners();
     } catch (err, st) {
@@ -934,6 +1030,9 @@ class AppState extends ChangeNotifier {
       // Offline: keep what we have.
     }
   }
+
+  /// Church admin › Features › Lowest app version is newer than this app: "Please update".
+  final updateNeeded = ValueNotifier<bool>(false);
 
   /// Church admins (custom claim `admin`, set with `npm run make-admin`) see the Admin section.
   bool isAdmin = false;
@@ -1151,11 +1250,10 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _saveAppearance() => _save('appearance', {
-        'theme': themeMode.name,
-        'textSize': textSize,
-        'bold': boldText,
-      });
+  void _saveAppearance() {
+    _save('appearance', {'theme': themeMode.name, 'textSize': textSize, 'bold': boldText});
+    _saveLibrary(); // follows the member to their other phones
+  }
 
   bool isVerseLiked(int id) => likedVerses.contains(id);
 

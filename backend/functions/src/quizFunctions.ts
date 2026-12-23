@@ -20,7 +20,7 @@ import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
 import { logger } from 'firebase-functions';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 
-import { parseQuizAnswer, rightPercent, scoreAnswer, shouldFlagLowScore, weekKey } from './quiz';
+import { monthKey, parseQuizAnswer, rightPercent, scoreAnswer, shouldFlagLowScore, weekKey } from './quiz';
 import { callable, rateLimit, requireMember } from './security';
 
 /** Takes a question out of use (it will never be picked again) and tells the admins why. */
@@ -147,18 +147,20 @@ export const answerQuiz = onCall(
       );
       if (s.finished) tx.set(streakRef, { last: date, streak: s.streak }, { merge: true });
       if (listed) {
-        tx.set(
-          scoreRef,
-          {
-            name,
-            points: FieldValue.increment(s.earned),
-            correct: FieldValue.increment(correct ? 1 : 0),
-            played: FieldValue.increment(1),
-            streak: s.streak,
-            updatedAt: FieldValue.serverTimestamp(),
-          },
-          { merge: true },
-        );
+        const row = {
+          name,
+          points: FieldValue.increment(s.earned),
+          correct: FieldValue.increment(correct ? 1 : 0),
+          played: FieldValue.increment(1),
+          streak: s.streak,
+          updatedAt: FieldValue.serverTimestamp(),
+        };
+        tx.set(scoreRef, row, { merge: true });
+        // The month's board and the all-time board (Leaderboard › December / All time); days
+        // played counts the first answer of each day.
+        const days = { days: FieldValue.increment(s.done === 1 ? 1 : 0) };
+        tx.set(db.collection('monthBoards').doc(monthKey(date)).collection('scores').doc(uid), { ...row, ...days }, { merge: true });
+        tx.set(db.collection('monthBoards').doc('all').collection('scores').doc(uid), { ...row, ...days }, { merge: true });
       }
       return s;
     });

@@ -95,3 +95,38 @@ test('a bad API key surfaces a clear error', async () => {
   const yt = new YouTubeClient('', fakeFetch(scenario()));
   await assert.rejects(() => syncChannel(getFirestore(), yt, { channel: CHANNEL_ID }), /YouTube API channels failed \(403\) API key missing/);
 });
+
+test('nightly thumbnails: a changed picture gets a new address, and sync keeps it', async () => {
+  const { refreshThumbnails } = await import('../src/thumbnails');
+  const db = getFirestore();
+  const s = scenario();
+  const ref = db.collection('videos').doc('recording01');
+  const base = String((await ref.get()).get('thumbnail'));
+  let etag = '"live-frame"';
+  const head = async () => ({ ok: true, status: 200, headers: { get: (n: string) => (n === 'etag' ? etag : null) } });
+
+  const first = await refreshThumbnails(db, head, { now: s.now, days: 3650 });
+  assert.ok(first.updated >= 1);
+  const tagged = String((await ref.get()).get('thumbnail'));
+  assert.ok(tagged.startsWith(base + (base.includes('?') ? '&' : '?') + 'bv='));
+
+  // Same picture: nothing changes.
+  const again = await refreshThumbnails(db, head, { now: s.now, days: 3650 });
+  assert.equal(again.updated, 0);
+
+  // The real thumbnail replaces the live frame: a new address.
+  etag = '"final"';
+  await refreshThumbnails(db, head, { now: s.now, days: 3650 });
+  const retagged = String((await ref.get()).get('thumbnail'));
+  assert.notEqual(retagged, tagged);
+
+  // The 10-minute sync doesn't drop the tag.
+  await syncChannel(db, new YouTubeClient('test-key', fakeFetch(s)), { channel: CHANNEL_ID, now: s.now });
+  assert.equal((await ref.get()).get('thumbnail'), retagged);
+
+  // A picture that can't be reached keeps its address.
+  const down = async () => ({ ok: false, status: 404, headers: { get: () => null } });
+  const r = await refreshThumbnails(db, down, { now: s.now, days: 3650 });
+  assert.ok(r.failed >= 1);
+  assert.equal((await ref.get()).get('thumbnail'), retagged);
+});

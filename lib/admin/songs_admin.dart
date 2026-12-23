@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../app/app_state.dart';
+import '../bible/bible_search.dart';
 import '../app/clock.dart';
 import '../data/models.dart';
 import '../screens/songs_screen.dart';
@@ -631,6 +632,9 @@ class _SongEditScreenState extends State<SongEditScreen> {
   late final _key = TextEditingController(text: _d?.str('chordKey') ?? '');
   late final _lyricist = TextEditingController(text: _d?.str('lyricist') ?? '');
   late final _reference = TextEditingController(text: _d?.str('reference') ?? '');
+
+  /// Bible verses in this song (AB4): searching one finds the song first.
+  late final List<String> _refs = _d?.strings('refs') ?? [];
   late final _en = TextEditingController(text: _lyrics('English'));
   late final _te = TextEditingController(text: _lyrics('Telugu'));
   String _lang = 'English';
@@ -674,6 +678,7 @@ class _SongEditScreenState extends State<SongEditScreen> {
         'chordKey': _key.text.trim().isEmpty ? null : _key.text.trim(),
         'lyricist': _lyricist.text.trim(),
         'reference': _reference.text.trim(),
+        'refs': _refs,
         'lyrics': {
           if (_en.text.trim().isNotEmpty) 'English': _en.text.trim(),
           if (_te.text.trim().isNotEmpty) 'Telugu': _te.text.trim(),
@@ -856,6 +861,16 @@ class _SongEditScreenState extends State<SongEditScreen> {
           ),
           AdminField(label: 'Lyricist (optional)', controller: _lyricist, capitalization: TextCapitalization.words),
           AdminField(label: 'Bible reference (optional)', controller: _reference, hint: 'Psalm 27:4'),
+          _SongVerses(
+            refs: _refs,
+            texts: [
+              ('the title', _title.text),
+              ('the Telugu title', _alt.text),
+              for (final l in [_en.text, _te.text]) ('the first line', l.split('\n').firstWhere((x) => x.trim().isNotEmpty, orElse: () => '')),
+            ],
+            already: _reference.text,
+            onChanged: () => setState(() {}),
+          ),
           if (widget.albumTitle != null && _d == null) ...[
             const AdminLabel('Where this song lives'),
             RadioGroup<bool>(
@@ -1155,3 +1170,97 @@ class _CoverPickerState extends State<_CoverPicker> {
         ]),
       ]);
 }
+
+/// Edit song › Bible verses in this song (wireframe AB4): chips, Add verse, and a suggestion
+/// when the title or first line names a passage ("Found కీర్తన 100 in the title. Add Psalm 100?").
+class _SongVerses extends StatelessWidget {
+  const _SongVerses({required this.refs, required this.texts, required this.already, required this.onChanged});
+  final List<String> refs;
+  final List<(String, String)> texts;
+  final String already;
+  final VoidCallback onChanged;
+
+  static String _label(SearchRef r) => r.label().replaceFirst(RegExp(r'^Psalms '), 'Psalm ');
+
+  /// The first passage named in the song's own words that isn't tagged yet.
+  (String, String, String)? _suggestion() {
+    final have = {for (final t in [already, ...refs]) if (BibleSearch.reference(t.trim()) case final r?) _label(r)};
+    final pattern = RegExp(r'(?:[1-3]\s*)?[A-Za-z\u0c00-\u0c7f]+\s*\d+(?:\s*[:.]\s*\d+)?');
+    for (final (where, text) in texts) {
+      for (final m in pattern.allMatches(text)) {
+        final r = BibleSearch.reference(m.group(0)!);
+        if (r != null && !have.contains(_label(r))) return (where, m.group(0)!, _label(r));
+      }
+    }
+    return null;
+  }
+
+  Future<void> _add(BuildContext context) async {
+    final c = TextEditingController();
+    final label = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(builder: (ctx, set) {
+        final r = BibleSearch.reference(c.text.trim());
+        return AlertDialog(
+          title: const Text('Add a Bible verse'),
+          content: TextField(
+            controller: c,
+            autofocus: true,
+            decoration: InputDecoration(
+              hintText: 'Psalm 100, John 3:16',
+              helperText: c.text.trim().isEmpty ? null : (r == null ? 'Not a passage in the Bible' : _label(r)),
+            ),
+            onChanged: (_) => set(() {}),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(onPressed: r == null ? null : () => Navigator.pop(ctx, _label(r)), child: const Text('Add')),
+          ],
+        );
+      }),
+    );
+    c.dispose();
+    if (label != null && !refs.contains(label)) {
+      refs.add(label);
+      onChanged();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final s = _suggestion();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const AdminLabel('Bible verses in this song'),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final r in refs)
+          InputChip(
+            label: Text(r),
+            onDeleted: () {
+              refs.remove(r);
+              onChanged();
+            },
+            deleteButtonTooltipMessage: 'Remove $r',
+          ),
+        ActionChip(avatar: const Icon(Icons.add_rounded, size: 18), label: const Text('Add verse'), onPressed: () => _add(context)),
+      ]),
+      if (s != null) ...[
+        const SizedBox(height: 8),
+        AdminCard(padding: const EdgeInsets.fromLTRB(16, 4, 8, 4), children: [
+          Row(children: [
+            Expanded(child: Text('Found “${s.$2}” in ${s.$1}. Add ${s.$3}?', style: t.textTheme.bodyMedium)),
+            TextButton(
+              onPressed: () {
+                refs.add(s.$3);
+                onChanged();
+              },
+              child: const Text('Add'),
+            ),
+          ]),
+        ]),
+      ],
+      AdminHint(refs.isEmpty ? 'Members who search a verse find the songs tagged with it first.' : 'Members who search “${refs.first}” find this song first.'),
+    ]);
+  }
+}
+

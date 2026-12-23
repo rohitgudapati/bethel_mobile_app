@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
 import '../app/theme.dart';
+import '../widgets/profile_photo.dart';
 import '../data/models.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
@@ -28,6 +29,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   String? _nameError;
   String? _emailError;
 
+  /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
+  bool _celebrate = true;
+  bool _celebrateWas = true;
+
   @override
   void initState() {
     super.initState();
@@ -43,6 +48,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _email.text = d.email.isNotEmpty ? d.email : (AppScope.read(context).user?.email ?? '');
         _birthday = d.birthday;
         _listed = d.showOnLeaderboard;
+        _celebrate = d.celebrate;
+        _celebrateWas = d.celebrate;
       });
     } catch (err, st) {
       logQuietly('profile_screen:46', err, st);
@@ -83,6 +90,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     setState(() => _saving = true);
     try {
       final profile = await state.repo.updateProfile(name: name, email: email, birthday: _birthday, showOnLeaderboard: _listed);
+      if (_celebrate != _celebrateWas) await state.repo.setCelebrate(_celebrate);
       state.signInAs(profile);
       if (!mounted) return;
       showBethelToast(context, 'Profile saved');
@@ -224,6 +232,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               subtitle: Text('Turn off to play privately', style: t.textTheme.bodySmall),
             ),
           ),
+          Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: _celebrate,
+              onChanged: (v) => setState(() => _celebrate = v),
+              title: const Text('Let the church celebrate my birthday', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: Text('Off: nobody is told, the elders included', style: t.textTheme.bodySmall),
+            ),
+          ),
           const SizedBox(height: 24),
           FilledButton(
             onPressed: _saving ? null : _save,
@@ -255,7 +274,12 @@ String formatPhone(String e164) {
 
 /// More's profile card for members: avatar, name, contact, three stats and Edit profile.
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key, required this.user, required this.streak, required this.rank, required this.saved, required this.onEdit});
+  const ProfileCard(
+      {super.key, required this.user, required this.streak, required this.rank, required this.saved, required this.onEdit, this.photoUrl = '', this.onPhoto});
+
+  /// The profile photo, and what tapping it does (You › tap your photo).
+  final String photoUrl;
+  final VoidCallback? onPhoto;
   final UserProfile user;
   final int streak;
   final int? rank;
@@ -282,12 +306,25 @@ class ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(color: BethelColors.forest, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Container(
-            width: 60,
-            height: 60,
-            alignment: Alignment.center,
-            decoration: const BoxDecoration(color: BethelColors.brassLight, shape: BoxShape.circle),
-            child: Text(user.initials, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: BethelColors.forest)),
+          Semantics(
+            button: onPhoto != null,
+            label: onPhoto == null ? null : (photoUrl.isEmpty ? 'Add a profile photo' : 'Change your profile photo'),
+            child: GestureDetector(
+              onTap: onPhoto,
+              child: Stack(clipBehavior: Clip.none, children: [
+                ProfilePhoto(url: photoUrl, initials: user.initials, size: 60),
+                if (onPhoto != null)
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(color: BethelColors.ivory, shape: BoxShape.circle),
+                      child: const Icon(Icons.photo_camera_outlined, size: 14, color: BethelColors.forest),
+                    ),
+                  ),
+              ]),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(

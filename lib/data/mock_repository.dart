@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../admin/admin_store.dart';
 import '../app/account_sync.dart';
 import '../app/church_settings.dart';
+import '../home/schedule.dart' show ScheduleRule, scheduleRules;
 import '../app/clock.dart';
 import '../prayer/prayer_safety.dart';
 import '../prayer/private_prayer.dart';
@@ -148,9 +149,57 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
-    _details = ProfileDetails(email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard);
+    _details = ProfileDetails(
+        email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard, celebrate: _details.celebrate, photoUrl: _details.photoUrl);
     return updateName(name);
   }
+
+  @override
+  Future<void> setCelebrate(bool on) async => _details = ProfileDetails(
+      email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: on, photoUrl: _details.photoUrl);
+
+  @override
+  Future<String> setProfilePhoto(List<int>? jpeg) async {
+    // The demo keeps no files: a stock picture stands in for the photo.
+    final url = jpeg == null ? '' : 'assets/church.jpg';
+    _details = ProfileDetails(
+        email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: _details.celebrate, photoUrl: url);
+    return url;
+  }
+
+  final Set<int> _thanked = {};
+
+  /// The demo's member has a birthday on Dec 25, with a promise from the elders.
+  BirthdayPromise _demoPromise(int year) => BirthdayPromise(
+        year: year,
+        month: 12,
+        day: 25,
+        ref: 'Numbers 6:24–25',
+        text: 'The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.',
+        word: '${(_current?.name ?? 'Friend').split(' ').first}, we thank God for your faithful service. Keep shining.',
+        signed: 'Bro. Moses, for the elders',
+        thanked: _thanked.contains(year),
+      );
+
+  @override
+  Future<BirthdayPromise?> birthdayToday() async {
+    // The demo's member (?member=1) has the Dec 25 birthday too; tests sign in to the repository.
+    if ((_current == null && !LaunchOptions.member) || !_details.celebrate) return null;
+    final now = appNow();
+    final p = _demoPromise(now.year);
+    return p.isOn(now) ? p : null;
+  }
+
+  @override
+  Future<List<BirthdayPromise>> myPromises() async {
+    if (_current == null && !LaunchOptions.member) return const [];
+    final now = appNow();
+    final thisYear = DateTime(now.year, 12, 25).isAfter(now) ? now.year - 1 : now.year;
+    return [_demoPromise(thisYear), _demoPromise(thisYear - 1)];
+  }
+
+  @override
+  Future<void> thankPromise(int year) async => _thanked.add(year);
 
   @override
   String get deleteConfirmedBy => '';
@@ -256,6 +305,22 @@ class MockRepository implements BethelRepository {
               'public': true,
             }),
         ],
+    'bethelMembers': () => [
+          AdminDoc('b-anil', {'name': 'Anil Kumar', 'phone': '+1 630 555 0101', 'source': 'list', 'since': DateTime(2024, 1, 7)}),
+          AdminDoc('b-moses', {'name': 'Bro. Moses', 'phone': '+1 630 555 0102', 'source': 'admin', 'role': 'Elder', 'since': DateTime(2023, 6, 4)}),
+          AdminDoc('b-esther', {'name': 'Esther John', 'phone': '+1 630 555 0103', 'source': 'request', 'visitorUntil': '2027-03-01', 'since': DateTime(2026, 11, 29)}),
+        ],
+    'joinRequests': () => [
+          AdminDoc('p-grace', {'name': 'Grace Paul', 'phone': '+1 512 555 0142', 'reason': 'I come on Sundays', 'at': appNow()}),
+          AdminDoc('p-daniel', {'name': 'Daniel K', 'phone': '+1 630 555 0177', 'reason': 'My family attends', 'at': appNow().subtract(const Duration(days: 1))}),
+        ],
+    'birthdays': () => [
+          AdminDoc('b-samuel', {'name': 'Samuel Raju', 'month': 12, 'day': 25, 'uid': 'me', 'phone': '+1 630 555 0101', 'celebrate': true, 'cake': {'2026': true}}),
+          AdminDoc('b-grace', {'name': 'Grace Kumari', 'month': 12, 'day': 26, 'uid': 'g', 'celebrate': true}),
+          AdminDoc('b-joel', {'name': 'Joel Kumari', 'month': 12, 'day': 27, 'child': true, 'celebrate': true}),
+          AdminDoc('b-ruth', {'name': 'Ruth Kumari', 'month': 1, 'day': 3, 'email': 'ruth.k@example.com', 'celebrate': true}),
+          AdminDoc('b-david', {'name': 'David Paul', 'month': 1, 'day': 9, 'uid': 'd', 'celebrate': false}),
+        ],
     'questionBank': () => [
           const AdminDoc('demo-q1', {
             'q': 'How many years did Solomon spend building the temple?',
@@ -306,6 +371,10 @@ class MockRepository implements BethelRepository {
     'songBooks': _seedSongBooks,
     'songs': _seedSongs,
     'albums': _seedAlbums,
+    'pushStats': () => [
+          for (var i = 0; i < 7; i++)
+            AdminDoc(ScheduleRule.key(DateTime.now().subtract(Duration(days: i))), {'sent': 3 + i % 2, 'phones': 40 + 7 * i}),
+        ],
     'church': () => [
           AdminDoc('info', {
             ...const ChurchSettings().toMap(),
@@ -430,7 +499,7 @@ class MockRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async => _delay([
         for (final d in await admin.list('services', orderBy: 'order'))
-          if (!d.flag('paused'))
+          if (!d.flag('paused') && _rule(d))
             ChurchService(
               id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
               name: d.str('name'),
@@ -445,8 +514,16 @@ class MockRepository implements BethelRepository {
               pin: d.str('pin'),
               meetingId: d.str('meetingId'),
               passcode: d.str('passcode'),
+              reminders: ChurchService.readReminders(d.data['reminders']),
             ),
       ]);
+
+  /// Registers the service's rule (every 2 weeks, skips, moves) for Home; always true.
+  static bool _rule(AdminDoc d) {
+    final rule = ScheduleRule.fromMap(d.data['rule']);
+    if (rule != null) scheduleRules[d.str('schedule')] = rule;
+    return true;
+  }
 
   @override
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note}) =>
@@ -1202,7 +1279,32 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) {
+  Future<Champion?> champion() async =>
+      // The monthly boards start with 2.1: the first champion is December 2026's, on Jan 1.
+      appNow().day <= 2 && !appNow().isBefore(DateTime(2027))
+          ? Champion(
+              month: 'last',
+              monthName: const ['December', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November'][appNow().month - 1],
+              name: 'Anil Kumar',
+              points: 455,
+              days: 29)
+          : null;
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week}) {
+    if (period != BoardPeriod.week) {
+      final x = period == BoardPeriod.month ? 1 : 6;
+      final others = [
+        LeaderboardEntry(uid: 'b', name: 'Anil Kumar', points: 455 * x, correct: 41 * x, streak: 9, days: 29 * x),
+        LeaderboardEntry(uid: 'a', name: 'Esther Paul', points: 412 * x, correct: 38 * x, streak: 6, days: 27 * x),
+        LeaderboardEntry(uid: 'c', name: 'Grace Polugari', points: 398 * x, correct: 36 * x, streak: 7, days: 26 * x),
+        LeaderboardEntry(uid: 'd', name: 'Daniel Raju', points: 371 * x, correct: 33 * x, streak: 4, days: 25 * x),
+        LeaderboardEntry(uid: 'e', name: 'Mary Joseph', points: 340 * x, correct: 31 * x, streak: 3, days: 22 * x),
+      ];
+      final me = _current == null ? null : LeaderboardEntry(uid: 'me', name: _current!.name, points: 352 * x + _myPoints, correct: 32 * x, streak: 3, days: 24 * x);
+      final all = [...others, if (me != null) me]..sort((a, b) => b.points.compareTo(a.points));
+      return _delay(Leaderboard(week: period.name, top: all.take(limit).toList(), me: me, myRank: me == null ? null : all.indexOf(me) + 1));
+    }
     final others = lastWeek
         ? [
             const LeaderboardEntry(uid: 'a', name: 'Grace Polugari', points: 212, correct: 19, streak: 7),
@@ -1395,6 +1497,29 @@ class MockRepository implements BethelRepository {
     final d = await admin.get('prayerRequests', 'p$prayerId');
     if (d != null) await _store.put('prayerRequests', d.id, {'prayedCount': d.integer('prayedCount') + 1});
   }
+
+  /// Admins count as Bethel members (as on the server); tests turn it off to see a member's view.
+  bool adminsAreBethel = true;
+
+  @override
+  Future<BethelStatus> bethelStatus() async {
+    final switches = await admin.get('church', 'bethelOnly');
+    final me = await admin.get('bethelMembers', 'me');
+    final asked = await admin.get('joinRequests', 'me');
+    return _delay(BethelStatus(
+      member: me != null || (adminsAreBethel && await isAdmin()),
+      asked: asked != null,
+      photosLocked: switches?.flag('photos') ?? false,
+    ));
+  }
+
+  @override
+  Future<void> askToJoin({required String name, required String phone, required String reason}) =>
+      _store.put('joinRequests', 'me', {'name': name, 'phone': phone, 'reason': reason, 'at': appNow()});
+
+  @override
+  Future<void> logSongSearch(String words, {required bool found}) async =>
+      _store.put('songSearches', 's${_nextId++}', {'q': words, 'found': found, 'at': appNow()});
 
   @override
   Future<void> answerPrayer(int prayerId, {String note = ''}) async {
