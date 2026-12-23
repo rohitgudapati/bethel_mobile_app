@@ -149,6 +149,7 @@ class AppState extends ChangeNotifier {
     }
     recentBible = _places(_read('bibleRecent'));
     continuePlace = ContinuePlace.fromMap(_read('continue'));
+    photoUrl = _read('photo') is String ? _read('photo') as String : '';
     final h = _read('highlights');
     if (h is List) highlights.addAll(h.whereType<String>());
     plan = ReadingPlan.fromJson(_read('plan'));
@@ -196,6 +197,7 @@ class AppState extends ChangeNotifier {
     bibleChapter = 3;
     bibleParallel = false;
     bibleScale = 1;
+    photoUrl = '';
     highlights.clear();
     continuePlace = null;
     plan = null;
@@ -295,6 +297,43 @@ class AppState extends ChangeNotifier {
     continuePlace = p;
     _save('continue', p?.toMap());
     notifyListeners();
+  }
+
+  /// True the first time this is asked on a birthday (the welcome shows once that day).
+  bool firstBirthdayOpen(int year) {
+    final key = 'birthday-$year';
+    if (_birthdaysShown.contains(year) || _read(key) == true) return false;
+    _birthdaysShown.add(year);
+    _save(key, true);
+    return true;
+  }
+
+  /// Also kept for this run, for a phone not yet tied to an account.
+  final Set<int> _birthdaysShown = {};
+
+  /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
+  String photoUrl = '';
+
+  /// Takes a photo's bytes (a small JPEG) or null to remove it.
+  Future<void> setPhoto(List<int>? jpeg) async {
+    photoUrl = await repo.setProfilePhoto(jpeg);
+    _save('photo', photoUrl);
+    notifyListeners();
+  }
+
+  /// The photo saved in the account (another phone may have changed it).
+  Future<void> refreshPhoto() async {
+    if (user == null) return;
+    try {
+      final d = await repo.profileDetails();
+      if (d.photoUrl != photoUrl) {
+        photoUrl = d.photoUrl;
+        _save('photo', photoUrl);
+        notifyListeners();
+      }
+    } catch (_) {
+      // Offline: the phone's copy stays.
+    }
   }
 
   /// The last five chapters opened, newest first (shown as "Recent" in the passage picker).

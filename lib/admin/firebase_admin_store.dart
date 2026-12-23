@@ -229,6 +229,13 @@ class FirebaseAdminStore implements AdminStore {
   Future<Map<String, dynamic>> repickVerse() => call('repickDailyVerse', const {});
 
   @override
+  String get myUid => _auth.currentUser?.uid ?? '';
+
+  @override
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false}) =>
+      call('importBirthdays', {'rows': rows, 'save': save});
+
+  @override
   Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) =>
       call('triviaUpload', {'questions': questions, 'save': save});
 

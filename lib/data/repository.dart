@@ -45,6 +45,22 @@ abstract class BethelRepository {
   /// Saves the Edit profile form and returns the updated profile.
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true});
 
+  /// "Let the church celebrate my birthday".
+  Future<void> setCelebrate(bool on);
+
+  /// The profile photo: [jpeg] replaces it (null removes it). Returns the new address or ''.
+  Future<String> setProfilePhoto(List<int>? jpeg);
+
+  /// Today's birthday for the signed-in member, with the elders' promise if there is one;
+  /// null on other days (and for guests).
+  Future<BirthdayPromise?> birthdayToday();
+
+  /// Every promise the elders gave this member, newest first.
+  Future<List<BirthdayPromise>> myPromises();
+
+  /// "Say thanks": tells the elder who signed it.
+  Future<void> thankPromise(int year);
+
   /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
   Future<void> deleteAccount();
 

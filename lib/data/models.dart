@@ -794,7 +794,13 @@ class UserProfile {
 
 /// The parts of a member's profile that live in `users/{uid}` beside the name.
 class ProfileDetails {
-  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true});
+  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true, this.celebrate = true, this.photoUrl = ''});
+
+  /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
+  final bool celebrate;
+
+  /// The profile photo (You › tap your photo), or empty.
+  final String photoUrl;
 
   /// Optional contact email (phone members sign in without one).
   final String email;
@@ -1070,5 +1076,38 @@ class BethelStatus {
 
   /// The gallery is closed to this person.
   bool get galleryLocked => photosLocked && !member;
+}
+
+/// A birthday promise from the elders (wireframes Z2–Z4): a Bible promise, a personal word and
+/// who signed it. The member sees it from their birthday on, in More › My birthday promises.
+class BirthdayPromise {
+  const BirthdayPromise({
+    required this.year,
+    required this.month,
+    required this.day,
+    this.ref = '',
+    this.text = '',
+    this.word = '',
+    this.signed = '',
+    this.thanked = false,
+  });
+  final int year;
+  final int month;
+  final int day;
+
+  /// "Numbers 6:24–25" and its KJV words; empty when the elders wrote no promise.
+  final String ref;
+  final String text;
+  final String word;
+
+  /// "Bro. Moses, for the elders".
+  final String signed;
+  final bool thanked;
+
+  bool get hasPromise => ref.isNotEmpty;
+
+  bool isOn(DateTime d) => d.month == month && d.day == day || (month == 2 && day == 29 && d.month == 2 && d.day == 28 && !_leap(d.year));
+
+  static bool _leap(int y) => (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
 }
 

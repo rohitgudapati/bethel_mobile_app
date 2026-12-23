@@ -7,6 +7,7 @@ import '../admin/admins_admin.dart';
 import '../admin/announcements_admin.dart';
 import '../admin/banner_admin.dart';
 import '../admin/bethel_admin.dart';
+import '../admin/birthdays_admin.dart';
 import '../admin/church_details_admin.dart';
 import '../admin/comments_admin.dart';
 import '../admin/history_admin.dart';
@@ -60,6 +61,7 @@ final _sections = <_Section>[
   _Section('Content', Icons.upload_file_rounded, 'Uploads', () => const UploadsScreen()),
   _Section('Content', Icons.smart_display_outlined, 'Videos', () => const VideosAdminScreen()),
   _Section('Content', Icons.collections_outlined, 'Photos & pages', () => const PagesAdminScreen()),
+  _Section('Care', Icons.cake_outlined, 'Birthdays', () => const BirthdaysAdminScreen()),
   _Section('Care', Icons.volunteer_activism_outlined, 'Prayer', () => const PrayerAdminScreen()),
   _Section('Care', Icons.forum_outlined, 'Comments', () => const CommentsAdminScreen()),
   _Section('Care', Icons.groups_outlined, 'Bethel members', () => const BethelMembersScreen()),

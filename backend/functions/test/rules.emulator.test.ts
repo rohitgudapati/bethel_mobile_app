@@ -366,3 +366,22 @@ test('Bethel members: ask to join, the list, and photos for Bethel members only'
     await setDoc(doc(c.firestore(), 'church/bethelOnly'), { photos: false, notifications: false });
   });
 });
+
+test('birthdays: the list is admin-only; members read their promise and can only say thanks', async () => {
+  await assertFails(getDoc(doc(member('sam'), 'birthdays/b1')));
+  await assertFails(setDoc(doc(member('sam'), 'birthdays/b1'), { name: 'Sam', month: 12, day: 25 }));
+  await assertSucceeds(setDoc(doc(admin(), 'birthdays/b1'), { name: 'Sam', month: 12, day: 25, uid: 'sam' }));
+  await assertSucceeds(setDoc(doc(admin(), 'birthdays/b1/promises/2026'), { ref: 'Numbers 6:24-25', word: 'Keep shining.' }));
+  await assertFails(getDoc(doc(member('sam'), 'birthdays/b1/promises/2026')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'users/sam/promises/2026'), { ref: 'Numbers 6:24-25', thanked: false, byUid: 'pastor' });
+  });
+  await assertSucceeds(getDoc(doc(member('sam'), 'users/sam/promises/2026')));
+  await assertFails(getDoc(doc(member('bob'), 'users/sam/promises/2026')));
+  await assertFails(updateDoc(doc(member('sam'), 'users/sam/promises/2026'), { word: 'changed' }));
+  await assertSucceeds(updateDoc(doc(member('sam'), 'users/sam/promises/2026'), { thanked: true }));
+  await assertFails(setDoc(doc(member('sam'), 'users/sam/promises/2027'), { ref: 'John 3:16' }));
+  // Profile: celebrations off, and a photo.
+  await assertSucceeds(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: false, photoUrl: 'https://example.com/p.jpg' }));
+  await assertFails(setDoc(doc(member('sam'), 'users/sam'), { name: 'Sam', celebrate: 'no' }));
+});

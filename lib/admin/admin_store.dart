@@ -139,6 +139,14 @@ abstract class AdminStore {
   /// Picks another verse from the list for today. Returns {ref, text}.
   Future<Map<String, dynamic>> repickVerse();
 
+  /// The birthday upload (wireframe Z9): [rows] (BirthdayRow.toJson each) checked against the
+  /// list and the people in the app. Returns {created, updated, same, linked, possible: [{line,
+  /// name, contact}], problems: [{line, name, why}], saved}. With [save], writes them.
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false});
+
+  /// The signed-in admin's account id (who signed a birthday promise, for "Say thanks").
+  String get myUid;
+
   /// Uploads › Trivia questions: checks [questions] (UploadQuestion.toJson each) against the
   /// bank; with [save], adds the good ones. Returns {ready, duplicates, saved,
   /// problems: [{index, line, q, why}], repeats: [{index, line, q, why}]}.
@@ -386,6 +394,57 @@ class MemoryAdminStore implements AdminStore {
 
   @override
   Future<Map<String, dynamic>> repickVerse() async => {'ref': 'Psalm 31:24', 'text': ''};
+
+  @override
+  String get myUid => 'me';
+
+  @override
+  Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false}) async {
+    final list = await _col('birthdays');
+    var created = 0, updated = 0, same = 0;
+    final problems = <Map<String, Object?>>[];
+    final seen = <String, Object?>{};
+    final writes = <String, Map<String, dynamic>>{};
+    bool real(int m, int d) => m >= 1 && m <= 12 && d >= 1 && d <= const [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+    for (final r in rows) {
+      final name = '${r['name'] ?? ''}'.trim();
+      final m = r['month'] as int?, d = r['day'] as int?;
+      if (name.isEmpty) {
+        problems.add({'line': r['line'], 'name': '', 'why': 'No name'});
+        continue;
+      }
+      if (m == null || d == null) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'No birthday'});
+        continue;
+      }
+      if (!real(m, d)) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'Birthday is not a real date'});
+        continue;
+      }
+      final key = '${r['phone']}'.isNotEmpty ? 'p${r['phone']}' : '${r['email']}'.isNotEmpty ? 'e${r['email']}' : 'n${name.toLowerCase()}|$m|$d';
+      if (seen.containsKey(key)) {
+        problems.add({'line': r['line'], 'name': name, 'why': 'In the file twice (L${seen[key]}, L${r['line']}) · first one kept'});
+        continue;
+      }
+      seen[key] = r['line'];
+      final existing = list.entries.where((e) => '${e.value['name']}'.toLowerCase() == name.toLowerCase()).firstOrNull;
+      final data = {'name': name, 'month': m, 'day': d, 'phone': '${r['phone'] ?? ''}', 'email': '${r['email'] ?? ''}', 'source': 'upload'};
+      if (existing == null) {
+        created++;
+        writes['b${_next++}'] = {...data, 'celebrate': true};
+      } else if (existing.value['month'] != m || existing.value['day'] != d) {
+        updated++;
+        writes[existing.key] = {...existing.value, ...data};
+      } else {
+        same++;
+      }
+    }
+    if (save) {
+      list.addAll(writes);
+      _logIt('import', 'birthdays', 'upload', 'Birthday list: $created new, $updated updated');
+    }
+    return {'created': created, 'updated': updated, 'same': same, 'linked': 0, 'possible': <Object>[], 'problems': problems, 'saved': save ? writes.length : 0};
+  }
 
   @override
   Future<Map<String, dynamic>> triviaUpload(List<Map<String, Object?>> questions, {bool save = false}) async {

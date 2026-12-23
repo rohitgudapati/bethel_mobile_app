@@ -4,6 +4,7 @@ import '../app/app_state.dart';
 import '../app/clock.dart';
 import 'admin_store.dart';
 import 'bethel_admin.dart';
+import 'birthdays_admin.dart';
 import 'admin_ui.dart';
 import 'admins_admin.dart';
 import 'announcements_admin.dart';
@@ -132,6 +133,12 @@ class _AdminHubScreenState extends State<AdminHubScreen> {
         ]),
         const AdminEyebrow('People'),
         AdminCard(children: [
+          AdminRow(
+            icon: Icons.cake_outlined,
+            title: 'Birthdays',
+            subtitle: 'The next 30 days, cake and the elders’ promise',
+            onTap: () => _go(const BirthdaysAdminScreen()),
+          ),
           AdminRow(
             icon: Icons.volunteer_activism_outlined,
             title: 'Prayer wall',
