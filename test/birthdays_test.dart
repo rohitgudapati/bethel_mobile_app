@@ -68,7 +68,10 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Samuel Raju', email: 'sam@example.com'));
+    // Signed in to the demo repository too: only its own member has the Dec 25 birthday.
+    final repo = MockRepository();
+    await tester.runAsync(() => repo.signIn('sam@example.com', 'secret1'));
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: 'sam@example.com'));
     await tester.pumpWidget(BethelApp(state: state));
     for (var i = 0; i < 8; i++) {
       await tester.pump(const Duration(milliseconds: 400));
@@ -97,7 +100,7 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
       await tester.pump(const Duration(milliseconds: 300));
     }
-    expect(find.text('Tomorrow'), findsOneWidget);
+    expect(find.text('TOMORROW'), findsOneWidget);
     expect(find.text('Samuel Raju'), findsOneWidget);
     expect(find.textContaining('cake planned'), findsOneWidget);
     expect(find.text('No promise'), findsWidgets);

@@ -191,6 +191,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
       if (!state.guest) part<BirthdayPromise?>((r) => r.birthdayToday(), (d, v) => d.birthday = v),
+      // The profile photo may have changed on another phone.
+      if (!state.guest) part<void>((r) => state.refreshPhoto(), (d, v) {}),
     ]);
     if (!mounted || gen != _generation) return;
     markLoaded();

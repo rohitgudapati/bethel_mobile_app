@@ -539,7 +539,6 @@ class AppState extends ChangeNotifier {
   Future<void> syncAccount() async {
     final account = _account;
     if (user == null || account == null) return;
-    refreshPhoto().ignore();
     AccountData? cloud;
     try {
       cloud = await repo.loadAccountData(account);
