@@ -14,7 +14,6 @@ import '../birthdays/birthday_parse.dart';
 import '../birthdays/my_promises.dart' show PromiseText;
 import '../data/models.dart';
 import '../widgets/bethel_app_bar.dart';
-import '../widgets/bethel_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/profile_photo.dart';
 import 'admin_store.dart';
@@ -384,6 +383,7 @@ class _WritePromiseScreenState extends State<WritePromiseScreen> {
 
   Future<void> _save() async {
     await _checkRef();
+    if (!mounted) return;
     if (_text.isEmpty) return showToast(context, 'Add a Bible promise first.');
     setState(() => _busy = true);
     try {
