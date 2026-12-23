@@ -17,6 +17,7 @@
 library;
 
 enum HomeSection {
+  champion,
   eventBanner,
   live,
   joinOnline,
@@ -70,7 +71,11 @@ class HomeSignals {
     this.poll = false,
     this.songs = false,
     this.yearRecap = false,
+    this.champion = false,
   });
+
+  /// The 1st and 2nd of a month: last month's trivia champion (wireframe AF2).
+  final bool champion;
 
   /// A quick poll is open (members only; Church admin › Quick polls).
   final bool poll;
@@ -173,7 +178,10 @@ List<HomeSection> orderHome(HomeSignals s) {
     // While the event streams its banner is the live card itself, so the live card isn't repeated.
     if (bannerUp) HomeSection.eventBanner,
     if (urgent != null && !(bannerUp && urgent == HomeSection.live)) urgent,
+    // Last month's champion opens the 1st, unless something is happening now.
+    if (s.champion && urgent == null && !bannerUp) HomeSection.champion,
     HomeSection.verse,
+    if (s.champion && (urgent != null || bannerUp)) HomeSection.champion,
     // Right under the verse: people open it during worship.
     if (s.songs) HomeSection.todaysSongs,
     if (during && !bannerUp) HomeSection.eventBanner,

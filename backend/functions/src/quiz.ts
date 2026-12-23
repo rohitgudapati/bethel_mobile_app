@@ -319,6 +319,34 @@ export function scoreAnswer(o: {
   return { done, finished, streak, earned };
 }
 
+/** The month of a quiz day ("2026-12-24" → "2026-12"): the monthly board's key. */
+export function monthKey(dateKey: string): string {
+  return dateKey.slice(0, 7);
+}
+
+/** The month before [month] ("2027-01" → "2026-12"). */
+export function previousMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+export interface BoardRow {
+  uid: string;
+  name: string;
+  points: number;
+  correct: number;
+  days?: number;
+  /** When the score last changed: earlier wins a tie. */
+  at: number;
+}
+
+/** Most points first; ties: more right answers, then whoever got there first. */
+export function rankBoard(rows: BoardRow[]): BoardRow[] {
+  return [...rows].sort((a, b) => b.points - a.points || b.correct - a.correct || a.at - b.at || a.uid.localeCompare(b.uid));
+}
+
 /**
  * What the app sends to answerQuiz, checked: a day (YYYY-MM-DD), the question's index and the
  * choice (an index, or a bitmask of choices for pick all). The same limits as the security rules

@@ -38,7 +38,7 @@ class _Live extends MockRepository {
   }
 
   @override
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) async {
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week}) async {
     await boardGate.future;
     return super.leaderboard(limit: limit, lastWeek: lastWeek);
   }

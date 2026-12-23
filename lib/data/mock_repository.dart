@@ -1202,7 +1202,32 @@ class MockRepository implements BethelRepository {
   }
 
   @override
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) {
+  Future<Champion?> champion() async =>
+      // The monthly boards start with 2.1: the first champion is December 2026's, on Jan 1.
+      appNow().day <= 2 && !appNow().isBefore(DateTime(2027))
+          ? Champion(
+              month: 'last',
+              monthName: const ['December', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November'][appNow().month - 1],
+              name: 'Anil Kumar',
+              points: 455,
+              days: 29)
+          : null;
+
+  @override
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week}) {
+    if (period != BoardPeriod.week) {
+      final x = period == BoardPeriod.month ? 1 : 6;
+      final others = [
+        LeaderboardEntry(uid: 'b', name: 'Anil Kumar', points: 455 * x, correct: 41 * x, streak: 9, days: 29 * x),
+        LeaderboardEntry(uid: 'a', name: 'Esther Paul', points: 412 * x, correct: 38 * x, streak: 6, days: 27 * x),
+        LeaderboardEntry(uid: 'c', name: 'Grace Polugari', points: 398 * x, correct: 36 * x, streak: 7, days: 26 * x),
+        LeaderboardEntry(uid: 'd', name: 'Daniel Raju', points: 371 * x, correct: 33 * x, streak: 4, days: 25 * x),
+        LeaderboardEntry(uid: 'e', name: 'Mary Joseph', points: 340 * x, correct: 31 * x, streak: 3, days: 22 * x),
+      ];
+      final me = _current == null ? null : LeaderboardEntry(uid: 'me', name: _current!.name, points: 352 * x + _myPoints, correct: 32 * x, streak: 3, days: 24 * x);
+      final all = [...others, if (me != null) me]..sort((a, b) => b.points.compareTo(a.points));
+      return _delay(Leaderboard(week: period.name, top: all.take(limit).toList(), me: me, myRank: me == null ? null : all.indexOf(me) + 1));
+    }
     final others = lastWeek
         ? [
             const LeaderboardEntry(uid: 'a', name: 'Grace Polugari', points: 212, correct: 19, streak: 7),

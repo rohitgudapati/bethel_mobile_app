@@ -17,6 +17,7 @@ import '../home/home_order.dart';
 import '../home/home_videos.dart';
 import '../home/poll_card.dart';
 import '../home/continue_card.dart';
+import '../home/champion_card.dart';
 import '../songs/todays_songs.dart';
 import '../year/year_log.dart';
 import '../year/year_screen.dart';
@@ -58,6 +59,9 @@ class _HomeData {
 
   /// Last week's final standings (loaded on Mondays).
   Leaderboard? lastWeek;
+
+  /// Last month's trivia champion (the 1st and 2nd of the month).
+  Champion? champion;
 
   /// Nothing could be loaded: show the offline notice.
   bool offline = false;
@@ -169,6 +173,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<Setlist?>((r) => r.todaysSongs(), (d, v) => d.songs = v),
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
+      if (appNow().day <= 2) part<Champion?>((r) => r.champion(), (d, v) => d.champion = v),
     ]);
     if (!mounted || gen != _generation) return;
     markLoaded();
@@ -326,6 +331,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       poll: data.poll != null && data.poll!.isOpen(now),
       songs: data.songs?.showing(now) == true,
       yearRecap: recapStats != null && recapStats.days.length >= 3,
+      champion: data.champion != null && now.day <= 2,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -374,6 +380,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.eventToday => EventTodayCard(event: today.first),
           HomeSection.poll => PollCard(poll: data.poll!),
           HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
+          HomeSection.champion => data.champion == null ? null : ChampionCard(champion: data.champion!),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),

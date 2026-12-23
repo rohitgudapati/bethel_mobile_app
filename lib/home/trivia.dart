@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app/app_state.dart';
+import '../app/clock.dart';
 import '../app/theme.dart';
 import '../bible/bible_text.dart';
 import '../data/models.dart';
@@ -709,49 +710,86 @@ class FinalDayCard extends StatelessWidget {
   }
 }
 
-/// This week's full leaderboard, or last week's final one.
-class LeaderboardScreen extends StatelessWidget {
-  const LeaderboardScreen({super.key, this.lastWeek = false});
+/// The full leaderboard (wireframe AF1): This week · <this month> · All time, or last week's final one.
+class LeaderboardScreen extends StatefulWidget {
+  const LeaderboardScreen({super.key, this.lastWeek = false, this.period = BoardPeriod.week});
   final bool lastWeek;
+  final BoardPeriod period;
+
+  @override
+  State<LeaderboardScreen> createState() => _LeaderboardScreenState();
+}
+
+class _LeaderboardScreenState extends State<LeaderboardScreen> {
+  late BoardPeriod _period = widget.period;
+
+  static const _months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   @override
   Widget build(BuildContext context) {
     if (AppScope.of(context).guest) return const MembersOnly(title: 'Sign in to see the leaderboard', icon: Icons.emoji_events_outlined);
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
+    final now = appNow();
+    final month = _months[now.month - 1];
+    final lastDay = DateTime(now.year, now.month + 1, 0).day;
+    final note = widget.lastWeek
+        ? 'Final standings'
+        : switch (_period) {
+            BoardPeriod.week => 'Starts over every Monday',
+            BoardPeriod.month => 'Month ends ${month.substring(0, 3)} $lastDay at midnight. Ties: more right answers, then earlier answers.',
+            BoardPeriod.allTime => 'Every point since the monthly board began',
+          };
     return Scaffold(
       appBar: BethelAppBar(title: const Text('Leaderboard')),
-      body: AsyncView<Leaderboard>(
-        load: () => AppScope.read(context).repo.leaderboard(limit: 50, lastWeek: lastWeek),
-        builder: (context, b) => ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-          Text(lastWeek ? 'Last week' : 'This week', style: t.textTheme.headlineSmall),
-          Text(lastWeek ? 'Final standings' : 'Starts over every Monday', style: t.textTheme.bodySmall),
-          const SizedBox(height: 12),
-          if (b.top.isEmpty)
-            const BethelEmptyState(
-              icon: Icons.emoji_events_outlined,
-              title: 'No scores yet',
-              message: 'Answer today’s trivia on Home to be the first on the board',
-            )
-          else ...[
-            for (var i = 0; i < b.top.length; i++) LeaderRow(rank: i + 1, entry: b.top[i], me: b.top[i].uid == b.me?.uid),
-            if (b.me != null && (b.myRank ?? 0) > b.top.length) ...[
-              const SizedBox(height: 4),
-              Divider(color: tk.hairline),
-              LeaderRow(rank: b.myRank!, entry: b.me!, me: true),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
+        if (widget.lastWeek)
+          Text('Last week', style: t.textTheme.headlineSmall)
+        else
+          SegmentedButton<BoardPeriod>(
+            showSelectedIcon: false,
+            segments: [
+              const ButtonSegment(value: BoardPeriod.week, label: Text('This week')),
+              ButtonSegment(value: BoardPeriod.month, label: Text(month)),
+              const ButtonSegment(value: BoardPeriod.allTime, label: Text('All time')),
             ],
-          ],
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
-            child: Text(
-              'How points work: 5 questions a day, the same for everyone. 10 points for each right answer, plus 2 for every day in a row you’ve finished them (up to 10 extra).',
-              style: t.textTheme.bodySmall?.copyWith(height: 1.45),
-            ),
+            selected: {_period},
+            onSelectionChanged: (s) => setState(() => _period = s.first),
           ),
-        ]),
-      ),
+        const SizedBox(height: 8),
+        Text(note, style: t.textTheme.bodySmall),
+        const SizedBox(height: 12),
+        AsyncView<Leaderboard>(
+          key: ValueKey(_period),
+          load: () => AppScope.read(context).repo.leaderboard(limit: 50, lastWeek: widget.lastWeek, period: widget.lastWeek ? BoardPeriod.week : _period),
+          builder: (context, b) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (b.top.isEmpty)
+              const BethelEmptyState(
+                icon: Icons.emoji_events_outlined,
+                title: 'No scores yet',
+                message: 'Answer today’s trivia on Home to be the first on the board',
+              )
+            else ...[
+              for (var i = 0; i < b.top.length; i++) LeaderRow(rank: i + 1, entry: b.top[i], me: b.top[i].uid == b.me?.uid),
+              if (b.me != null && (b.myRank ?? 0) > b.top.length) ...[
+                const SizedBox(height: 4),
+                Divider(color: tk.hairline),
+                LeaderRow(rank: b.myRank!, entry: b.me!, me: true),
+              ],
+            ],
+          ]),
+        ),
+        const SizedBox(height: 20),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: tk.raised, borderRadius: BorderRadius.circular(12)),
+          child: Text(
+            'How points work: 5 questions a day, the same for everyone. 10 points for each right answer, plus 2 for every day in a row you’ve finished them (up to 10 extra). '
+            'The champion of each month is on Home on the 1st.',
+            style: t.textTheme.bodySmall?.copyWith(height: 1.45),
+          ),
+        ),
+      ]),
     );
   }
 }
