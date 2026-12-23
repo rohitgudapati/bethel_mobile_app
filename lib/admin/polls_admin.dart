@@ -153,9 +153,9 @@ class _PollResults extends StatelessWidget {
                 style: t.textTheme.bodySmall),
           ]),
         ),
-      Row(children: [
+      // A Wrap, not a Row: with large text the three buttons go on two lines instead of overflowing.
+      Wrap(alignment: WrapAlignment.spaceBetween, children: [
         TextButton(onPressed: onEdit, child: const Text('Edit')),
-        const Spacer(),
         if (open) TextButton(onPressed: onClose, child: const Text('Close now')),
         TextButton(
           onPressed: onDelete,

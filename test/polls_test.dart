@@ -152,7 +152,7 @@ void main() {
     await tester.tap(find.text('Add an answer'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).last, 'Jan 24');
-    await tester.ensureVisible(find.text('Save changes'));
+    await tester.scrollUntilVisible(find.text('Save changes'), 200, scrollable: find.byType(Scrollable).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
     for (var i = 0; i < 5; i++) {
