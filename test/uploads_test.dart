@@ -15,9 +15,9 @@ void main() {
     test('the template: levels and types carry on, * marks right, Answer: works too', () {
       final qs = triviaFromLines(textLines(triviaTemplateText));
       expect(qs.length, 3);
-      expect((qs[0].level, qs[0].type, qs[0].right, qs[0].ref, qs[0].line), ('easy', 'one', [1], 'Genesis 6:14', 3));
-      expect((qs[1].type, qs[1].choices, qs[1].right), ('truefalse', ['True', 'False'], [0]));
-      expect((qs[2].level, qs[2].type, qs[2].right), ('hard', 'pickall', [0, 1, 2]));
+      expect([qs[0].level, qs[0].type, qs[0].right, qs[0].ref, qs[0].line], ['easy', 'one', [1], 'Genesis 6:14', 3]);
+      expect([qs[1].type, qs[1].choices, qs[1].right], ['truefalse', ['True', 'False'], [0]]);
+      expect([qs[2].level, qs[2].type, qs[2].right], ['hard', 'pickall', [0, 1, 2]]);
       expect(qs.every((q) => q.readProblems.isEmpty), isTrue);
     });
 
@@ -31,14 +31,14 @@ void main() {
     test('JSON with letters or words for the answer', () {
       final qs = triviaFromJson('[{"level":"Medium","type":"Pick all","question":"Sons of Noah?","choices":["Shem","Ham","Japheth","Abel"],'
           '"answers":["A","Ham","C"],"ref":"Genesis 6:10"},{"level":"easy","type":"true or false","q":"Noah built an ark.","answer":"True","ref":"Genesis 6:14"}]');
-      expect((qs[0].level, qs[0].type, qs[0].right), ('medium', 'pickall', [0, 1, 2]));
-      expect((qs[1].type, qs[1].right), ('truefalse', [0]));
+      expect([qs[0].level, qs[0].type, qs[0].right], ['medium', 'pickall', [0, 1, 2]]);
+      expect([qs[1].type, qs[1].right], ['truefalse', [0]]);
     });
 
     test('XML', () {
       final qs = triviaFromXml('<questions>\n<question level="easy" type="one" ref="Genesis 6:14">\n<q>Who built the ark?</q>'
           '<choice>Moses</choice><choice right="true">Noah</choice><choice>Abraham</choice></question>\n</questions>');
-      expect((qs.single.q, qs.single.choices.length, qs.single.right, qs.single.line), ('Who built the ark?', 3, [1], 2));
+      expect([qs.single.q, qs.single.choices.length, qs.single.right, qs.single.line], ['Who built the ark?', 3, [1], 2]);
     });
 
     test('references: verses, ranges, whole chapters; out of range says why', () {
@@ -61,6 +61,15 @@ void main() {
     });
   });
 
+  /// The check reads the Bible (a spinner meanwhile, so no pumpAndSettle): real time for it, then frames.
+  Future<void> wait(WidgetTester tester) async {
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.pump(const Duration(milliseconds: 200));
+      if (find.byType(CircularProgressIndicator).evaluate().isEmpty && i > 2) break;
+    }
+  }
+
   Future<MockRepository> pump(WidgetTester tester, Widget page) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -68,10 +77,7 @@ void main() {
     final repo = MockRepository();
     final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: page)));
-    for (var i = 0; i < 3; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pumpAndSettle();
-    }
+    await wait(tester);
     return repo;
   }
 
@@ -101,10 +107,7 @@ void main() {
     expect(find.textContaining('2 answers marked right'), findsOneWidget);
     expect(find.textContaining('Ruth 5:2 is not in the Bible'), findsOneWidget);
     await tester.tap(find.text('Save 3 questions'));
-    for (var i = 0; i < 3; i++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump(const Duration(milliseconds: 300));
-    }
+    await wait(tester);
     late Map<String, dynamic> stock;
     await tester.runAsync(() async => stock = await repo.admin.uploadStock());
     expect((stock['trivia'] as Map)['easy'], greaterThanOrEqualTo(1));
