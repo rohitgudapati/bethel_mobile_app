@@ -167,3 +167,15 @@ export const triviaPush: Push = {
   route: 'trivia',
   urgent: true,
 };
+
+/**
+ * Church admin › Notifications (and › Features for trivia): may this daily push go out?
+ * `info` is church/info; a missing switch means on.
+ */
+export function dailyPushOn(info: Record<string, unknown> | undefined, key: 'verse' | 'trivia'): boolean {
+  const pushes = (info?.pushes ?? {}) as Record<string, unknown>;
+  const features = (info?.features ?? {}) as Record<string, unknown>;
+  if (pushes[key] === false) return false;
+  if (key === 'trivia' && features.trivia === false) return false;
+  return true;
+}

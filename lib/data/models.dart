@@ -438,6 +438,11 @@ class ChurchService {
   final String meetingId;
   final String passcode;
 
+  /// Church admin › Services › Reminders (AD4): when people who turned service reminders on
+  /// hear about it: 'dayBefore' (6 PM the day before), 'twoHours', '30min' (the default),
+  /// 'start'.
+  final List<String> reminders;
+
   const ChurchService({
     required this.id,
     required this.name,
@@ -452,7 +457,17 @@ class ChurchService {
     this.pin = '',
     this.meetingId = '',
     this.passcode = '',
+    this.reminders = defaultReminders,
   });
+
+  static const defaultReminders = ['30min'];
+  static const reminderKinds = ['dayBefore', 'twoHours', '30min', 'start'];
+
+  /// From a saved list; unknown words dropped, an empty or missing list is the default.
+  static List<String> readReminders(Object? v) {
+    if (v is! List) return defaultReminders;
+    return [for (final k in reminderKinds) if (v.contains(k)) k];
+  }
 
   /// Held online (on its own, or with the church).
   bool get isOnline => where == 'online' || where == 'both' || (where.isEmpty && joinUrl.isNotEmpty);

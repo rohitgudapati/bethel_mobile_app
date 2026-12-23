@@ -51,6 +51,7 @@ class AppState extends ChangeNotifier {
     // Church details as last seen on this phone: no waiting for the network at startup.
     final church = _store.read('church');
     if (church is Map) ChurchSettings.current = ChurchSettings.fromMap(church);
+    updateNeeded.value = versionBelow(appVersion, ChurchSettings.current.minVersion);
     final nf = _store.read('notify');
     if (nf is Map) {
       for (final k in notify.keys.toList()) {
@@ -851,17 +852,10 @@ class AppState extends ChangeNotifier {
       for (final s in services) {
         for (final start in upcomingStarts(s.schedule, at, days: 7)) {
           if (replacementOn(s, start, services, _events) != null) continue;
-          items.add(PlannedNotification(
-            id: items.length,
-            when: start.subtract(const Duration(minutes: 30)),
-            title: '${s.name} in 30 minutes',
-            body: s.isPhone
-                ? (s.canJoin ? 'Tap to call in.' : 'The leader will call you.')
-                : s.isOnline
-                    ? (s.canJoin ? 'Tap to join on ${s.platformName}.' : 'Online on ${s.platformName}.')
-                    : 'See you at Bethel.',
-            route: s.isRemote ? 'services' : 'home',
-          ));
+          for (final r in serviceReminders(s, start)) {
+            if (!r.when.isAfter(at)) continue;
+            items.add(PlannedNotification(id: items.length, when: r.when, title: r.title, body: r.body, route: s.isRemote ? 'services' : 'home'));
+          }
         }
       }
     }
@@ -870,6 +864,29 @@ class AppState extends ChangeNotifier {
     } catch (err, st) {
       logQuietly('app_state:780', err, st);
     }
+  }
+
+  /// The reminders for one time of [s] (Church admin › Services › Reminders, AD4).
+  static List<({DateTime when, String title, String body})> serviceReminders(ChurchService s, DateTime start) {
+    final how = s.isPhone
+        ? (s.canJoin ? 'Tap to call in.' : 'The leader will call you.')
+        : s.isOnline
+            ? (s.canJoin ? 'Tap to join on ${s.platformName}.' : 'Online on ${s.platformName}.')
+            : 'See you at Bethel.';
+    final at = _clock(start);
+    return [
+      for (final k in s.reminders)
+        switch (k) {
+          'dayBefore' => (
+              when: DateTime(start.year, start.month, start.day - 1, 18),
+              title: '${s.name} tomorrow',
+              body: '${s.name} tomorrow, $at${s.isRemote ? '' : ' at Bethel'}. See you there!',
+            ),
+          'twoHours' => (when: start.subtract(const Duration(hours: 2)), title: '${s.name} at $at', body: 'In 2 hours. $how'),
+          'start' => (when: start, title: '${s.name} is starting', body: how),
+          _ => (when: start.subtract(const Duration(minutes: 30)), title: '${s.name} in 30 minutes', body: how),
+        },
+    ];
   }
 
   /// 7 PM today, only while today's trivia isn't finished.
@@ -927,6 +944,7 @@ class AppState extends ChangeNotifier {
       final next = ChurchSettings.fromMap(m);
       if (jsonEncode(next.toMap()) == jsonEncode(ChurchSettings.current.toMap())) return;
       ChurchSettings.current = next;
+      updateNeeded.value = versionBelow(appVersion, next.minVersion);
       _store.write('church', next.toMap());
       notifyListeners();
     } catch (err, st) {
@@ -934,6 +952,9 @@ class AppState extends ChangeNotifier {
       // Offline: keep what we have.
     }
   }
+
+  /// Church admin › Features › Lowest app version is newer than this app: "Please update".
+  final updateNeeded = ValueNotifier<bool>(false);
 
   /// Church admins (custom claim `admin`, set with `npm run make-admin`) see the Admin section.
   bool isAdmin = false;

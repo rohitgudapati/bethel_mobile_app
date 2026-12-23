@@ -14,6 +14,8 @@ import '../widgets/common.dart';
 import '../widgets/sign_in_prompt.dart';
 import '../app/clock.dart';
 import '../home/home_order.dart';
+import '../home/home_layout.dart';
+import '../app/church_settings.dart';
 import '../home/home_videos.dart';
 import '../home/poll_card.dart';
 import '../songs/todays_songs.dart';
@@ -248,6 +250,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
                   const _HomeSkeleton(),
                 ] else ...[
                   if (data.offline) ...[const SizedBox(height: 20), _OfflineNotice(onRetry: _refresh)],
+                  if (ChurchSettings.current.maintenance.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    _MaintenanceNotice(text: ChurchSettings.current.maintenance),
+                  ],
                   ..._sections(state, data),
                   const SizedBox(height: 32),
                   const FollowUsSection(),
@@ -311,7 +317,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
     }
     final recap = recapYear(now);
     final recapStats = recap == null ? null : state.yearLog.of(recap);
-    final order = orderHome(HomeSignals(
+    final church = ChurchSettings.current;
+    final order = applyHomeLayout(orderHome(HomeSignals(
       now: now,
       live: live != null,
       nextStart: nextStart,
@@ -329,7 +336,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       hasNext: upcoming != null,
       comingUp: comingUp != null,
       banner: banner == null ? BannerPhase.none : banner.isOn(now) ? BannerPhase.during : BannerPhase.before,
-    ));
+    )), order: church.homeOrder, hidden: church.homeHidden, featuresOff: church.featuresOff);
     // The service in the top card is left out of "This week".
     final topService = order.contains(HomeSection.live) || order.contains(HomeSection.startingSoon)
         ? next?.service
@@ -447,6 +454,27 @@ class _SignInNudge extends StatelessWidget {
           Text('Sign in', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.primary)),
         ]),
       ),
+    );
+  }
+}
+
+/// Church admin › Features › Maintenance message: one line on Home while something is fixed.
+class _MaintenanceNotice extends StatelessWidget {
+  const _MaintenanceNotice({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final tk = BethelTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(border: Border.all(color: tk.hairline), borderRadius: BorderRadius.circular(14)),
+      child: Row(children: [
+        const RowIcon(Icons.build_outlined),
+        const SizedBox(width: 12),
+        Expanded(child: Text(text, style: t.textTheme.bodyMedium)),
+      ]),
     );
   }
 }

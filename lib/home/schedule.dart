@@ -22,10 +22,154 @@ class Occurrence {
   final bool hasTime;
 }
 
+/// A service's repeat rule as set in Church admin › Services (wireframes AD2, AD3): every week,
+/// every 2 weeks from a start date, a weekday of the month ("2nd Saturday", "last Saturday") or a
+/// day of the month, with single dates skipped or moved. Past dates never change.
+class ScheduleRule {
+  const ScheduleRule({
+    required this.kind,
+    this.weekday = DateTime.sunday,
+    this.nth = 1,
+    this.dayOfMonth = 1,
+    this.start,
+    this.hour,
+    this.minute = 0,
+    this.skips = const {},
+    this.moves = const {},
+  });
+
+  /// 'weekly', 'biweekly', 'monthly' (the [nth] [weekday]) or 'monthlyDay' ([dayOfMonth]).
+  final String kind;
+  final int weekday;
+  final int nth;
+  final int dayOfMonth;
+
+  /// Every 2 weeks: a date it happens on.
+  final DateTime? start;
+
+  /// Null: no clock time.
+  final int? hour;
+  final int minute;
+
+  /// Dates ("2027-01-17") that don't happen, and dates moved to another day.
+  final Set<String> skips;
+  final Map<String, String> moves;
+
+  bool get monthly => kind == 'monthly' || kind == 'monthlyDay';
+
+  static String key(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// The plain dates the rule gives on or after [from] (before skips and moves), for up to a year.
+  Iterable<DateTime> _plain(DateTime from) sync* {
+    final f = _day(from);
+    switch (kind) {
+      case 'monthly' || 'monthlyDay':
+        for (var i = 0; i < 13; i++) {
+          final m = DateTime(f.year, f.month + i);
+          final DateTime? d;
+          if (kind == 'monthly') {
+            d = _nthWeekday(m.year, m.month, weekday, nth);
+          } else {
+            final last = DateTime(m.year, m.month + 1, 0).day;
+            d = dayOfMonth <= last ? DateTime(m.year, m.month, dayOfMonth) : null; // months without it are skipped
+          }
+          if (d != null && !d.isBefore(f)) yield d;
+        }
+      default:
+        var d = f;
+        while (d.weekday != weekday) {
+          d = DateTime(d.year, d.month, d.day + 1);
+        }
+        final step = kind == 'biweekly' ? 14 : 7;
+        if (kind == 'biweekly' && start != null && d.isBefore(_day(start!))) {
+          d = _day(start!); // nothing before the first date
+        } else if (kind == 'biweekly' && start != null) {
+          // On the 2-week rhythm of the start date.
+          final off = _day(d).difference(_day(start!)).inDays % 14;
+          if (off != 0) d = DateTime(d.year, d.month, d.day + (14 - off) % 14);
+        }
+        for (var i = 0; i < 60; i++) {
+          yield DateTime(d.year, d.month, d.day + step * i);
+        }
+    }
+  }
+
+  /// The next dates on or after [from], with skipped ones marked and moved ones at their new day:
+  /// (the date it now happens, the plain date, skipped).
+  List<(DateTime, DateTime, bool)> upcoming(DateTime from, {int count = 6}) {
+    final out = <(DateTime, DateTime, bool)>[];
+    for (final d in _plain(from)) {
+      final k = key(d);
+      final moved = DateTime.tryParse(moves[k] ?? '');
+      out.add((moved ?? d, d, skips.contains(k)));
+      if (out.length >= count) break;
+    }
+    return out;
+  }
+
+  Occurrence? next(DateTime now, Duration grace) {
+    DateTime at(DateTime day) => DateTime(day.year, day.month, day.day, hour ?? 0, minute);
+    bool notOver(DateTime start) => hour != null ? start.isAfter(now.subtract(grace)) : !_day(start).isBefore(_day(now));
+    // From a week back, so a date moved later into this week still counts.
+    final dates = [
+      for (final (when, _, skipped) in upcoming(_day(now).subtract(const Duration(days: 7)), count: 30))
+        if (!skipped) at(when),
+    ]..sort();
+    for (final d in dates) {
+      if (notOver(d)) return Occurrence(d, hasTime: hour != null);
+    }
+    return null;
+  }
+
+  Map<String, Object?> toMap() => {
+        'kind': kind,
+        'weekday': weekday,
+        'nth': nth,
+        'dayOfMonth': dayOfMonth,
+        if (start != null) 'start': key(start!),
+        'hour': hour,
+        'minute': minute,
+        'skips': skips.toList()..sort(),
+        'moves': movesList(moves),
+      };
+
+  /// {"2027-02-14": "2027-02-15"} ⇄ ["2027-02-14>2027-02-15"].
+  static List<String> movesList(Map<String, String> moves) => [for (final e in moves.entries) '${e.key}>${e.value}']..sort();
+
+  static Map<String, String> readMoves(Object? v) => {
+        if (v is List)
+          for (final x in v)
+            if ('$x'.contains('>')) '$x'.split('>').first: '$x'.split('>').last,
+        if (v is Map)
+          for (final e in v.entries) '${e.key}': '${e.value}',
+      };
+
+  static ScheduleRule? fromMap(Object? m) {
+    if (m is! Map || m['kind'] is! String) return null;
+    return ScheduleRule(
+      kind: m['kind'] as String,
+      weekday: (m['weekday'] as num?)?.toInt() ?? DateTime.sunday,
+      nth: (m['nth'] as num?)?.toInt() ?? 1,
+      dayOfMonth: (m['dayOfMonth'] as num?)?.toInt() ?? 1,
+      start: DateTime.tryParse('${m['start'] ?? ''}'),
+      hour: (m['hour'] as num?)?.toInt(),
+      minute: (m['minute'] as num?)?.toInt() ?? 0,
+      skips: {for (final x in (m['skips'] is List ? m['skips'] as List : const [])) '$x'},
+      moves: readMoves(m['moves']),
+    );
+  }
+}
+
+/// Rules for the schedules the app has loaded, by their sentence: Home's "next up" and the
+/// reminders use the rule (skips, moves, every 2 weeks) where there is one.
+final scheduleRules = <String, ScheduleRule>{};
+
 /// The next time [schedule] happens at or after [now] (a service that started less than
 /// [grace] ago still counts, so "happening now" shows). Null when the schedule can't be
 /// read, or for "every other" week schedules, where the week can't be known from the text.
 Occurrence? nextOccurrence(String schedule, DateTime now, {Duration grace = const Duration(hours: 2)}) {
+  final rule = scheduleRules[schedule];
+  if (rule != null) return rule.next(now, grace);
   final s = schedule.toLowerCase();
   if (s.contains('every other') || s.contains('alternate') || s.contains('biweekly')) return null;
   int? weekday;

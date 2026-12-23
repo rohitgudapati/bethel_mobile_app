@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../app/church_settings.dart';
+
 import '../app/app_state.dart';
 import '../app/config.dart';
 import '../app/log.dart';
@@ -26,6 +28,11 @@ Future<void> openPrayerRequest(BuildContext context, {bool replace = false}) {
 
 /// Opens the prayer wall as its own screen.
 Future<void> openPrayerWall(BuildContext context, {bool replace = false}) {
+  // Church admin › Features can turn the wall off for everyone.
+  if (!ChurchSettings.current.featureOn('prayerWall')) {
+    showToast(context, 'The prayer wall is off for now. You can still send a prayer request.');
+    return Future.value();
+  }
   if (needsSignIn(context, 'Sign in to see the prayer wall', icon: Icons.volunteer_activism_outlined)) return Future.value();
   final route = MaterialPageRoute<void>(builder: (_) => const PrayerWallScreen());
   return replace ? Navigator.pushReplacement(context, route) : Navigator.push(context, route);

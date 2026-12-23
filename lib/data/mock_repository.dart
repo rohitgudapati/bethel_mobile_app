@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../admin/admin_store.dart';
 import '../app/account_sync.dart';
 import '../app/church_settings.dart';
+import '../home/schedule.dart' show ScheduleRule, scheduleRules;
 import '../app/clock.dart';
 import '../prayer/prayer_safety.dart';
 import '../prayer/private_prayer.dart';
@@ -306,6 +307,10 @@ class MockRepository implements BethelRepository {
     'songBooks': _seedSongBooks,
     'songs': _seedSongs,
     'albums': _seedAlbums,
+    'pushStats': () => [
+          for (var i = 0; i < 7; i++)
+            AdminDoc(ScheduleRule.key(DateTime.now().subtract(Duration(days: i))), {'sent': 3 + i % 2, 'phones': 40 + 7 * i}),
+        ],
     'church': () => [
           AdminDoc('info', {
             ...const ChurchSettings().toMap(),
@@ -430,7 +435,7 @@ class MockRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async => _delay([
         for (final d in await admin.list('services', orderBy: 'order'))
-          if (!d.flag('paused'))
+          if (!d.flag('paused') && _rule(d))
             ChurchService(
               id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
               name: d.str('name'),
@@ -445,8 +450,16 @@ class MockRepository implements BethelRepository {
               pin: d.str('pin'),
               meetingId: d.str('meetingId'),
               passcode: d.str('passcode'),
+              reminders: ChurchService.readReminders(d.data['reminders']),
             ),
       ]);
+
+  /// Registers the service's rule (every 2 weeks, skips, moves) for Home; always true.
+  static bool _rule(AdminDoc d) {
+    final rule = ScheduleRule.fromMap(d.data['rule']);
+    if (rule != null) scheduleRules[d.str('schedule')] = rule;
+    return true;
+  }
 
   @override
   Future<void> bookService(int serviceId, {required String name, required String phone, required String note}) =>

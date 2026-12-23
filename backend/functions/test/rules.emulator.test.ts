@@ -320,3 +320,12 @@ test('private prayer requests: only the author and the elders (admins only when 
   await assertFails(deleteDoc(doc(member('bob'), 'privatePrayers/p1')));
   await assertSucceeds(deleteDoc(doc(member('alice'), 'privatePrayers/p1')));
 });
+
+test('push counts (Church admin › Notifications) are read by admins only and written by the server only', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'pushStats/2026-12-20'), { sent: 3, phones: 40 });
+  });
+  await assertSucceeds(getDoc(doc(admin(), 'pushStats/2026-12-20')));
+  await assertFails(getDoc(doc(member('bob'), 'pushStats/2026-12-20')));
+  await assertFails(setDoc(doc(admin(), 'pushStats/2026-12-21'), { sent: 1, phones: 1 }));
+});

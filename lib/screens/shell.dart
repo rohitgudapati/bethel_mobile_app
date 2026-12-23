@@ -9,6 +9,7 @@ import 'more_screen.dart';
 import 'prayer_screen.dart';
 import 'bible_reader_screen.dart';
 import 'songs_screen.dart';
+import 'update_needed.dart';
 import 'watch_screen.dart';
 
 /// Bottom navigation: Songs · Watch · Home (centre) · Bible · More. Opens on Home.
@@ -85,6 +86,14 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppScope.read(context).updateNeeded,
+      builder: (context, old, shell) => old ? const UpdateNeededScreen() : shell!,
+      child: _shell(context),
+    );
+  }
+
+  Widget _shell(BuildContext context) {
     return Scaffold(
       body: TabFade(index: _index, child: IndexedStack(index: _index, children: [
         for (var i = 0; i < _tabs.length; i++) _opened.contains(i) ? _tabs[i] : const SizedBox.shrink(),
