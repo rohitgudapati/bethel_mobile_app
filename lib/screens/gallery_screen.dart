@@ -43,7 +43,12 @@ class _GalleryScreenState extends State<GalleryScreen> {
             return BethelOnlyNotice(
               what: 'Church photos',
               asked: status.asked,
-              onAsked: () => setState(() => _status = AppScope.read(context).repo.bethelStatus()),
+              onAsked: () {
+                final next = AppScope.read(context).repo.bethelStatus();
+                setState(() {
+                  _status = next;
+                });
+              },
             );
           }
           return _albumsView(context);

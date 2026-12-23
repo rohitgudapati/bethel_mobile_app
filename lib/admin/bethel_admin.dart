@@ -71,7 +71,9 @@ class _BethelMembersScreenState extends State<BethelMembersScreen> {
       await AppScope.read(context).repo.admin.setBethelMember(uid, on: on, visitorUntil: until);
       if (!mounted) return;
       showToast(context, on ? '$name is on the list.' : '$name is off the list.');
-      setState(() => _data = _load());
+      setState(() {
+        _data = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }
@@ -80,7 +82,9 @@ class _BethelMembersScreenState extends State<BethelMembersScreen> {
   Future<void> _decline(AdminDoc d) async {
     try {
       await AppScope.read(context).repo.admin.remove('joinRequests', d.id, summary: 'Declined ${d.str('name')}’s request to join');
-      if (mounted) setState(() => _data = _load());
+      if (mounted) setState(() {
+        _data = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }
@@ -255,7 +259,9 @@ class _BethelOnlyScreenState extends State<BethelOnlyScreen> {
     if (!mounted) return;
     try {
       await AppScope.read(context).repo.admin.save('church', 'bethelOnly', {key: on}, summary: '${on ? 'Turned on' : 'Turned off'} “$what”');
-      if (mounted) setState(() => _data = _load());
+      if (mounted) setState(() {
+        _data = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }

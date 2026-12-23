@@ -138,7 +138,9 @@ class _YouScreenState extends State<YouScreen> {
                   ? null
                   : () async {
                       final sent = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const AskToJoinScreen()));
-                      if (sent == true && mounted) setState(() => _bethel = AppScope.read(this.context).repo.bethelStatus());
+                      if (sent == true && mounted) setState(() {
+        _bethel = AppScope.read(this.context).repo.bethelStatus();
+      });
                     },
             );
           },
