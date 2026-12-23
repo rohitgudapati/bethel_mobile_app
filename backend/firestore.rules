@@ -317,6 +317,11 @@ service cloud.firestore {
       allow read: if member();
       allow write: if false;
     }
+    // The month's board ("2026-12") and the all-time board ("all"); written by answerQuiz.
+    match /monthBoards/{month}/scores/{uid} {
+      allow read: if member();
+      allow write: if false;
+    }
 
     // ---------------------------------------------------------- giving
     // Written only by the Stripe functions. Members read their own gifts and monthly gifts;

@@ -100,7 +100,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   assert.equal(playlistDoc({ id: 'PLsongs', title: 'Worship Songs', thumbnail: '', itemCount: 3 }, 0).kind, 'song');
 });
 
-import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
+import { LOW_STOCK, QUESTIONS, addDays, monthKey, previousMonth, rankBoard, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
 
 test('quiz bank: four choices, a valid answer, no repeats', () => {
   assert.ok(QUESTIONS.length >= 30);
@@ -165,6 +165,19 @@ test('daily pick: five, mostly hard, the same for the same day, never a used one
   }
   assert.ok(pickDaily([], '2026-12-06').length === 0);
   assert.equal(LOW_STOCK, 300);
+});
+
+test('monthly board: keys, the month before, ties', () => {
+  assert.equal(monthKey('2026-12-24'), '2026-12');
+  assert.equal(previousMonth('2027-01'), '2026-12');
+  assert.equal(previousMonth('2026-12'), '2026-11');
+  const r = rankBoard([
+    { uid: 'a', name: 'A', points: 400, correct: 30, at: 5 },
+    { uid: 'b', name: 'B', points: 455, correct: 31, at: 9 },
+    { uid: 'c', name: 'C', points: 400, correct: 32, at: 9 },
+    { uid: 'd', name: 'D', points: 400, correct: 30, at: 2 },
+  ]);
+  assert.deepEqual(r.map((x) => x.uid), ['b', 'c', 'd', 'a'], 'points, then more right, then earlier');
 });
 
 test('quiz scoring and streaks', () => {

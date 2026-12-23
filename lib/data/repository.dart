@@ -168,8 +168,12 @@ abstract class BethelRepository {
   /// take it out of use on the server.
   Future<void> reportQuestion(DailyQuiz quiz, int index, String reason);
 
-  /// This week's leaderboard, or last week's final standings.
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false});
+  /// This week's leaderboard, or last week's final standings; with [period], this month's
+  /// board or the all-time board.
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week});
+
+  /// Last month's champion, on the 1st and 2nd of the month (Central time); otherwise null.
+  Future<Champion?> champion();
   Future<PrayerRequest> submitPrayer({
     required String name,
     required String email,

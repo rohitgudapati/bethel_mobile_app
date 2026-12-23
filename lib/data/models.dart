@@ -940,12 +940,34 @@ class DailyQuiz {
 }
 
 class LeaderboardEntry {
-  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0});
+  const LeaderboardEntry({required this.uid, required this.name, required this.points, this.correct = 0, this.streak = 0, this.days = 0});
   final String uid;
   final String name;
   final int points;
   final int correct;
   final int streak;
+
+  /// Days played (the month's and all-time boards).
+  final int days;
+}
+
+/// Which board: this week's (starts over every Monday), this month's, or all time.
+enum BoardPeriod { week, month, allTime }
+
+/// Last month's trivia champion, on Home on the 1st and 2nd (wireframe AF2).
+class Champion {
+  const Champion({required this.month, required this.monthName, required this.name, required this.points, this.days = 0});
+  final String month;
+  final String monthName;
+  final String name;
+  final int points;
+  final int days;
+
+  String get initials {
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return '';
+    return (parts.length == 1 ? parts.first.substring(0, 1) : '${parts.first[0]}${parts.last[0]}').toUpperCase();
+  }
 }
 
 /// This week's leaderboard: the top players and where the signed-in member stands.

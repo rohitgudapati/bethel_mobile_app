@@ -27,6 +27,7 @@ export { onCommentReported } from './commentFunctions';
 export { onPrayerCreated, onPrayerReported } from './prayerFunctions';
 export { triviaInsights } from './triviaInsights';
 export { answerQuiz } from './quizFunctions';
+export { monthChampion } from './championFunctions';
 
 initializeApp();
 // Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the

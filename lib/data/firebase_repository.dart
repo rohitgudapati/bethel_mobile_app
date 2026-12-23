@@ -1196,21 +1196,30 @@ class FirebaseRepository implements BethelRepository {
   }
 
   @override
-  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false}) async {
-    final quiz = await _todaysQuiz();
-    var week = quiz == null ? '' : _s(quiz, 'week');
-    if (week.isEmpty) return const Leaderboard(week: '', top: []);
-    if (lastWeek) {
-      final d = DateTime.parse(week).subtract(const Duration(days: 7));
-      week = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+  Future<Leaderboard> leaderboard({int limit = 10, bool lastWeek = false, BoardPeriod period = BoardPeriod.week}) async {
+    final CollectionReference<Map<String, dynamic>> scores;
+    String week;
+    if (period == BoardPeriod.week) {
+      final quiz = await _todaysQuiz();
+      week = quiz == null ? '' : _s(quiz, 'week');
+      if (week.isEmpty) return const Leaderboard(week: '', top: []);
+      if (lastWeek) {
+        final d = DateTime.parse(week).subtract(const Duration(days: 7));
+        week = '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      }
+      scores = _db.collection('leaderboards').doc(week).collection('scores');
+    } else {
+      final now = appNow();
+      week = period == BoardPeriod.allTime ? 'all' : '${now.year}-${now.month.toString().padLeft(2, '0')}';
+      scores = _db.collection('monthBoards').doc(week).collection('scores');
     }
-    final scores = _db.collection('leaderboards').doc(week).collection('scores');
     LeaderboardEntry entry(String id, Map<String, dynamic> m) => LeaderboardEntry(
           uid: id,
           name: _s(m, 'name', 'Member'),
           points: (m['points'] as num?)?.toInt() ?? 0,
           correct: (m['correct'] as num?)?.toInt() ?? 0,
           streak: (m['streak'] as num?)?.toInt() ?? 0,
+          days: (m['days'] as num?)?.toInt() ?? 0,
         );
     // The top players and my own row at the same time; then my rank (it needs my points).
     final user = _auth.currentUser;
@@ -1232,7 +1241,33 @@ class FirebaseRepository implements BethelRepository {
         rank = (ahead.count ?? 0) + 1;
       }
     }
-    return Leaderboard(week: week, top: [for (final d in top.docs) entry(d.id, d.data())], me: me, myRank: rank);
+    // Ties: more right answers first (then the server's order).
+    final rows = [for (final d in top.docs) entry(d.id, d.data())];
+    final order = {for (final (i, r) in rows.indexed) r.uid: i};
+    rows.sort((a, b) {
+      final c = b.points.compareTo(a.points);
+      if (c != 0) return c;
+      final r = b.correct.compareTo(a.correct);
+      return r != 0 ? r : order[a.uid]!.compareTo(order[b.uid]!);
+    });
+    return Leaderboard(week: week, top: rows, me: me, myRank: rank);
+  }
+
+  @override
+  Future<Champion?> champion() async {
+    final now = appNow();
+    if (now.day > 2) return null;
+    final m = (await _db.doc('church/champion').get(_opts)).data();
+    if (m == null) return null;
+    final last = DateTime(now.year, now.month - 1);
+    if (_s(m, 'month') != '${last.year}-${last.month.toString().padLeft(2, '0')}') return null;
+    return Champion(
+      month: _s(m, 'month'),
+      monthName: _s(m, 'monthName'),
+      name: _s(m, 'name', 'Member'),
+      points: (m['points'] as num?)?.toInt() ?? 0,
+      days: (m['days'] as num?)?.toInt() ?? 0,
+    );
   }
 
   @override
