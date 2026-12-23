@@ -198,6 +198,11 @@ test('notes and the library follow the member, and nobody else can read them', a
   await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: [12, 34], notesCleared: 1765000000000 }));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesHidden: Array.from({ length: 501 }, (_, i) => i) }));
   await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, notesCleared: 'yesterday' }));
+  // 2.1: Your year at Bethel and the settings that follow the member.
+  const year = { '2026': { days: ['2026-12-20'], chapters: ['42:3'], songs: 2, songNames: { '7': 'Aadhaaram' }, prayed: [3] } };
+  const settings = { theme: 'dark', textSize: 1.15, bold: false, bibleVersion: 'kjv', lyricsScale: 1 };
+  await assertSucceeds(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, year, settings }));
+  await assertFails(setDoc(doc(member('alice'), 'users/alice/private/library'), { ...lib, year: 'lots' }));
 });
 
 test('push tokens: own document, small list only', async () => {

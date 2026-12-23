@@ -375,8 +375,11 @@ service cloud.firestore {
       match /private/{part} {
         allow read, delete: if member() && uid == request.auth.uid;
         allow create, update: if member() && uid == request.auth.uid && part == 'library'
-          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress', 'notesHidden', 'notesCleared', 'stamp'])
+          && request.resource.data.keys().hasOnly(['saved', 'liked', 'savedVerses', 'highlights', 'rsvps', 'prayedFor', 'recent', 'noteGroups', 'plan', 'planProgress', 'notesHidden', 'notesCleared', 'year', 'settings', 'stamp'])
           && request.resource.data.stamp is int
+          // Your year at Bethel (2.1) and the settings that follow the member (theme, text size…).
+          && (!('year' in request.resource.data) || (request.resource.data.year is map && request.resource.data.year.size() <= 20))
+          && (!('settings' in request.resource.data) || (request.resource.data.settings is map && request.resource.data.settings.size() <= 20))
           && (!('notesHidden' in request.resource.data) || request.resource.data.notesHidden.size() <= 500)
           && (!('notesCleared' in request.resource.data) || request.resource.data.notesCleared is int)
           && (!('highlights' in request.resource.data) || request.resource.data.highlights.size() <= 20000)
