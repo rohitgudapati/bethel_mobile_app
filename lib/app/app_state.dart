@@ -289,10 +289,14 @@ class AppState extends ChangeNotifier {
   /// True the first time this is asked on a birthday (the welcome shows once that day).
   bool firstBirthdayOpen(int year) {
     final key = 'birthday-$year';
-    if (_read(key) == true) return false;
+    if (_birthdaysShown.contains(year) || _read(key) == true) return false;
+    _birthdaysShown.add(year);
     _save(key, true);
     return true;
   }
+
+  /// Also kept for this run, for a phone not yet tied to an account.
+  final Set<int> _birthdaysShown = {};
 
   /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
   String photoUrl = '';
