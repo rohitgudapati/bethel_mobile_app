@@ -243,4 +243,21 @@ class FirebaseAdminStore implements AdminStore {
     final snap = await _db.collection('verseListItems').get();
     return {for (final d in snap.docs) '${d.data()['ref'] ?? ''}'.toLowerCase()};
   }
+
+  @override
+  Future<void> setBethelMember(String uid, {required bool on, DateTime? visitorUntil}) async {
+    await call('setBethelMember', {
+      'uid': uid,
+      'on': on,
+      if (visitorUntil != null)
+        'visitorUntil': '${visitorUntil.year}-${visitorUntil.month.toString().padLeft(2, '0')}-${visitorUntil.day.toString().padLeft(2, '0')}',
+    });
+    adminChanged();
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> bethelPeople() async {
+    final r = await call('bethelPeople', const {});
+    return [for (final p in (r['people'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+  }
 }

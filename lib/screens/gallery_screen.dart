@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 
+import '../bethel/ask_to_join.dart';
+
 import '../app/app_state.dart';
 import '../app/clock.dart';
 import '../data/models.dart';
@@ -24,14 +26,40 @@ class GalleryScreen extends StatefulWidget {
 }
 
 class _GalleryScreenState extends State<GalleryScreen> {
-  late final Future<List<GalleryAlbum>> _albums = AppScope.read(context).repo.galleryAlbums();
+  late Future<BethelStatus> _status = AppScope.read(context).repo.bethelStatus();
+  late final Future<List<GalleryAlbum>> _albums = _status.then((s) => s.galleryLocked ? const <GalleryAlbum>[] : AppScope.read(context).repo.galleryAlbums());
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     return Scaffold(
       appBar: BethelAppBar(title: const Text('Photo gallery')),
-      body: FutureBuilder<List<GalleryAlbum>>(
+      // Church admin › Bethel only › Photos (wireframe AC1): people not on the list can ask to join.
+      body: FutureBuilder<BethelStatus>(
+        future: _status,
+        builder: (context, st) {
+          final status = st.data;
+          if (status == null && !st.hasError) return const Center(child: CircularProgressIndicator());
+          if (status != null && status.galleryLocked) {
+            return BethelOnlyNotice(
+              what: 'Church photos',
+              asked: status.asked,
+              onAsked: () {
+                final next = AppScope.read(context).repo.bethelStatus();
+                setState(() {
+                  _status = next;
+                });
+              },
+            );
+          }
+          return _albumsView(context);
+        },
+      ),
+    );
+  }
+
+  Widget _albumsView(BuildContext context) {
+    final t = Theme.of(context);
+    return FutureBuilder<List<GalleryAlbum>>(
         future: _albums,
         builder: (context, snap) {
           if (snap.hasError) {
@@ -76,8 +104,7 @@ class _GalleryScreenState extends State<GalleryScreen> {
             ],
           ]);
         },
-      ),
-    );
+      );
   }
 }
 

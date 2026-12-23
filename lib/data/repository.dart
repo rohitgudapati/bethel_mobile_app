@@ -184,6 +184,12 @@ abstract class BethelRepository {
   });
   Future<void> prayFor(int prayerId);
 
+  /// Where the signed-in person stands with the Bethel list.
+  Future<BethelStatus> bethelStatus();
+
+  /// "I attend Bethel · Ask to join" (wireframe AC2): the admins are told.
+  Future<void> askToJoin({required String name, required String phone, required String reason});
+
   /// The person who asked marks their request answered, with an optional line of thanks
   /// (shown on the wall's Answered list; everyone who prayed is told).
   Future<void> answerPrayer(int prayerId, {String note = ''});

@@ -23,6 +23,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 
 import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
+import { audienceOf } from './bethel';
+import { sendToBethel } from './bethelFunctions';
 import { Push, answeredPush, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { prayerHoldReason } from './prayerSafety';
 import { centralDateKey } from './quiz';
@@ -65,8 +67,17 @@ export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
 });
 
 /** Sends an announcement now and copies it to the in-app notifications list. */
+/** church/bethelOnly {photos, notifications}: Church admin › Bethel only (wireframe AC5). */
+async function bethelOnly(): Promise<{ photos: boolean; notifications: boolean }> {
+  const d = (await getFirestore().doc('church/bethelOnly').get()).data();
+  return { photos: d?.photos === true, notifications: d?.notifications === true };
+}
+
 async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: FirebaseFirestore.DocumentData) {
-  await queuePush({ topic: 'announcements', title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') });
+  const audience = audienceOf(d, (await bethelOnly()).notifications);
+  const push = { title: String(d.title), body: String(d.body ?? ''), route: String(d.route ?? 'home') };
+  if (audience === 'bethel') await sendToBethel(push);
+  else await queuePush({ topic: 'announcements', ...push });
   // Same id as the announcement, so removing the announcement in the admin removes it from the bell.
   await getFirestore().collection('notifications').doc(ref.id).set({
     title: String(d.title),
@@ -74,6 +85,7 @@ async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: Fir
     kind: 'announcement',
     route: String(d.route ?? 'home'),
     announcementId: ref.id,
+    audience,
     at: FieldValue.serverTimestamp(),
   });
   await ref.update({ sentAt: FieldValue.serverTimestamp(), status: 'sent' });
@@ -209,9 +221,11 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
       },
       now,
     );
+    const toBethel = due.length > 0 && (await bethelOnly()).notifications;
     for (const n of due) {
       try {
-        await sendPush(n.push);
+        if (toBethel) await sendToBethel({ title: n.push.title, body: n.push.body, route: n.push.route });
+        else await sendPush(n.push);
         await d.ref.update({ [`notices.${n.key}`]: true });
       } catch (e) {
         logger.warn('Event notice failed', { id: d.id, key: n.key, error: String(e) });
