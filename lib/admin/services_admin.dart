@@ -493,7 +493,7 @@ class _ServiceRemindersScreenState extends State<ServiceRemindersScreen> {
     final next = widget.spec.rule.next(now, Duration.zero)?.start ?? now;
     final service = ChurchService(id: 0, name: _name, description: '', image: '', reminders: [for (final k in ChurchService.reminderKinds) if (_on.contains(k)) k]);
     final r = AppState.serviceReminders(service, next);
-    return r.isEmpty ? 'No reminders for this service.' : '“${r.first.body}”';
+    return r.isEmpty ? 'No reminders for this service.' : '${r.first.title}\n“${r.first.body}”';
   }
 
   @override

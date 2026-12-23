@@ -183,7 +183,8 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<BirthdayPromise?> birthdayToday() async {
-    if (_current == null || !_details.celebrate) return null;
+    // The demo's member (?member=1) has the Dec 25 birthday too; tests sign in to the repository.
+    if ((_current == null && !LaunchOptions.member) || !_details.celebrate) return null;
     final now = appNow();
     final p = _demoPromise(now.year);
     return p.isOn(now) ? p : null;
@@ -191,7 +192,7 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<List<BirthdayPromise>> myPromises() async {
-    if (_current == null) return const [];
+    if (_current == null && !LaunchOptions.member) return const [];
     final now = appNow();
     final thisYear = DateTime(now.year, 12, 25).isAfter(now) ? now.year - 1 : now.year;
     return [_demoPromise(thisYear), _demoPromise(thisYear - 1)];
