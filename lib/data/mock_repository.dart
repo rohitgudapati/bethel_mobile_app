@@ -1203,7 +1203,8 @@ class MockRepository implements BethelRepository {
 
   @override
   Future<Champion?> champion() async =>
-      appNow().day <= 2
+      // The monthly boards start with 2.1: the first champion is December 2026's, on Jan 1.
+      appNow().day <= 2 && !appNow().isBefore(DateTime(2027))
           ? Champion(
               month: 'last',
               monthName: const ['December', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November'][appNow().month - 1],
