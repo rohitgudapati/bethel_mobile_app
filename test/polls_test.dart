@@ -47,7 +47,7 @@ void main() {
 
     await tester.pumpWidget(_app(state, PollCard(poll: poll!)));
     await tester.pumpAndSettle();
-    expect(find.text('Tap one · results show after you answer'), findsOneWidget);
+    expect(find.text('Tap one · anonymous · results show after you answer'), findsOneWidget);
     expect(find.textContaining('%'), findsNothing, reason: 'no results before answering');
 
     await tester.tap(find.text('Sat, Jan 10'));
@@ -106,5 +106,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Closed'), findsOneWidget);
     expect(find.text('Close now'), findsNothing);
+  });
+
+  testWidgets('Edit only before anyone answers', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Sam Lee', email: 'sam@example.com'));
+    Future<void> poll(String id, List<int> counts) => repo.admin.save(
+          'polls',
+          id,
+          {
+            'question': 'Picnic $id?',
+            'options': ['Jan 10', 'Jan 17'],
+            'closesAt': appNow().add(const Duration(days: 3)),
+            'counts': counts,
+            'createdAt': appNow(),
+          },
+          summary: 'Asked the poll',
+        );
+    await tester.runAsync(() => poll('fresh', [0, 0]));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const PollsAdminScreen())));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit poll'), findsOneWidget);
+    expect(find.text('Jan 17'), findsOneWidget, reason: 'answers filled in');
+
+    // Answered: no Edit, and the reason is shown.
+    await tester.runAsync(() => poll('fresh', [1, 0]));
+    // A new app (the Edit screen is still open in the old one).
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(key: UniqueKey(), theme: BethelTheme.light(), home: PollsAdminScreen(key: UniqueKey()))));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsNothing);
+    expect(find.text('Answered, so it can’t be edited'), findsOneWidget);
   });
 }

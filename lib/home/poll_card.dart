@@ -85,7 +85,7 @@ class _PollCardState extends State<PollCard> {
           ],
           Text(
             !answered
-                ? (p.showResults ? 'Tap one · results show after you answer' : 'Tap one')
+                ? (p.showResults ? 'Tap one · anonymous · results show after you answer' : 'Tap one · answers are anonymous')
                 : [
                     if (p.showResults) total == 1 ? '1 answer' : '$total answers',
                     'you chose ${p.options[p.myChoice!]}',
