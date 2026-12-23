@@ -22,11 +22,12 @@ import { centralDateKey } from './quiz';
 import { callable } from './security';
 import { readFile } from './songFiles';
 import { STARTER_VERSES } from './starterVerses';
+import { refreshStock } from './stock';
 import { ListVerse, fixedVerseFor, pickUnused, verseDocId } from './verseList';
 
 const MAX_VERSES = 5000;
 
-async function requireAdmin(req: CallableRequest): Promise<{ uid: string; name: string }> {
+export async function requireAdmin(req: CallableRequest): Promise<{ uid: string; name: string }> {
   if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
   if (req.auth.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can do this.');
   const u = await getAuth().getUser(req.auth.uid).catch(() => null);
@@ -75,6 +76,7 @@ export async function pickVerseFor(dayKey: string, again = false): Promise<ListV
 
 export const pickDailyVerse = onSchedule({ schedule: 'every day 00:02', timeZone: 'America/Chicago' }, async () => {
   await pickVerseFor(centralDateKey(new Date()));
+  await refreshStock(getFirestore(), ['verses']);
 });
 
 export const repickDailyVerse = onCall(callable, async (req) => {
@@ -141,6 +143,7 @@ export const saveVerseList = onCall(callable, async (req) => {
     { count, ...(replace ? { used: [] } : {}), updatedAt: FieldValue.serverTimestamp(), by: who.name },
     { merge: true },
   );
+  await refreshStock(db, ['verses']);
   await db.collection('adminLog').add({
     action: 'import',
     collection: 'verses',

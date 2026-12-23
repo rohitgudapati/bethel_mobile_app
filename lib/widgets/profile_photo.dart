@@ -34,7 +34,7 @@ class ProfilePhoto extends StatelessWidget {
             child: Text(initials,
                 style: TextStyle(fontFamily: BethelFonts.display, fontSize: size * 0.37, color: foreground, height: 1)),
           )
-        : ClipOval(child: BethelImage(url, width: size, height: size, decodeWidth: (size * 3).round()));
+        : ClipOval(child: BethelImage(url, width: size, height: size, decodeWidth: size * 3));
     final r = ring;
     if (r == null) return inner;
     return Container(

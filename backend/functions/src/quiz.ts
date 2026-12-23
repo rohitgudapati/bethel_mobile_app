@@ -8,8 +8,8 @@ export interface QuizQuestion {
   q: string;
   /** 'one' (the default), 'truefalse' or 'pickall'; see src/questions.ts. */
   type?: 'one' | 'truefalse' | 'pickall';
-  /** 'hard' or 'medium'. The daily five lean hard. */
-  level?: 'hard' | 'medium';
+  /** 'easy', 'medium' (when missing) or 'hard'. */
+  level?: 'easy' | 'medium' | 'hard';
   choices: [string, string, string, string];
   /** Index of the right choice. */
   answer: number;
@@ -222,33 +222,29 @@ function seeded(seed: string) {
   };
 }
 
-/**
- * Picks the day's questions from the ones never used, in a shuffled order: one true-or-false
- * and one pick-all-that-apply when the bank has them, the rest one-answer questions, mostly
- * hard (3 of 5 when there are enough). Returns fewer than [n] only when the bank runs dry.
- */
-export function pickDaily(unused: { id: string; level?: string; type?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
-  const rnd = seeded(`${date}:types`);
-  const of = (t: string) => unused.filter((q) => (q.type ?? 'one') === t);
-  const extra: string[] = [];
-  for (const t of ['truefalse', 'pickall']) {
-    const pool = of(t);
-    if (pool.length && extra.length < n - 1) extra.push(pool[Math.floor(rnd() * pool.length)].id);
-  }
-  const ones = pickOne(unused.filter((q) => !extra.includes(q.id) && (q.type ?? 'one') === 'one'), date, n - extra.length);
-  // Too few one-answer questions left: fill up with the other kinds rather than skip a day.
-  const rest = unused.filter((q) => !extra.includes(q.id) && !ones.includes(q.id)).map((q) => q.id);
-  const all = [...ones, ...extra, ...rest.slice(0, Math.max(0, n - ones.length - extra.length))];
-  const r2 = seeded(`${date}:order`);
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(r2() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
-  }
-  return all;
+export type Level = 'easy' | 'medium' | 'hard';
+
+/** The day's five by level (Trivia v2): two easy, two medium, one hard. */
+export const DAILY_LEVELS: Level[] = ['easy', 'easy', 'medium', 'medium', 'hard'];
+
+/** Where a level that ran out is filled from: the next level up, then the rest. */
+export const FILL_FROM: Record<Level, Level[]> = {
+  easy: ['easy', 'medium', 'hard'],
+  medium: ['medium', 'hard', 'easy'],
+  hard: ['hard', 'medium', 'easy'],
+};
+
+export function levelOf(l: unknown): Level {
+  return l === 'easy' || l === 'hard' ? l : 'medium';
 }
 
-/** [n] one-answer questions, mostly hard, in a shuffled order. */
-function pickOne(unused: { id: string; level?: string }[], date: string, n: number): string[] {
+/**
+ * Picks the day's questions from the ones never used, in a shuffled order: two easy, two medium
+ * and one hard (a level that ran out is filled from the next one), with one true-or-false and one
+ * pick-all-that-apply among them when the bank has them. Returns fewer than [n] only when the
+ * bank runs dry. The same day always gives the same pick.
+ */
+export function pickDaily(unused: { id: string; level?: string; type?: string }[], date: string, n = QUESTIONS_PER_DAY): string[] {
   const rnd = seeded(date);
   const shuffle = <T,>(xs: T[]) => {
     const a = [...xs];
@@ -258,12 +254,37 @@ function pickOne(unused: { id: string; level?: string }[], date: string, n: numb
     }
     return a;
   };
-  const hard = shuffle(unused.filter((q) => q.level === 'hard'));
-  const rest = shuffle(unused.filter((q) => q.level !== 'hard'));
-  const wantHard = Math.min(hard.length, Math.ceil((n * 3) / 5));
-  const picked = [...hard.slice(0, wantHard), ...rest.slice(0, n - wantHard)];
-  if (picked.length < n) picked.push(...hard.slice(wantHard, wantHard + n - picked.length));
-  return shuffle(picked.map((q) => q.id));
+  const pools: Record<Level, { id: string; type: string }[]> = { easy: [], medium: [], hard: [] };
+  for (const q of shuffle(unused)) pools[levelOf(q.level)].push({ id: q.id, type: q.type ?? 'one' });
+  const want = ['truefalse', 'pickall'].filter((t) => unused.some((q) => (q.type ?? 'one') === t));
+
+  const picked: string[] = [];
+  for (let slot = 0; slot < n; slot++) {
+    const level = DAILY_LEVELS[slot % DAILY_LEVELS.length];
+    const pool = FILL_FROM[level].map((l) => pools[l]).find((p) => p.length > 0);
+    if (!pool) break; // the bank is empty
+    // A wanted kind first (once each), otherwise a one-answer question, otherwise anything.
+    let i = pool.findIndex((q) => want.includes(q.type));
+    if (i < 0) i = pool.findIndex((q) => q.type === 'one');
+    if (i < 0) i = 0;
+    const [q] = pool.splice(i, 1);
+    want.splice(want.indexOf(q.type), want.includes(q.type) ? 1 : 0);
+    picked.push(q.id);
+  }
+  const r2 = seeded(`${date}:order`);
+  for (let i = picked.length - 1; i > 0; i--) {
+    const j = Math.floor(r2() * (i + 1));
+    [picked[i], picked[j]] = [picked[j], picked[i]];
+  }
+  return picked;
+}
+
+/** Unused questions per level, and roughly how many days they last at two/two/one a day. */
+export function bankStock(unused: { level?: string }[]): { easy: number; medium: number; hard: number; total: number; daysLeft: number } {
+  const c = { easy: 0, medium: 0, hard: 0 };
+  for (const q of unused) c[levelOf(q.level)]++;
+  const total = c.easy + c.medium + c.hard;
+  return { ...c, total, daysLeft: Math.floor(total / QUESTIONS_PER_DAY) };
 }
 
 /** Every question the app ships with, with its id; the bank in Firestore is seeded from these. */

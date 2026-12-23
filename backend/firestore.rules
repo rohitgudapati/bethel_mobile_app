@@ -314,6 +314,11 @@ service cloud.firestore {
       allow read: if admin();
       allow write: if false;
     }
+    // How long the daily verses and trivia questions last (functions/src/stock.ts).
+    match /stock/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
     match /quizStreaks/{uid} {
       allow read: if signedIn() && uid == request.auth.uid;
       allow write: if false;

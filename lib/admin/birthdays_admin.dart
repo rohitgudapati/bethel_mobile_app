@@ -67,8 +67,8 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
     ].where((x) => x.$2.difference(DateTime(today.year, today.month, today.day)).inDays <= 30).toList()
       ..sort((a, b) => a.$2.compareTo(b.$2));
     return Future.wait([
-      for (final (d, when) in soon)
-        admin.get('birthdays/${d.id}/promises', '${when.year}').then((p) => (d, when, p != null), onError: (_) => (d, when, false)),
+      for (final (d, day) in soon)
+        admin.get('birthdays/${d.id}/promises', '${day.year}').then((p) => (d, day, p != null), onError: (_) => (d, day, false)),
     ]);
   }
 
@@ -96,10 +96,10 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
           Widget section(String label, List<(AdminDoc, DateTime, bool)> list) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 AdminEyebrow(label),
                 AdminCard(children: [
-                  for (final (i, (d, when, promise)) in list.indexed)
+                  for (final (i, (d, day, promise)) in list.indexed)
                     InkWell(
                       onTap: () async {
-                        await Navigator.push(context, MaterialPageRoute(builder: (_) => WritePromiseScreen(person: d, year: when.year, when: when)));
+                        await Navigator.push(context, MaterialPageRoute(builder: (_) => WritePromiseScreen(person: d, year: day.year, day: day)));
                         if (mounted) setState(() => _data = _load());
                       },
                       child: Container(
@@ -113,8 +113,8 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
                               Text('${d.str('name')}${d.flag('child') ? ' (child)' : ''}', style: t.textTheme.titleSmall),
                               Text(
                                 [
-                                  '${_days[when.weekday - 1]}, ${_months[when.month - 1]} ${when.day}',
-                                  if ((d.data['cake'] is Map) && (d.data['cake'] as Map)['${when.year}'] == true) 'cake planned',
+                                  '${_days[day.weekday - 1]}, ${_months[day.month - 1]} ${day.day}',
+                                  if ((d.data['cake'] is Map) && (d.data['cake'] as Map)['${day.year}'] == true) 'cake planned',
                                   if (d.str('uid').isEmpty) 'not in the app',
                                 ].join(' · '),
                                 style: t.textTheme.bodySmall,
@@ -125,7 +125,7 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
                           PopupMenuButton<bool>(
                             tooltip: 'Cake for ${d.str('name')}',
                             icon: const Icon(Icons.cake_outlined),
-                            onSelected: (v) => _cake(d, when, v),
+                            onSelected: (v) => _cake(d, day, v),
                             itemBuilder: (_) => const [
                               PopupMenuItem(value: true, child: Text('Cake planned')),
                               PopupMenuItem(value: false, child: Text('No cake')),

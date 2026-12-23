@@ -100,7 +100,7 @@ test('classifyVideo sorts uploads into songs and testimonies by title, but never
   assert.equal(playlistDoc({ id: 'PLsongs', title: 'Worship Songs', thumbnail: '', itemCount: 3 }, 0).kind, 'song');
 });
 
-import { LOW_STOCK, QUESTIONS, addDays, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
+import { LOW_STOCK, QUESTIONS, addDays, bankStock, centralDateKey, centralDayBounds, nearDuplicates, nextStreak, parseQuizAnswer, pickDaily, points, questionId, rightPercent, scoreAnswer, seedQuestions, similarity, weekKey } from '../src/quiz';
 
 test('quiz bank: four choices, a valid answer, no repeats', () => {
   assert.ok(QUESTIONS.length >= 30);
@@ -145,18 +145,26 @@ test('question ids ignore case and punctuation; similar wording is caught', () =
   assert.ok(similarity('How old was Methuselah when he died?', 'How old was Methuselah when he died') === 1);
 });
 
-test('daily pick: five, mostly hard, the same for the same day, never a used one', () => {
-  const pool = seedQuestions().map((q) => ({ id: q.id, level: q.level }));
+test('daily pick: two easy, two medium, one hard; the same for the same day; never a used one', () => {
+  const pool = [
+    ...Array.from({ length: 40 }, (_, i) => ({ id: `e${i}`, level: 'easy', type: i % 10 === 0 ? 'truefalse' : 'one' })),
+    ...Array.from({ length: 40 }, (_, i) => ({ id: `m${i}`, level: 'medium', type: i % 10 === 0 ? 'pickall' : 'one' })),
+    ...Array.from({ length: 20 }, (_, i) => ({ id: `h${i}`, level: 'hard', type: 'one' })),
+  ];
   const a = pickDaily(pool, '2026-12-06');
   assert.equal(a.length, 5);
   assert.deepEqual(a, pickDaily(pool, '2026-12-06'), 'same day, same pick');
-  const hard = new Set(pool.filter((q) => q.level === 'hard').map((q) => q.id));
-  assert.ok(a.filter((id) => hard.has(id)).length >= 3);
-  // Simulate many days: nothing repeats until the bank runs out.
+  const count = (p: string) => a.filter((id) => id.startsWith(p)).length;
+  assert.deepEqual([count('e'), count('m'), count('h')], [2, 2, 1]);
+  const types = new Map(pool.map((q) => [q.id, q.type]));
+  assert.ok(a.some((id) => types.get(id) === 'truefalse'), 'a true-or-false when the bank has one');
+  assert.ok(a.some((id) => types.get(id) === 'pickall'), 'a pick-all when the bank has one');
+  // Many days: nothing repeats until the bank runs out.
   let unused = pool;
   const seen = new Set<string>();
   for (let d = 0; d < Math.floor(pool.length / 5); d++) {
     const ids = pickDaily(unused, addDays('2026-12-01', d));
+    assert.equal(ids.length, 5);
     for (const id of ids) {
       assert.ok(!seen.has(id), 'a question was repeated');
       seen.add(id);
@@ -165,6 +173,23 @@ test('daily pick: five, mostly hard, the same for the same day, never a used one
   }
   assert.ok(pickDaily([], '2026-12-06').length === 0);
   assert.equal(LOW_STOCK, 300);
+});
+
+test('daily pick: a level that ran out is filled from the next one', () => {
+  const onlyHard = Array.from({ length: 12 }, (_, i) => ({ id: `h${i}`, level: 'hard' }));
+  assert.equal(pickDaily(onlyHard, '2026-12-06').length, 5);
+  const noEasy = [
+    ...Array.from({ length: 6 }, (_, i) => ({ id: `m${i}`, level: 'medium' })),
+    ...Array.from({ length: 6 }, (_, i) => ({ id: `h${i}`, level: 'hard' })),
+  ];
+  const a = pickDaily(noEasy, '2026-12-07');
+  assert.equal(a.filter((id) => id.startsWith('m')).length, 4, 'easy slots take medium first');
+  // Seeded questions without a level count as medium.
+  assert.equal(pickDaily(seedQuestions().map((q) => ({ id: q.id, level: q.level })), '2026-12-06').length, 5);
+});
+
+test('bank stock by level', () => {
+  assert.deepEqual(bankStock([{ level: 'easy' }, { level: 'hard' }, {}, { level: 'x' }]), { easy: 1, medium: 2, hard: 1, total: 4, daysLeft: 0 });
 });
 
 test('quiz scoring and streaks', () => {
