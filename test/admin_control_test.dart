@@ -36,6 +36,14 @@ void main() {
   AppState admin() => AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor', email: 'p@example.com'));
   Widget app(AppState state, Widget home) => AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: home));
   Finder scrollable() => find.descendant(of: find.byType(ListView).first, matching: find.byType(Scrollable)).first;
+  /// Lets the demo repository's short waits finish (they run on real and fake time).
+  Future<void> settle(WidgetTester tester) async {
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
   Future<void> reveal(WidgetTester tester, Finder f) async {
     await tester.scrollUntilVisible(f, 200, scrollable: scrollable());
     await tester.ensureVisible(f);
@@ -187,7 +195,7 @@ void main() {
 
     await reveal(tester, find.text('Save service'));
     await tester.tap(find.text('Save service'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     late List<AdminDoc> all;
     await tester.runAsync(() async => all = await state.repo.admin.list('services'));
     final saved = all.firstWhere((d) => d.str('name') == 'Sunday Worship Service');
@@ -208,15 +216,18 @@ void main() {
     final state = admin();
     await tester.pumpWidget(app(state, const HomeLayoutScreen()));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const ValueKey('eye-videos')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('eye-videos')));
     await tester.pump();
     expect(find.text('Hidden on Home'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Move This week up'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Move This week up'));
     await tester.pump();
     await reveal(tester, find.text('Publish'));
     await tester.tap(find.text('Publish'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(ChurchSettings.current.homeHidden, {'videos'});
     final order = ChurchSettings.current.homeOrder;
     expect(order.indexOf('thisWeek'), lessThan(order.indexOf('trivia')));
@@ -241,9 +252,9 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
 
     await tester.enterText(fields.first, '2.0.0');
+    await reveal(tester, find.text('Save'));
     await tester.tap(find.text('Save'));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(ChurchSettings.current.featureOn('gallery'), isFalse);
     expect(ChurchSettings.current.featureOn('trivia'), isTrue);
     expect(ChurchSettings.current.minVersion, '2.0.0');
@@ -256,15 +267,13 @@ void main() {
     phone(tester);
     final state = admin();
     await tester.pumpWidget(app(state, const NotificationCentreScreen()));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(find.text('Verse of the day'), findsOneWidget);
     expect(find.text('No pushes 9 PM – 7 AM'), findsOneWidget);
     expect(find.text('pushes sent'), findsOneWidget);
     expect(find.text('24'), findsOneWidget, reason: '3+4+3+4+3+4+3 in the demo');
     await tester.tap(find.byKey(const ValueKey('push-trivia')));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(ChurchSettings.current.pushesOff, {'trivia'});
   });
 
