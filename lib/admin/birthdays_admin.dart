@@ -75,7 +75,9 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
   Future<void> _cake(AdminDoc d, DateTime when, bool on) async {
     final cake = Map<String, Object?>.from(d.data['cake'] is Map ? d.data['cake'] as Map : const {})..['${when.year}'] = on;
     await AppScope.read(context).repo.admin.save('birthdays', d.id, {'cake': cake}, summary: '${on ? 'Cake planned' : 'No cake'} for ${d.str('name')}');
-    if (mounted) setState(() => _data = _load());
+    if (mounted) setState(() {
+        _data = _load();
+      });
   }
 
   @override
@@ -99,8 +101,10 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
                   for (final (i, (d, day, promise)) in list.indexed)
                     InkWell(
                       onTap: () async {
-                        await Navigator.push(context, MaterialPageRoute(builder: (_) => WritePromiseScreen(person: d, year: day.year, day: day)));
-                        if (mounted) setState(() => _data = _load());
+                        await Navigator.push(context, MaterialPageRoute(builder: (_) => WritePromiseScreen(person: d, year: day.year, when: day)));
+                        if (mounted) setState(() {
+        _data = _load();
+      });
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -146,7 +150,9 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
                 last: true,
                 onTap: () async {
                   await Navigator.push(context, MaterialPageRoute(builder: (_) => const BirthdayListScreen()));
-                  if (mounted) setState(() => _data = _load());
+                  if (mounted) setState(() {
+        _data = _load();
+      });
                 },
               ),
             ]),
@@ -332,7 +338,9 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
 
   Future<void> _edit([AdminDoc? d]) async {
     final saved = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => BirthdayPersonScreen(existing: d)));
-    if (saved == true && mounted) setState(() => _all = _load());
+    if (saved == true && mounted) setState(() {
+        _all = _load();
+      });
   }
 
   Future<void> _upload() async {
@@ -352,7 +360,9 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
         context,
         MaterialPageRoute(builder: (_) => BirthdayUploadReport(fileName: name, text: text, lines: lines, json: isJsonFile(name), xml: isXmlFile(name))),
       );
-      if (saved == true && mounted) setState(() => _all = _load());
+      if (saved == true && mounted) setState(() {
+        _all = _load();
+      });
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
     }
