@@ -157,7 +157,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
   /// Services to skip on the one-time date (by id).
   final _insteadOf = <String>{};
 
-  /// Monthly: the weekly services it replaces on its day (by name). Saved before build 20:
+  /// Monthly: the weekly services it replaces on its day (by name). Saved before build 19:
   /// the ones of the same kind, as the app guessed until now, so nothing changes on saving.
   late final Set<String> _monthlyInstead = {
     if (_d?.data['insteadOf'] is List) for (final x in _d!.data['insteadOf'] as List) '$x',

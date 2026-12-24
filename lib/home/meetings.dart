@@ -50,7 +50,7 @@ ChurchService serviceFromEvent(ChurchEvent e) =>
 NextMeeting? replacementOn(ChurchService service, DateTime day, List<ChurchService> services, List<ChurchEvent> events) {
   if (isMonthlySchedule(service.schedule)) return null;
   final d0 = DateTime(day.year, day.month, day.day);
-  // What an admin ticked under "Instead of" (build 20 on).
+  // What an admin ticked under "Instead of" (build 19 on).
   for (final m in services) {
     if (identical(m, service) || !m.replaces(service)) continue;
     final o = nextOccurrence(m.schedule, d0, grace: Duration.zero);
@@ -62,7 +62,7 @@ NextMeeting? replacementOn(ChurchService service, DateTime day, List<ChurchServi
     final start = eventStart(e);
     return (service: serviceFromEvent(e), when: Occurrence(start, hasTime: start != d0), event: e);
   }
-  // Saved before build 20 (no "Instead of" yet): a same-kind monthly meeting or event.
+  // Saved before build 19 (no "Instead of" yet): a same-kind monthly meeting or event.
   final kind = meetingKind(service.name);
   if (kind == null) return null;
   for (final m in services) {
