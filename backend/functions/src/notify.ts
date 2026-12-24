@@ -10,7 +10,7 @@ export const TOPICS = ['live', 'events', 'announcements', 'verse', 'morningTrivi
 export type Topic = (typeof TOPICS)[number];
 
 /**
- * "Important": reaches every phone with any of these on, once each. Apps from build 20
+ * "Important": reaches every phone with any of these on, once each. Apps from build 19
  * always join 'all'; older apps are reached through the topics they have on.
  */
 export const IMPORTANT_CONDITION = "'all' in topics || 'events' in topics || 'announcements' in topics || 'live' in topics || 'verse' in topics";

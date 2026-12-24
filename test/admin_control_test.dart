@@ -343,7 +343,7 @@ void build20Tests() {
     const nothing = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM', insteadOf: []);
     expect(replacementOn(weekly, firstFriday, [weekly, nothing], const []), isNull, reason: 'saved with nothing ticked');
     const legacy = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM');
-    expect(replacementOn(weekly, firstFriday, [weekly, legacy], const [])?.service.name, 'All Night Prayer', reason: 'saved before build 20: as before');
+    expect(replacementOn(weekly, firstFriday, [weekly, legacy], const [])?.service.name, 'All Night Prayer', reason: 'saved before build 19: as before');
   });
 
   test('Home layout hides the birthday, champion and year cards; Features turn off polls and the year', () {
