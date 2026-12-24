@@ -301,6 +301,8 @@ void linkTests() {
     await tester.tap(find.text('1 person may already be in the app'));
     await tester.pumpAndSettle();
     expect(find.textContaining('App: Ruth Kumari'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Link'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Link'));
     await _settle(tester);
     expect(find.text('Linked'), findsOneWidget);
@@ -317,7 +319,8 @@ void linkTests() {
     await tester.runAsync(() async => sharon = (await repo.admin.get('birthdays', 'b-sharon'))!);
     await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: BirthdayPersonScreen(existing: sharon))));
     await _settle(tester);
-    await tester.scrollUntilVisible(find.text('Linked to Sharon Kumar'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.scrollUntilVisible(find.text('Unlink'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Linked to Sharon Kumar'), findsOneWidget);
     await tester.tap(find.text('Unlink'));
     await tester.pump();
     expect(find.text('Find their account'), findsOneWidget);

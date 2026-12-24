@@ -157,8 +157,11 @@ Future<List<Map<String, dynamic>>> _accounts(AdminStore admin) => admin.appAccou
 
 /// One person or couple row: photo, name, a line under it, something on the right.
 class _PersonRow extends StatelessWidget {
-  const _PersonRow({super.key, required this.photo, required this.title, this.subtitle, this.trailing, this.onTap, this.last = false, this.subtitleColor});
+  const _PersonRow({super.key, required this.photo, required this.title, this.subtitle, this.trailing, this.actions, this.onTap, this.last = false, this.subtitleColor});
   final Widget photo;
+
+  /// Buttons under the text (Link, Not them), so long names never push them off the row.
+  final Widget? actions;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -183,6 +186,7 @@ class _PersonRow extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: t.textTheme.titleSmall),
               if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!, style: t.textTheme.bodySmall?.copyWith(color: subtitleColor)),
+              if (actions != null) Padding(padding: const EdgeInsets.only(top: 6), child: actions),
             ]),
           ),
           if (trailing != null) trailing!,
@@ -846,7 +850,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
             photo: const CircleAvatar(radius: 20, child: Icon(Icons.phone_iphone_rounded)),
             title: linked == null ? 'Linked to an app account' : 'Linked to ${linked['name']}',
             subtitle: linked == null ? 'Their birthday goes to their own phone' : '${linked['contact']} · their birthday goes to their phone',
-            trailing: TextButton(
+            actions: TextButton(
               onPressed: () => setState(() {
                 _uid = '';
                 // Unlinked on purpose: their phone or email won't link them again by itself.
@@ -863,7 +867,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
               photo: const CircleAvatar(radius: 20, child: Icon(Icons.person_search_rounded)),
               title: 'Possible match: ${a['name']}',
               subtitle: '${a['contact']}',
-              trailing: Wrap(spacing: 4, children: [
+              actions: Wrap(spacing: 8, runSpacing: 4, children: [
                 TextButton(onPressed: () => setState(() => _notUids = [..._notUids, '${a['uid']}']), child: const Text('Not them')),
                 FilledButton(
                   onPressed: () => setState(() {
@@ -1450,10 +1454,10 @@ class _MatchReviewScreenState extends State<MatchReviewScreen> {
                   'App: ${a['name']}${'${a['contact']}'.isEmpty ? '' : ' · ${a['contact']}'}',
                   if (d.str('phone').isNotEmpty || d.str('email').isNotEmpty) 'List: ${d.str('phone').isNotEmpty ? d.str('phone') : d.str('email')}',
                 ].join('\n'),
-                trailing: switch (_done[d.id]) {
+                actions: switch (_done[d.id]) {
                   'linked' => const AdminBadge('Linked'),
                   'no' => const AdminBadge('Not them'),
-                  _ => Wrap(spacing: 4, children: [
+                  _ => Wrap(spacing: 8, runSpacing: 4, children: [
                       TextButton(onPressed: () => _answer(d, a, false), child: const Text('Not them')),
                       FilledButton(onPressed: () => _answer(d, a, true), child: const Text('Link')),
                     ]),
