@@ -103,6 +103,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Notify phones'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('When it shows on Home'), findsOneWidget);
     await tester.scrollUntilVisible(find.byKey(const ValueKey('notify-now')), 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const ValueKey('notify-now')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('notify-now')));
     await tester.pump();
     await tester.scrollUntilVisible(find.byKey(const ValueKey('notify-preview')), 200, scrollable: find.byType(Scrollable).first);
@@ -110,6 +112,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Before you publish'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text('No picture'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Publish to Home'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('Publish to Home'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Publish to Home'));
     for (var i = 0; i < 6; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));

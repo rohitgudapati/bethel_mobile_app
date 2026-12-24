@@ -4,7 +4,9 @@ import 'package:bethelprayerhouse/admin/admin_hub.dart';
 import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/app_control_admin.dart';
 import 'package:bethelprayerhouse/admin/schedule_text.dart';
+import 'package:bethelprayerhouse/admin/notify_phones.dart';
 import 'package:bethelprayerhouse/admin/services_admin.dart';
+import 'package:bethelprayerhouse/home/meetings.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/church_settings.dart';
 import 'package:bethelprayerhouse/app/config.dart';
@@ -21,6 +23,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Church admin control (wireframes AD1–AD5, AE1, AE2, AE4): repeats with skips and moves,
 /// per-service reminders, the notification centre, Home layout and feature switches.
 void main() {
+  build20Tests();
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     ChurchSettings.current = const ChurchSettings();
@@ -280,7 +283,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('feature-gallery')));
     await tester.pump();
     final fields = find.byType(TextFormField);
-    await reveal(tester, fields.first);
+    await tester.dragUntilVisible(find.text('Save'), scrollable(), const Offset(0, -200));
+    await tester.ensureVisible(fields.first);
+    await tester.pumpAndSettle();
     await tester.enterText(fields.first, '2.0.0');
     await tester.enterText(fields.last, 'Giving is paused until 3 PM.');
     await reveal(tester, find.text('Save'));
@@ -321,5 +326,37 @@ void main() {
     final m = const ChurchSettings(featuresOff: {'gallery'}).toMap()..removeWhere((k, _) => ChurchSettings.otherScreensKeys.contains(k));
     expect(m.containsKey('features'), isFalse);
     expect(ChurchSettings.fromMap(const ChurchSettings(featuresOff: {'gallery'}, homeHidden: {'videos'}).toMap()).featuresOff, {'gallery'});
+  });
+}
+
+void build20Tests() {
+  test('Instead of, explicit: a monthly meeting replaces only what was ticked', () {
+    const weekly = ChurchService(id: 1, name: 'Church Prayer Meeting', description: '', image: '', schedule: 'Every Friday · 7:30 PM');
+    const youth = ChurchService(id: 2, name: 'Youth Prayer', description: '', image: '', schedule: 'Every Friday · 6:00 PM');
+    const monthly = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM', insteadOf: ['Church Prayer Meeting']);
+    final firstFriday = DateTime(2027, 1, 1);
+    expect(replacementOn(weekly, firstFriday, [weekly, youth, monthly], const [])?.service.name, 'All Night Prayer');
+    expect(replacementOn(youth, firstFriday, [weekly, youth, monthly], const []), isNull, reason: 'not ticked: no guessing');
+    const nothing = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM', insteadOf: []);
+    expect(replacementOn(weekly, firstFriday, [weekly, nothing], const []), isNull, reason: 'saved with nothing ticked');
+    const legacy = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM');
+    expect(replacementOn(weekly, firstFriday, [weekly, legacy], const [])?.service.name, 'All Night Prayer', reason: 'saved before build 20: as before');
+  });
+
+  test('Home layout hides the birthday, champion and year cards; Features turn off polls and the year', () {
+    const sections = [HomeSection.birthday, HomeSection.champion, HomeSection.yearRecap, HomeSection.verse, HomeSection.poll];
+    expect(applyHomeLayout(sections, hidden: {'birthday', 'champion', 'yearRecap'}), [HomeSection.verse, HomeSection.poll]);
+    expect(applyHomeLayout(sections, featuresOff: {'polls', 'yearRecap'}), [HomeSection.birthday, HomeSection.champion, HomeSection.verse]);
+  });
+
+  test('Notify phones: the saved choice and what is sent with the item', () {
+    expect(PushChoice.from({'notify': true}).appears, isTrue, reason: 'older banners: when it shows and the evening before');
+    expect(PushChoice.from({'notify': false}).to, 'none');
+    final c = PushChoice.from({'push': {'to': 'bethel', 'now': true}});
+    expect(c.to, 'bethel');
+    expect(c.sends, isTrue);
+    expect(c.scheduled, isFalse);
+    expect(c.fields()['notify'], isFalse, reason: 'nothing for the hourly check');
+    expect(c.fields(sendAgain: true)['notices'], {'now': false});
   });
 }

@@ -291,6 +291,21 @@ void linkTests() {
     expect(f.possibleMatches, isEmpty);
   });
 
+  test('a first name in the family matches its surname, not another family', () {
+    expect(namesAgree('nathan', 'nathan somepalli', {'somepalli'}), isTrue);
+    expect(namesAgree('nathan', 'nathan paul', {'somepalli'}), isFalse);
+    expect(namesAgree('nathan somepalli', 'nathan', {}), isTrue);
+    final f = FamilyList([
+      const AdminDoc('v', {'name': 'Vinod Somepalli'}),
+      const AdminDoc('n', {'name': 'Nathan', 'parentIds': ['v']}),
+    ], const [], [
+      {'uid': 'u1', 'name': 'Nathan Somepalli', 'contact': ''},
+      {'uid': 'u2', 'name': 'Nathan Paul', 'contact': ''},
+    ]);
+    expect(f.surnamesOf(f.byId['n']!), {'somepalli'});
+    expect(f.possibleMatches.map((m) => m.$2['uid']), ['u1']);
+  });
+
   testWidgets('possible matches: link Ruth to her app account', (tester) async {
     _phone(tester);
     final repo = MockRepository();

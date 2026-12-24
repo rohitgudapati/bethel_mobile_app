@@ -4,7 +4,6 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../home/schedule.dart';
-import '../widgets/common.dart';
 import '../widgets/motion.dart';
 import 'event_poster.dart';
 import 'event_screen.dart';
