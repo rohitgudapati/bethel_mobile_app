@@ -126,8 +126,8 @@ class _MoreScreenState extends State<MoreScreen> {
               title: 'Prayer',
               subtitle: 'Request prayer · see the prayer wall',
               onTap: () => openPrayerRequest(context)),
-          _V6Row(icon: Icons.church_outlined, title: 'Services', onTap: () => _push(context, const ServicesScreen())),
-          _V6Row(icon: Icons.event_outlined, title: 'Events', onTap: () => _push(context, const EventsScreen())),
+          // One calendar: services, special services and events (it was Services and Events).
+          _V6Row(icon: Icons.event_outlined, title: 'Calendar', onTap: () => _push(context, const EventsScreen())),
           _V6Row(icon: Icons.groups_outlined, title: 'Ministries', onTap: () => _push(context, const MinistriesScreen())),
           if (!guest && elders.isNotEmpty)
             _V6Row(icon: Icons.people_outline_rounded, title: 'Our elders', onTap: () => _push(context, EldersScreen(intro: eldersIntro))),
@@ -402,7 +402,23 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         heading('FROM BETHEL'),
         for (final e in _fromBethel.entries) row(e.key, e.value),
         heading('REMINDERS ON THIS PHONE'),
-        for (final e in _onPhone.entries) row(e.key, e.value),
+        for (final e in _onPhone.entries) ...[
+          row(e.key, e.value),
+          // One by one: no reminders for the youth meeting, say, and the rest as usual.
+          if (e.key == 'services' && (state.notify['services'] ?? false))
+            for (final s in state.knownServices)
+              Padding(
+                key: ValueKey('mute-${s.name}'),
+                padding: const EdgeInsets.only(left: 16),
+                child: SwitchListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(s.name),
+                  value: !state.mutedServices.contains(s.name),
+                  onChanged: (on) => state.setServiceMuted(s.name, !on),
+                ),
+              ),
+        ],
         const SizedBox(height: 20),
         Container(
           padding: const EdgeInsets.all(14),

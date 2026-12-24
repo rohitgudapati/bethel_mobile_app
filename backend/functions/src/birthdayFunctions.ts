@@ -31,7 +31,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { getStorage } from 'firebase-admin/storage';
 
 import { usersWithClaim } from './adminFunctions';
-import { addDaysKey, anniversaryPush, celebratedOn, childAge, coupleName, dayBeforePush, firstName, parentPush, phoneKey, promiseKey, realDate, wishPush, yearsMarried } from './birthdays';
+import { addDaysKey, anniversaryPush, celebratedOn, childAge, coupleName, dayBeforePush, firstName, namesAgree, newSignInPush, normName, parentPush, phoneKey, promiseKey, realDate, wishPush, yearsMarried } from './birthdays';
 import { dailyPushOn } from './notify';
 import { queuePush } from './notifyFunctions';
 import { centralDateKey } from './quiz';
@@ -162,6 +162,48 @@ async function toAdmins(p: { title: string; body: string }, skip: string[] = [])
     }
   }
 }
+
+/**
+ * Someone signs in (their profile gets its first name): on the family list by phone or email,
+ * they're linked at once; by name only, the admins are asked to check, since two people can
+ * share a name. Nothing is linked by name alone.
+ */
+export const onUserNamed = onDocumentWritten('users/{uid}', async (event) => {
+  const before = event.data?.before?.data(), after = event.data?.after?.data();
+  const name = typeof after?.name === 'string' ? after.name.trim() : '';
+  if (!name || (typeof before?.name === 'string' && before.name.trim())) return;
+  const uid = event.params.uid;
+  const db = getFirestore();
+  const all = (await db.collection('birthdays').limit(3000).get()).docs;
+  if (all.some((d) => d.get('uid') === uid)) return;
+  const user = await getAuth().getUser(uid).catch(() => null);
+  if (!user || !user.providerData.length) return;
+  const phone = user.phoneNumber ? phoneKey(user.phoneNumber) : '', email = (user.email ?? '').toLowerCase();
+  const exact = all.filter(
+    (d) => !d.get('uid') && d.get('noAutoLink') !== true && ((phone && d.get('phone') && phoneKey(String(d.get('phone'))) === phone) || (email && String(d.get('email') ?? '').toLowerCase() === email)),
+  );
+  if (exact.length === 1) {
+    await exact[0].ref.update({ uid });
+    return;
+  }
+  const byId = new Map(all.map((d) => [d.id, d]));
+  const last = (n: unknown) => {
+    const w = normName(String(n ?? '')).split(' ');
+    return w.length > 1 ? w[w.length - 1] : null;
+  };
+  const me = normName(name);
+  const matches = all
+    .filter((d) => !d.get('uid') && !((d.get('notUids') as string[] | undefined) ?? []).includes(uid))
+    .filter((d) => {
+      const surnames = new Set(
+        [d.get('name'), ...((d.get('parentIds') as string[] | undefined) ?? []).map((id) => byId.get(id)?.get('name'))].map(last).filter((x): x is string => !!x),
+      );
+      return namesAgree(normName(String(d.get('name') ?? '')), me, surnames);
+    })
+    .map((d) => String(d.get('name')));
+  const push = newSignInPush(name, matches.slice(0, 3));
+  if (push) await toAdmins(push);
+});
 
 /** One line per celebration on [dateKey] for the admins: name, promise written, and whose it is. */
 async function adminLines(dateKey: string): Promise<{ items: { name: string; hasPromise: boolean; kind: 'birthday' | 'anniversary' }[]; skip: string[] }> {
@@ -347,6 +389,31 @@ export const onPromiseThanks = onDocumentUpdated('users/{uid}/promises/{key}', a
 });
 
 /**
+ * users/{uid}.family {married, parent}: Edit profile shows the anniversary and children
+ * switches only to those they apply to. Kept from the list (people with a linked account).
+ */
+async function refreshFamily(personIds: string[]) {
+  const db = getFirestore();
+  for (const id of new Set(personIds)) {
+    try {
+      const p = await db.doc(`birthdays/${id}`).get();
+      const uid = p.get('uid');
+      if (!p.exists || typeof uid !== 'string' || !uid) continue;
+      const married = !(await db.collection('anniversaries').where('personIds', 'array-contains', id).limit(1).get()).empty;
+      const parent = !(await db.collection('birthdays').where('parentIds', 'array-contains', id).limit(1).get()).empty;
+      await db.doc(`users/${uid}`).set({ family: { married, parent } }, { merge: true });
+    } catch (e) {
+      logger.warn('Family flags failed', { id, error: String(e) });
+    }
+  }
+}
+
+export const onAnniversaryWritten = onDocumentWritten('anniversaries/{id}', async (event) => {
+  const ids = [...((event.data?.before?.get('personIds') as string[] | undefined) ?? []), ...((event.data?.after?.get('personIds') as string[] | undefined) ?? [])];
+  await refreshFamily(ids);
+});
+
+/**
  * Taking someone off the list (it goes to Recently deleted): their couple ends quietly, and
  * children lose them as a parent. A changed admin photo: the old file goes.
  */
@@ -354,6 +421,12 @@ export const onBirthdayPersonWritten = onDocumentWritten('birthdays/{id}', async
   const db = getFirestore();
   const before = event.data?.before.data(), after = event.data?.after.data();
   const id = event.params.id;
+  // Their own flags (linked now), and their parents' (a child added or taken off).
+  await refreshFamily([
+    id,
+    ...((before?.parentIds as string[] | undefined) ?? []),
+    ...((after?.parentIds as string[] | undefined) ?? []),
+  ]);
   if (before && !after) {
     for (const c of (await db.collection('anniversaries').where('personIds', 'array-contains', id).get()).docs) await c.ref.delete();
     for (const k of (await db.collection('birthdays').where('parentIds', 'array-contains', id).get()).docs) await k.ref.update({ parentIds: FieldValue.arrayRemove(id) });

@@ -37,6 +37,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _anniversary = true, _anniversaryWas = true;
   bool _children = true, _childrenWas = true;
 
+  /// Only for those on the church family list as married, or as a parent (or who turned it off).
+  bool _married = false, _parent = false;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +59,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _celebrateWas = d.celebrate;
         _anniversary = _anniversaryWas = d.celebrateAnniversary;
         _children = _childrenWas = d.celebrateChildren;
+        _married = d.married;
+        _parent = d.parent;
       });
     } catch (err, st) {
       logQuietly('profile_screen:46', err, st);
@@ -251,6 +256,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               subtitle: Text('Off: nobody is told, the elders included', style: t.textTheme.bodySmall),
             ),
           ),
+          if (_married || !_anniversaryWas)
           Container(
             constraints: const BoxConstraints(minHeight: 64),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
@@ -263,6 +269,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               subtitle: Text('Off for either of you: neither is told', style: t.textTheme.bodySmall),
             ),
           ),
+          if (_parent || !_childrenWas)
           Container(
             constraints: const BoxConstraints(minHeight: 64),
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),

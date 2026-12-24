@@ -130,7 +130,17 @@ class ChurchEvent {
     this.rsvp = false,
     this.rsvpComing = 0,
     this.rsvpMaybe = 0,
-  });
+    bool? onHome,
+    this.insteadOf,
+  }) : onHome = onHome ?? banner != '';
+
+  /// Instead of: the regular services (by name) it replaces on its first day. Null for events
+  /// saved before build 20 (then an event of the same kind replaces one, as it always did).
+  final List<String>? insteadOf;
+
+  /// Shows as a banner on Home (with its picture, or a card in the church colours).
+  /// Events saved before build 20: when they have a picture.
+  final bool onHome;
 
   /// The same event with its banner taken off Home (or put back).
   ChurchEvent withBannerHidden(bool hidden) => ChurchEvent(
@@ -156,6 +166,8 @@ class ChurchEvent {
         rsvp: rsvp,
         rsvpComing: rsvpComing,
         rsvpMaybe: rsvpMaybe,
+        onHome: onHome,
+        insteadOf: insteadOf,
       );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
@@ -164,7 +176,7 @@ class ChurchEvent {
     return DateTime(e.year, e.month, e.day);
   }
 
-  bool get hasBanner => banner.isNotEmpty;
+  bool get hasBanner => onHome;
 
   /// The banner shows from [showFrom] (default 14 days before) until midnight after the last day.
   bool bannerVisible(DateTime now) {
@@ -449,6 +461,14 @@ class ChurchService {
   /// 'start'.
   final List<String> reminders;
 
+  /// Instead of (set in Church admin › Services): the regular services (by name) this one
+  /// replaces on its days. Null for services saved before build 20: then a monthly meeting
+  /// replaces a weekly one of the same kind (prayer, worship…), as it always did.
+  final List<String>? insteadOf;
+
+  /// Sorted out of the calendar names: lower case.
+  bool replaces(ChurchService other) => insteadOf?.any((n) => n.toLowerCase() == other.name.toLowerCase()) ?? false;
+
   const ChurchService({
     required this.id,
     required this.name,
@@ -464,6 +484,7 @@ class ChurchService {
     this.meetingId = '',
     this.passcode = '',
     this.reminders = defaultReminders,
+    this.insteadOf,
   });
 
   static const defaultReminders = ['30min'];
@@ -817,7 +838,14 @@ class ProfileDetails {
     this.photoUrl = '',
     this.celebrateAnniversary = true,
     this.celebrateChildren = true,
+    this.married = false,
+    this.parent = false,
   });
+
+  /// From the church family list (kept by the server): married there, and a parent of someone
+  /// there. Edit profile shows the anniversary and children switches only then.
+  final bool married;
+  final bool parent;
 
   /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
   final bool celebrate;
@@ -827,7 +855,7 @@ class ProfileDetails {
   final bool celebrateAnniversary;
   final bool celebrateChildren;
 
-  ProfileDetails copyWith({String? email, DateTime? birthday, bool? showOnLeaderboard, bool? celebrate, String? photoUrl, bool? celebrateAnniversary, bool? celebrateChildren}) =>
+  ProfileDetails copyWith({String? email, DateTime? birthday, bool? showOnLeaderboard, bool? celebrate, String? photoUrl, bool? celebrateAnniversary, bool? celebrateChildren, bool? married, bool? parent}) =>
       ProfileDetails(
         email: email ?? this.email,
         birthday: birthday ?? this.birthday,
@@ -836,6 +864,8 @@ class ProfileDetails {
         photoUrl: photoUrl ?? this.photoUrl,
         celebrateAnniversary: celebrateAnniversary ?? this.celebrateAnniversary,
         celebrateChildren: celebrateChildren ?? this.celebrateChildren,
+        married: married ?? this.married,
+        parent: parent ?? this.parent,
       );
 
   /// The profile photo (You › tap your photo), or empty.

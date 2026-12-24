@@ -3,10 +3,12 @@ import 'package:image_picker/image_picker.dart';
 
 import '../app/app_state.dart';
 import '../data/models.dart';
+import '../home/meetings.dart' show meetingKind;
 import '../home/schedule.dart' show ScheduleRule;
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import 'notify_phones.dart';
 import 'schedule_text.dart';
 import '../widgets/bethel_app_bar.dart';
 
@@ -99,6 +101,11 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
   late String _image = _d?.str('image') ?? '';
   late List<String> _reminders = ChurchService.readReminders(_d?.data['reminders']);
 
+  /// Notify phones: nothing unless an admin asks (reminders are separate, on each phone).
+  late PushChoice _push = PushChoice.from(_d?.data);
+  late final bool _sentNow = _d?.data['notices'] is Map && (_d!.data['notices'] as Map)['now'] == true;
+  bool _sendAgain = false;
+
   static String _ordinal(int n) => const {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}[n] ?? '1st';
 
   Future<void> _pickDayOfMonth() async {
@@ -149,6 +156,43 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
 
   /// Services to skip on the one-time date (by id).
   final _insteadOf = <String>{};
+
+  /// Monthly: the weekly services it replaces on its day (by name). Saved before build 20:
+  /// the ones of the same kind, as the app guessed until now, so nothing changes on saving.
+  late final Set<String> _monthlyInstead = {
+    if (_d?.data['insteadOf'] is List) for (final x in _d!.data['insteadOf'] as List) '$x',
+  };
+  bool _guessed = false;
+
+  Widget _monthlyInsteadSection() => FutureBuilder<List<AdminDoc>>(
+        future: _others,
+        builder: (context, snap) {
+          final weekly = [
+            for (final d in snap.data ?? const <AdminDoc>[])
+              if (ScheduleSpec.from(d.data) case final spec? when spec.repeat == Repeat.weekly && (_spec.byDayOfMonth || spec.weekday == _spec.weekday)) d,
+          ];
+          if (weekly.isEmpty) return const SizedBox.shrink();
+          if (!_guessed && _d != null && _d!.data['insteadOf'] is! List) {
+            _guessed = true;
+            final kind = meetingKind(_d!.str('name'));
+            if (kind != null) _monthlyInstead.addAll([for (final d in weekly) if (meetingKind(d.str('name')) == kind) d.str('name')]);
+          }
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const AdminLabel('Instead of'),
+            for (final d in weekly)
+              CheckboxListTile(
+                key: ValueKey('monthly-instead-${d.id}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(d.str('name')),
+                subtitle: const Text('Skip it on this meeting’s day'),
+                value: _monthlyInstead.contains(d.str('name')),
+                onChanged: (v) => setState(() => v == true ? _monthlyInstead.add(d.str('name')) : _monthlyInstead.remove(d.str('name'))),
+              ),
+            const AdminHint('Ticked: that day members see only this meeting. Nothing is skipped by guessing.'),
+          ]);
+        },
+      );
 
   /// Regular services that happen on [day] (and aren't skipped already).
   static List<AdminDoc> _sameDay(List<AdminDoc> others, DateTime day) => [
@@ -255,6 +299,14 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           if (_image.isNotEmpty) 'image': _image,
           'reminders': _reminders,
           'paused': _paused,
+          // Explicit from now on (an empty list: replaces nothing).
+          'insteadOf': _spec.repeat == Repeat.monthly ? (_monthlyInstead.toList()..sort()) : const <String>[],
+          ..._push.copyWith(
+            // The evening before and on the day only for a one-time service.
+            eveningBefore: _spec.repeat == Repeat.once && _push.eveningBefore,
+            onDay: _spec.repeat == Repeat.once && _push.onDay,
+            appears: false,
+          ).fields(sendAgain: _sendAgain),
           if (_d == null) 'order': widget.order,
           if (_d == null) 'icon': 'prayer',
         },
@@ -374,8 +426,10 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           if (_spec.repeat == Repeat.once) ...[
             const AdminHint('It shows in the app until it ends, then leaves by itself.'),
             if (_spec.onDate != null) _insteadOfSection(t),
-          ] else
+          ] else ...[
             _NextDates(spec: _spec, onChanged: (next) => setState(() => _spec = next)),
+            if (_spec.repeat == Repeat.monthly) _monthlyInsteadSection(),
+          ],
           AdminChoice<_Where>(
             label: 'Where does it happen?',
             options: const {_Where.church: 'In church', _Where.online: 'Online', _Where.phone: 'Phone call', _Where.both: 'Church and online'},
@@ -437,6 +491,15 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
               last: true,
             ),
           ]),
+          NotifyPhonesSection(
+            value: _push,
+            onChanged: (v) => setState(() => _push = v),
+            times: [PushTime.now, if (_spec.repeat == Repeat.once) ...[PushTime.eveningBefore, PushTime.onDay]],
+            previewTitle: _name.text.trim().isEmpty ? '' : (_spec.repeat == Repeat.once ? '${_name.text.trim()} · ${_spec.text.split(' – ').first.replaceFirst(' · ', ' at ')}' : _name.text.trim()),
+            previewBody: 'Tap for the details.',
+            sentNow: _sentNow && !_sendAgain,
+            onSendAgain: () => setState(() => _sendAgain = true),
+          ),
           if (_d != null) ...[
             const SizedBox(height: 12),
             SwitchListTile(

@@ -45,3 +45,17 @@ test('families and couples: ages only for children, years when known, the right 
   assert.equal(dayBeforePush([{ name: 'Vinod & Madhavi, 25 years', hasPromise: true, kind: 'anniversary' }], '2026-06-14')!.title, 'Anniversary tomorrow');
   assert.match(dayBeforePush([{ name: 'A', hasPromise: true }, { name: 'B & C', hasPromise: true, kind: 'anniversary' }], '2026-06-14')!.title, /2 celebrations tomorrow/);
 });
+
+import { namesAgree, newSignInPush, normName } from '../src/birthdays';
+
+test('names: first name in the family matches; another family or a different name does not', () => {
+  assert.equal(normName('Bro.  Nathan  Somepalli'), 'nathan somepalli');
+  const fam = new Set(['somepalli']);
+  assert.ok(namesAgree('nathan', 'nathan somepalli', fam));
+  assert.ok(!namesAgree('nathan', 'nathan paul', fam));
+  assert.ok(namesAgree('nathan somepalli', 'nathan', fam), 'the account has only the first name');
+  assert.ok(!namesAgree('nathan somepalli', 'nathan s', fam));
+  assert.ok(namesAgree('nathan', 'nathan paul', new Set()), 'no family name written: a suggestion');
+  assert.equal(newSignInPush('Nathan Somepalli', []), null);
+  assert.equal(newSignInPush('Nathan Somepalli', ['Nathan'])!.title, 'Nathan Somepalli signed in to the app');
+});

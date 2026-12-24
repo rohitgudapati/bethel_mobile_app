@@ -6,8 +6,46 @@
  * live" and the 6 AM verse the member asked for: anything else waits in pendingPushes until 7 AM.
  */
 
-export const TOPICS = ['live', 'events', 'announcements', 'verse', 'morningTrivia'] as const;
+export const TOPICS = ['live', 'events', 'announcements', 'verse', 'morningTrivia', 'all'] as const;
 export type Topic = (typeof TOPICS)[number];
+
+/**
+ * "Important": reaches every phone with any of these on, once each. Apps from build 20
+ * always join 'all'; older apps are reached through the topics they have on.
+ */
+export const IMPORTANT_CONDITION = "'all' in topics || 'events' in topics || 'announcements' in topics || 'live' in topics || 'verse' in topics";
+
+/**
+ * Notify phones (wireframe NP1), on a banner or event, a one-time service or a poll:
+ * who gets it, and when. 'church' follows Church admin › Bethel only › Notifications.
+ */
+export interface PushChoice {
+  to: 'none' | 'church' | 'bethel' | 'everyone';
+  now: boolean;
+  appears: boolean;
+  eveningBefore: boolean;
+  onDay: boolean;
+  important: boolean;
+}
+
+/** The choice saved on an item; older banners had only notify: true (appears + evening before). */
+export function readPushChoice(m: { push?: unknown; notify?: unknown }): PushChoice {
+  const p = m.push;
+  if (p && typeof p === 'object') {
+    const o = p as Record<string, unknown>;
+    const to = o.to === 'none' || o.to === 'bethel' || o.to === 'everyone' ? o.to : 'church';
+    return { to, now: o.now === true, appears: o.appears === true, eveningBefore: o.eveningBefore === true, onDay: o.onDay === true, important: o.important === true };
+  }
+  const on = m.notify === true;
+  return { to: on ? 'church' : 'none', now: false, appears: on, eveningBefore: on, onDay: false, important: false };
+}
+
+/** Bethel members or everyone, for a choice that sends at all. */
+export function audienceFor(c: PushChoice, bethelOnly: boolean): 'bethel' | 'everyone' | null {
+  if (c.to === 'none') return null;
+  if (c.to === 'church') return bethelOnly ? 'bethel' : 'everyone';
+  return c.to;
+}
 
 export interface Push {
   topic?: Topic;
@@ -19,6 +57,8 @@ export interface Push {
   route: string;
   /** Sent even in quiet hours. */
   urgent?: boolean;
+  /** An FCM topic condition (Important), in place of [topic]. */
+  condition?: string;
 }
 
 function centralParts(d: Date): { hour: number; date: string } {
@@ -78,7 +118,9 @@ export interface EventForNotice {
   speakerTitle?: string;
   /** First session's time, e.g. "7:00 PM". */
   firstTime?: string;
-  notices?: { announced?: boolean; eveningBefore?: boolean };
+  notices?: { announced?: boolean; eveningBefore?: boolean; onDay?: boolean };
+  /** Which of these to send (older banners: appears and evening before). */
+  choice?: PushChoice;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -99,20 +141,22 @@ function dayBefore(dateKey: string): string {
  * Which event pushes are due now: the announcement (once its banner shows, between 9 AM and
  * 8 PM) and "starts tomorrow" (6–8 PM the evening before). Each is sent once.
  */
-export function eventNoticesDue(e: EventForNotice, now: Date): { key: 'announced' | 'eveningBefore'; push: Push }[] {
+export function eventNoticesDue(e: EventForNotice, now: Date): { key: 'announced' | 'eveningBefore' | 'onDay'; push: Push }[] {
   const { hour, date } = centralParts(now);
-  const out: { key: 'announced' | 'eveningBefore'; push: Push }[] = [];
+  const out: { key: 'announced' | 'eveningBefore' | 'onDay'; push: Push }[] = [];
+  const c = e.choice ?? { to: 'church', now: false, appears: true, eveningBefore: true, onDay: false, important: false };
+  if (c.to === 'none') return out;
   if (date > e.lastDay) return out;
   const who = e.speaker ? `${e.speakerTitle ? `${e.speakerTitle}: ` : ''}${e.speaker}` : '';
   const route = `event:${e.id}`;
   const before = dayBefore(e.firstDay);
-  if (!e.notices?.announced && date >= e.showFrom && date < e.firstDay && date !== before && hour >= 9 && hour < 20) {
+  if (c.appears && !e.notices?.announced && date >= e.showFrom && date < e.firstDay && date !== before && hour >= 9 && hour < 20) {
     out.push({
       key: 'announced',
       push: { topic: 'events', title: `${e.title} · ${datesLabel(e.firstDay, e.lastDay)}`, body: [who, 'Tap for the schedule.'].filter(Boolean).join('. '), route },
     });
   }
-  if (!e.notices?.eveningBefore && date === before && hour >= 18 && hour < 21) {
+  if (c.eveningBefore && !e.notices?.eveningBefore && date === before && hour >= 18 && hour < 21) {
     out.push({
       key: 'eveningBefore',
       push: {
@@ -123,7 +167,33 @@ export function eventNoticesDue(e: EventForNotice, now: Date): { key: 'announced
       },
     });
   }
+  if (c.onDay && !e.notices?.onDay && date === e.firstDay && hour >= 7 && hour < 12) {
+    out.push({
+      key: 'onDay',
+      push: {
+        topic: 'events',
+        title: e.firstDay === e.lastDay ? `${e.title} is today` : `${e.title} starts today`,
+        body: [e.firstTime ? `At ${e.firstTime}` : '', who].filter(Boolean).join(', ') + (e.firstTime || who ? '. ' : '') + 'See you there!',
+        route,
+      },
+    });
+  }
   return out;
+}
+
+/** The push for "Send now": the item's title and dates (a poll: its question). */
+export function nowPush(kind: 'event' | 'service' | 'poll', id: string, m: Record<string, unknown>, firstDay: string, lastDay: string, firstTime: string): Push {
+  if (kind === 'poll') return { topic: 'announcements', title: 'A new poll', body: `${String(m.question ?? '')} Tap to answer.`.trim(), route: 'home' };
+  const title = String(m.title ?? m.name ?? (kind === 'service' ? 'Service' : 'Event'));
+  const when = firstDay ? `${datesLabel(firstDay, lastDay || firstDay)}${firstTime ? ` at ${firstTime}` : ''}` : '';
+  const speakers = Array.isArray(m.speakers) ? (m.speakers as string[]).join(', ') : '';
+  const who = speakers ? `${m.speakerTitle ? `${m.speakerTitle}: ` : ''}${speakers}` : '';
+  return {
+    topic: 'events',
+    title: when ? `${title} · ${when}` : title,
+    body: [who, kind === 'service' ? 'Tap for the details.' : 'Tap for the schedule.'].filter(Boolean).join('. '),
+    route: kind === 'event' ? `event:${id}` : 'calendar',
+  };
 }
 
 /** "We're live" for a new live stream (not for one already announced). */

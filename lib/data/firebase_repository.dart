@@ -274,6 +274,8 @@ class FirebaseRepository implements BethelRepository {
       photoUrl: (d['photoUrl'] as String?) ?? '',
       celebrateAnniversary: d['celebrateAnniversary'] != false,
       celebrateChildren: d['celebrateChildren'] != false,
+      married: d['family'] is Map && (d['family'] as Map)['married'] == true,
+      parent: d['family'] is Map && (d['family'] as Map)['parent'] == true,
     );
   }
 
@@ -818,6 +820,8 @@ class FirebaseRepository implements BethelRepository {
       bannerHidden: m['bannerHidden'] == true,
       draft: m['draft'] == true,
       rsvp: m['rsvp'] == true,
+      onHome: m['onHome'] is bool ? m['onHome'] as bool : null,
+      insteadOf: m['insteadOf'] is List ? [for (final x in m['insteadOf'] as List) '$x'] : null,
       rsvpComing: ((m['rsvpCounts'] as Map?)?['coming'] as num?)?.toInt() ?? 0,
       rsvpMaybe: ((m['rsvpCounts'] as Map?)?['maybe'] as num?)?.toInt() ?? 0,
       sessions: [
@@ -854,6 +858,7 @@ class FirebaseRepository implements BethelRepository {
         meetingId: _s(m, 'meetingId'),
         passcode: _s(m, 'passcode'),
         reminders: ChurchService.readReminders(m['reminders']),
+        insteadOf: m['insteadOf'] is List ? [for (final x in m['insteadOf'] as List) '$x'] : null,
       );
     }).toList();
   }

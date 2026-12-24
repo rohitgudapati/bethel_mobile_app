@@ -126,3 +126,38 @@ export function phoneKey(p: string): string {
   if (d.length === 10) return `1${d}`;
   return d;
 }
+
+/** A name for matching (the app's normName): lower case, no titles, single spaces. */
+export function normName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\b(bro|sis|br|sr|pastor|pr|rev|dr|mr|mrs|ms|elder)\b\.?/g, ' ')
+    .replace(/[^a-z\u0C00-\u0C7F ]/g, ' ')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+/**
+ * The app's namesAgree: the same name, or the same first name where one has only the first
+ * name; a first name on the list matches a full name only with one of the family's [surnames]
+ * (or when the family has none written).
+ */
+export function namesAgree(listName: string, accountName: string, surnames: Set<string>): boolean {
+  if (!listName || !accountName) return false;
+  if (listName === accountName) return true;
+  const a = listName.split(' '), b = accountName.split(' ');
+  if (a[0] !== b[0]) return false;
+  if (a.length === 1 && b.length > 1) return surnames.size === 0 || surnames.has(b[b.length - 1]);
+  if (b.length === 1 && a.length > 1) return true;
+  return false;
+}
+
+/** "Nathan Somepalli signed in…" for the admins, or null when nobody on the list matches. */
+export function newSignInPush(accountName: string, matches: string[]): { title: string; body: string } | null {
+  if (!matches.length) return null;
+  const who = matches.length === 1 ? matches[0] : `${matches.slice(0, -1).join(', ')} or ${matches[matches.length - 1]}`;
+  return {
+    title: `${accountName} signed in to the app`,
+    body: `Same name as ${who} on the church family list. Open Church admin › Birthdays › Church family list to link them, so the wishes go to their phone.`,
+  };
+}

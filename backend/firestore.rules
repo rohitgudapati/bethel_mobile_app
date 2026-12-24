@@ -476,6 +476,12 @@ service cloud.firestore {
       allow read: if admin();
       allow write: if false;
     }
+
+    // Notify phones: what was sent, to whom (Church admin › Notifications). Server only.
+    match /pushLog/{id} {
+      allow read: if admin();
+      allow write: if false;
+    }
     // Announcements an admin writes; a function sends each one as a push.
     match /announcements/{id} {
       allow read: if true;

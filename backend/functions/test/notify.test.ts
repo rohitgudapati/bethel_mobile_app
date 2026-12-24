@@ -129,3 +129,38 @@ test('dailyPushOn: on unless Notifications or Features turned it off', () => {
   assert.equal(dailyPushOn({ pushes: { eldersBirthdays: false } }, 'eldersBirthdays'), false);
   assert.equal(dailyPushOn({ pushes: { eldersBirthdays: false } }, 'birthdays'), true);
 });
+
+import { IMPORTANT_CONDITION, nowPush, readPushChoice, audienceFor } from '../src/notify';
+
+test('Notify phones: the saved choice, older banners, who gets it', () => {
+  assert.deepEqual(readPushChoice({ notify: true }), { to: 'church', now: false, appears: true, eveningBefore: true, onDay: false, important: false });
+  assert.equal(readPushChoice({}).to, 'none');
+  const c = readPushChoice({ push: { to: 'bethel', now: true, onDay: true } });
+  assert.equal(c.to, 'bethel');
+  assert.equal(c.appears, false);
+  assert.equal(audienceFor(c, false), 'bethel');
+  assert.equal(audienceFor({ ...c, to: 'church' }, true), 'bethel');
+  assert.equal(audienceFor({ ...c, to: 'church' }, false), 'everyone');
+  assert.equal(audienceFor({ ...c, to: 'none' }, false), null);
+  assert.ok(IMPORTANT_CONDITION.includes("'all' in topics"));
+  assert.ok(IMPORTANT_CONDITION.split('||').length <= 5, 'FCM allows 5 topics in a condition');
+});
+
+test('Notify phones: only the times that were ticked; on the day in the morning', () => {
+  const e = { id: 'x', title: 'Christmas Service', firstDay: '2026-12-25', lastDay: '2026-12-25', showFrom: '2026-12-20', firstTime: '6:00 PM' };
+  const choice = readPushChoice({ push: { to: 'everyone', onDay: true } });
+  assert.deepEqual(eventNoticesDue({ ...e, choice }, ct('2026-12-24', 18)), [], 'evening before not ticked');
+  const d = eventNoticesDue({ ...e, choice }, ct('2026-12-25', 8));
+  assert.equal(d[0].key, 'onDay');
+  assert.equal(d[0].push.title, 'Christmas Service is today');
+  assert.equal(d[0].push.body, 'At 6:00 PM. See you there!');
+  assert.deepEqual(eventNoticesDue({ ...e, choice: { ...choice, to: 'none' } }, ct('2026-12-25', 8)), []);
+});
+
+test('Send now: title and dates; a poll its question', () => {
+  const p = nowPush('event', 'e1', { title: 'Christmas Service' }, '2026-12-25', '2026-12-25', '6:00 PM');
+  assert.equal(p.title, 'Christmas Service · Dec 25 at 6:00 PM');
+  assert.equal(p.route, 'event:e1');
+  assert.equal(nowPush('service', 's1', { name: 'Watch Night' }, '2026-12-31', '', '10:00 PM').route, 'calendar');
+  assert.equal(nowPush('poll', 'p', { question: 'Lunch after service?' }, '', '', '').body, 'Lunch after service? Tap to answer.');
+});

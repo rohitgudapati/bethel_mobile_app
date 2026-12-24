@@ -49,17 +49,30 @@ ChurchService serviceFromEvent(ChurchEvent e) =>
 /// The monthly service or same-kind event that takes weekly [service]'s place on [day], or null.
 NextMeeting? replacementOn(ChurchService service, DateTime day, List<ChurchService> services, List<ChurchEvent> events) {
   if (isMonthlySchedule(service.schedule)) return null;
+  final d0 = DateTime(day.year, day.month, day.day);
+  // What an admin ticked under "Instead of" (build 20 on).
+  for (final m in services) {
+    if (identical(m, service) || !m.replaces(service)) continue;
+    final o = nextOccurrence(m.schedule, d0, grace: Duration.zero);
+    if (o != null && _sameDay(o.start, d0)) return (service: m, when: o, event: null);
+  }
+  for (final e in events) {
+    if (e.draft || e.bannerHidden || !(e.insteadOf?.any((n) => n.toLowerCase() == service.name.toLowerCase()) ?? false)) continue;
+    if (!_sameDay(e.date, d0)) continue;
+    final start = eventStart(e);
+    return (service: serviceFromEvent(e), when: Occurrence(start, hasTime: start != d0), event: e);
+  }
+  // Saved before build 20 (no "Instead of" yet): a same-kind monthly meeting or event.
   final kind = meetingKind(service.name);
   if (kind == null) return null;
-  final d0 = DateTime(day.year, day.month, day.day);
   for (final m in services) {
-    if (identical(m, service) || !isMonthlySchedule(m.schedule) || meetingKind(m.name) != kind) continue;
+    if (identical(m, service) || m.insteadOf != null || !isMonthlySchedule(m.schedule) || meetingKind(m.name) != kind) continue;
     final o = nextOccurrence(m.schedule, d0, grace: Duration.zero);
     if (o != null && _sameDay(o.start, d0)) return (service: m, when: o, event: null);
   }
   final names = services.map((s) => s.name.toLowerCase()).toSet();
   for (final e in events) {
-    if (!_sameDay(e.date, d0) || e.banner.isNotEmpty || e.bannerHidden || names.contains(e.title.toLowerCase())) continue;
+    if (e.insteadOf != null || !_sameDay(e.date, d0) || e.banner.isNotEmpty || e.bannerHidden || names.contains(e.title.toLowerCase())) continue;
     if (meetingKind(e.title) != kind && meetingKind(e.category) != kind) continue;
     final start = eventStart(e);
     return (service: serviceFromEvent(e), when: Occurrence(start, hasTime: start != d0), event: e);

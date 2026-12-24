@@ -7,6 +7,9 @@ import '../app/clock.dart';
 import '../app/launch.dart';
 import '../app/resume_home.dart';
 import '../widgets/bethel_app_bar.dart' show RouteTrail;
+import '../data/models.dart';
+import '../events/event_screen.dart';
+import 'events_screen.dart';
 import 'home_screen.dart';
 import 'more_screen.dart';
 import 'prayer_screen.dart';
@@ -120,10 +123,31 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) openPrayerWall(context);
         });
+      case 'calendar' || 'services':
+        select(AppShell.home);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EventsScreen()));
+        });
+      case final String e when e.startsWith('event:'):
+        select(AppShell.home);
+        _openEvent(e.substring(6));
       default:
-        // Events, services, trivia, the reading plan: all start from Home.
+        // Trivia, the reading plan and the rest: all start from Home.
         select(AppShell.home);
     }
+  }
+
+  /// A notification about an event opens its page (or the Calendar, if it's gone).
+  Future<void> _openEvent(String docId) async {
+    List<ChurchEvent> all;
+    try {
+      all = await _state!.repo.events();
+    } catch (_) {
+      all = const [];
+    }
+    if (!mounted) return;
+    final e = all.where((x) => x.docId == docId).firstOrNull;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => e == null ? const EventsScreen() : EventScreen(event: e)));
   }
 
   static const _tabs = <Widget>[

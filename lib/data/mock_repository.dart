@@ -145,7 +145,8 @@ class MockRepository implements BethelRepository {
   ProfileDetails _details = const ProfileDetails();
 
   @override
-  Future<ProfileDetails> profileDetails() => _delay(_details);
+  // The demo member (Samuel) is married to Grace and has children on the family list.
+  Future<ProfileDetails> profileDetails() => _delay(_details.copyWith(married: true, parent: true));
 
   @override
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
@@ -192,7 +193,7 @@ class MockRepository implements BethelRepository {
   /// The demo's member: their birthday and wedding anniversary on Dec 25, and two children on
   /// Dec 27: Jessie (10, no phone) and Sharon (14, her own phone).
   List<BirthdayPromise> _demoFamily(int year) {
-    final me = (_current?.name ?? 'Friend').split(' ').first;
+    final me = (_current?.name ?? 'Samuel').split(' ').first;
     BirthdayPromise p(String key, String kind, int month, int day, {String forName = '', int? age, int? years, bool hasApp = true, required String ref, required String text, required String word}) =>
         BirthdayPromise(
           year: year,
@@ -589,6 +590,7 @@ class MockRepository implements BethelRepository {
               meetingId: d.str('meetingId'),
               passcode: d.str('passcode'),
               reminders: ChurchService.readReminders(d.data['reminders']),
+              insteadOf: d.data['insteadOf'] is List ? [for (final x in d.data['insteadOf'] as List) '$x'] : null,
             ),
       ]);
 
@@ -1749,7 +1751,7 @@ class MockRepository implements BethelRepository {
       return docId;
     }
     final id = docId.isEmpty ? 'demo-${_addedEvents.length + 1}' : docId;
-    await admin.save('events', id, {'title': '${data['title'] ?? 'Event'}'},
+    await admin.save('events', id, {...data, 'title': '${data['title'] ?? 'Event'}'},
         summary: '${docId.isEmpty ? 'Added' : 'Changed'} the banner ${data['title'] ?? ''}'.trim());
     _addedEvents.removeWhere((e) => e.docId == id);
     DateTime d(Object? v) => v is DateTime ? v : DateTime.now();
@@ -1773,6 +1775,8 @@ class MockRepository implements BethelRepository {
       draft: data['draft'] == true,
       bannerHidden: data['bannerHidden'] == true,
       rsvp: data['rsvp'] == true,
+      onHome: data['onHome'] is bool ? data['onHome'] as bool : null,
+      insteadOf: data['insteadOf'] is List ? [for (final x in data['insteadOf'] as List) '$x'] : null,
       sessions: [
         for (final x in (data['sessions'] as List? ?? const []))
           if (x is Map) EventSession(title: '${x['title']}', start: d(x['start'])),

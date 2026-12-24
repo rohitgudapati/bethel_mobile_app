@@ -7,6 +7,7 @@ import '../widgets/bethel_app_bar.dart';
 import '../widgets/common.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
+import 'notify_phones.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -186,6 +187,11 @@ class _NewPollScreenState extends State<NewPollScreen> {
       : [for (final o in _editing!.strings('options')) TextEditingController(text: o)];
   late DateTime _closes = _editing?.date('closesAt') ?? _defaultClose();
   late bool _showResults = _editing?.data['showResults'] != false;
+
+  /// Notify phones: a poll sends nothing unless an admin asks.
+  late PushChoice _push = PushChoice.from(_editing?.data);
+  late final bool _sentNow = _editing?.data['notices'] is Map && (_editing!.data['notices'] as Map)['now'] == true;
+  bool _sendAgain = false;
   bool _busy = false;
 
   /// Answers people have already chosen: they can be reworded, not removed (a member's choice
@@ -267,6 +273,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
             // Votes stay; new answers start at 0.
             'counts': [for (var i = 0; i < answers.length; i++) total > 0 && i < counts.length ? counts[i] : 0],
             'total': total,
+            ..._push.fields(sendAgain: _sendAgain),
           },
           summary: 'Edited the poll “$q”',
         );
@@ -286,6 +293,7 @@ class _NewPollScreenState extends State<NewPollScreen> {
           'counts': List<int>.filled(answers.length, 0),
           'total': 0,
           'createdAt': appNow(),
+          ..._push.fields(),
         },
         summary: 'Asked the poll “$q”',
       );
@@ -362,6 +370,15 @@ class _NewPollScreenState extends State<NewPollScreen> {
             onChanged: (v) => setState(() => _showResults = v),
           ),
           Text('Members answer on Home. Only the totals are kept: nobody can see who chose what.', style: t.textTheme.bodySmall),
+          NotifyPhonesSection(
+            value: _push,
+            onChanged: (v) => setState(() => _push = v),
+            times: const [PushTime.now],
+            previewTitle: 'A new poll',
+            previewBody: '${_question.text.trim()} Tap to answer.'.trim(),
+            sentNow: _sentNow && !_sendAgain,
+            onSendAgain: () => setState(() => _sendAgain = true),
+          ),
           AdminSaveButton(label: _editing == null ? 'Publish' : 'Save changes', busy: _busy, onPressed: _publish),
         ]),
       ),

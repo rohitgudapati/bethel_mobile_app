@@ -95,6 +95,20 @@ class FamilyList {
     return FamilyList(r[0], r[1], withAccounts ? await _accounts(admin) : const []);
   }
 
+  /// Family names for matching a first name alone: their own last name, their parents' and
+  /// their spouse's ("Nathan" with parent "Vinod Somepalli" matches "Nathan Somepalli").
+  Set<String> surnamesOf(AdminDoc p) {
+    String? last(AdminDoc? d) {
+      final w = normName(d?.str('name') ?? '').split(' ');
+      return w.length > 1 ? w.last : null;
+    }
+
+    return {
+      for (final d in [p, for (final id in p.strings('parentIds')) byId[id], spouseOf(p.id)])
+        if (last(d) case final n?) n,
+    };
+  }
+
   Set<String> get linkedUids => {for (final p in people) if (_inApp(p)) p.str('uid')};
   Map<String, dynamic>? accountOf(String uid) => accounts.where((a) => a['uid'] == uid).firstOrNull;
 
@@ -104,14 +118,14 @@ class FamilyList {
     final taken = <String>{};
     final out = <(AdminDoc, Map<String, dynamic>)>[];
     for (final p in people) {
-      final m = nameMatches(p, accounts, linked);
+      final m = nameMatches(p, accounts, linked, surnames: surnamesOf(p));
       // Two accounts with the same name: no suggestion here (the person screen lists both).
       if (m.length == 1 && taken.add('${m.first['uid']}')) out.add((p, m.first));
     }
     // One account matching two people on the list (two "John"s): suggest neither.
     final counts = <String, int>{};
     for (final p in people) {
-      for (final a in nameMatches(p, accounts, linked)) {
+      for (final a in nameMatches(p, accounts, linked, surnames: surnamesOf(p))) {
         counts['${a['uid']}'] = (counts['${a['uid']}'] ?? 0) + 1;
       }
     }
@@ -142,14 +156,29 @@ String normName(String name) => name
 
 /// App accounts with the same name as [d], not linked to anyone on the list and not marked
 /// "Not them". Names alone are only ever a suggestion: an admin confirms each link.
-List<Map<String, dynamic>> nameMatches(AdminDoc d, List<Map<String, dynamic>> accounts, Set<String> linked) {
+List<Map<String, dynamic>> nameMatches(AdminDoc d, List<Map<String, dynamic>> accounts, Set<String> linked, {Set<String> surnames = const {}}) {
   final n = normName(d.str('name'));
   if (n.isEmpty || _inApp(d)) return const [];
   final no = d.strings('notUids').toSet();
   return [
     for (final a in accounts)
-      if (!linked.contains(a['uid']) && !no.contains(a['uid']) && normName('${a['name']}') == n) a,
+      if (!linked.contains(a['uid']) && !no.contains(a['uid']) && namesAgree(n, normName('${a['name']}'), surnames)) a,
   ];
+}
+
+/// Whether a name on the list and an app account's name are the same person's, as far as
+/// names go: the same, or the same first name where one has only the first name. A first name
+/// on the list matches a full name in the app only with one of the family's names
+/// ([surnames]): "Nathan" in the Somepalli family matches "Nathan Somepalli", not "Nathan Paul".
+bool namesAgree(String listName, String accountName, Set<String> surnames) {
+  if (listName.isEmpty || accountName.isEmpty) return false;
+  if (listName == accountName) return true;
+  final a = listName.split(' '), b = accountName.split(' ');
+  if (a.first != b.first) return false;
+  // No family name to go by: still a suggestion (two of that first name: none, see possibleMatches).
+  if (a.length == 1 && b.length > 1) return surnames.isEmpty || surnames.contains(b.last);
+  if (b.length == 1 && a.length > 1) return true;
+  return false;
 }
 
 /// App accounts, or none when they can't be read (offline): linking then waits.
@@ -840,7 +869,8 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
     final me = _d;
     final matches = me == null || _uid.isNotEmpty
         ? const <Map<String, dynamic>>[]
-        : nameMatches(AdminDoc(me.id, {...me.data, 'uid': '', 'notUids': _notUids}), f.accounts, f.linkedUids..remove(_uid));
+        : nameMatches(AdminDoc(me.id, {...me.data, 'uid': '', 'notUids': _notUids}), f.accounts, f.linkedUids..remove(_uid),
+            surnames: f.surnamesOf(AdminDoc(me.id, {...me.data, 'parentIds': _parents})));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const AdminEyebrow('App account'),
       AdminCard(children: [
@@ -890,11 +920,40 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
           ),
         ],
       ]),
-      AdminHint(_uid.isEmpty
-          ? 'Not in the app: their parents get the birthday and the promise.'
-          : 'In the app: they get their own birthday, and their parents get it too.'),
+      _goesTo(t, f),
     ]);
   }
+
+  /// Who gets the wishes on the day (wireframe K6): their phone if linked, and each parent's.
+  Widget _goesTo(ThemeData t, FamilyList f) {
+    final first = _name.text.trim().split(' ').first;
+    final phones = <String>[
+      if (_uid.isNotEmpty) '$first’s phone',
+      for (final id in _parents)
+        if (f.byId[id] case final p? when _inApp(p)) '${p.str('name').split(' ').first}’s phone',
+    ];
+    final waiting = [
+      for (final id in _parents)
+        if (f.byId[id] case final p? when !_inApp(p)) p.str('name').split(' ').first,
+    ];
+    final day = _month == 0 ? null : '${_months[_month - 1]} $_day';
+    final text = phones.isEmpty
+        ? 'Nobody gets these wishes yet: link $first or a parent to an app account.'
+        : '${day == null ? 'On the day' : 'On $day'} the wishes go to ${_list(phones)}.';
+    return Container(
+      key: const ValueKey('goes-to'),
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(text, style: t.textTheme.bodyMedium),
+        if (waiting.isNotEmpty)
+          Text('${_list(waiting)} ${waiting.length == 1 ? 'isn’t' : 'aren’t'} in the app yet.', style: t.textTheme.bodySmall),
+      ]),
+    );
+  }
+
+  static String _list(List<String> x) => x.length <= 1 ? x.join() : '${x.sublist(0, x.length - 1).join(', ')} and ${x.last}';
 
   Future<void> _spouse() async {
     final d = _d;
