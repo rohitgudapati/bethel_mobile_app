@@ -135,11 +135,11 @@ class ChurchEvent {
   }) : onHome = onHome ?? banner != '';
 
   /// Instead of: the regular services (by name) it replaces on its first day. Null for events
-  /// saved before build 20 (then an event of the same kind replaces one, as it always did).
+  /// saved before build 19 (then an event of the same kind replaces one, as it always did).
   final List<String>? insteadOf;
 
   /// Shows as a banner on Home (with its picture, or a card in the church colours).
-  /// Events saved before build 20: when they have a picture.
+  /// Events saved before build 19: when they have a picture.
   final bool onHome;
 
   /// The same event with its banner taken off Home (or put back).
@@ -462,7 +462,7 @@ class ChurchService {
   final List<String> reminders;
 
   /// Instead of (set in Church admin › Services): the regular services (by name) this one
-  /// replaces on its days. Null for services saved before build 20: then a monthly meeting
+  /// replaces on its days. Null for services saved before build 19: then a monthly meeting
   /// replaces a weekly one of the same kind (prayer, worship…), as it always did.
   final List<String>? insteadOf;
 
