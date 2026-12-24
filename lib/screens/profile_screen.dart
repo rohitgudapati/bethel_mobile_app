@@ -33,6 +33,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   bool _celebrate = true;
   bool _celebrateWas = true;
 
+  /// Our wedding anniversary, and my children's birthdays (Settings › Celebrations).
+  bool _anniversary = true, _anniversaryWas = true;
+  bool _children = true, _childrenWas = true;
+
   @override
   void initState() {
     super.initState();
@@ -50,6 +54,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         _listed = d.showOnLeaderboard;
         _celebrate = d.celebrate;
         _celebrateWas = d.celebrate;
+        _anniversary = _anniversaryWas = d.celebrateAnniversary;
+        _children = _childrenWas = d.celebrateChildren;
       });
     } catch (err, st) {
       logQuietly('profile_screen:46', err, st);
@@ -91,6 +97,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     try {
       final profile = await state.repo.updateProfile(name: name, email: email, birthday: _birthday, showOnLeaderboard: _listed);
       if (_celebrate != _celebrateWas) await state.repo.setCelebrate(_celebrate);
+      if (_anniversary != _anniversaryWas) await state.repo.setCelebration('celebrateAnniversary', _anniversary);
+      if (_children != _childrenWas) await state.repo.setCelebration('celebrateChildren', _children);
       state.signInAs(profile);
       if (!mounted) return;
       showBethelToast(context, 'Profile saved');
@@ -241,6 +249,30 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               onChanged: (v) => setState(() => _celebrate = v),
               title: const Text('Let the church celebrate my birthday', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
               subtitle: Text('Off: nobody is told, the elders included', style: t.textTheme.bodySmall),
+            ),
+          ),
+          Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+            child: SwitchListTile(
+              key: const ValueKey('celebrate-anniversary'),
+              contentPadding: EdgeInsets.zero,
+              value: _anniversary,
+              onChanged: (v) => setState(() => _anniversary = v),
+              title: const Text('Celebrate our wedding anniversary', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: Text('Off for either of you: neither is told', style: t.textTheme.bodySmall),
+            ),
+          ),
+          Container(
+            constraints: const BoxConstraints(minHeight: 64),
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tk.hairline))),
+            child: SwitchListTile(
+              key: const ValueKey('celebrate-children'),
+              contentPadding: EdgeInsets.zero,
+              value: _children,
+              onChanged: (v) => setState(() => _children = v),
+              title: const Text('My children’s birthdays', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+              subtitle: Text('A notification and their promise on your phone', style: t.textTheme.bodySmall),
             ),
           ),
           const SizedBox(height: 24),

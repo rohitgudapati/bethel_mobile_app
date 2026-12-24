@@ -1,3 +1,4 @@
+import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/birthdays_admin.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/clock.dart';
@@ -14,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  linkTests();
 
   group('reading birthdays', () {
     test('the ways people write a birthday', () {
@@ -78,14 +80,163 @@ void main() {
     }
     expect(find.byType(BirthdayWelcomeScreen), findsOneWidget);
     expect(find.text('Happy birthday, Samuel'), findsOneWidget);
-    await tester.tap(find.text('Open my promise'));
+    // The demo's birthday and wedding anniversary are both on Dec 25: one welcome for the day.
+    expect(find.textContaining('Today: your birthday and your anniversary'), findsOneWidget);
+    await tester.tap(find.text('Open the promises'));
     for (var i = 0; i < 4; i++) {
       await tester.pump(const Duration(milliseconds: 400));
     }
     expect(find.byType(BirthdayWelcomeScreen), findsNothing);
-    expect(find.byType(BirthdayHomeCard), findsOneWidget);
+    expect(find.byType(BirthdayHomeCard), findsNWidgets(2));
     expect(find.text('A PROMISE FOR YOU · FROM THE ELDERS'), findsOneWidget);
-    expect(state.firstBirthdayOpen(2026), isFalse, reason: 'once a year');
+    expect(find.text('A PROMISE FOR YOU BOTH · FROM THE ELDERS'), findsOneWidget);
+    expect(find.text('20 years today'), findsOneWidget);
+    expect(state.firstCelebrationOpen(DateTime(2026, 12, 25)), isFalse, reason: 'once that day');
+  });
+
+  testWidgets('a child without a phone: the welcome on the parent’s phone; a child with a phone: the card only', (tester) async {
+    setTestNow(DateTime(2026, 12, 27, 9));
+    addTearDown(() => setTestNow(null));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = MockRepository();
+    await tester.runAsync(() => repo.signIn('sam@example.com', 'secret1'));
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Samuel Raju', email: 'sam@example.com'));
+    await tester.pumpWidget(BethelApp(state: state));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    // Jessie (10, no phone) and Sharon (14, her own phone) on the same day.
+    expect(find.text('Happy birthday, Jessie!'), findsOneWidget);
+    expect(find.textContaining('JESSIE TURNS 10'), findsOneWidget);
+    expect(find.textContaining('Today: Jessie’s birthday and Sharon’s birthday'), findsOneWidget);
+    await tester.tap(find.text('Go to Home'));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(find.text('Jessie turns 10 today'), findsOneWidget);
+    expect(find.text('Read it to Jessie today.'), findsOneWidget);
+    expect(find.text('Sharon turns 14 today'), findsOneWidget);
+    expect(find.text('Sharon got this promise on their phone too.'), findsOneWidget);
+  });
+
+  testWidgets('a parent who turned “My children’s birthdays” off gets nothing for them', (tester) async {
+    setTestNow(DateTime(2026, 12, 27, 9));
+    addTearDown(() => setTestNow(null));
+    final repo = MockRepository();
+    await tester.runAsync(() async {
+      await repo.signIn('sam@example.com', 'secret1');
+      await repo.setCelebration('celebrateChildren', false);
+    });
+    late List<BirthdayPromise> today;
+    await tester.runAsync(() async => today = await repo.celebrationsToday());
+    expect(today, isEmpty);
+  });
+
+  test('Promises: the order on Home, and keys', () {
+    const mine = BirthdayPromise(year: 2026, month: 12, day: 25, key: '2026');
+    const ours = BirthdayPromise(year: 2026, month: 12, day: 25, key: '2026-a-x', kind: 'anniversary', forName: 'Samuel & Grace', years: 20);
+    const kid = BirthdayPromise(year: 2026, month: 12, day: 25, key: '2026-c-y', kind: 'child', forName: 'Jessie', age: 10, hasApp: false);
+    expect(([kid, ours, mine]..sort((a, b) => a.order.compareTo(b.order))).map((p) => p.kind), ['birthday', 'anniversary', 'child']);
+    expect(celebrationTitle(kid, 'Samuel'), 'Jessie turns 10 today');
+    expect(celebrationTitle(ours, 'Samuel'), '20 years today');
+    expect(celebrationTitle(mine, 'Samuel'), 'Happy birthday, Samuel');
+  });
+
+  group('reading a family file', () {
+    test('the template: a family with parents, a couple and their anniversary', () {
+      final lines = [for (final (i, l) in birthdayTemplateText.trim().split('\n').indexed) (i + 1, l)];
+      final r = birthdaysFromLines(lines);
+      expect(r.columns, ['Name', 'Birthday', 'Phone', 'Email', 'Child', 'Parent 1', 'Parent 2', 'Spouse', 'Anniversary']);
+      final jessie = r.rows.firstWhere((x) => x.name == 'Jessie Kumar');
+      expect((jessie.month, jessie.day, jessie.year, jessie.child), (12, 30, 2016, true));
+      expect((jessie.parent, jessie.parent2), ('Vinod Kumar', 'Madhavi Kumar'));
+      final vinod = r.rows.firstWhere((x) => x.name == 'Vinod Kumar');
+      expect(vinod.spouse, 'Madhavi Kumar');
+      expect(vinod.anniversary, (month: 1, day: 2, year: 2001));
+      expect(vinod.toJson()['anniversaryMonth'], 1);
+    });
+
+    test('a “Wedding date” column is never read as the birthday', () {
+      final r = birthdaysFromLines([(1, 'Name,Wedding date,Birthday'), (2, 'Grace,June 14 2001,Dec 26')]);
+      expect((r.rows.single.month, r.rows.single.day), (12, 26));
+      expect(r.rows.single.anniversary, (month: 6, day: 14, year: 2001));
+    });
+
+    test('JSON and XML with families', () {
+      final j = birthdaysFromJson('[{"name":"Jessie","birthday":"Dec 30","child":true,"parent":"Vinod","parent2":"Madhavi"}]').single;
+      expect((j.child, j.parent, j.parent2), (true, 'Vinod', 'Madhavi'));
+      final x = birthdaysFromXml('<list><person name="Vinod" spouse="Madhavi" anniversary="Jan 2 2001"/></list>').single;
+      expect((x.spouse, x.anniversary), ('Madhavi', (month: 1, day: 2, year: 2001)));
+    });
+  });
+
+  testWidgets('the demo upload links children to parents and makes couples', (tester) async {
+    final repo = MockRepository();
+    final lines = [for (final (i, l) in birthdayTemplateText.trim().split('\n').indexed) (i + 1, l)];
+    final rows = [for (final r in birthdaysFromLines(lines).rows) r.toJson()];
+    late Map<String, dynamic> r;
+    await tester.runAsync(() async => r = await repo.admin.importBirthdays(rows, save: true));
+    expect(r['families'], 3, reason: 'Jessie, Sharon and Nathan');
+    expect(r['couples'], 1, reason: 'Vinod and Madhavi, once');
+    expect(r['problems'], isEmpty);
+  });
+
+  testWidgets('admin: the Anniversaries tab', (tester) async {
+    setTestNow(DateTime(2026, 12, 24, 9));
+    addTearDown(() => setTestNow(null));
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const BirthdaysAdminScreen())));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    await tester.tap(find.text('Anniversaries'));
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Samuel & Grace'), findsOneWidget);
+    expect(find.textContaining('20 years'), findsOneWidget);
+    expect(find.text('Vinod & Madhavi'), findsOneWidget, reason: 'Jan 2 is within 30 days');
+  });
+
+  testWidgets('admin: a person with a photo slot, parents and a spouse', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    late AdminDoc jessie;
+    await tester.runAsync(() async => jessie = (await repo.admin.get('birthdays', 'b-jessie'))!);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: BirthdayPersonScreen(existing: jessie))));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Add a photo'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Madhavi Kumar'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Vinod Kumar'), findsOneWidget);
+    expect(find.text('Madhavi Kumar'), findsOneWidget);
+    // Take Madhavi off, save: only Vinod is her parent now.
+    await tester.scrollUntilVisible(find.byTooltip('Remove Madhavi Kumar as a parent'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Remove Madhavi Kumar as a parent'));
+    await tester.pump();
+    final save = find.text('Save');
+    await tester.scrollUntilVisible(save, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(save);
+    for (var i = 0; i < 4; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    late AdminDoc after;
+    await tester.runAsync(() async => after = (await repo.admin.get('birthdays', 'b-jessie'))!);
+    expect(after.strings('parentIds'), ['b-vinod']);
+    expect(after.integer('year'), 2016);
   });
 
   testWidgets('admin: the next birthdays with cake and promise', (tester) async {
@@ -105,5 +256,83 @@ void main() {
     expect(find.textContaining('cake planned'), findsOneWidget);
     expect(find.text('No promise'), findsWidgets);
     expect(find.text('David Paul'), findsNothing, reason: 'celebrations off');
+  });
+}
+
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void linkTests() {
+  test('names match without titles or spacing; only an admin links', () {
+    expect(normName('Bro.  Vinod  Kumar'), 'vinod kumar');
+    expect(normName('Sis. Grace Kumari'), normName('grace kumari'));
+    final ruth = const AdminDoc('b-ruth', {'name': 'Ruth Kumari'});
+    final accounts = [
+      {'uid': 'r1', 'name': 'Ruth Kumari', 'contact': ''},
+      {'uid': 'x', 'name': 'Ruth K', 'contact': ''},
+    ];
+    expect(nameMatches(ruth, accounts, {}).map((a) => a['uid']), ['r1']);
+    expect(nameMatches(ruth, accounts, {'r1'}), isEmpty, reason: 'already linked to someone else');
+    expect(nameMatches(const AdminDoc('b', {'name': 'Ruth Kumari', 'notUids': ['r1']}), accounts, {}), isEmpty, reason: 'Not them');
+    // Two Johns on the list and one John in the app: no suggestion for either.
+    final f = FamilyList([const AdminDoc('j1', {'name': 'John Paul'}), const AdminDoc('j2', {'name': 'John Paul'})], const [], [
+      {'uid': 'u', 'name': 'John Paul', 'contact': ''},
+    ]);
+    expect(f.possibleMatches, isEmpty);
+  });
+
+  testWidgets('possible matches: link Ruth to her app account', (tester) async {
+    _phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const BirthdayListScreen())));
+    await _settle(tester);
+    expect(find.text('1 person may already be in the app'), findsOneWidget);
+    await tester.tap(find.text('1 person may already be in the app'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('App: Ruth Kumari'), findsOneWidget);
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Link'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Link'));
+    await _settle(tester);
+    expect(find.text('Linked'), findsOneWidget);
+    late AdminDoc ruth;
+    await tester.runAsync(() async => ruth = (await repo.admin.get('birthdays', 'b-ruth'))!);
+    expect(ruth.str('uid'), 'p-ruth');
+  });
+
+  testWidgets('a person: unlink stops linking by phone again', (tester) async {
+    _phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    late AdminDoc sharon;
+    await tester.runAsync(() async => sharon = (await repo.admin.get('birthdays', 'b-sharon'))!);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: BirthdayPersonScreen(existing: sharon))));
+    await _settle(tester);
+    await tester.scrollUntilVisible(find.text('Unlink'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Linked to Sharon Kumar'), findsOneWidget);
+    await tester.ensureVisible(find.text('Unlink'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Unlink'));
+    await tester.pump();
+    expect(find.text('Find their account'), findsOneWidget);
+    final save = find.text('Save');
+    await tester.scrollUntilVisible(save, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(save);
+    await _settle(tester);
+    late AdminDoc after;
+    await tester.runAsync(() async => after = (await repo.admin.get('birthdays', 'b-sharon'))!);
+    expect(after.str('uid'), '');
+    expect(after.flag('noAutoLink'), isTrue);
   });
 }

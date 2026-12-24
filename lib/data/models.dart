@@ -809,10 +809,34 @@ class UserProfile {
 
 /// The parts of a member's profile that live in `users/{uid}` beside the name.
 class ProfileDetails {
-  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true, this.celebrate = true, this.photoUrl = ''});
+  const ProfileDetails({
+    this.email = '',
+    this.birthday,
+    this.showOnLeaderboard = true,
+    this.celebrate = true,
+    this.photoUrl = '',
+    this.celebrateAnniversary = true,
+    this.celebrateChildren = true,
+  });
 
   /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
   final bool celebrate;
+
+  /// Settings › Celebrations: our wedding anniversary (off for either spouse: neither is told),
+  /// and my children's birthdays (off: only this parent stops getting them).
+  final bool celebrateAnniversary;
+  final bool celebrateChildren;
+
+  ProfileDetails copyWith({String? email, DateTime? birthday, bool? showOnLeaderboard, bool? celebrate, String? photoUrl, bool? celebrateAnniversary, bool? celebrateChildren}) =>
+      ProfileDetails(
+        email: email ?? this.email,
+        birthday: birthday ?? this.birthday,
+        showOnLeaderboard: showOnLeaderboard ?? this.showOnLeaderboard,
+        celebrate: celebrate ?? this.celebrate,
+        photoUrl: photoUrl ?? this.photoUrl,
+        celebrateAnniversary: celebrateAnniversary ?? this.celebrateAnniversary,
+        celebrateChildren: celebrateChildren ?? this.celebrateChildren,
+      );
 
   /// The profile photo (You › tap your photo), or empty.
   final String photoUrl;
@@ -1105,6 +1129,13 @@ class BirthdayPromise {
     this.word = '',
     this.signed = '',
     this.thanked = false,
+    this.key = '',
+    this.kind = 'birthday',
+    this.forName = '',
+    this.age,
+    this.years,
+    this.photoUrls = const [],
+    this.hasApp = true,
   });
   final int year;
   final int month;
@@ -1119,7 +1150,33 @@ class BirthdayPromise {
   final String signed;
   final bool thanked;
 
+  /// Its id under users/{uid}/promises: "2026" for the member's own birthday, "2026-c-…" for a
+  /// child's, "2026-a-…" for the member's wedding anniversary.
+  final String key;
+
+  /// 'birthday' (the member's own), 'child' (one of their children's) or 'anniversary'.
+  final String kind;
+
+  /// "Jessie", or "Vinod & Madhavi" for an anniversary (empty for the member's own birthday).
+  final String forName;
+
+  /// A child's age (only when under 18 and the year is known); years married when known.
+  final int? age;
+  final int? years;
+
+  /// Who it is for: their profile photo or the one the admins added (two for a couple).
+  final List<String> photoUrls;
+
+  /// A child's birthday: whether the child has the app (then the full-screen moment is theirs,
+  /// and the parent gets the card only).
+  final bool hasApp;
+
   bool get hasPromise => ref.isNotEmpty;
+  bool get isChild => kind == 'child';
+  bool get isAnniversary => kind == 'anniversary';
+
+  /// The order on Home: your birthday, your anniversary, then your children's.
+  int get order => isChild ? 2 : (isAnniversary ? 1 : 0);
 
   bool isOn(DateTime d) => d.month == month && d.day == day || (month == 2 && day == 29 && d.month == 2 && d.day == 28 && !_leap(d.year));
 

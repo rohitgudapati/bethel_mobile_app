@@ -300,17 +300,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// True the first time this is asked on a birthday (the welcome shows once that day).
-  bool firstBirthdayOpen(int year) {
-    final key = 'birthday-$year';
-    if (_birthdaysShown.contains(year) || _read(key) == true) return false;
-    _birthdaysShown.add(year);
+  /// True the first time this is asked on a day of celebrations (the welcome shows once that
+  /// day, however many birthdays and anniversaries fall on it).
+  bool firstCelebrationOpen(DateTime day) {
+    final key = 'celebration-${day.year}-${day.month}-${day.day}';
+    if (_celebrationsShown.contains(key) || _read(key) == true) return false;
+    _celebrationsShown.add(key);
     _save(key, true);
     return true;
   }
 
   /// Also kept for this run, for a phone not yet tied to an account.
-  final Set<int> _birthdaysShown = {};
+  final Set<String> _celebrationsShown = {};
 
   /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
   String photoUrl = '';

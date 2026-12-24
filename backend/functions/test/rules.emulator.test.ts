@@ -394,3 +394,21 @@ test('push counts (Church admin › Notifications) are read by admins only and w
   await assertFails(getDoc(doc(member('bob'), 'pushStats/2026-12-20')));
   await assertFails(setDoc(doc(admin(), 'pushStats/2026-12-21'), { sent: 1, phones: 1 }));
 });
+
+test('families: anniversaries are admin-only; a parent reads only their own copy of a child’s promise', async () => {
+  await assertFails(getDoc(doc(member('vinod'), 'anniversaries/c1')));
+  await assertFails(setDoc(doc(member('vinod'), 'anniversaries/c1'), { personIds: ['a', 'b'], month: 6, day: 14 }));
+  await assertSucceeds(setDoc(doc(admin(), 'anniversaries/c1'), { personIds: ['a', 'b'], month: 6, day: 14 }));
+  await assertSucceeds(setDoc(doc(admin(), 'anniversaries/c1/promises/2026'), { ref: 'Ecclesiastes 4:9' }));
+  await assertFails(getDoc(doc(member('vinod'), 'anniversaries/c1/promises/2026')));
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'users/vinod/promises/2026-c-jessie'), { kind: 'child', forName: 'Jessie', thanked: false });
+  });
+  await assertSucceeds(getDoc(doc(member('vinod'), 'users/vinod/promises/2026-c-jessie')));
+  await assertFails(getDoc(doc(member('madhavi'), 'users/vinod/promises/2026-c-jessie')));
+  await assertFails(updateDoc(doc(member('vinod'), 'users/vinod/promises/2026-c-jessie'), { forName: 'Sharon' }));
+  await assertSucceeds(updateDoc(doc(member('vinod'), 'users/vinod/promises/2026-c-jessie'), { thanked: true }));
+  // Settings › Celebrations.
+  await assertSucceeds(setDoc(doc(member('vinod'), 'users/vinod'), { name: 'Vinod', celebrateAnniversary: false, celebrateChildren: true }));
+  await assertFails(setDoc(doc(member('vinod'), 'users/vinod'), { name: 'Vinod', celebrateChildren: 'yes' }));
+});

@@ -65,8 +65,9 @@ class _HomeData {
 
   /// Last month's trivia champion (the 1st and 2nd of the month).
   Champion? champion;
-  /// The member's birthday today, with the elders' promise.
-  BirthdayPromise? birthday;
+  /// Today's celebrations: the member's birthday, their anniversary, their children's
+  /// birthdays, each with the elders' promise.
+  List<BirthdayPromise> celebrations = const [];
 
   /// Nothing could be loaded: show the offline notice.
   bool offline = false;
@@ -131,18 +132,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
 
   bool _again = false;
 
-  /// The first open on the member's birthday: the welcome (wireframe Z2), once that day.
+  /// The first open on a day of celebrations: the welcome (wireframes Z2, K3), once that day.
+  /// A child who has their own phone gets the full-screen moment there; their parents get the
+  /// card on Home only.
   void _maybeWelcome() {
-    final b = _data.birthday;
     final state = AppScope.read(context);
-    if (b == null || state.guest || !ChurchSettings.current.featureOn('birthdays') || !state.firstBirthdayOpen(b.year)) return;
+    final shown = [for (final c in _data.celebrations) if (!c.isChild || !c.hasApp) c];
+    if (shown.isEmpty || state.guest || !ChurchSettings.current.featureOn('birthdays') || !state.firstCelebrationOpen(appNow())) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).push(
         PageRouteBuilder<String>(
           opaque: true,
           transitionDuration: const Duration(milliseconds: 400),
-          pageBuilder: (_, __, ___) => BirthdayWelcomeScreen(promise: b),
+          pageBuilder: (_, __, ___) => BirthdayWelcomeScreen(promises: shown, all: _data.celebrations),
           transitionsBuilder: (_, a, __, child) => FadeTransition(opacity: a, child: child),
         ),
       );
@@ -197,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       part<Leaderboard?>((r) => r.leaderboard(limit: 10), (d, v) => d.board = v),
       if (monday) part<Leaderboard?>((r) => r.leaderboard(limit: 3, lastWeek: true), (d, v) => d.lastWeek = v),
       if (appNow().day <= 2) part<Champion?>((r) => r.champion(), (d, v) => d.champion = v),
-      if (!state.guest) part<BirthdayPromise?>((r) => r.birthdayToday(), (d, v) => d.birthday = v),
+      if (!state.guest) part<List<BirthdayPromise>>((r) => r.celebrationsToday(), (d, v) => d.celebrations = v),
       // The profile photo may have changed on another phone.
       if (!state.guest) part<void>((r) => state.refreshPhoto(), (d, v) {}),
     ]);
@@ -365,7 +368,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
       songs: data.songs?.showing(now) == true,
       yearRecap: recapStats != null && recapStats.days.length >= 3,
       champion: data.champion != null && now.day <= 2,
-      birthday: data.birthday != null,
+      birthday: data.celebrations.isNotEmpty,
       triviaTotal: quiz?.total ?? 0,
       triviaDone: quiz?.done ?? 0,
       plan: planStatus,
@@ -415,7 +418,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Re
           HomeSection.poll => PollCard(poll: data.poll!),
           HomeSection.yearRecap => YearRecapCard(year: recap!, stats: recapStats!),
           HomeSection.champion => data.champion == null ? null : ChampionCard(champion: data.champion!),
-          HomeSection.birthday => data.birthday == null ? null : BirthdayHomeCard(promise: data.birthday!),
+          HomeSection.birthday => data.celebrations.isEmpty
+              ? null
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (final (i, c) in data.celebrations.indexed) ...[if (i > 0) const SizedBox(height: 16), BirthdayHomeCard(key: ValueKey('celebration-${c.key}'), promise: c)],
+                ]),
           HomeSection.replay => replay == null ? null : ReplayCard(item: replay, onTap: () => _play(replay.video)),
           HomeSection.newVideo => fresh == null ? null : ReplayCard(item: fresh, onTap: () => _play(fresh.video)),
           HomeSection.lastWeekWinners => data.lastWeek == null || data.lastWeek!.top.isEmpty ? null : LeaderboardCard(board: data.lastWeek!, lastWeek: true),

@@ -150,56 +150,120 @@ class MockRepository implements BethelRepository {
   @override
   Future<UserProfile> updateProfile({required String name, String email = '', DateTime? birthday, bool showOnLeaderboard = true}) {
     _details = ProfileDetails(
-        email: email.trim(), birthday: birthday, showOnLeaderboard: showOnLeaderboard, celebrate: _details.celebrate, photoUrl: _details.photoUrl);
+      email: email.trim(),
+      birthday: birthday,
+      showOnLeaderboard: showOnLeaderboard,
+      celebrate: _details.celebrate,
+      photoUrl: _details.photoUrl,
+      celebrateAnniversary: _details.celebrateAnniversary,
+      celebrateChildren: _details.celebrateChildren,
+    );
     return updateName(name);
   }
 
   @override
-  Future<void> setCelebrate(bool on) async => _details = ProfileDetails(
-      email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: on, photoUrl: _details.photoUrl);
+  Future<void> setCelebrate(bool on) => setCelebration('celebrate', on);
+
+  @override
+  Future<void> setCelebration(String field, bool on) async => _details = switch (field) {
+        'celebrateAnniversary' => _details.copyWith(celebrateAnniversary: on),
+        'celebrateChildren' => _details.copyWith(celebrateChildren: on),
+        _ => _details.copyWith(celebrate: on),
+      };
 
   @override
   Future<String> setProfilePhoto(List<int>? jpeg) async {
     // The demo keeps no files: a stock picture stands in for the photo.
     final url = jpeg == null ? '' : 'assets/church.jpg';
     _details = ProfileDetails(
-        email: _details.email, birthday: _details.birthday, showOnLeaderboard: _details.showOnLeaderboard, celebrate: _details.celebrate, photoUrl: url);
+      email: _details.email,
+      birthday: _details.birthday,
+      showOnLeaderboard: _details.showOnLeaderboard,
+      celebrate: _details.celebrate,
+      photoUrl: url,
+      celebrateAnniversary: _details.celebrateAnniversary,
+      celebrateChildren: _details.celebrateChildren,
+    );
     return url;
   }
 
-  final Set<int> _thanked = {};
+  final Set<String> _thanked = {};
 
-  /// The demo's member has a birthday on Dec 25, with a promise from the elders.
-  BirthdayPromise _demoPromise(int year) => BirthdayPromise(
-        year: year,
-        month: 12,
-        day: 25,
-        ref: 'Numbers 6:24–25',
-        text: 'The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.',
-        word: '${(_current?.name ?? 'Friend').split(' ').first}, we thank God for your faithful service. Keep shining.',
-        signed: 'Bro. Moses, for the elders',
-        thanked: _thanked.contains(year),
-      );
+  /// The demo's member: their birthday and wedding anniversary on Dec 25, and two children on
+  /// Dec 27: Jessie (10, no phone) and Sharon (14, her own phone).
+  List<BirthdayPromise> _demoFamily(int year) {
+    final me = (_current?.name ?? 'Friend').split(' ').first;
+    BirthdayPromise p(String key, String kind, int month, int day, {String forName = '', int? age, int? years, bool hasApp = true, required String ref, required String text, required String word}) =>
+        BirthdayPromise(
+          year: year,
+          month: month,
+          day: day,
+          key: key,
+          kind: kind,
+          forName: forName,
+          age: age,
+          years: years,
+          hasApp: hasApp,
+          ref: ref,
+          text: text,
+          word: word,
+          signed: 'Bro. Moses, for the elders',
+          thanked: _thanked.contains(key),
+        );
+    return [
+      p('$year', 'birthday', 12, 25,
+          ref: 'Numbers 6:24–25',
+          text: 'The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee.',
+          word: '$me, we thank God for your faithful service. Keep shining.'),
+      if (_details.celebrateAnniversary)
+        p('$year-a-demo', 'anniversary', 12, 25,
+            forName: '$me & Grace',
+            years: 20,
+            ref: 'Ecclesiastes 4:9',
+            text: 'Two are better than one; because they have a good reward for their labour.',
+            word: 'Thank you for twenty years of serving together.'),
+      if (_details.celebrateChildren) ...[
+        p('$year-c-jessie', 'child', 12, 27,
+            forName: 'Jessie',
+            age: 10,
+            hasApp: false,
+            ref: 'Mark 10:14',
+            text: 'Suffer the little children to come unto me, and forbid them not: for of such is the kingdom of God.',
+            word: 'Jessie, we love hearing you sing on Sundays. Jesus loves you!'),
+        p('$year-c-sharon', 'child', 12, 27,
+            forName: 'Sharon',
+            age: 14,
+            ref: 'Jeremiah 29:11',
+            text: 'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.',
+            word: 'Sharon, keep walking with Him.'),
+      ],
+    ];
+  }
 
   @override
-  Future<BirthdayPromise?> birthdayToday() async {
-    // The demo's member (?member=1) has the Dec 25 birthday too; tests sign in to the repository.
-    if ((_current == null && !LaunchOptions.member) || !_details.celebrate) return null;
+  Future<List<BirthdayPromise>> celebrationsToday() async {
+    // The demo's member (?member=1) has the family too; tests sign in to the repository.
+    if (_current == null && !LaunchOptions.member) return const [];
     final now = appNow();
-    final p = _demoPromise(now.year);
-    return p.isOn(now) ? p : null;
+    return [
+      for (final p in _demoFamily(now.year))
+        if (p.isOn(now) && (p.kind != 'birthday' || _details.celebrate)) p,
+    ]..sort((a, b) => a.order.compareTo(b.order));
   }
 
   @override
   Future<List<BirthdayPromise>> myPromises() async {
     if (_current == null && !LaunchOptions.member) return const [];
     final now = appNow();
-    final thisYear = DateTime(now.year, 12, 25).isAfter(now) ? now.year - 1 : now.year;
-    return [_demoPromise(thisYear), _demoPromise(thisYear - 1)];
+    return [
+      for (final y in [now.year, now.year - 1])
+        for (final p in _demoFamily(y))
+          if (!DateTime(p.year, p.month, p.day).isAfter(now)) p,
+    ];
   }
 
   @override
-  Future<void> thankPromise(int year) async => _thanked.add(year);
+  Future<void> thankPromise(String key) async => _thanked.add(key);
 
   @override
   String get deleteConfirmedBy => '';
@@ -317,9 +381,19 @@ class MockRepository implements BethelRepository {
     'birthdays': () => [
           AdminDoc('b-samuel', {'name': 'Samuel Raju', 'month': 12, 'day': 25, 'uid': 'me', 'phone': '+1 630 555 0101', 'celebrate': true, 'cake': {'2026': true}}),
           AdminDoc('b-grace', {'name': 'Grace Kumari', 'month': 12, 'day': 26, 'uid': 'g', 'celebrate': true}),
-          AdminDoc('b-joel', {'name': 'Joel Kumari', 'month': 12, 'day': 27, 'child': true, 'celebrate': true}),
+          AdminDoc('b-joel', {'name': 'Joel Kumari', 'month': 12, 'day': 27, 'child': true, 'celebrate': true, 'parentIds': ['b-grace']}),
           AdminDoc('b-ruth', {'name': 'Ruth Kumari', 'month': 1, 'day': 3, 'email': 'ruth.k@example.com', 'celebrate': true}),
           AdminDoc('b-david', {'name': 'David Paul', 'month': 1, 'day': 9, 'uid': 'd', 'celebrate': false}),
+          // A family (user's example, Dec 23): Vinod and Madhavi; Jessie (10, no phone), Sharon and Nathan.
+          AdminDoc('b-vinod', {'name': 'Vinod Kumar', 'month': 3, 'day': 2, 'uid': 'v', 'phone': '+1 630 555 0110', 'celebrate': true}),
+          AdminDoc('b-madhavi', {'name': 'Madhavi Kumar', 'month': 4, 'day': 9, 'uid': 'm', 'celebrate': true}),
+          AdminDoc('b-jessie', {'name': 'Jessie Kumar', 'month': 12, 'day': 30, 'year': 2016, 'child': true, 'celebrate': true, 'parentIds': ['b-vinod', 'b-madhavi']}),
+          AdminDoc('b-sharon', {'name': 'Sharon Kumar', 'month': 1, 'day': 5, 'year': 2012, 'uid': 's', 'child': true, 'celebrate': true, 'parentIds': ['b-vinod', 'b-madhavi']}),
+          AdminDoc('b-nathan', {'name': 'Nathan Kumar', 'month': 1, 'day': 20, 'year': 2000, 'uid': 'n', 'celebrate': true, 'parentIds': ['b-vinod', 'b-madhavi']}),
+        ],
+    'anniversaries': () => [
+          AdminDoc('a-samuel-grace', {'personIds': ['b-samuel', 'b-grace'], 'month': 12, 'day': 25, 'year': 2006, 'celebrate': true}),
+          AdminDoc('a-vinod-madhavi', {'personIds': ['b-vinod', 'b-madhavi'], 'month': 1, 'day': 2, 'year': 2001, 'celebrate': true}),
         ],
     'questionBank': () => [
           const AdminDoc('demo-q1', {
