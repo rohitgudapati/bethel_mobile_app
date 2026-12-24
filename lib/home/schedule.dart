@@ -38,13 +38,14 @@ class ScheduleRule {
     this.moves = const {},
   });
 
-  /// 'weekly', 'biweekly', 'monthly' (the [nth] [weekday]) or 'monthlyDay' ([dayOfMonth]).
+  /// 'once' (on [start]), 'weekly', 'biweekly', 'monthly' (the [nth] [weekday]) or
+  /// 'monthlyDay' ([dayOfMonth]).
   final String kind;
   final int weekday;
   final int nth;
   final int dayOfMonth;
 
-  /// Every 2 weeks: a date it happens on.
+  /// Every 2 weeks: a date it happens on. Once: its date.
   final DateTime? start;
 
   /// Null: no clock time.
@@ -56,6 +57,10 @@ class ScheduleRule {
   final Map<String, String> moves;
 
   bool get monthly => kind == 'monthly' || kind == 'monthlyDay';
+  bool get once => kind == 'once';
+
+  /// Once, and over (more than [grace] after it started): it leaves the app.
+  bool isOver(DateTime now, {Duration grace = const Duration(hours: 3)}) => once && next(now, grace) == null;
 
   static String key(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
@@ -63,6 +68,8 @@ class ScheduleRule {
   Iterable<DateTime> _plain(DateTime from) sync* {
     final f = _day(from);
     switch (kind) {
+      case 'once':
+        if (start != null && !_day(start!).isBefore(f)) yield _day(start!);
       case 'monthly' || 'monthlyDay':
         for (var i = 0; i < 13; i++) {
           final m = DateTime(f.year, f.month + i);

@@ -499,7 +499,7 @@ class MockRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async => _delay([
         for (final d in await admin.list('services', orderBy: 'order'))
-          if (!d.flag('paused') && _rule(d))
+          if (!d.flag('paused') && !(ScheduleRule.fromMap(d.data['rule'])?.isOver(appNow()) ?? false) && _rule(d))
             ChurchService(
               id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
               name: d.str('name'),

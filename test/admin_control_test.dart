@@ -92,6 +92,26 @@ void main() {
       expect(nextOccurrence('Every other Saturday · 6:00 PM', DateTime(2027, 1, 3), grace: Duration.zero)!.start, DateTime(2027, 1, 30, 18));
     });
 
+    test('once: a dated sentence older apps can’t read as weekly; next day; over after it ends', () {
+      final spec = ScheduleSpec(repeat: Repeat.once, onDate: DateTime(2026, 12, 31), hour: 22, endHour: 0, endMinute: 30);
+      expect(spec.text, 'Dec 31, 2026 · 10:00 PM – 12:30 AM (next day)');
+      expect(spec.endsNextDay, isTrue);
+      expect(spec.endIsValid, isTrue);
+      expect(ScheduleSpec(repeat: Repeat.once, onDate: DateTime(2026, 12, 31), hour: 22, endHour: 22).endIsValid, isFalse);
+      expect(nextOccurrence(spec.text, DateTime(2026, 12, 1)), isNull, reason: 'no rule (an older app): no next date at all');
+
+      final saved = spec.toMap();
+      expect(saved['weekday'], DateTime.thursday);
+      expect(saved['onDate'], '2026-12-31');
+      final read = ScheduleSpec.from(saved)!;
+      expect(read.repeat, Repeat.once);
+      expect(read.date, DateTime(2026, 12, 31));
+      final rule = ScheduleRule.fromMap(saved['rule'])!;
+      expect(rule.next(DateTime(2026, 12, 24), Duration.zero)!.start, DateTime(2026, 12, 31, 22));
+      expect(rule.isOver(DateTime(2026, 12, 31, 23)), isFalse, reason: 'happening now');
+      expect(rule.isOver(DateTime(2027, 1, 1, 2)), isTrue);
+    });
+
     test('moves are saved as a list, so taking one out really takes it out', () {
       final m = ScheduleSpec(weekday: DateTime.sunday, hour: 15, moves: const {'2027-01-03': '2027-01-04'}).toMap();
       expect(m['moves'], ['2027-01-03>2027-01-04']);
@@ -209,6 +229,23 @@ void main() {
     final s = services.firstWhere((s) => s.name == 'Sunday Worship Service');
     expect(s.reminders, ['twoHours']);
     expect(scheduleRules[s.schedule]?.skips, {key}, reason: 'Home follows the skip');
+  });
+
+  testWidgets('services: Once asks for a date instead of a day, and has no next dates', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(app(admin(), const ServiceEditScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Watch Night Service');
+    await tester.tap(find.text('Once'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a date'), findsOneWidget);
+    expect(find.text('Sun'), findsNothing, reason: 'no day choice: the date says it');
+    expect(find.textContaining('leaves by itself'), findsOneWidget);
+    await reveal(tester, find.text('Add service'));
+    await tester.tap(find.text('Add service'));
+    await tester.pump();
+    expect(find.text('Choose the date.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
   });
 
   testWidgets('Home layout: hide a tile and move one up, then publish', (tester) async {
