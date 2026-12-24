@@ -47,7 +47,11 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
                   AdminRow(
                     icon: Icons.schedule_rounded,
                     title: d.str('name'),
-                    subtitle: d.flag('paused') ? 'Paused · not shown in the app' : (ScheduleSpec.from(d.data)?.text ?? d.str('schedule')),
+                    subtitle: d.flag('paused')
+                        ? 'Paused · not shown in the app'
+                        : (ScheduleRule.ofService(d.data)?.isOver(DateTime.now()) ?? false)
+                            ? 'Past · no longer in the app'
+                            : (ScheduleSpec.from(d.data)?.text ?? d.str('schedule')),
                     onTap: () => _open(d, next),
                     last: i == list.length - 1,
                   ),
@@ -127,6 +131,54 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
     if (d != null) setState(() => _spec = _spec.copyWith(start: d));
   }
 
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final d = await showDatePicker(
+      context: context,
+      initialDate: _spec.date.isBefore(DateTime(now.year, now.month, now.day)) ? now : _spec.date,
+      firstDate: DateTime(now.year, now.month, now.day),
+      lastDate: DateTime(now.year + 2),
+    );
+    if (d != null) setState(() => _spec = _spec.copyWith(onDate: d, weekday: d.weekday));
+  }
+
+  /// The other services, for "Instead of" (a one-time service that replaces the regular one).
+  late final Future<List<AdminDoc>> _others = AppScope.read(context).repo.admin.list('services', orderBy: 'order').then(
+        (l) => [for (final d in l) if (d.id != _d?.id && !d.flag('paused') && (ScheduleSpec.from(d.data)?.repeat ?? Repeat.weekly) != Repeat.once) d],
+      );
+
+  /// Services to skip on the one-time date (by id).
+  final _insteadOf = <String>{};
+
+  /// Regular services that happen on [day] (and aren't skipped already).
+  static List<AdminDoc> _sameDay(List<AdminDoc> others, DateTime day) => [
+        for (final d in others)
+          if (ScheduleSpec.from(d.data) case final spec?)
+            if (spec.rule.upcoming(day, count: 1).firstOrNull case (final on, _, false) when ScheduleRule.key(on) == ScheduleRule.key(day)) d,
+      ];
+
+  Widget _insteadOfSection(ThemeData t) => FutureBuilder<List<AdminDoc>>(
+        future: _others,
+        builder: (context, snap) {
+          final same = _sameDay(snap.data ?? const [], _spec.date);
+          if (same.isEmpty) return const SizedBox.shrink();
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const AdminLabel('Instead of'),
+            for (final d in same)
+              CheckboxListTile(
+                key: ValueKey('instead-${d.id}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(d.str('name')),
+                subtitle: Text('${ScheduleSpec.from(d.data)?.text ?? d.str('schedule')} · skip it that day'),
+                value: _insteadOf.contains(d.id),
+                onChanged: (v) => setState(() => v == true ? _insteadOf.add(d.id) : _insteadOf.remove(d.id)),
+              ),
+            const AdminHint('Ticked: members see only this service that day. Leave it unticked if both happen.'),
+          ]);
+        },
+      );
+
   Future<void> _editReminders() async {
     final next = await Navigator.push<List<String>>(
       context,
@@ -175,7 +227,11 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     if (!_spec.endIsValid) {
-      showToast(context, 'The end time must be after the start.');
+      showToast(context, 'The end time can’t be the start time.');
+      return;
+    }
+    if (_spec.repeat == Repeat.once && _spec.onDate == null) {
+      showToast(context, 'Choose the date.');
       return;
     }
     setState(() => _busy = true);
@@ -204,6 +260,18 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
         },
         summary: _d == null ? 'Added the service $name' : 'Changed $name',
       );
+      // Instead of: skip each ticked regular service on that date.
+      if (_spec.repeat == Repeat.once && _insteadOf.isNotEmpty && mounted) {
+        final admin = AppScope.read(context).repo.admin;
+        final day = ScheduleRule.key(_spec.date);
+        for (final d in await _others) {
+          if (!_insteadOf.contains(d.id)) continue;
+          final spec = ScheduleSpec.from(d.data);
+          if (spec == null) continue;
+          final skipped = spec.copyWith(skips: {...spec.skips, day});
+          await admin.save('services', d.id, {'schedule': skipped.text, ...skipped.toMap()}, summary: '${d.str('name')}: skipped $day for $name');
+        }
+      }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) showToast(context, adminError(e));
@@ -238,10 +306,17 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
           AdminField(label: 'Name', controller: _name, capitalization: TextCapitalization.words, hint: 'Sister’s Meeting', validator: (v) => requiredText(v, 'A name')),
           AdminChoice<Repeat>(
             label: 'Repeats',
-            options: const {Repeat.weekly: 'Weekly', Repeat.biweekly: '2 weeks', Repeat.monthly: 'Monthly'},
+            options: const {Repeat.once: 'Once', Repeat.weekly: 'Weekly', Repeat.biweekly: '2 weeks', Repeat.monthly: 'Monthly'},
             value: _spec.repeat,
             onChanged: (v) => setState(() => _spec = _spec.copyWith(repeat: v)),
           ),
+          if (_spec.repeat == Repeat.once)
+            AdminPickerField(
+              key: const ValueKey('once-date'),
+              label: 'Date',
+              value: _spec.onDate == null ? 'Choose a date' : _longDate(_spec.date),
+              onTap: _pickDate,
+            ),
           if (_spec.repeat == Repeat.monthly) ...[
             AdminChoice<int>(
               label: 'Dates',
@@ -267,7 +342,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
             if (_spec.byDayOfMonth)
               AdminPickerField(label: 'Day of the month', value: 'Day ${_spec.dayOfMonth}', onTap: _pickDayOfMonth),
           ],
-          if (!(_spec.repeat == Repeat.monthly && _spec.byDayOfMonth))
+          if (_spec.repeat != Repeat.once && !(_spec.repeat == Repeat.monthly && _spec.byDayOfMonth))
           AdminChoice<int>(
             label: 'Day',
             options: {for (var i = 1; i <= 7; i++) i: weekdayNames[i - 1].substring(0, 3)},
@@ -294,7 +369,13 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
                 : _spec.nth == 4
                     ? 'Every month has a 4th ${weekdayNames[_spec.weekday - 1]}. Past dates never change.'
                     : 'Past dates never change.'),
-          _NextDates(spec: _spec, onChanged: (next) => setState(() => _spec = next)),
+          if (_spec.endsNextDay)
+            AdminHint('Ends the next morning at ${ScheduleSpec.clock(_spec.endHour!, _spec.endMinute ?? 0)}.'),
+          if (_spec.repeat == Repeat.once) ...[
+            const AdminHint('It shows in the app until it ends, then leaves by itself.'),
+            if (_spec.onDate != null) _insteadOfSection(t),
+          ] else
+            _NextDates(spec: _spec, onChanged: (next) => setState(() => _spec = next)),
           AdminChoice<_Where>(
             label: 'Where does it happen?',
             options: const {_Where.church: 'In church', _Where.online: 'Online', _Where.phone: 'Phone call', _Where.both: 'Church and online'},
@@ -343,7 +424,7 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
               Text('SHOWS IN THE APP AS', style: t.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2)),
               const SizedBox(height: 4),
               Text(_spec.text, key: const ValueKey('schedule-preview'), style: t.textTheme.titleMedium),
-              if (!_spec.endIsValid) Text('The end time must be after the start.', style: TextStyle(color: t.colorScheme.error)),
+              if (!_spec.endIsValid) Text('The end time can’t be the start time.', style: TextStyle(color: t.colorScheme.error)),
             ]),
           ),
           const AdminLabel('Reminders'),
@@ -377,6 +458,12 @@ class _ServiceEditScreenState extends State<ServiceEditScreen> {
       ),
     );
   }
+}
+
+/// "Thursday, December 31, 2026".
+String _longDate(DateTime d) {
+  const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  return '${weekdayNames[d.weekday - 1]}, ${months[d.month - 1]} ${d.day}, ${d.year}';
 }
 
 String _dateLabel(DateTime d) {

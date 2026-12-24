@@ -831,9 +831,13 @@ class FirebaseRepository implements BethelRepository {
   Future<List<ChurchService>> services() async {
     final q = await _db.collection('services').orderBy('order').get(_opts);
     // Paused services (e.g. over the summer) stay in Church admin but leave the app.
-    return q.docs.where((d) => d.data()['paused'] != true).map((d) {
+    // A one-time service leaves the app once it's over.
+    final now = appNow();
+    return q.docs
+        .where((d) => d.data()['paused'] != true && !(ScheduleRule.ofService(d.data())?.isOver(now) ?? false))
+        .map((d) {
       final m = d.data();
-      final rule = ScheduleRule.fromMap(m['rule']);
+      final rule = ScheduleRule.ofService(m);
       if (rule != null) scheduleRules[_s(m, 'schedule')] = rule;
       return ChurchService(
         id: _key(d.id),
