@@ -7,6 +7,8 @@ import 'package:bethelprayerhouse/admin/schedule_text.dart';
 import 'package:bethelprayerhouse/admin/notify_phones.dart';
 import 'package:bethelprayerhouse/admin/services_admin.dart';
 import 'package:bethelprayerhouse/home/meetings.dart';
+import 'package:bethelprayerhouse/screens/events_screen.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/church_settings.dart';
 import 'package:bethelprayerhouse/app/config.dart';
@@ -24,6 +26,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// per-service reminders, the notification centre, Home layout and feature switches.
 void main() {
   build20Tests();
+  calendarTests();
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     ChurchSettings.current = const ChurchSettings();
@@ -358,5 +361,26 @@ void build20Tests() {
     expect(c.scheduled, isFalse);
     expect(c.fields()['notify'], isFalse, reason: 'nothing for the hourly check');
     expect(c.fields(sendAgain: true)['notices'], {'now': false});
+  });
+}
+
+void calendarTests() {
+  testWidgets('Calendar: services and events by day, nothing twice', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    setTestNow(DateTime(2026, 12, 24, 10));
+    addTearDown(() => setTestNow(null));
+    final state = AppState(repository: MockRepository());
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const EventsScreen())));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.textContaining('TOMORROW'), findsOneWidget);
+    expect(find.descendant(of: find.byType(EventRow), matching: find.text('Church Prayer Meeting')), findsNothing, reason: 'the service, not also an event of the same name');
+    expect(find.text('Church Prayer Meeting'), findsWidgets);
+    expect(find.text('Christmas Service'), findsOneWidget);
   });
 }

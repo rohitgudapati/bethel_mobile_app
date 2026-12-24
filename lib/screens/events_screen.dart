@@ -47,8 +47,10 @@ class _EventsScreenState extends State<EventsScreen> {
         if (!at.isBefore(now.subtract(const Duration(hours: 2)))) out.add((at: at, hasTime: true, service: s, event: null));
       }
     }
+    // An event with a service's own name is that service (older calendars listed both).
+    final names = {for (final s in services) s.name.toLowerCase()};
     for (final e in events) {
-      if (e.draft || e.lastDay.isBefore(today)) continue;
+      if (e.draft || e.lastDay.isBefore(today) || names.contains(e.title.toLowerCase())) continue;
       final start = e.firstDay.isBefore(today) ? today : e.firstDay;
       if (start.isAfter(today.add(Duration(days: days + 60)))) continue;
       out.add((at: start, hasTime: false, service: null, event: e));
