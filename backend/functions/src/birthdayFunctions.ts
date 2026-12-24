@@ -52,6 +52,8 @@ async function profile(uid: string): Promise<FirebaseFirestore.DocumentData | un
 async function uidOf(d: Snap): Promise<string | null> {
   const linked = d.get('uid');
   if (typeof linked === 'string' && linked) return linked;
+  // An admin unlinked this person on purpose: don't link them again by phone or email.
+  if (d.get('noAutoLink') === true) return null;
   const phone = String(d.get('phone') ?? ''), email = String(d.get('email') ?? '').toLowerCase();
   let uid: string | null = null;
   if (phone) {
@@ -596,4 +598,30 @@ export const importBirthdays = onCall({ ...callable, timeoutSeconds: 120 }, asyn
     });
   }
   return { created, updated, same, linked, families, couples: couplesMade, possible, problems, saved: req.data?.save === true ? writes.length : 0 };
+});
+
+/**
+ * Every account signed in to the app (not guests), with the name from their profile, for linking
+ * people on the church family list to the app (Church family list › a person › App account, and
+ * Possible matches). Admins only.
+ */
+export const appAccounts = onCall({ ...callable, timeoutSeconds: 60 }, async (req) => {
+  if (req.auth?.token.admin !== true) throw new HttpsError('permission-denied', 'Only church admins can do this.');
+  const db = getFirestore();
+  const names = new Map<string, string>();
+  for (const d of (await db.collection('users').select('name').get()).docs) {
+    const n = d.get('name');
+    if (typeof n === 'string' && n.trim()) names.set(d.id, n.trim());
+  }
+  const out: { uid: string; name: string; contact: string }[] = [];
+  let page: string | undefined;
+  do {
+    const r = await getAuth().listUsers(1000, page);
+    for (const u of r.users) {
+      if (!u.providerData.length) continue; // a guest
+      out.push({ uid: u.uid, name: names.get(u.uid) || u.displayName || u.email || u.phoneNumber || 'Member', contact: u.email || u.phoneNumber || '' });
+    }
+    page = r.pageToken;
+  } while (page);
+  return { accounts: out };
 });

@@ -82,14 +82,40 @@ Widget couplePhoto(AdminDoc? a, AdminDoc? b, {double size = 40}) => SizedBox(
 
 /// The whole list and the couples, read once for the screens below.
 class FamilyList {
-  FamilyList(this.people, this.couples) : byId = {for (final p in people) p.id: p};
+  FamilyList(this.people, this.couples, [this.accounts = const []]) : byId = {for (final p in people) p.id: p};
   final List<AdminDoc> people;
   final List<AdminDoc> couples;
   final Map<String, AdminDoc> byId;
 
-  static Future<FamilyList> load(AdminStore admin) async {
+  /// Everyone signed in to the app ({uid, name, contact}); empty when they can't be read.
+  final List<Map<String, dynamic>> accounts;
+
+  static Future<FamilyList> load(AdminStore admin, {bool withAccounts = false}) async {
     final r = await Future.wait([admin.list('birthdays', limit: 3000), admin.list('anniversaries', limit: 2000)]);
-    return FamilyList(r[0], r[1]);
+    return FamilyList(r[0], r[1], withAccounts ? await _accounts(admin) : const []);
+  }
+
+  Set<String> get linkedUids => {for (final p in people) if (_inApp(p)) p.str('uid')};
+  Map<String, dynamic>? accountOf(String uid) => accounts.where((a) => a['uid'] == uid).firstOrNull;
+
+  /// People on the list who may be in the app under the same name: one account each.
+  List<(AdminDoc, Map<String, dynamic>)> get possibleMatches {
+    final linked = linkedUids;
+    final taken = <String>{};
+    final out = <(AdminDoc, Map<String, dynamic>)>[];
+    for (final p in people) {
+      final m = nameMatches(p, accounts, linked);
+      // Two accounts with the same name: no suggestion here (the person screen lists both).
+      if (m.length == 1 && taken.add('${m.first['uid']}')) out.add((p, m.first));
+    }
+    // One account matching two people on the list (two "John"s): suggest neither.
+    final counts = <String, int>{};
+    for (final p in people) {
+      for (final a in nameMatches(p, accounts, linked)) {
+        counts['${a['uid']}'] = (counts['${a['uid']}'] ?? 0) + 1;
+      }
+    }
+    return [for (final x in out) if (counts['${x.$2['uid']}'] == 1) x];
   }
 
   List<String> parentIdsOf(AdminDoc d) => [for (final id in d.strings('parentIds')) if (byId.containsKey(id)) id];
@@ -105,6 +131,29 @@ class FamilyList {
 }
 
 bool _inApp(AdminDoc d) => d.str('uid').isNotEmpty;
+
+/// A name for matching: lower case, no titles (Bro., Sis., Pastor…), single spaces.
+String normName(String name) => name
+    .toLowerCase()
+    .replaceAll(RegExp(r'\b(bro|sis|br|sr|pastor|pr|rev|dr|mr|mrs|ms|elder)\b\.?'), ' ')
+    .replaceAll(RegExp(r'[^a-z\u0C00-\u0C7F ]'), ' ')
+    .trim()
+    .replaceAll(RegExp(r'\s+'), ' ');
+
+/// App accounts with the same name as [d], not linked to anyone on the list and not marked
+/// "Not them". Names alone are only ever a suggestion: an admin confirms each link.
+List<Map<String, dynamic>> nameMatches(AdminDoc d, List<Map<String, dynamic>> accounts, Set<String> linked) {
+  final n = normName(d.str('name'));
+  if (n.isEmpty || _inApp(d)) return const [];
+  final no = d.strings('notUids').toSet();
+  return [
+    for (final a in accounts)
+      if (!linked.contains(a['uid']) && !no.contains(a['uid']) && normName('${a['name']}') == n) a,
+  ];
+}
+
+/// App accounts, or none when they can't be read (offline): linking then waits.
+Future<List<Map<String, dynamic>>> _accounts(AdminStore admin) => admin.appAccounts().catchError((_) => <Map<String, dynamic>>[]);
 
 /// One person or couple row: photo, name, a line under it, something on the right.
 class _PersonRow extends StatelessWidget {
@@ -474,11 +523,16 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
   final _search = TextEditingController();
   _Filter _filter = _Filter.all;
 
-  Future<FamilyList> _load() => FamilyList.load(AppScope.read(context).repo.admin);
+  Future<FamilyList> _load() => FamilyList.load(AppScope.read(context).repo.admin, withAccounts: true);
 
   void _reload() => setState(() {
         _all = _load();
       });
+
+  Future<void> _review(FamilyList f) async {
+    final changed = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => MatchReviewScreen(matches: f.possibleMatches)));
+    if (changed == true && mounted) _reload();
+  }
 
   @override
   void dispose() {
@@ -586,6 +640,18 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
             ]),
             Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _template, icon: const Icon(Icons.download_rounded), label: const Text('Download the template'))),
             AdminHint('Word, PDF, CSV, text, JSON or XML · ${f.people.length} people · $inApp in the app · ${f.couples.length} couples'),
+            if (f.possibleMatches.isNotEmpty) ...[
+              AdminCard(children: [
+                AdminRow(
+                  icon: Icons.link_rounded,
+                  title: '${f.possibleMatches.length} ${f.possibleMatches.length == 1 ? 'person' : 'people'} may already be in the app',
+                  subtitle: 'Same name as an app account · check and link',
+                  onTap: () => _review(f),
+                  last: true,
+                ),
+              ]),
+              const SizedBox(height: 10),
+            ],
             TextField(
               controller: _search,
               onChanged: (_) => setState(() {}),
@@ -677,6 +743,11 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
   late bool _celebrate = _d?.data['celebrate'] != false;
   late String _photo = _d?.str('listPhotoUrl') ?? '';
   late List<String> _parents = [...?_d?.strings('parentIds')];
+
+  /// Their app account: linked by phone or email by itself, or by an admin here.
+  late String _uid = _d?.str('uid') ?? '';
+  late bool _noAutoLink = _d?.flag('noAutoLink') ?? false;
+  late List<String> _notUids = [...?_d?.strings('notUids')];
   FamilyList? _family;
   bool _busy = false;
 
@@ -687,7 +758,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
   }
 
   Future<void> _loadFamily() async {
-    final f = await FamilyList.load(AppScope.read(context).repo.admin);
+    final f = await FamilyList.load(AppScope.read(context).repo.admin, withAccounts: true);
     if (mounted) {
       setState(() {
         _family = f;
@@ -742,6 +813,85 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
     if (picked != null && mounted) setState(() => _parents = picked);
   }
 
+  Future<void> _findAccount() async {
+    final f = _family;
+    if (f == null) return;
+    final taken = f.linkedUids..remove(_uid);
+    final a = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (_) => AccountPickerScreen(accounts: [for (final a in f.accounts) if (!taken.contains(a['uid'])) a])),
+    );
+    if (a != null && mounted) {
+      setState(() {
+        _uid = '${a['uid']}';
+        _noAutoLink = false;
+      });
+    }
+  }
+
+  Widget _accountSection(ThemeData t) {
+    final f = _family;
+    if (f == null) return const SizedBox.shrink();
+    final linked = _uid.isEmpty ? null : f.accountOf(_uid);
+    final me = _d;
+    final matches = me == null || _uid.isNotEmpty
+        ? const <Map<String, dynamic>>[]
+        : nameMatches(AdminDoc(me.id, {...me.data, 'uid': '', 'notUids': _notUids}), f.accounts, f.linkedUids..remove(_uid));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const AdminEyebrow('App account'),
+      AdminCard(children: [
+        if (_uid.isNotEmpty)
+          _PersonRow(
+            key: const ValueKey('account-linked'),
+            photo: const CircleAvatar(radius: 20, child: Icon(Icons.phone_iphone_rounded)),
+            title: linked == null ? 'Linked to an app account' : 'Linked to ${linked['name']}',
+            subtitle: linked == null ? 'Their birthday goes to their own phone' : '${linked['contact']} · their birthday goes to their phone',
+            trailing: TextButton(
+              onPressed: () => setState(() {
+                _uid = '';
+                // Unlinked on purpose: their phone or email won't link them again by itself.
+                _noAutoLink = true;
+              }),
+              child: const Text('Unlink'),
+            ),
+            last: true,
+          )
+        else ...[
+          for (final a in matches)
+            _PersonRow(
+              key: ValueKey('suggest-${a['uid']}'),
+              photo: const CircleAvatar(radius: 20, child: Icon(Icons.person_search_rounded)),
+              title: 'Possible match: ${a['name']}',
+              subtitle: '${a['contact']}',
+              trailing: Wrap(spacing: 4, children: [
+                TextButton(onPressed: () => setState(() => _notUids = [..._notUids, '${a['uid']}']), child: const Text('Not them')),
+                FilledButton(
+                  onPressed: () => setState(() {
+                    _uid = '${a['uid']}';
+                    _noAutoLink = false;
+                  }),
+                  child: const Text('Link'),
+                ),
+              ]),
+            ),
+          _PersonRow(
+            key: const ValueKey('find-account'),
+            photo: const CircleAvatar(radius: 20, child: Icon(Icons.search_rounded)),
+            title: 'Find their account',
+            subtitle: f.accounts.isEmpty
+                ? 'Not in the app yet. Their phone or email links them when they sign in.'
+                : 'Not linked. Their phone or email links them when they sign in.',
+            onTap: f.accounts.isEmpty ? null : _findAccount,
+            last: true,
+          ),
+        ],
+      ]),
+      AdminHint(_uid.isEmpty
+          ? 'Not in the app: their parents get the birthday and the promise.'
+          : 'In the app: they get their own birthday, and their parents get it too.'),
+    ]);
+  }
+
   Future<void> _spouse() async {
     final d = _d;
     if (d == null) return showToast(context, 'Save this person first, then add their spouse.');
@@ -781,6 +931,9 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
           'celebrate': _celebrate,
           'listPhotoUrl': _photo,
           'parentIds': _parents,
+          'uid': _uid,
+          'noAutoLink': _noAutoLink,
+          'notUids': _notUids,
           if (_d == null) 'source': 'admin',
         },
         summary: _d == null ? 'Added $name to the church family list' : 'Changed $name on the church family list',
@@ -885,6 +1038,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
           AdminHint(_month == 0 ? 'Fine for a parent or a spouse.' : 'The year is optional. Only a child’s age is ever shown, to their parents.'),
           AdminField(label: 'Phone (links them to the app)', controller: _phone, maxLength: 30, keyboardType: TextInputType.phone),
           AdminField(label: 'Email (links them to the app)', controller: _email, maxLength: 120, keyboardType: TextInputType.emailAddress, capitalization: TextCapitalization.none),
+          _accountSection(t),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('A child'),
@@ -1227,6 +1381,143 @@ class _CoupleScreenState extends State<CoupleScreen> {
               AdminSaveButton(label: 'Save', busy: _busy, onPressed: _save),
               if (_c != null) TextButton(onPressed: _end, child: const Text('End this anniversary')),
             ]),
+    );
+  }
+}
+
+/// Church family list › Possible matches: people on the list with the same name as one app
+/// account. Linking sends their birthday to their own phone (and still to their parents').
+/// Names alone never link anyone: an admin checks each one.
+class MatchReviewScreen extends StatefulWidget {
+  const MatchReviewScreen({super.key, required this.matches});
+  final List<(AdminDoc, Map<String, dynamic>)> matches;
+
+  @override
+  State<MatchReviewScreen> createState() => _MatchReviewScreenState();
+}
+
+class _MatchReviewScreenState extends State<MatchReviewScreen> {
+  /// person id → 'linked' or 'no'.
+  final _done = <String, String>{};
+  bool _busy = false;
+
+  Future<void> _answer(AdminDoc d, Map<String, dynamic> a, bool link) async {
+    final admin = AppScope.read(context).repo.admin;
+    try {
+      await admin.save(
+        'birthdays',
+        d.id,
+        link ? {'uid': '${a['uid']}', 'noAutoLink': false} : {'notUids': [...d.strings('notUids'), '${a['uid']}']},
+        summary: link ? 'Linked ${d.str('name')} to their app account' : '${d.str('name')}: not the app account ${a['name']}',
+      );
+      if (mounted) setState(() => _done[d.id] = link ? 'linked' : 'no');
+    } catch (e) {
+      if (mounted) showToast(context, adminError(e));
+    }
+  }
+
+  Future<void> _linkAll() async {
+    setState(() => _busy = true);
+    for (final (d, a) in widget.matches) {
+      if (_done.containsKey(d.id)) continue;
+      await _answer(d, a, true);
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    final left = widget.matches.where((m) => !_done.containsKey(m.$1.id)).length;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) Navigator.pop(context, _done.isNotEmpty);
+      },
+      child: Scaffold(
+        appBar: BethelAppBar(title: const Text('Possible matches')),
+        body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
+          Text('These people have the same name as someone signed in to the app. Link the ones you know are the same person: '
+              'their birthday then goes to their own phone, and still to their parents.', style: t.textTheme.bodySmall),
+          const SizedBox(height: 12),
+          AdminCard(children: [
+            for (final (i, (d, a)) in widget.matches.indexed)
+              _PersonRow(
+                key: ValueKey('match-${d.id}'),
+                photo: personPhoto(d),
+                title: d.str('name'),
+                subtitle: [
+                  'App: ${a['name']}${'${a['contact']}'.isEmpty ? '' : ' · ${a['contact']}'}',
+                  if (d.str('phone').isNotEmpty || d.str('email').isNotEmpty) 'List: ${d.str('phone').isNotEmpty ? d.str('phone') : d.str('email')}',
+                ].join('\n'),
+                trailing: switch (_done[d.id]) {
+                  'linked' => const AdminBadge('Linked'),
+                  'no' => const AdminBadge('Not them'),
+                  _ => Wrap(spacing: 4, children: [
+                      TextButton(onPressed: () => _answer(d, a, false), child: const Text('Not them')),
+                      FilledButton(onPressed: () => _answer(d, a, true), child: const Text('Link')),
+                    ]),
+                },
+                last: i == widget.matches.length - 1,
+              ),
+          ]),
+          if (left > 1) AdminSaveButton(label: 'Link all $left', busy: _busy, onPressed: _linkAll),
+        ]),
+      ),
+    );
+  }
+}
+
+/// A person › App account › Find their account: everyone signed in to the app, by name, email
+/// or phone; accounts already linked to someone else on the list are left out.
+class AccountPickerScreen extends StatefulWidget {
+  const AccountPickerScreen({super.key, required this.accounts});
+  final List<Map<String, dynamic>> accounts;
+
+  @override
+  State<AccountPickerScreen> createState() => _AccountPickerScreenState();
+}
+
+class _AccountPickerScreenState extends State<AccountPickerScreen> {
+  final _q = TextEditingController();
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _q.text.trim().toLowerCase();
+    final shown = [
+      for (final a in widget.accounts)
+        if (q.isEmpty || '${a['name']} ${a['contact']}'.toLowerCase().contains(q)) a,
+    ]..sort((a, b) => '${a['name']}'.compareTo('${b['name']}'));
+    return Scaffold(
+      appBar: BethelAppBar(title: const Text('Find their account')),
+      body: ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
+        TextField(
+          controller: _q,
+          autofocus: true,
+          onChanged: (_) => setState(() {}),
+          decoration: const InputDecoration(prefixIcon: Icon(Icons.search_rounded), hintText: 'Name, email or phone'),
+        ),
+        const SizedBox(height: 10),
+        if (shown.isEmpty) const AdminHint('Nobody found. They need to sign in to the app once.'),
+        if (shown.isNotEmpty)
+          AdminCard(children: [
+            for (final (i, a) in shown.indexed)
+              _PersonRow(
+                key: ValueKey('account-${a['uid']}'),
+                photo: CircleAvatar(radius: 20, child: Text(_initials('${a['name']}'))),
+                title: '${a['name']}',
+                subtitle: '${a['contact']}',
+                onTap: () => Navigator.pop(context, a),
+                last: i == shown.length - 1,
+              ),
+          ]),
+      ]),
     );
   }
 }

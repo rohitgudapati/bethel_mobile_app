@@ -144,6 +144,10 @@ abstract class AdminStore {
   /// name, contact}], problems: [{line, name, why}], saved}. With [save], writes them.
   Future<Map<String, dynamic>> importBirthdays(List<Map<String, Object?>> rows, {bool save = false});
 
+  /// Everyone signed in to the app ({uid, name, contact}), for linking people on the church
+  /// family list to their accounts.
+  Future<List<Map<String, dynamic>>> appAccounts();
+
   /// The signed-in admin's account id (who signed a birthday promise, for "Say thanks").
   String get myUid;
 
@@ -607,6 +611,20 @@ class MemoryAdminStore implements AdminStore {
     (await _col('joinRequests')).remove(uid);
     _logIt(on ? 'edit' : 'delete', 'bethelMembers', uid, on ? 'Added someone to the Bethel list' : 'Took someone off the Bethel list');
   }
+
+  @override
+  Future<List<Map<String, dynamic>>> appAccounts() async => const [
+        {'uid': 'me', 'name': 'Samuel Raju', 'contact': 'demo@bethel.example'},
+        {'uid': 'g', 'name': 'Grace Kumari', 'contact': 'grace.k@example.com'},
+        {'uid': 'd', 'name': 'David Paul', 'contact': '+1 630 555 0190'},
+        {'uid': 'v', 'name': 'Vinod Kumar', 'contact': '+1 630 555 0110'},
+        {'uid': 'm', 'name': 'Madhavi Kumar', 'contact': 'madhavi@example.com'},
+        {'uid': 's', 'name': 'Sharon Kumar', 'contact': '+1 630 555 0112'},
+        {'uid': 'n', 'name': 'Nathan Kumar', 'contact': '+1 630 555 0113'},
+        // Signed in, not linked yet: one has the same name as someone on the list.
+        {'uid': 'p-ruth', 'name': 'Ruth Kumari', 'contact': 'ruthk@example.com'},
+        {'uid': 'p-mark', 'name': 'Mark Samuel', 'contact': 'mark@example.com'},
+      ];
 
   @override
   Future<List<Map<String, dynamic>>> bethelPeople() async {

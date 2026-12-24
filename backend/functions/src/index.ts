@@ -34,7 +34,7 @@ export { triviaInsights } from './triviaInsights';
 export { answerQuiz } from './quizFunctions';
 export { monthChampion } from './championFunctions';
 export { bethelPeople, expireVisitors, onJoinRequest, setBethelMember } from './bethelFunctions';
-export { birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onAnniversaryPromise, onBirthdayPersonWritten, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
+export { appAccounts, birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onAnniversaryPromise, onBirthdayPersonWritten, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
 
 initializeApp();
 // Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the

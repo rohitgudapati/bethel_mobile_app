@@ -15,6 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
+  linkTests();
 
   group('reading birthdays', () {
     test('the ways people write a birthday', () {
@@ -255,5 +256,78 @@ void main() {
     expect(find.textContaining('cake planned'), findsOneWidget);
     expect(find.text('No promise'), findsWidgets);
     expect(find.text('David Paul'), findsNothing, reason: 'celebrations off');
+  });
+}
+
+void _phone(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+}
+
+void linkTests() {
+  test('names match without titles or spacing; only an admin links', () {
+    expect(normName('Bro.  Vinod  Kumar'), 'vinod kumar');
+    expect(normName('Sis. Grace Kumari'), normName('grace kumari'));
+    final ruth = const AdminDoc('b-ruth', {'name': 'Ruth Kumari'});
+    final accounts = [
+      {'uid': 'r1', 'name': 'Ruth Kumari', 'contact': ''},
+      {'uid': 'x', 'name': 'Ruth K', 'contact': ''},
+    ];
+    expect(nameMatches(ruth, accounts, {}).map((a) => a['uid']), ['r1']);
+    expect(nameMatches(ruth, accounts, {'r1'}), isEmpty, reason: 'already linked to someone else');
+    expect(nameMatches(const AdminDoc('b', {'name': 'Ruth Kumari', 'notUids': ['r1']}), accounts, {}), isEmpty, reason: 'Not them');
+    // Two Johns on the list and one John in the app: no suggestion for either.
+    final f = FamilyList([const AdminDoc('j1', {'name': 'John Paul'}), const AdminDoc('j2', {'name': 'John Paul'})], const [], [
+      {'uid': 'u', 'name': 'John Paul', 'contact': ''},
+    ]);
+    expect(f.possibleMatches, isEmpty);
+  });
+
+  testWidgets('possible matches: link Ruth to her app account', (tester) async {
+    _phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const BirthdayListScreen())));
+    await _settle(tester);
+    expect(find.text('1 person may already be in the app'), findsOneWidget);
+    await tester.tap(find.text('1 person may already be in the app'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('App: Ruth Kumari'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Link'));
+    await _settle(tester);
+    expect(find.text('Linked'), findsOneWidget);
+    late AdminDoc ruth;
+    await tester.runAsync(() async => ruth = (await repo.admin.get('birthdays', 'b-ruth'))!);
+    expect(ruth.str('uid'), 'p-ruth');
+  });
+
+  testWidgets('a person: unlink stops linking by phone again', (tester) async {
+    _phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    late AdminDoc sharon;
+    await tester.runAsync(() async => sharon = (await repo.admin.get('birthdays', 'b-sharon'))!);
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: BirthdayPersonScreen(existing: sharon))));
+    await _settle(tester);
+    await tester.scrollUntilVisible(find.text('Linked to Sharon Kumar'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.text('Unlink'));
+    await tester.pump();
+    expect(find.text('Find their account'), findsOneWidget);
+    final save = find.text('Save');
+    await tester.scrollUntilVisible(save, 200, scrollable: find.byType(Scrollable).first);
+    await tester.tap(save);
+    await _settle(tester);
+    late AdminDoc after;
+    await tester.runAsync(() async => after = (await repo.admin.get('birthdays', 'b-sharon'))!);
+    expect(after.str('uid'), '');
+    expect(after.flag('noAutoLink'), isTrue);
   });
 }
