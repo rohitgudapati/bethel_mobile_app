@@ -321,6 +321,8 @@ void linkTests() {
     await _settle(tester);
     await tester.scrollUntilVisible(find.text('Unlink'), 200, scrollable: find.byType(Scrollable).first);
     expect(find.text('Linked to Sharon Kumar'), findsOneWidget);
+    await tester.ensureVisible(find.text('Unlink'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Unlink'));
     await tester.pump();
     expect(find.text('Find their account'), findsOneWidget);
