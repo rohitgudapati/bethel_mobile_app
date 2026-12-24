@@ -49,7 +49,7 @@ class _ServicesAdminScreenState extends State<ServicesAdminScreen> {
                     title: d.str('name'),
                     subtitle: d.flag('paused')
                         ? 'Paused · not shown in the app'
-                        : (ScheduleRule.fromMap(d.data['rule'])?.isOver(DateTime.now()) ?? false)
+                        : (ScheduleRule.ofService(d.data)?.isOver(DateTime.now()) ?? false)
                             ? 'Past · no longer in the app'
                             : (ScheduleSpec.from(d.data)?.text ?? d.str('schedule')),
                     onTap: () => _open(d, next),

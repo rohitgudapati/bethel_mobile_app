@@ -815,10 +815,10 @@ class FirebaseRepository implements BethelRepository {
     // A one-time service leaves the app once it's over.
     final now = appNow();
     return q.docs
-        .where((d) => d.data()['paused'] != true && !(ScheduleRule.fromMap(d.data()['rule'])?.isOver(now) ?? false))
+        .where((d) => d.data()['paused'] != true && !(ScheduleRule.ofService(d.data())?.isOver(now) ?? false))
         .map((d) {
       final m = d.data();
-      final rule = ScheduleRule.fromMap(m['rule']);
+      final rule = ScheduleRule.ofService(m);
       if (rule != null) scheduleRules[_s(m, 'schedule')] = rule;
       return ChurchService(
         id: _key(d.id),

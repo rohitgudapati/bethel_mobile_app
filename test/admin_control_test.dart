@@ -106,7 +106,8 @@ void main() {
       final read = ScheduleSpec.from(saved)!;
       expect(read.repeat, Repeat.once);
       expect(read.date, DateTime(2026, 12, 31));
-      final rule = ScheduleRule.fromMap(saved['rule'])!;
+      expect(saved['rule'], isNull, reason: 'build 18 reads an unknown rule as weekly');
+      final rule = ScheduleRule.fromMap(saved['onceRule'])!;
       expect(rule.next(DateTime(2026, 12, 24), Duration.zero)!.start, DateTime(2026, 12, 31, 22));
       expect(rule.isOver(DateTime(2026, 12, 31, 23)), isFalse, reason: 'happening now');
       expect(rule.isOver(DateTime(2027, 1, 1, 2)), isTrue);

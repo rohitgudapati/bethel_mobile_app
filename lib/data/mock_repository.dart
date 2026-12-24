@@ -499,7 +499,7 @@ class MockRepository implements BethelRepository {
   @override
   Future<List<ChurchService>> services() async => _delay([
         for (final d in await admin.list('services', orderBy: 'order'))
-          if (!d.flag('paused') && !(ScheduleRule.fromMap(d.data['rule'])?.isOver(appNow()) ?? false) && _rule(d))
+          if (!d.flag('paused') && !(ScheduleRule.ofService(d.data)?.isOver(appNow()) ?? false) && _rule(d))
             ChurchService(
               id: int.tryParse(d.id.replaceAll(RegExp(r'\D'), '')) ?? d.id.hashCode,
               name: d.str('name'),
@@ -520,7 +520,7 @@ class MockRepository implements BethelRepository {
 
   /// Registers the service's rule (every 2 weeks, skips, moves) for Home; always true.
   static bool _rule(AdminDoc d) {
-    final rule = ScheduleRule.fromMap(d.data['rule']);
+    final rule = ScheduleRule.ofService(d.data);
     if (rule != null) scheduleRules[d.str('schedule')] = rule;
     return true;
   }

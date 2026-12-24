@@ -162,7 +162,9 @@ class ScheduleSpec {
         'skips': skips.toList()..sort(),
         // A list, not a map: a saved map keeps keys that were taken out (Firestore merges maps).
         'moves': ScheduleRule.movesList(moves),
-        'rule': rule.toMap(),
+        // Once is kept under its own name: build 18 reads any rule it doesn't know as weekly.
+        'rule': repeat == Repeat.once ? null : rule.toMap(),
+        'onceRule': repeat == Repeat.once ? rule.toMap() : null,
       };
 
   /// From the saved fields, else read back from the sentence (services set up before

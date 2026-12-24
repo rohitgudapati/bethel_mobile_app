@@ -151,6 +151,9 @@ class ScheduleRule {
           for (final e in v.entries) '${e.key}': '${e.value}',
       };
 
+  /// A service's rule: 'onceRule' for a one-time service (hidden from build 18), else 'rule'.
+  static ScheduleRule? ofService(Map<String, dynamic> data) => fromMap(data['onceRule'] ?? data['rule']);
+
   static ScheduleRule? fromMap(Object? m) {
     if (m is! Map || m['kind'] is! String) return null;
     return ScheduleRule(
