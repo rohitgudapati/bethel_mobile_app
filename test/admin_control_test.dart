@@ -4,7 +4,11 @@ import 'package:bethelprayerhouse/admin/admin_hub.dart';
 import 'package:bethelprayerhouse/admin/admin_store.dart';
 import 'package:bethelprayerhouse/admin/app_control_admin.dart';
 import 'package:bethelprayerhouse/admin/schedule_text.dart';
+import 'package:bethelprayerhouse/admin/notify_phones.dart';
 import 'package:bethelprayerhouse/admin/services_admin.dart';
+import 'package:bethelprayerhouse/home/meetings.dart';
+import 'package:bethelprayerhouse/screens/events_screen.dart';
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/app/app_state.dart';
 import 'package:bethelprayerhouse/app/church_settings.dart';
 import 'package:bethelprayerhouse/app/config.dart';
@@ -21,6 +25,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Church admin control (wireframes AD1–AD5, AE1, AE2, AE4): repeats with skips and moves,
 /// per-service reminders, the notification centre, Home layout and feature switches.
 void main() {
+  build20Tests();
+  calendarTests();
   setUp(() => SharedPreferences.setMockInitialValues({}));
   tearDown(() {
     ChurchSettings.current = const ChurchSettings();
@@ -90,6 +96,27 @@ void main() {
       expect(read.skips, {'2027-01-16'});
       scheduleRules['Every other Saturday · 6:00 PM'] = ScheduleRule.fromMap(saved['rule'])!;
       expect(nextOccurrence('Every other Saturday · 6:00 PM', DateTime(2027, 1, 3), grace: Duration.zero)!.start, DateTime(2027, 1, 30, 18));
+    });
+
+    test('once: a dated sentence older apps can’t read as weekly; next day; over after it ends', () {
+      final spec = ScheduleSpec(repeat: Repeat.once, onDate: DateTime(2026, 12, 31), hour: 22, endHour: 0, endMinute: 30);
+      expect(spec.text, 'Dec 31, 2026 · 10:00 PM – 12:30 AM (next day)');
+      expect(spec.endsNextDay, isTrue);
+      expect(spec.endIsValid, isTrue);
+      expect(ScheduleSpec(repeat: Repeat.once, onDate: DateTime(2026, 12, 31), hour: 22, endHour: 22).endIsValid, isFalse);
+      expect(nextOccurrence(spec.text, DateTime(2026, 12, 1)), isNull, reason: 'no rule (an older app): no next date at all');
+
+      final saved = spec.toMap();
+      expect(saved['weekday'], DateTime.thursday);
+      expect(saved['onDate'], '2026-12-31');
+      final read = ScheduleSpec.from(saved)!;
+      expect(read.repeat, Repeat.once);
+      expect(read.date, DateTime(2026, 12, 31));
+      expect(saved['rule'], isNull, reason: 'build 18 reads an unknown rule as weekly');
+      final rule = ScheduleRule.fromMap(saved['onceRule'])!;
+      expect(rule.next(DateTime(2026, 12, 24), Duration.zero)!.start, DateTime(2026, 12, 31, 22));
+      expect(rule.isOver(DateTime(2026, 12, 31, 23)), isFalse, reason: 'happening now');
+      expect(rule.isOver(DateTime(2027, 1, 1, 2)), isTrue);
     });
 
     test('moves are saved as a list, so taking one out really takes it out', () {
@@ -211,6 +238,23 @@ void main() {
     expect(scheduleRules[s.schedule]?.skips, {key}, reason: 'Home follows the skip');
   });
 
+  testWidgets('services: Once asks for a date instead of a day, and has no next dates', (tester) async {
+    phone(tester);
+    await tester.pumpWidget(app(admin(), const ServiceEditScreen()));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Watch Night Service');
+    await tester.tap(find.text('Once'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a date'), findsOneWidget);
+    expect(find.text('Sun'), findsNothing, reason: 'no day choice: the date says it');
+    expect(find.textContaining('leaves by itself'), findsOneWidget);
+    await reveal(tester, find.text('Add service'));
+    await tester.tap(find.text('Add service'));
+    await tester.pump();
+    expect(find.text('Choose the date.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+  });
+
   testWidgets('Home layout: hide a tile and move one up, then publish', (tester) async {
     phone(tester);
     final state = admin();
@@ -242,7 +286,9 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('feature-gallery')));
     await tester.pump();
     final fields = find.byType(TextFormField);
-    await reveal(tester, fields.first);
+    await tester.dragUntilVisible(find.text('Save'), scrollable(), const Offset(0, -200));
+    await tester.ensureVisible(fields.first);
+    await tester.pumpAndSettle();
     await tester.enterText(fields.first, '2.0.0');
     await tester.enterText(fields.last, 'Giving is paused until 3 PM.');
     await reveal(tester, find.text('Save'));
@@ -283,5 +329,58 @@ void main() {
     final m = const ChurchSettings(featuresOff: {'gallery'}).toMap()..removeWhere((k, _) => ChurchSettings.otherScreensKeys.contains(k));
     expect(m.containsKey('features'), isFalse);
     expect(ChurchSettings.fromMap(const ChurchSettings(featuresOff: {'gallery'}, homeHidden: {'videos'}).toMap()).featuresOff, {'gallery'});
+  });
+}
+
+void build20Tests() {
+  test('Instead of, explicit: a monthly meeting replaces only what was ticked', () {
+    const weekly = ChurchService(id: 1, name: 'Church Prayer Meeting', description: '', image: '', schedule: 'Every Friday · 7:30 PM');
+    const youth = ChurchService(id: 2, name: 'Youth Prayer', description: '', image: '', schedule: 'Every Friday · 6:00 PM');
+    const monthly = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM', insteadOf: ['Church Prayer Meeting']);
+    final firstFriday = DateTime(2027, 1, 1);
+    expect(replacementOn(weekly, firstFriday, [weekly, youth, monthly], const [])?.service.name, 'All Night Prayer');
+    expect(replacementOn(youth, firstFriday, [weekly, youth, monthly], const []), isNull, reason: 'not ticked: no guessing');
+    const nothing = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM', insteadOf: []);
+    expect(replacementOn(weekly, firstFriday, [weekly, nothing], const []), isNull, reason: 'saved with nothing ticked');
+    const legacy = ChurchService(id: 3, name: 'All Night Prayer', description: '', image: '', schedule: 'First Friday of the month · 10:00 PM');
+    expect(replacementOn(weekly, firstFriday, [weekly, legacy], const [])?.service.name, 'All Night Prayer', reason: 'saved before build 20: as before');
+  });
+
+  test('Home layout hides the birthday, champion and year cards; Features turn off polls and the year', () {
+    const sections = [HomeSection.birthday, HomeSection.champion, HomeSection.yearRecap, HomeSection.verse, HomeSection.poll];
+    expect(applyHomeLayout(sections, hidden: {'birthday', 'champion', 'yearRecap'}), [HomeSection.verse, HomeSection.poll]);
+    expect(applyHomeLayout(sections, featuresOff: {'polls', 'yearRecap'}), [HomeSection.birthday, HomeSection.champion, HomeSection.verse]);
+  });
+
+  test('Notify phones: the saved choice and what is sent with the item', () {
+    expect(PushChoice.from({'notify': true}).appears, isTrue, reason: 'older banners: when it shows and the evening before');
+    expect(PushChoice.from({'notify': false}).to, 'none');
+    final c = PushChoice.from({'push': {'to': 'bethel', 'now': true}});
+    expect(c.to, 'bethel');
+    expect(c.sends, isTrue);
+    expect(c.scheduled, isFalse);
+    expect(c.fields()['notify'], isFalse, reason: 'nothing for the hourly check');
+    expect(c.fields(sendAgain: true)['notices'], {'now': false});
+  });
+}
+
+void calendarTests() {
+  testWidgets('Calendar: services and events by day, nothing twice', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    setTestNow(DateTime(2026, 12, 24, 10));
+    addTearDown(() => setTestNow(null));
+    final state = AppState(repository: MockRepository());
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const EventsScreen())));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Calendar'), findsOneWidget);
+    expect(find.textContaining('TOMORROW'), findsOneWidget);
+    expect(find.descendant(of: find.byType(EventRow), matching: find.text('Church Prayer Meeting')), findsNothing, reason: 'the service, not also an event of the same name');
+    expect(find.text('Church Prayer Meeting'), findsWidgets);
+    expect(find.text('Christmas Service'), findsOneWidget);
   });
 }

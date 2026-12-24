@@ -34,6 +34,13 @@ service firebase.storage {
         && (request.resource == null || (request.resource.size < 2 * 1024 * 1024 && request.resource.contentType.matches('image/.*')));
       allow delete: if request.auth != null && (request.auth.uid == uid || request.auth.token.admin == true);
     }
+    // Photos admins add to people on the church birthday list (a child, someone without a
+    // profile photo). Only admins read or write here; members see a photo only through the link
+    // the server puts in their own birthday promise.
+    match /churchList/{file} {
+      allow read, write: if request.auth != null && request.auth.token.admin == true
+        && (request.resource == null || (request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*')));
+    }
     match /{path=**} {
       allow read, write: if false;
     }

@@ -46,7 +46,8 @@ void main() {
       expect(const ScheduleSpec(weekday: DateTime.wednesday, hour: 12, endHour: 13, endMinute: 30).text, 'Every Wednesday · 12:00 PM – 1:30 PM');
       expect(const ScheduleSpec(repeat: Repeat.monthly, nth: 1, weekday: DateTime.friday, hour: 19, minute: 30).text,
           'First Friday of the month · 7:30 PM');
-      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 9).endIsValid, isFalse);
+      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 10).endIsValid, isFalse);
+      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 9).endsNextDay, isTrue, reason: 'earlier end: the next day');
     });
 
     test('reads back the sentences services already have', () {
@@ -98,7 +99,7 @@ void main() {
     phone(tester);
     await tester.pumpWidget(app(admin(), const AdminHubScreen()));
     await tester.pumpAndSettle();
-    for (final t in ['Banners and events', 'Song books and albums', 'Services', 'Verse of the day', 'Trivia', 'Prayer wall', 'Announcements', 'Admins', 'Church details', 'History', 'Recently deleted']) {
+    for (final t in ['Events', 'Song books and albums', 'Services', 'Verse of the day', 'Trivia', 'Prayer wall', 'Announcements', 'Admins', 'Church details', 'History', 'Recently deleted']) {
       await reveal(tester, find.text(t), delta: 120);
       expect(find.text(t), findsOneWidget, reason: t);
     }
@@ -186,6 +187,8 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Church picnic moved to 3 PM');
     await tester.enterText(find.byType(TextFormField).at(1), 'Bring a dish to share!');
     await tester.pump();
+    // The message box is taller now (up to 1,000 characters): scroll to the preview.
+    await reveal(tester, find.byKey(const ValueKey('announcement-preview')), delta: 200);
     expect(find.descendant(of: find.byKey(const ValueKey('announcement-preview')), matching: find.text('Church picnic moved to 3 PM')), findsOneWidget);
     await reveal(tester, find.text('Send to everyone'), delta: 200);
     await tester.tap(find.text('Send to everyone'));

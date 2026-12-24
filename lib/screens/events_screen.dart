@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../app/church_settings.dart';
 import '../app/calendar.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
+import '../events/event_screen.dart';
 import '../events/rsvp_card.dart';
+import '../home/schedule.dart';
+import '../widgets/bethel_ui.dart';
+import 'church_screens.dart' show ServiceDetailScreen;
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 
+/// More › Calendar (replaces Services and Events, Dec 24): what happens on which day for the
+/// next three weeks (regular services, one-time services such as Christmas, and events), then
+/// the services that repeat. One place, so nothing is listed twice.
 class EventsScreen extends StatefulWidget {
   const EventsScreen({super.key});
 
@@ -17,46 +25,131 @@ class EventsScreen extends StatefulWidget {
   State<EventsScreen> createState() => _EventsScreenState();
 }
 
+/// One line of the calendar: a service's time or an event's day(s).
+typedef _Entry = ({DateTime at, bool hasTime, ChurchService? service, ChurchEvent? event});
+
 class _EventsScreenState extends State<EventsScreen> {
   String _filter = 'All';
+  static const _weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  Future<(List<ChurchService>, List<ChurchEvent>)> _load(AppState state) async {
+    final services = await state.repo.services().catchError((Object _) => <ChurchService>[]);
+    final events = await state.repo.events();
+    return (services, events);
+  }
+
+  static List<_Entry> entries(List<ChurchService> services, List<ChurchEvent> events, DateTime now, {int days = 21}) {
+    final today = DateTime(now.year, now.month, now.day);
+    final out = <_Entry>[];
+    for (final s in services) {
+      for (final at in upcomingStarts(s.schedule, today, days: days)) {
+        if (!at.isBefore(now.subtract(const Duration(hours: 2)))) out.add((at: at, hasTime: true, service: s, event: null));
+      }
+    }
+    // An event with a service's own name is that service (older calendars listed both).
+    final names = {for (final s in services) s.name.toLowerCase()};
+    for (final e in events) {
+      if (e.draft || e.lastDay.isBefore(today) || names.contains(e.title.toLowerCase())) continue;
+      final start = e.firstDay.isBefore(today) ? today : e.firstDay;
+      if (start.isAfter(today.add(Duration(days: days + 60)))) continue;
+      out.add((at: start, hasTime: false, service: null, event: e));
+    }
+    out.sort((a, b) {
+      final d = DateTime(a.at.year, a.at.month, a.at.day).compareTo(DateTime(b.at.year, b.at.month, b.at.day));
+      if (d != 0) return d;
+      // Events lead their day, then services by time.
+      if ((a.event == null) != (b.event == null)) return a.event != null ? -1 : 1;
+      return a.at.compareTo(b.at);
+    });
+    return out;
+  }
+
+  String _day(DateTime d, DateTime now) {
+    final today = DateTime(now.year, now.month, now.day);
+    final x = DateTime(d.year, d.month, d.day);
+    final diff = x.difference(today).inDays;
+    final label = '${_weekdays[x.weekday - 1]}, ${_months[x.month - 1]} ${x.day}';
+    return diff == 0 ? 'Today · $label' : diff == 1 ? 'Tomorrow · $label' : label;
+  }
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final t = Theme.of(context);
     return Scaffold(
-      appBar: BethelAppBar(title: const Text('Events')),
-      body: AsyncView<List<ChurchEvent>>(
-        load: state.repo.events,
-        builder: (context, events) {
-          final cats = [
-            'All',
-            ...{for (final e in events) e.category}
-          ];
-          if (events.isEmpty) {
+      appBar: BethelAppBar(title: const Text('Calendar')),
+      body: AsyncView<(List<ChurchService>, List<ChurchEvent>)>(
+        load: () => _load(state),
+        builder: (context, data) {
+          final (services, events) = data;
+          final now = appNow();
+          final all = entries(services, events, now);
+          final shown = switch (_filter) {
+            'Services' => all.where((e) => e.service != null).toList(),
+            'Events' => all.where((e) => e.event != null).toList(),
+            _ => all,
+          };
+          final repeating = [for (final s in services) if (!(scheduleRules[s.schedule]?.once ?? false)) s];
+          if (all.isEmpty && repeating.isEmpty) {
             return const BethelEmptyState(
               icon: Icons.event_outlined,
               title: 'No upcoming events',
-              message: 'Special services, retreats and church events show up here when they’re planned',
+              message: 'Services, special services and church events show up here when they’re planned',
             );
           }
-          final shown = _filter == 'All' ? events : events.where((e) => e.category == _filter).toList();
+          final rows = <Widget>[];
+          DateTime? last;
+          for (final e in shown) {
+            final d = DateTime(e.at.year, e.at.month, e.at.day);
+            if (last != d) {
+              rows.add(Padding(
+                padding: const EdgeInsets.only(top: 18, bottom: 6),
+                child: Text(_day(d, now).toUpperCase(), style: t.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+              ));
+              last = d;
+            }
+            if (e.event case final ev?) {
+              rows.add(Padding(padding: const EdgeInsets.only(bottom: 8), child: EventRow(event: ev)));
+            } else {
+              final s = e.service!;
+              final once = scheduleRules[s.schedule]?.once ?? false;
+              rows.add(HairlineRow(
+                key: ValueKey('cal-${s.id}-${e.at.toIso8601String()}'),
+                leading: RowIcon(once ? Icons.star_outline_rounded : Icons.church_outlined),
+                title: s.name,
+                subtitle: '${clockTime(e.at)}${once ? ' · Special service' : ''}',
+                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
+              ));
+            }
+          }
           return ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 32), children: [
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: cats.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 8),
-                itemBuilder: (_, i) => ChoiceChip(
-                  label: Text(cats[i]),
-                  selected: _filter == cats[i],
-                  showCheckmark: false,
-                  onSelected: (_) => setState(() => _filter = cats[i]),
-                ),
+            Wrap(spacing: 8, children: [
+              for (final c in const ['All', 'Services', 'Events'])
+                ChoiceChip(label: Text(c), selected: _filter == c, showCheckmark: false, onSelected: (_) => setState(() => _filter = c)),
+            ]),
+            if (_filter != 'Services' && !all.any((e) => e.event != null))
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('No upcoming events', style: t.textTheme.titleSmall),
+                  Text('Special meetings, retreats and church events show here when they’re planned.', style: t.textTheme.bodySmall),
+                ]),
               ),
-            ),
-            const SizedBox(height: 16),
-            for (final e in shown) ...[EventRow(event: e), const SizedBox(height: 12)],
+            ...rows,
+            if (_filter != 'Events' && repeating.isNotEmpty) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 26, bottom: 6),
+                child: Text('EVERY WEEK AND MONTH', style: t.textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+              ),
+              for (final s in repeating)
+                HairlineRow(
+                  leading: const RowIcon(Icons.schedule_rounded),
+                  title: s.name,
+                  subtitle: s.schedule.isEmpty ? null : s.schedule,
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ServiceDetailScreen(service: s))),
+                ),
+            ],
           ]);
         },
       ),
@@ -100,7 +193,7 @@ class EventCard extends StatelessWidget {
       child: Card(
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: event))),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventScreen(event: event))),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(children: [
               BethelImage(event.image, height: 130, width: double.infinity),
@@ -141,7 +234,7 @@ class EventRow extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventDetailScreen(event: event))),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => EventScreen(event: event))),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(children: [
@@ -198,7 +291,7 @@ class EventDetailScreen extends StatelessWidget {
               if (event.speakers.isNotEmpty) _InfoRow(icon: Icons.mic_none_rounded, text: event.speakers.join(', ')),
               const SizedBox(height: 16),
               Text(event.description, style: const TextStyle(fontSize: 15, height: 1.6)),
-              if (open) ...[const SizedBox(height: 24), RsvpCard(event: event)],
+              if (open && ChurchSettings.current.featureOn('rsvp')) ...[const SizedBox(height: 24), RsvpCard(event: event)],
             ]),
           ),
         ),

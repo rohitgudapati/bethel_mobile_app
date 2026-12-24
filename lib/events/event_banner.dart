@@ -4,8 +4,8 @@ import '../app/app_state.dart';
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../home/schedule.dart';
-import '../widgets/common.dart';
 import '../widgets/motion.dart';
+import 'event_poster.dart';
 import 'event_screen.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -50,7 +50,7 @@ class EventBannerCard extends StatelessWidget {
   Widget _poster({required double radius}) => ClipRRect(
         borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
         // Flies up into the event page's header when opened.
-        child: Hero(tag: 'event-banner-${event.id}', child: AspectRatio(aspectRatio: 16 / 9, child: BethelImage(event.banner))),
+        child: Hero(tag: 'event-banner-${event.id}', child: AspectRatio(aspectRatio: 16 / 9, child: EventPoster(event: event, dates: eventDates(event)))),
       );
 
   Widget _before(BuildContext context) {

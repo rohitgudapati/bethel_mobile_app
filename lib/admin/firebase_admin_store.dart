@@ -263,6 +263,12 @@ class FirebaseAdminStore implements AdminStore {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> appAccounts() async {
+    final r = await call('appAccounts', const {});
+    return [for (final p in (r['accounts'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> bethelPeople() async {
     final r = await call('bethelPeople', const {});
     return [for (final p in (r['people'] as List? ?? const [])) Map<String, dynamic>.from(p as Map)];

@@ -96,7 +96,7 @@ class _YouScreenState extends State<YouScreen> {
         ),
         HairlineRow(
           leading: const RowIcon(Icons.cake_outlined),
-          title: 'My birthday promises',
+          title: 'Birthday promises',
           subtitle: 'From the elders, every year',
           onTap: () => _push(const MyPromisesScreen()),
         ),

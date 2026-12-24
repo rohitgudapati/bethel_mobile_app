@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
+import '../app/church_settings.dart';
 import '../app/calendar.dart';
 import '../app/clock.dart';
 import '../app/config.dart';
@@ -13,6 +14,7 @@ import '../screens/gallery_screen.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import 'event_banner.dart';
+import 'event_poster.dart';
 import '../app/log.dart';
 import 'rsvp_card.dart';
 
@@ -99,7 +101,7 @@ class _EventScreenState extends State<EventScreen> {
           backgroundColor: BethelColors.forestDeep,
           foregroundColor: Colors.white,
           flexibleSpace: FlexibleSpaceBar(
-            background: Hero(tag: 'event-banner-${e.id}', child: BethelImage(e.banner.isNotEmpty ? e.banner : e.image)),
+            background: Hero(tag: 'event-banner-${e.id}', child: e.banner.isEmpty && (e.image.isEmpty || e.onHome) ? EventPoster(event: e, dates: eventDates(e)) : BethelImage(e.banner.isNotEmpty ? e.banner : e.image)),
           ),
         ),
         SliverPadding(
@@ -149,7 +151,7 @@ class _EventScreenState extends State<EventScreen> {
               const SizedBox(width: 10),
               _Action(icon: Icons.ios_share_rounded, label: 'Share', onTap: _share),
             ]),
-            if (e.rsvp && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day))) ...[
+            if (e.rsvp && ChurchSettings.current.featureOn('rsvp') && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day))) ...[
               const SizedBox(height: 20),
               RsvpCard(event: e),
             ],

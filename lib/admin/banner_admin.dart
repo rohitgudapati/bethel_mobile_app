@@ -14,7 +14,11 @@ import '../widgets/bethel_ui.dart';
 import '../widgets/common.dart';
 import '../widgets/bethel_app_bar.dart';
 import '../app/log.dart';
+import '../events/event_poster.dart';
+import 'admin_store.dart';
 import 'banner_crop.dart';
+import 'schedule_text.dart';
+import 'notify_phones.dart';
 import 'rsvp_admin.dart';
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -35,7 +39,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
   late Future<List<ChurchEvent>> _events = _load();
 
   Future<List<ChurchEvent>> _load() async =>
-      (await AppScope.read(context).repo.events(drafts: true)).where((e) => e.hasBanner).toList()..sort((a, b) => a.date.compareTo(b.date));
+      (await AppScope.read(context).repo.events(drafts: true)).toList()..sort((a, b) => a.date.compareTo(b.date));
 
   void _reload() => setState(() { _events = _load(); });
 
@@ -46,7 +50,8 @@ class _BannerListScreenState extends State<BannerListScreen> {
 
   String _status(ChurchEvent e, DateTime now) {
     final from = e.showFrom ?? e.firstDay.subtract(const Duration(days: 14));
-    if (e.draft) return 'Draft · not on Home yet';
+    if (e.draft) return 'Draft · members don’t see it yet';
+    if (!e.onHome) return now.isAfter(e.lastDay.add(const Duration(days: 1))) ? 'Ended' : 'In the Calendar · not on Home';
     if (e.bannerHidden) return 'Taken off Home';
     if (e.bannerVisible(now)) return 'Showing on Home';
     if (now.isBefore(from)) return 'Shows from ${_date(from)}';
@@ -115,11 +120,11 @@ class _BannerListScreenState extends State<BannerListScreen> {
     final t = Theme.of(context);
     final now = appNow();
     return Scaffold(
-      appBar: BethelAppBar(title: const Text('Banners and events')),
+      appBar: BethelAppBar(title: const Text('Events')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add a banner'),
+        label: const Text('Add an event'),
       ),
       body: FutureBuilder<List<ChurchEvent>>(
         future: _events,
@@ -129,7 +134,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
           if (list.isEmpty) {
             return const BethelEmptyState(
               icon: Icons.photo_outlined,
-              title: 'No banners yet',
+              title: 'No events yet',
               message: 'Add one for Special Meetings, Christmas or New Year. It shows on Home for its dates.',
             );
           }
@@ -142,7 +147,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: BorderSide(color: BethelTokens.of(context).hairline)),
                   clipBehavior: Clip.antiAlias,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    AspectRatio(aspectRatio: 16 / 9, child: BethelImage(e.banner)),
+                    AspectRatio(aspectRatio: 16 / 9, child: EventPoster(event: e, dates: eventDates(e))),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(14, 10, 14, 4),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -154,7 +159,7 @@ class _BannerListScreenState extends State<BannerListScreen> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(6, 0, 6, 6),
                         child: Wrap(spacing: 4, children: [
-                          if (!e.draft && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day)))
+                          if (e.onHome && !e.draft && !e.lastDay.isBefore(DateTime(now.year, now.month, now.day)))
                             TextButton.icon(
                               onPressed: () => _setHidden(e, !e.bannerHidden),
                               icon: Icon(e.bannerHidden ? Icons.visibility_outlined : Icons.visibility_off_outlined, size: 18),
@@ -217,8 +222,68 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
   late DateTime? _showFrom = _e?.showFrom;
   late final List<_Session> _sessions = [for (final s in _e?.sessions ?? const <EventSession>[]) _Session(s.title, s.start)];
   late String _albumId = _e?.albumId ?? '';
-  bool _notify = true;
+  /// Notify phones; a new event: when it shows on Home and the evening before.
+  PushChoice _push = const PushChoice(appears: true, eveningBefore: true);
+  bool _sentNow = false;
+  bool _sendAgain = false;
+  late bool _onHome = _e?.onHome ?? true;
+
+  /// Instead of: regular services (by name) this event replaces on its first day.
+  late final Set<String> _insteadOf = {...?_e?.insteadOf};
+  late final Future<List<AdminDoc>> _services = AppScope.read(context).repo.admin.list('services', orderBy: 'order').catchError((Object _) => <AdminDoc>[]);
+
+  Widget _insteadOfSection() => FutureBuilder<List<AdminDoc>>(
+        future: _services,
+        builder: (context, snap) {
+          final day = _midnight(_from);
+          final same = [
+            for (final d in snap.data ?? const <AdminDoc>[])
+              if (!d.flag('paused'))
+                if (ScheduleSpec.from(d.data) case final spec? when spec.repeat != Repeat.once)
+                  if (spec.rule.upcoming(day, count: 1).firstOrNull case (final on, _, false) when _midnight(on) == day) d,
+          ];
+          if (same.isEmpty) return const SizedBox.shrink();
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 18, bottom: 2),
+              child: Text('Instead of', style: Theme.of(context).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600)),
+            ),
+            for (final d in same)
+              CheckboxListTile(
+                key: ValueKey('event-instead-${d.id}'),
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(d.str('name')),
+                subtitle: Text('${ScheduleSpec.from(d.data)?.text ?? ''} · skip it that day'),
+                value: _insteadOf.contains(d.str('name')),
+                onChanged: (v) => setState(() => v == true ? _insteadOf.add(d.str('name')) : _insteadOf.remove(d.str('name'))),
+              ),
+          ]);
+        },
+      );
   late bool _rsvp = _e?.rsvp ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSaved();
+  }
+
+  /// The saved notification choice (not part of the event the app reads).
+  Future<void> _loadSaved() async {
+    final e = _e;
+    if (e == null || e.docId.isEmpty) return;
+    try {
+      final d = await AppScope.read(context).repo.admin.get('events', e.docId);
+      if (d == null || !mounted) return;
+      setState(() {
+        _push = PushChoice.from(d.data);
+        _sentNow = (d.data['notices'] is Map) && (d.data['notices'] as Map)['now'] == true;
+      });
+    } catch (err, st) {
+      logQuietly('banner_admin:notify', err, st);
+    }
+  }
   bool _saving = false;
   late final Future<List<Album>> _albums = _loadAlbums();
 
@@ -237,6 +302,14 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// "Dec 25" or "Dec 26–28", for the notification preview.
+  String _rangeLabel() {
+    final a = _from, b = _to;
+    if (a == b || (a.year == b.year && a.month == b.month && a.day == b.day)) return '${_months[a.month - 1]} ${a.day}';
+    if (a.month == b.month) return '${_months[a.month - 1]} ${a.day}–${b.day}';
+    return '${_months[a.month - 1]} ${a.day} – ${_months[b.month - 1]} ${b.day}';
   }
 
   /// Default: two weeks before, or today if that has already passed.
@@ -296,7 +369,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
       else if ((_e?.banner ?? '').isNotEmpty)
         const BannerCheck(state: 'ok', title: 'Picture', detail: 'The current banner stays. Choose a new one to crop it.')
       else
-        const BannerCheck(state: 'stop', title: 'No picture yet', detail: 'Choose a picture to start'),
+        const BannerCheck(state: 'ok', title: 'No picture', detail: 'Home shows a card with the title and dates. A picture is optional.'),
       const BannerCheck(state: 'ok', title: 'Words inside the dashed lines', detail: 'Phones may cut off the shaded edges: keep words inside'),
       if (title.isEmpty)
         const BannerCheck(state: 'stop', title: 'No title yet', detail: 'Give it a title')
@@ -335,13 +408,11 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
     final title = _title.text.trim();
     final hasImage = _bytes != null || (_e?.banner.isNotEmpty ?? false);
     final w = _croppedWidth;
-    final problem = !hasImage
-        ? 'Choose the banner picture first.'
-        : title.isEmpty
+    final problem = title.isEmpty
             ? 'Give it a title.'
             : _to.isBefore(_from)
                 ? '“To” can’t be before “From”.'
-                : (!draft && w != null && sharpnessOf(w) == BannerSharpness.tooSmall)
+                : (hasImage && !draft && w != null && sharpnessOf(w) == BannerSharpness.tooSmall)
                     ? 'The picture is too small to look sharp. Zoom out or choose a bigger one.'
                     : null;
     if (problem != null) {
@@ -351,7 +422,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
     setState(() => _saving = true);
     final repo = AppScope.read(context).repo;
     try {
-      final banner = _bytes != null ? await repo.uploadBanner(await cropBanner(_bytes!, _crop), fileName: 'banner.jpg') : _e!.banner;
+      final banner = _bytes != null ? await repo.uploadBanner(await cropBanner(_bytes!, _crop), fileName: 'banner.jpg') : (_e?.banner ?? '');
       _sessions.sort((a, b) => a.start.compareTo(b.start));
       final speakers = _speaker.text.split(',').map((s) => s.trim()).where((s) => s.isNotEmpty).toList();
       await repo.saveEvent(_e?.docId ?? '', {
@@ -360,7 +431,9 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         'endDate': _to,
         'showFrom': _effectiveShowFrom,
         'banner': banner,
-        'image': banner,
+        if (banner.isNotEmpty) 'image': banner,
+        'onHome': _onHome,
+        'insteadOf': _insteadOf.toList()..sort(),
         'speakerTitle': speakers.isEmpty ? '' : _speakerTitle.text.trim(),
         'speakers': speakers,
         'theme': _theme.text.trim(),
@@ -369,7 +442,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         'time': _sessions.isEmpty ? '' : clockTime(_sessions.first.start),
         'venue': AppConfig.churchName,
         'category': 'Special',
-        'notify': _notify,
+        ..._push.fields(sendAgain: _sendAgain),
         'rsvp': _rsvp,
         'draft': draft,
         if (_e == null) 'description': '',
@@ -380,7 +453,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
           draft
               ? 'Saved as a draft. Members don’t see it yet.'
               : (_e?.draft ?? true)
-                  ? 'Published. It shows on Home from ${_date(_effectiveShowFrom)}.'
+                  ? (_onHome ? 'Published. It shows on Home from ${_date(_effectiveShowFrom)}.' : 'Published. It’s in the Calendar.')
                   : 'Saved.');
       Navigator.pop(context, true);
     } catch (e) {
@@ -413,7 +486,7 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
         );
     final existingBanner = _e?.banner ?? '';
     return Scaffold(
-      appBar: BethelAppBar(title: Text(_e == null ? 'Add a banner' : 'Edit banner')),
+      appBar: BethelAppBar(title: Text(_e == null ? 'Add an event' : 'Edit event')),
       body: LayoutBuilder(builder: (context, box) {
         final top = <Widget>[
         Text('CHURCH ADMINS ONLY', style: t.textTheme.labelSmall?.copyWith(color: tk.brassText, letterSpacing: 1.6, fontWeight: FontWeight.w700)),
@@ -450,8 +523,8 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
                         : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Icon(Icons.add_photo_alternate_outlined, size: 32, color: t.colorScheme.onSurfaceVariant),
                             const SizedBox(height: 6),
-                            Text('Choose the banner picture', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
-                            Text('Any size: you crop it to the banner shape next', style: t.textTheme.bodySmall),
+                            Text('Choose a picture (optional)', style: t.textTheme.titleSmall?.copyWith(color: t.colorScheme.primary)),
+                            Text('Any size: you crop it next. Without one, Home shows a card with the title and dates.', textAlign: TextAlign.center, style: t.textTheme.bodySmall),
                           ]),
               ),
             ),
@@ -537,6 +610,16 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
           alignment: Alignment.centerLeft,
           child: TextButton.icon(onPressed: _addSession, icon: const Icon(Icons.add_rounded), label: const Text('Add a session')),
         ),
+        _insteadOfSection(),
+        SwitchListTile(
+          key: const ValueKey('on-home'),
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Show on Home'),
+          subtitle: const Text('As a banner. Off: only in the Calendar.'),
+          value: _onHome,
+          onChanged: (v) => setState(() => _onHome = v),
+        ),
+        if (_onHome) ...[
         label('Show on Home from'),
         OutlinedButton(
           style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48), alignment: Alignment.centerLeft),
@@ -550,18 +633,19 @@ class _AddBannerScreenState extends State<AddBannerScreen> {
           padding: const EdgeInsets.only(top: 4),
           child: Text('Usually two weeks before. It disappears by itself after ${_date(_to)}.', style: t.textTheme.bodySmall),
         ),
+        ],
         const SizedBox(height: 16),
-        Material(
-          color: tk.card,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: tk.hairline)),
-          clipBehavior: Clip.antiAlias,
-          child: SwitchListTile(
-            contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-            title: Text('Tell everyone', style: t.textTheme.titleSmall),
-            subtitle: const Text('When it appears, and the evening before it starts'),
-            value: _notify,
-            onChanged: (v) => setState(() => _notify = v),
-          ),
+        NotifyPhonesSection(
+          value: _push,
+          onChanged: (v) => setState(() => _push = v),
+          times: [PushTime.now, if (_onHome) PushTime.appears, PushTime.eveningBefore, PushTime.onDay],
+          previewTitle: _title.text.trim().isEmpty ? '' : '${_title.text.trim()} · ${_rangeLabel()}',
+          previewBody: [
+            if (_speaker.text.trim().isNotEmpty) '${_speakerTitle.text.trim().isEmpty ? '' : '${_speakerTitle.text.trim()}: '}${_speaker.text.trim()}',
+            'Tap for the schedule.',
+          ].join('. '),
+          sentNow: _sentNow && !_sendAgain,
+          onSendAgain: () => setState(() => _sendAgain = true),
         ),
         const SizedBox(height: 10),
         Material(

@@ -50,7 +50,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Scan your card to fill in the details when you give.</string>
+	<string>Take a profile photo, or scan your card to fill in the details when you give.</string>
 	<key>NSCalendarsUsageDescription</key>
 	<string>Add church services and events you choose to your calendar, with a reminder.</string>
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
@@ -58,7 +58,7 @@
 	<key>NSContactsUsageDescription</key>
 	<string>Only used by the calendar screen to suggest a place for the event. Bethel never reads your contacts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose photos for church banners, events and the photo gallery (church admins only).</string>
+	<string>Choose a profile photo. Church admins also choose photos for banners, events and the photo gallery.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

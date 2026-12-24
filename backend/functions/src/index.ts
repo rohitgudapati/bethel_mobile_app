@@ -19,7 +19,7 @@ import { refreshStock } from './stock';
 import { YouTubeClient } from './youtube';
 
 export { chargeMonthlyGifts, createGift, manageMonthlyGift, stripeWebhook } from './givingFunctions';
-export { morningTrivia, morningVerse, onAnnouncementCreated, onLiveChanged, onPrayedNotify, onPrayerAnswered, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
+export { morningTrivia, morningVerse, onAnnouncementCreated, onEventNotify, onPollNotify, onServiceNotify, onLiveChanged, onPrayedNotify, onPrayerAnswered, onPrivatePrayerCreated, sendNotices, sendTestPush } from './notifyFunctions';
 export { onPollVote } from './pollFunctions';
 export { onRsvp } from './rsvpFunctions';
 export { trimSongSearches } from './songSearchFunctions';
@@ -34,7 +34,7 @@ export { triviaInsights } from './triviaInsights';
 export { answerQuiz } from './quizFunctions';
 export { monthChampion } from './championFunctions';
 export { bethelPeople, expireVisitors, onJoinRequest, setBethelMember } from './bethelFunctions';
-export { birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
+export { appAccounts, onAnniversaryWritten, onUserNamed, birthdayWishes, birthdaysToday, birthdaysTomorrow, importBirthdays, onAnniversaryPromise, onBirthdayPersonWritten, onBirthdayPromise, onPromiseThanks } from './birthdayFunctions';
 
 initializeApp();
 // Up to 50 copies of a function at once, so a Sunday rush (everyone answering trivia, opening the
@@ -348,7 +348,8 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   await getStorage().bucket().deleteFiles({ prefix: `users/${uid}/` }).catch(() => undefined);
   writer.delete(db.collection('bethelMembers').doc(uid));
   writer.delete(db.collection('joinRequests').doc(uid));
-  for (const b of (await db.collection('birthdays').where('uid', '==', uid).get()).docs) writer.update(b.ref, { uid: FieldValue.delete(), photoUrl: FieldValue.delete() });
+  for (const b of (await db.collection('birthdays').where('uid', '==', uid).get()).docs) writer.update(b.ref, { uid: FieldValue.delete() });
+  for (const b of (await db.collection('birthdays').where('parentUids', 'array-contains', uid).get()).docs) writer.update(b.ref, { parentUids: FieldValue.arrayRemove(uid) });
   writer.delete(db.collection('quizStreaks').doc(uid));
   writer.delete(db.collection('pushTokens').doc(uid));
   await Promise.all(['quizProgress', 'quizAnswers', 'prayerRequests', 'prayerContacts', 'privatePrayers', 'serviceRequests'].map(byUid));

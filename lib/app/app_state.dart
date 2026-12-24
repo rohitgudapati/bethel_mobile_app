@@ -60,6 +60,8 @@ class AppState extends ChangeNotifier {
       }
     }
     askedNotifications = _store.read('askedNotifications') == true;
+    final muted = _store.read('mutedServices');
+    if (muted is List) mutedServices = {for (final x in muted) '$x'};
     final cal = _store.read('calendar');
     calendarChoice = cal is String && (cal == 'apple' || cal == 'google') ? cal : null;
 
@@ -300,17 +302,18 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// True the first time this is asked on a birthday (the welcome shows once that day).
-  bool firstBirthdayOpen(int year) {
-    final key = 'birthday-$year';
-    if (_birthdaysShown.contains(year) || _read(key) == true) return false;
-    _birthdaysShown.add(year);
+  /// True the first time this is asked on a day of celebrations (the welcome shows once that
+  /// day, however many birthdays and anniversaries fall on it).
+  bool firstCelebrationOpen(DateTime day) {
+    final key = 'celebration-${day.year}-${day.month}-${day.day}';
+    if (_celebrationsShown.contains(key) || _read(key) == true) return false;
+    _celebrationsShown.add(key);
     _save(key, true);
     return true;
   }
 
   /// Also kept for this run, for a phone not yet tied to an account.
-  final Set<int> _birthdaysShown = {};
+  final Set<String> _celebrationsShown = {};
 
   /// The profile photo (You › tap your photo), kept on the phone so Home shows it at once.
   String photoUrl = '';
@@ -899,6 +902,8 @@ class AppState extends ChangeNotifier {
     for (final t in pushTopics) {
       await notifications.setTopic(t, notify[t] ?? false);
     }
+    // Every phone: what the elders mark Important (Notify phones) reaches it.
+    await notifications.setTopic('all', true);
     if (token != null && user != null) {
       try {
         await repo.savePushToken(token, prayer: notify['prayer'] ?? true);
@@ -906,6 +911,19 @@ class AppState extends ChangeNotifier {
         logQuietly('app_state:742', err, st);
       }
     }
+  }
+
+  /// Services this member wants no reminders for (by name), e.g. the youth meeting.
+  Set<String> mutedServices = {};
+
+  /// The services the phone knows (for the per-service switches in Notifications).
+  List<ChurchService> get knownServices => List.unmodifiable(_services);
+
+  void setServiceMuted(String name, bool muted) {
+    muted ? mutedServices.add(name) : mutedServices.remove(name);
+    _store.write('mutedServices', mutedServices.toList()..sort());
+    notifyListeners();
+    scheduleServiceReminders(_services).ignore();
   }
 
   void setNotify(String key, bool on) {
@@ -928,6 +946,7 @@ class AppState extends ChangeNotifier {
     final items = <PlannedNotification>[];
     if (notify['services'] ?? false) {
       for (final s in services) {
+        if (mutedServices.contains(s.name)) continue;
         for (final start in upcomingStarts(s.schedule, at, days: 7)) {
           if (replacementOn(s, start, services, _events) != null) continue;
           for (final r in serviceReminders(s, start)) {

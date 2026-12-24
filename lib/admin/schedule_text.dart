@@ -5,8 +5,9 @@ library;
 
 import '../home/schedule.dart' show ScheduleRule;
 
-/// Every week, every 2 weeks (from a start date), or once a month (wireframes AD2, AD3).
-enum Repeat { weekly, biweekly, monthly }
+/// Once (one date: Good Friday, Christmas, the watch night service), every week, every 2 weeks
+/// (from a start date), or once a month (wireframes AD2, AD3).
+enum Repeat { once, weekly, biweekly, monthly }
 
 const weekdayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const _ordinalNames = {1: 'First', 2: 'Second', 3: 'Third', 4: 'Fourth', -1: 'Last'};
@@ -25,6 +26,7 @@ class ScheduleSpec {
     this.start,
     this.skips = const {},
     this.moves = const {},
+    this.onDate,
   });
 
   final Repeat repeat;
@@ -47,6 +49,18 @@ class ScheduleSpec {
   final Set<String> skips;
   final Map<String, String> moves;
 
+  /// Once: its date.
+  final DateTime? onDate;
+
+  /// Once: the date, or (not chosen yet) a week from today.
+  DateTime get date {
+    final n = DateTime.now();
+    return onDate ?? DateTime(n.year, n.month, n.day + 7);
+  }
+
+  /// An end earlier than the start is the next day (a watch night service, 10 PM – 12:30 AM).
+  bool get endsNextDay => endHour != null && (endHour! * 60 + (endMinute ?? 0)) < hour * 60 + minute;
+
   ScheduleSpec copyWith({
     Repeat? repeat,
     int? weekday,
@@ -61,6 +75,7 @@ class ScheduleSpec {
     DateTime? start,
     Set<String>? skips,
     Map<String, String>? moves,
+    DateTime? onDate,
   }) =>
       ScheduleSpec(
         repeat: repeat ?? this.repeat,
@@ -75,11 +90,13 @@ class ScheduleSpec {
         start: start ?? this.start,
         skips: skips ?? this.skips,
         moves: moves ?? this.moves,
+        onDate: onDate ?? this.onDate,
       );
 
   /// The rule Home and the reminders follow.
   ScheduleRule get rule => ScheduleRule(
         kind: switch (repeat) {
+          Repeat.once => 'once',
           Repeat.weekly => 'weekly',
           Repeat.biweekly => 'biweekly',
           Repeat.monthly => byDayOfMonth ? 'monthlyDay' : 'monthly',
@@ -87,7 +104,7 @@ class ScheduleSpec {
         weekday: weekday,
         nth: nth,
         dayOfMonth: dayOfMonth,
-        start: repeat == Repeat.biweekly ? (start ?? _firstOnOrAfter(DateTime.now(), weekday)) : null,
+        start: repeat == Repeat.once ? date : repeat == Repeat.biweekly ? (start ?? _firstOnOrAfter(DateTime.now(), weekday)) : null,
         hour: hour,
         minute: minute,
         skips: skips,
@@ -108,7 +125,8 @@ class ScheduleSpec {
   }
 
   /// Ends after it starts.
-  bool get endIsValid => endHour == null || (endHour! * 60 + (endMinute ?? 0)) > hour * 60 + minute;
+  /// The end can't be the start itself; an earlier end is the next day.
+  bool get endIsValid => endHour == null || (endHour! * 60 + (endMinute ?? 0)) != hour * 60 + minute;
 
   /// "Every Wednesday · 12:00 PM", "Every Wednesday · 12:00 PM – 1:30 PM",
   /// "First Friday of the month · 7:30 PM".
@@ -116,18 +134,22 @@ class ScheduleSpec {
     final day = weekdayNames[weekday - 1];
     // "Every other" and "Day 14" aren't read as weekly by older apps (they show no next date
     // rather than a wrong one).
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    // Once: "Dec 31, 2026": it doesn't start with a day name, so older apps (2.1) never read
+    // it as weekly.
     final when = switch (repeat) {
+      Repeat.once => '${months[date.month - 1]} ${date.day}, ${date.year}',
       Repeat.weekly => 'Every $day',
       Repeat.biweekly => 'Every other $day',
       Repeat.monthly => byDayOfMonth ? 'Day $dayOfMonth of each month' : '${_ordinalNames[nth] ?? 'First'} $day of the month',
     };
-    final end = endHour == null || !endIsValid ? '' : ' – ${clock(endHour!, endMinute ?? 0)}';
+    final end = endHour == null || !endIsValid ? '' : ' – ${clock(endHour!, endMinute ?? 0)}${endsNextDay ? ' (next day)' : ''}';
     return '$when · ${clock(hour, minute)}$end';
   }
 
   Map<String, Object?> toMap() => {
         'repeat': repeat.name,
-        'weekday': weekday,
+        'weekday': repeat == Repeat.once ? date.weekday : weekday,
         'nth': nth,
         'hour': hour,
         'minute': minute,
@@ -136,10 +158,13 @@ class ScheduleSpec {
         'byDayOfMonth': byDayOfMonth,
         'dayOfMonth': dayOfMonth,
         'start': repeat == Repeat.biweekly ? ScheduleRule.key(rule.start!) : null,
+        'onDate': repeat == Repeat.once ? ScheduleRule.key(date) : null,
         'skips': skips.toList()..sort(),
         // A list, not a map: a saved map keeps keys that were taken out (Firestore merges maps).
         'moves': ScheduleRule.movesList(moves),
-        'rule': rule.toMap(),
+        // Once is kept under its own name: build 18 reads any rule it doesn't know as weekly.
+        'rule': repeat == Repeat.once ? null : rule.toMap(),
+        'onceRule': repeat == Repeat.once ? rule.toMap() : null,
       };
 
   /// From the saved fields, else read back from the sentence (services set up before
@@ -160,6 +185,7 @@ class ScheduleSpec {
         start: DateTime.tryParse('${data['start'] ?? ''}'),
         skips: {for (final x in (data['skips'] is List ? data['skips'] as List : const [])) '$x'},
         moves: ScheduleRule.readMoves(data['moves']),
+        onDate: DateTime.tryParse('${data['onDate'] ?? ''}'),
       );
     }
     return parse('${data['schedule'] ?? ''}');

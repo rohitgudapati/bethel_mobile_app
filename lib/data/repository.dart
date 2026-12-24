@@ -48,18 +48,23 @@ abstract class BethelRepository {
   /// "Let the church celebrate my birthday".
   Future<void> setCelebrate(bool on);
 
+  /// Settings › Celebrations: 'celebrate' (my birthday), 'celebrateAnniversary',
+  /// 'celebrateChildren'.
+  Future<void> setCelebration(String field, bool on);
+
   /// The profile photo: [jpeg] replaces it (null removes it). Returns the new address or ''.
   Future<String> setProfilePhoto(List<int>? jpeg);
 
-  /// Today's birthday for the signed-in member, with the elders' promise if there is one;
-  /// null on other days (and for guests).
-  Future<BirthdayPromise?> birthdayToday();
+  /// Today's celebrations for the signed-in member: their birthday, their wedding anniversary,
+  /// their children's birthdays, each with the elders' promise if there is one, in Home's order.
+  /// Empty on other days (and for guests).
+  Future<List<BirthdayPromise>> celebrationsToday();
 
-  /// Every promise the elders gave this member, newest first.
+  /// Every promise the elders gave this member, their anniversaries and their children, newest first.
   Future<List<BirthdayPromise>> myPromises();
 
   /// "Say thanks": tells the elder who signed it.
-  Future<void> thankPromise(int year);
+  Future<void> thankPromise(String key);
 
   /// Deletes the account and the member's data (Apple requires this for apps with sign-in).
   Future<void> deleteAccount();

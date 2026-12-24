@@ -25,7 +25,7 @@ import { announcementDue } from './admin';
 import { usersWithClaim } from './adminFunctions';
 import { audienceOf } from './bethel';
 import { sendToBethel } from './bethelFunctions';
-import { Push, answeredPush, dailyPushOn, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
+import { IMPORTANT_CONDITION, Push, PushChoice, answeredPush, audienceFor, nowPush, readPushChoice, dailyPushOn, eventNoticesDue, isQuiet, livePush, prayerPush, privatePrayerPush, triviaPush, versePush } from './notify';
 import { prayerHoldReason } from './prayerSafety';
 import { centralDateKey } from './quiz';
 import { callable, countCall, rateLimit } from './security';
@@ -55,6 +55,11 @@ async function sendPush(p: Push) {
   const notification = { title: p.title, body: p.body };
   const data = { route: p.route };
   const apns = { payload: { aps: { sound: 'default' } } };
+  if (p.condition) {
+    await getMessaging().send({ condition: p.condition, notification, data, apns, android: { priority: 'high' } });
+    await countPush(0);
+    return;
+  }
   if (p.topic) {
     await getMessaging().send({ topic: p.topic, notification, data, apns, android: { priority: 'high' } });
     await countPush(0);
@@ -64,7 +69,8 @@ async function sendPush(p: Push) {
   const ref = getFirestore().doc(`pushTokens/${p.uid}`);
   const snap = await ref.get();
   const tokens: string[] = snap.get('tokens') ?? [];
-  if (!tokens.length || snap.get('prayer') === false) return;
+  // The prayer switch only stops prayer pushes, not birthdays or Bethel notices.
+  if (!tokens.length || (snap.get('prayer') === false && p.route.startsWith('prayer'))) return;
   const res = await getMessaging().sendEachForMulticast({ tokens, notification, data, apns });
   await countPush(res.successCount);
   // Phones that uninstalled the app: forget their tokens.
@@ -77,6 +83,83 @@ async function sendPush(p: Push) {
 export const onLiveChanged = onDocumentWritten('church/live', async (event) => {
   const p = livePush(event.data?.before?.data(), event.data?.after?.data());
   if (p) await sendPush(p);
+});
+
+/**
+ * Sends [p] as [c] says: to the Bethel list, or to everyone (Important: every phone with any
+ * notifications on). Also puts it in the bell, so people who open the app later still see it.
+ * Returns where it went, or null when it isn't sent.
+ */
+export async function sendChoice(c: PushChoice, p: Push, bellId: string): Promise<'bethel' | 'everyone' | null> {
+  const audience = audienceFor(c, (await bethelOnly()).notifications);
+  if (!audience) return null;
+  if (audience === 'bethel') await sendToBethel({ title: p.title, body: p.body, route: p.route });
+  else if (c.important) await queuePush({ title: p.title, body: p.body, route: p.route, condition: IMPORTANT_CONDITION });
+  else await queuePush(p);
+  await getFirestore().collection('notifications').doc(bellId).set({
+    title: p.title,
+    detail: p.body,
+    kind: 'notice',
+    route: p.route,
+    audience,
+    at: FieldValue.serverTimestamp(),
+  });
+  await getFirestore().collection('pushLog').add({ title: p.title, body: p.body, audience, important: c.important, at: FieldValue.serverTimestamp() });
+  return audience;
+}
+
+/** Central date and time of a timestamp: ['2026-12-25', '6:00 PM']. */
+function centralKeyAndTime(t: unknown): [string, string] {
+  if (!(t instanceof Timestamp)) return ['', ''];
+  const d = t.toDate();
+  return [centralDateKey(d), new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' }).format(d)];
+}
+
+function clock(h: number, m: number): string {
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+}
+
+/** A one-time service's date and time, from its onceRule. */
+function onceOf(m: FirebaseFirestore.DocumentData): { day: string; time: string } | null {
+  const r = m.onceRule as { start?: string; hour?: number; minute?: number } | undefined;
+  if (!r?.start) return null;
+  return { day: r.start, time: typeof r.hour === 'number' ? clock(r.hour, r.minute ?? 0) : '' };
+}
+
+/** "Send now" on a banner, a one-time service or a poll: once, when saved (not a draft). */
+async function pushNowIfAsked(kind: 'event' | 'service' | 'poll', id: string, ref: FirebaseFirestore.DocumentReference, m: FirebaseFirestore.DocumentData | undefined) {
+  if (!m || m.draft === true || m.paused === true) return;
+  const c = readPushChoice(m);
+  if (!c.now || c.to === 'none' || m.notices?.now === true) return;
+  let first = '', last = '', time = '';
+  if (kind === 'event') {
+    [first] = centralKeyAndTime(m.date);
+    [last] = centralKeyAndTime(m.endDate);
+    const s0 = (m.sessions as { start?: Timestamp }[] | undefined)?.[0]?.start;
+    time = s0 ? centralKeyAndTime(s0)[1] : String(m.time ?? '');
+  } else if (kind === 'service') {
+    const o = onceOf(m);
+    if (o) [first, last, time] = [o.day, o.day, o.time];
+  }
+  // Marked first, so a second write while sending can't send it twice.
+  await ref.update({ 'notices.now': true, 'notices.nowAt': FieldValue.serverTimestamp() });
+  try {
+    await sendChoice(c, nowPush(kind, id, m, first, last, time), `${kind}-${id}-now`);
+  } catch (e) {
+    logger.warn('Send now failed', { kind, id, error: String(e) });
+  }
+}
+
+export const onEventNotify = onDocumentWritten('events/{id}', async (event) => {
+  if (event.data?.after) await pushNowIfAsked('event', event.params.id, event.data.after.ref, event.data.after.data());
+});
+
+export const onServiceNotify = onDocumentWritten('services/{id}', async (event) => {
+  if (event.data?.after) await pushNowIfAsked('service', event.params.id, event.data.after.ref, event.data.after.data());
+});
+
+export const onPollNotify = onDocumentWritten('polls/{id}', async (event) => {
+  if (event.data?.after) await pushNowIfAsked('poll', event.params.id, event.data.after.ref, event.data.after.data());
 });
 
 /** Sends an announcement now and copies it to the in-app notifications list. */
@@ -231,17 +314,36 @@ export const sendNotices = onSchedule({ schedule: 'every 1 hours', timeZone: 'Am
         speakerTitle: String(m.speakerTitle ?? ''),
         firstTime,
         notices: m.notices,
+        choice: readPushChoice(m),
       },
       now,
     );
-    const toBethel = due.length > 0 && (await bethelOnly()).notifications;
     for (const n of due) {
       try {
-        if (toBethel) await sendToBethel({ title: n.push.title, body: n.push.body, route: n.push.route });
-        else await sendPush(n.push);
         await d.ref.update({ [`notices.${n.key}`]: true });
+        await sendChoice(readPushChoice(m), n.push, `event-${d.id}-${n.key}`);
       } catch (e) {
         logger.warn('Event notice failed', { id: d.id, key: n.key, error: String(e) });
+      }
+    }
+  }
+
+  // One-time services that asked for "the evening before" or "on the day".
+  for (const d of (await db.collection('services').where('notify', '==', true).get()).docs) {
+    const m = d.data();
+    const o = onceOf(m);
+    if (!o || m.paused === true || o.day < today) continue;
+    const choice = readPushChoice(m);
+    const due = eventNoticesDue(
+      { id: d.id, title: String(m.name ?? 'Service'), firstDay: o.day, lastDay: o.day, showFrom: o.day, firstTime: o.time, notices: m.notices, choice: { ...choice, appears: false } },
+      now,
+    );
+    for (const n of due) {
+      try {
+        await d.ref.update({ [`notices.${n.key}`]: true });
+        await sendChoice(choice, { ...n.push, route: 'calendar' }, `service-${d.id}-${n.key}`);
+      } catch (e) {
+        logger.warn('Service notice failed', { id: d.id, key: n.key, error: String(e) });
       }
     }
   }

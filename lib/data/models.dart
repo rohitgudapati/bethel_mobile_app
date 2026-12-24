@@ -130,7 +130,17 @@ class ChurchEvent {
     this.rsvp = false,
     this.rsvpComing = 0,
     this.rsvpMaybe = 0,
-  });
+    bool? onHome,
+    this.insteadOf,
+  }) : onHome = onHome ?? banner != '';
+
+  /// Instead of: the regular services (by name) it replaces on its first day. Null for events
+  /// saved before build 20 (then an event of the same kind replaces one, as it always did).
+  final List<String>? insteadOf;
+
+  /// Shows as a banner on Home (with its picture, or a card in the church colours).
+  /// Events saved before build 20: when they have a picture.
+  final bool onHome;
 
   /// The same event with its banner taken off Home (or put back).
   ChurchEvent withBannerHidden(bool hidden) => ChurchEvent(
@@ -156,6 +166,8 @@ class ChurchEvent {
         rsvp: rsvp,
         rsvpComing: rsvpComing,
         rsvpMaybe: rsvpMaybe,
+        onHome: onHome,
+        insteadOf: insteadOf,
       );
 
   DateTime get firstDay => DateTime(date.year, date.month, date.day);
@@ -164,7 +176,7 @@ class ChurchEvent {
     return DateTime(e.year, e.month, e.day);
   }
 
-  bool get hasBanner => banner.isNotEmpty;
+  bool get hasBanner => onHome;
 
   /// The banner shows from [showFrom] (default 14 days before) until midnight after the last day.
   bool bannerVisible(DateTime now) {
@@ -449,6 +461,14 @@ class ChurchService {
   /// 'start'.
   final List<String> reminders;
 
+  /// Instead of (set in Church admin › Services): the regular services (by name) this one
+  /// replaces on its days. Null for services saved before build 20: then a monthly meeting
+  /// replaces a weekly one of the same kind (prayer, worship…), as it always did.
+  final List<String>? insteadOf;
+
+  /// Sorted out of the calendar names: lower case.
+  bool replaces(ChurchService other) => insteadOf?.any((n) => n.toLowerCase() == other.name.toLowerCase()) ?? false;
+
   const ChurchService({
     required this.id,
     required this.name,
@@ -464,6 +484,7 @@ class ChurchService {
     this.meetingId = '',
     this.passcode = '',
     this.reminders = defaultReminders,
+    this.insteadOf,
   });
 
   static const defaultReminders = ['30min'];
@@ -809,10 +830,43 @@ class UserProfile {
 
 /// The parts of a member's profile that live in `users/{uid}` beside the name.
 class ProfileDetails {
-  const ProfileDetails({this.email = '', this.birthday, this.showOnLeaderboard = true, this.celebrate = true, this.photoUrl = ''});
+  const ProfileDetails({
+    this.email = '',
+    this.birthday,
+    this.showOnLeaderboard = true,
+    this.celebrate = true,
+    this.photoUrl = '',
+    this.celebrateAnniversary = true,
+    this.celebrateChildren = true,
+    this.married = false,
+    this.parent = false,
+  });
+
+  /// From the church family list (kept by the server): married there, and a parent of someone
+  /// there. Edit profile shows the anniversary and children switches only then.
+  final bool married;
+  final bool parent;
 
   /// "Let the church celebrate my birthday" (off: nobody is told, elders included).
   final bool celebrate;
+
+  /// Settings › Celebrations: our wedding anniversary (off for either spouse: neither is told),
+  /// and my children's birthdays (off: only this parent stops getting them).
+  final bool celebrateAnniversary;
+  final bool celebrateChildren;
+
+  ProfileDetails copyWith({String? email, DateTime? birthday, bool? showOnLeaderboard, bool? celebrate, String? photoUrl, bool? celebrateAnniversary, bool? celebrateChildren, bool? married, bool? parent}) =>
+      ProfileDetails(
+        email: email ?? this.email,
+        birthday: birthday ?? this.birthday,
+        showOnLeaderboard: showOnLeaderboard ?? this.showOnLeaderboard,
+        celebrate: celebrate ?? this.celebrate,
+        photoUrl: photoUrl ?? this.photoUrl,
+        celebrateAnniversary: celebrateAnniversary ?? this.celebrateAnniversary,
+        celebrateChildren: celebrateChildren ?? this.celebrateChildren,
+        married: married ?? this.married,
+        parent: parent ?? this.parent,
+      );
 
   /// The profile photo (You › tap your photo), or empty.
   final String photoUrl;
@@ -1105,6 +1159,13 @@ class BirthdayPromise {
     this.word = '',
     this.signed = '',
     this.thanked = false,
+    this.key = '',
+    this.kind = 'birthday',
+    this.forName = '',
+    this.age,
+    this.years,
+    this.photoUrls = const [],
+    this.hasApp = true,
   });
   final int year;
   final int month;
@@ -1119,7 +1180,33 @@ class BirthdayPromise {
   final String signed;
   final bool thanked;
 
+  /// Its id under users/{uid}/promises: "2026" for the member's own birthday, "2026-c-…" for a
+  /// child's, "2026-a-…" for the member's wedding anniversary.
+  final String key;
+
+  /// 'birthday' (the member's own), 'child' (one of their children's) or 'anniversary'.
+  final String kind;
+
+  /// "Jessie", or "Vinod & Madhavi" for an anniversary (empty for the member's own birthday).
+  final String forName;
+
+  /// A child's age (only when under 18 and the year is known); years married when known.
+  final int? age;
+  final int? years;
+
+  /// Who it is for: their profile photo or the one the admins added (two for a couple).
+  final List<String> photoUrls;
+
+  /// A child's birthday: whether the child has the app (then the full-screen moment is theirs,
+  /// and the parent gets the card only).
+  final bool hasApp;
+
   bool get hasPromise => ref.isNotEmpty;
+  bool get isChild => kind == 'child';
+  bool get isAnniversary => kind == 'anniversary';
+
+  /// The order on Home: your birthday, your anniversary, then your children's.
+  int get order => isChild ? 2 : (isAnniversary ? 1 : 0);
 
   bool isOn(DateTime d) => d.month == month && d.day == day || (month == 2 && day == 29 && d.month == 2 && d.day == 28 && !_leap(d.year));
 

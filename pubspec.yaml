@@ -27,6 +27,8 @@ dependencies:
   flutter_local_notifications: ^19.4.0
   timezone: ^0.10.0
   image_picker: ^1.1.2
+  # Church admin › Church family list › Upload file, on the phone (Files, iCloud, Google Drive).
+  file_picker: ^10.0.0
   web: ^1.1.0
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.4.1
