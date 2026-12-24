@@ -46,7 +46,8 @@ void main() {
       expect(const ScheduleSpec(weekday: DateTime.wednesday, hour: 12, endHour: 13, endMinute: 30).text, 'Every Wednesday · 12:00 PM – 1:30 PM');
       expect(const ScheduleSpec(repeat: Repeat.monthly, nth: 1, weekday: DateTime.friday, hour: 19, minute: 30).text,
           'First Friday of the month · 7:30 PM');
-      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 9).endIsValid, isFalse);
+      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 10).endIsValid, isFalse);
+      expect(const ScheduleSpec(weekday: DateTime.monday, hour: 10, endHour: 9).endsNextDay, isTrue, reason: 'earlier end: the next day');
     });
 
     test('reads back the sentences services already have', () {
