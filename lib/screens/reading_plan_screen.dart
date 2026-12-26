@@ -175,8 +175,8 @@ class _PlanSetupState extends State<_PlanSetup> {
 
   Widget _dateStep(ThemeData t) {
     final today = dateOnly(DateTime.now());
-    final tomorrow = today.add(const Duration(days: 1));
-    final monday = today.add(Duration(days: (8 - today.weekday) % 7 == 0 ? 7 : (8 - today.weekday) % 7));
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    final monday = DateTime(today.year, today.month, today.day + ((8 - today.weekday) % 7 == 0 ? 7 : (8 - today.weekday) % 7));
     final firstOfMonth = DateTime(today.year, today.month + 1, 1);
     final plan = ReadingPlan(scope: _scope, length: _length, start: _start);
     Widget chip(String label, DateTime d) => ChoiceChip(
@@ -635,13 +635,13 @@ class PlanWeekStrip extends StatelessWidget {
     final t = Theme.of(context);
     final tk = BethelTokens.of(context);
     final today = dateOnly(now);
-    final monday = today.subtract(Duration(days: today.weekday - 1));
+    final monday = DateTime(today.year, today.month, today.day - (today.weekday - 1));
     final dates = progress.readDates;
     const letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       for (var i = 0; i < 7; i++)
         Builder(builder: (_) {
-          final d = monday.add(Duration(days: i));
+          final d = DateTime(monday.year, monday.month, monday.day + i);
           final read = dates.contains(dateKey(d));
           final isToday = d == today;
           final future = d.isAfter(today);

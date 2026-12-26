@@ -5,6 +5,7 @@
 library;
 
 import '../app/church_settings.dart';
+import '../app/clock.dart' show daysBetween;
 
 class DailyVerse {
   final int id;
@@ -200,7 +201,7 @@ class ChurchEvent {
     return null;
   }
 
-  int get days => lastDay.difference(firstDay).inDays + 1;
+  int get days => daysBetween(firstDay, lastDay) + 1;
 }
 
 /// A member's answer for an event: 'yes', 'maybe' or 'no', and how many people (them included).

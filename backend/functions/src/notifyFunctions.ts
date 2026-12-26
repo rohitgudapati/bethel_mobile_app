@@ -96,7 +96,7 @@ export async function sendChoice(c: PushChoice, p: Push, bellId: string): Promis
   if (audience === 'bethel') await sendToBethel({ title: p.title, body: p.body, route: p.route });
   else if (c.important) await queuePush({ title: p.title, body: p.body, route: p.route, condition: IMPORTANT_CONDITION });
   else await queuePush(p);
-  await getFirestore().collection('notifications').doc(bellId).set({
+  await getFirestore().collection(bellFor(audience)).doc(bellId).set({
     title: p.title,
     detail: p.body,
     kind: 'notice',
@@ -106,6 +106,11 @@ export async function sendChoice(c: PushChoice, p: Push, bellId: string): Promis
   });
   await getFirestore().collection('pushLog').add({ title: p.title, body: p.body, audience, important: c.important, at: FieldValue.serverTimestamp() });
   return audience;
+}
+
+/** The bell's list: Bethel members' notices are kept where only they can read them (rules). */
+function bellFor(audience: 'bethel' | 'everyone'): 'bethelNotices' | 'notifications' {
+  return audience === 'bethel' ? 'bethelNotices' : 'notifications';
 }
 
 /** Central date and time of a timestamp: ['2026-12-25', '6:00 PM']. */
@@ -175,7 +180,7 @@ async function sendAnnouncement(ref: FirebaseFirestore.DocumentReference, d: Fir
   if (audience === 'bethel') await sendToBethel(push);
   else await queuePush({ topic: 'announcements', ...push });
   // Same id as the announcement, so removing the announcement in the admin removes it from the bell.
-  await getFirestore().collection('notifications').doc(ref.id).set({
+  await getFirestore().collection(bellFor(audience)).doc(ref.id).set({
     title: String(d.title),
     detail: String(d.body ?? ''),
     kind: 'announcement',

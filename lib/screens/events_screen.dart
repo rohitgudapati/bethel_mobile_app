@@ -68,7 +68,7 @@ class _EventsScreenState extends State<EventsScreen> {
   String _day(DateTime d, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
     final x = DateTime(d.year, d.month, d.day);
-    final diff = x.difference(today).inDays;
+    final diff = daysBetween(today, x);
     final label = '${_weekdays[x.weekday - 1]}, ${_months[x.month - 1]} ${x.day}';
     return diff == 0 ? 'Today · $label' : diff == 1 ? 'Tomorrow · $label' : label;
   }

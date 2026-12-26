@@ -367,6 +367,20 @@ test('Bethel members: ask to join, the list, and photos for Bethel members only'
   });
 });
 
+test('notices for Bethel members only are read by them alone', async () => {
+  const bethelMember = () => env.authenticatedContext('ruth', { bethel: true, firebase: { sign_in_provider: 'password' } }).firestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    await setDoc(doc(c.firestore(), 'bethelNotices/n1'), { title: 'Members meeting' });
+    await setDoc(doc(c.firestore(), 'announcements/a9'), { title: 'Members meeting', audience: 'bethel' });
+  });
+  await assertFails(getDoc(doc(anyone(), 'bethelNotices/n1')));
+  await assertFails(getDoc(doc(member('grace'), 'bethelNotices/n1')));
+  await assertSucceeds(getDoc(doc(bethelMember(), 'bethelNotices/n1')));
+  await assertFails(setDoc(doc(bethelMember(), 'bethelNotices/n2'), { title: 'Fake' }));
+  await assertSucceeds(getDocs(collection(admin(), 'bethelNotices')));
+  await assertFails(getDoc(doc(member('grace'), 'announcements/a9')));
+});
+
 test('birthdays: the list is admin-only; members read their promise and can only say thanks', async () => {
   await assertFails(getDoc(doc(member('sam'), 'birthdays/b1')));
   await assertFails(setDoc(doc(member('sam'), 'birthdays/b1'), { name: 'Sam', month: 12, day: 25 }));

@@ -1,5 +1,6 @@
 import '../bible/books.dart';
 import '../bible/verse_counts.dart';
+import '../app/clock.dart' show daysBetween;
 import '../app/log.dart';
 
 /// What the plan covers.
@@ -59,7 +60,7 @@ class ReadingPlan {
   DateTime get end => DateTime(start.year, start.month, start.day + days - 1);
 
   /// Day number for a date: 1 on [start]. 0 or less before the plan starts, more than [days] after it ends.
-  int dayFor(DateTime date) => dateOnly(date).difference(start).inDays + 1;
+  int dayFor(DateTime date) => daysBetween(start, date) + 1;
 
   DateTime dateOfDay(int day) => DateTime(start.year, start.month, start.day + day - 1);
 
@@ -174,7 +175,7 @@ class PlanProgress {
   /// Days in a row with a finished reading, counting today if it's done and otherwise up to yesterday.
   int streak(DateTime now) {
     var d = dateOnly(now);
-    if (!readDates.contains(dateKey(d))) d = d.subtract(const Duration(days: 1));
+    if (!readDates.contains(dateKey(d))) d = DateTime(d.year, d.month, d.day - 1);
     var n = 0;
     while (readDates.contains(dateKey(d))) {
       n++;

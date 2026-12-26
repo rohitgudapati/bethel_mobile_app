@@ -2,6 +2,8 @@
 /// "First Friday of the month") and works out when each one next happens.
 library;
 
+import '../app/clock.dart' show daysBetween;
+
 const _days = {
   'monday': DateTime.monday,
   'tuesday': DateTime.tuesday,
@@ -92,7 +94,7 @@ class ScheduleRule {
           d = _day(start!); // nothing before the first date
         } else if (kind == 'biweekly' && start != null) {
           // On the 2-week rhythm of the start date.
-          final off = _day(d).difference(_day(start!)).inDays % 14;
+          final off = daysBetween(start!, d) % 14;
           if (off != 0) d = DateTime(d.year, d.month, d.day + (14 - off) % 14);
         }
         for (var i = 0; i < 60; i++) {
@@ -246,7 +248,7 @@ DateTime? _nthWeekday(int year, int month, int weekday, int nth) {
 
 /// "Tonight", "Today", "Tomorrow", or the weekday ("Sunday") within a week, else "Fri, Dec 4".
 String dayLabel(DateTime start, DateTime now, {bool hasTime = true}) {
-  final days = _day(start).difference(_day(now)).inDays;
+  final days = daysBetween(now, start);
   if (days == 0) return hasTime && start.hour >= 17 ? 'Tonight' : 'Today';
   if (days == 1) return 'Tomorrow';
   const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];

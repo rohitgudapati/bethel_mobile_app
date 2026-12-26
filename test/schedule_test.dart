@@ -1,7 +1,30 @@
+import 'package:bethelprayerhouse/app/clock.dart';
 import 'package:bethelprayerhouse/home/schedule.dart';
+import 'package:bethelprayerhouse/plan/reading_plan.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('the day the clocks change in March (23 hours) still counts as a day', () {
+    // Sunday, March 14, 2027.
+    expect(daysBetween(DateTime(2027, 3, 14), DateTime(2027, 3, 15)), 1);
+    expect(daysBetween(DateTime(2027, 3, 14, 9), DateTime(2027, 4, 2, 22)), 19);
+    expect(daysBetween(DateTime(2027, 11, 7), DateTime(2027, 11, 8)), 1);
+    expect(dayLabel(DateTime(2027, 3, 15, 19), DateTime(2027, 3, 14, 9)), 'Tomorrow');
+  });
+
+  test('every 2 weeks keeps its rhythm after the clocks change', () {
+    final rule = ScheduleRule(kind: 'biweekly', weekday: DateTime.saturday, hour: 18, start: DateTime(2027, 2, 27));
+    // Feb 27, Mar 13, Mar 27, Apr 10…
+    expect(rule.next(DateTime(2027, 3, 24), Duration.zero)?.start, DateTime(2027, 3, 27, 18));
+    expect(rule.next(DateTime(2027, 6, 1), Duration.zero)?.start, DateTime(2027, 6, 5, 18));
+  });
+
+  test('a reading plan stays on its day after the clocks change', () {
+    final plan = ReadingPlan(scope: PlanScope.values.first, length: PlanLength.values.first, start: DateTime(2027, 3, 1));
+    expect(plan.dayFor(DateTime(2027, 3, 14)), 14);
+    expect(plan.dayFor(DateTime(2027, 3, 15)), 15);
+  });
+
   // Saturday, Nov 28, 2026, 2:00 PM
   final sat = DateTime(2026, 11, 28, 14);
 

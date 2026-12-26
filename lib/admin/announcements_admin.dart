@@ -111,13 +111,16 @@ Future<void> removeAnnouncement(AdminStore store, AdminDoc d) async {
   final title = d.str('title');
   final what = d.str('status') == 'scheduled' ? 'Cancelled the announcement “$title”' : 'Removed the announcement “$title”';
   await store.remove('announcements', d.id, summary: what);
-  final inBell = {
-    if (await store.get('notifications', d.id) != null) d.id,
-    if (title.isNotEmpty)
-      for (final n in await store.list('notifications', where: {'title': title, 'kind': 'announcement'})) n.id,
-  };
-  for (final id in inBell) {
-    await store.remove('notifications', id, summary: 'Took “$title” out of the bell');
+  // One for Bethel members only is in their own list.
+  for (final bell in const ['notifications', 'bethelNotices']) {
+    final inBell = {
+      if (await store.get(bell, d.id) != null) d.id,
+      if (title.isNotEmpty)
+        for (final n in await store.list(bell, where: {'title': title, 'kind': 'announcement'})) n.id,
+    };
+    for (final id in inBell) {
+      await store.remove(bell, id, summary: 'Took “$title” out of the bell');
+    }
   }
 }
 

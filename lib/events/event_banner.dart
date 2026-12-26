@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app/app_state.dart';
+import '../app/clock.dart' show daysBetween;
 import '../app/theme.dart';
 import '../data/models.dart';
 import '../home/schedule.dart';
@@ -58,7 +59,7 @@ class EventBannerCard extends StatelessWidget {
     final tk = BethelTokens.of(context);
     final state = AppScope.of(context);
     final on = state.eventReminders.contains(AppState.eventKey(event));
-    final days = event.firstDay.difference(DateTime(now.year, now.month, now.day)).inDays;
+    final days = daysBetween(now, event.firstDay);
     final when = days <= 0 ? 'TODAY' : days == 1 ? 'TOMORROW' : 'IN $days DAYS';
     final speaker = speakerLine(event);
     return Semantics(
