@@ -60,7 +60,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Bethel Admin'), findsWidgets);
-    expect(find.text('Good evening, Pastor'), findsOneWidget);
+    expect(find.text('Good evening, Pastor'), findsWidgets); // the dashboard and the phone beside it
     expect(find.text('Needs your attention'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
     expect(find.text('What members see on Home now'), findsOneWidget);
