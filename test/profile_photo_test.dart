@@ -45,6 +45,7 @@ void main() {
     await tester.tap(find.text('Remove photo'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500)); // The screen has slid away.
     expect(state.photoUrl, isEmpty);
     expect(find.byType(ProfilePhotoScreen), findsNothing);
     await tester.pump(const Duration(seconds: 6));
