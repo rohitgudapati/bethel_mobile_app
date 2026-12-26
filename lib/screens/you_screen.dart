@@ -76,7 +76,7 @@ class _YouScreenState extends State<YouScreen> {
             rank: board.data?.weekRank,
             saved: state.savedSongs.length,
             photoUrl: state.photoUrl,
-            onPhoto: () => showProfilePhotoSheet(context),
+            onPhoto: () => openProfilePhoto(context),
             onEdit: () async {
               await Navigator.push(context, MaterialPageRoute(builder: (_) => const EditProfileScreen()));
               if (!mounted) return;
