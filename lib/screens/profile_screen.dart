@@ -347,7 +347,7 @@ class ProfileCard extends StatelessWidget {
         Row(children: [
           Semantics(
             button: onPhoto != null,
-            label: onPhoto == null ? null : (photoUrl.isEmpty ? 'Add a profile photo' : 'Change your profile photo'),
+            label: onPhoto == null ? null : (photoUrl.isEmpty ? 'Add a profile photo' : 'See your profile photo'),
             child: GestureDetector(
               onTap: onPhoto,
               child: Stack(clipBehavior: Clip.none, children: [
