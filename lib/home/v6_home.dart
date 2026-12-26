@@ -546,7 +546,7 @@ class _ComingUpCardState extends State<ComingUpCard> {
     final tk = BethelTokens.of(context);
     final e = widget.event;
     final now = appNow();
-    final days = DateTime(e.date.year, e.date.month, e.date.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final days = daysBetween(now, e.date);
     final sub = [_shortDays[e.date.weekday - 1], if (_hasTime) clockTime(_start), 'in $days days'].join(' · ');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       V6SectionTitle('Coming up',

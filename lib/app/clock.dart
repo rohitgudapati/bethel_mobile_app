@@ -14,6 +14,11 @@ DateTime appNow() {
   return o.add(DateTime.now().difference(_startedAt));
 }
 
+/// Whole days from [from]'s date to [to]'s date. Counted by the calendar, not in 24-hour steps: the
+/// day the clocks change in March has 23 hours, and "difference().inDays" loses that day.
+int daysBetween(DateTime from, DateTime to) =>
+    DateTime.utc(to.year, to.month, to.day).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// True when [appNow] and server dates are Chicago wall-clock times (live data, clock not pinned).
 bool get churchClock => AppConfig.isFirebase && _testNow == null && _override == null;
 

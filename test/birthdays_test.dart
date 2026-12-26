@@ -256,6 +256,45 @@ void main() {
     expect(after.integer('year'), 2016);
   });
 
+  testWidgets('admin: a couple can’t be saved without choosing the wedding date', (tester) async {
+    _phone(tester);
+    final repo = MockRepository();
+    final state = AppState(repository: repo)..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    late AdminDoc c;
+    late int before;
+    await tester.runAsync(() async {
+      final all = await repo.admin.list('anniversaries');
+      c = all.first;
+      before = all.length;
+    });
+    // A new couple with the people chosen and no date: an existing one without its id or date.
+    final undated = AdminDoc(c.id, {...c.data, 'month': 0, 'day': 0});
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: CoupleScreen(existing: undated))));
+    await _settle(tester);
+    expect(find.text('Month'), findsOneWidget);
+    expect(find.text('Day'), findsOneWidget);
+    final save = find.text('Save');
+    await tester.scrollUntilVisible(save, 200, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Choose the wedding date: the month and the day.'), findsOneWidget);
+    await tester.runAsync(() async {
+      final all = await repo.admin.list('anniversaries');
+      expect(all.length, before);
+      expect(all.firstWhere((x) => x.id == c.id).integer('month'), greaterThan(0), reason: 'nothing was saved');
+    });
+    await tester.pump(const Duration(seconds: 6));
+  });
+
+  testWidgets('admin: a new person starts with no birthday, never today', (tester) async {
+    _phone(tester);
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const BirthdayPersonScreen())));
+    await _settle(tester);
+    expect(find.text('No birthday'), findsOneWidget);
+  });
+
   testWidgets('admin: the next birthdays with cake and promise', (tester) async {
     setTestNow(DateTime(2026, 12, 24, 9));
     addTearDown(() => setTestNow(null));

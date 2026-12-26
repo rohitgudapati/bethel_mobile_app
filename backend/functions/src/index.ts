@@ -299,7 +299,18 @@ export const onQuizReport = onDocumentCreated('quizReports/{id}', async (event) 
   if (reports >= REPORTS_TO_FLAG) await flagQuestion(id, `${reports} members reported it`);
 });
 
-// users/{uid} changed (Edit profile): keep this week's leaderboard row in step. A new name
+/** This person's row on every month's board and the all-time board. */
+async function monthRows(uid: string): Promise<FirebaseFirestore.DocumentReference[]> {
+  return (await getFirestore().collection('monthBoards').listDocuments()).map((m) => m.collection('scores').doc(uid));
+}
+
+/** Takes the Champion of the month off Home when it's this person. */
+async function dropChampion(uid: string) {
+  const ref = getFirestore().doc('church/champion');
+  if ((await ref.get()).get('uid') === uid) await ref.delete();
+}
+
+// users/{uid} changed (Edit profile): keep their leaderboard rows (week, months, all time) in step. A new name
 // shows straight away; turning "Show me on the leaderboard" off takes the row down.
 export const onUserProfileWritten = onDocumentWritten('users/{uid}', async (event) => {
   const after = event.data?.after.data() as { name?: string; showOnLeaderboard?: boolean } | undefined;
@@ -309,13 +320,18 @@ export const onUserProfileWritten = onDocumentWritten('users/{uid}', async (even
   const week = weekKey(centralDateKey(new Date()));
   const scoreRef = getFirestore().collection('leaderboards').doc(week).collection('scores').doc(uid);
   if (after.showOnLeaderboard === false) {
-    if (before?.showOnLeaderboard !== false) await scoreRef.delete();
+    if (before?.showOnLeaderboard !== false) {
+      await scoreRef.delete();
+      await Promise.all((await monthRows(uid)).map((r) => r.delete()));
+      await dropChampion(uid);
+    }
     return;
   }
   const name = String(after.name ?? '').trim();
   if (name && name !== String(before?.name ?? '').trim()) {
     const row = await scoreRef.get();
     if (row.exists) await scoreRef.update({ name });
+    for (const r of await monthRows(uid)) if ((await r.get()).exists) await r.update({ name });
   }
 });
 
@@ -364,6 +380,10 @@ export const onUserDeleted = functionsV1.auth.user().onDelete(async (user) => {
   comments.forEach((d) => writer.delete(d.ref));
   // One leaderboard per week: remove this member's row from each.
   for (const week of await db.collection('leaderboards').listDocuments()) writer.delete(week.collection('scores').doc(uid));
+  for (const row of await monthRows(uid)) writer.delete(row);
+  await dropChampion(uid);
+  // Their poll answers.
+  for (const poll of await db.collection('polls').listDocuments()) writer.delete(poll.collection('votes').doc(uid));
   await writer.close();
   logger.info('Deleted member data', { uid });
 });

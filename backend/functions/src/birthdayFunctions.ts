@@ -60,7 +60,11 @@ async function uidOf(d: Snap): Promise<string | null> {
     const k = phoneKey(phone);
     uid = (await getAuth().getUserByPhoneNumber(`+${k}`).catch(() => null))?.uid ?? null;
   }
-  if (!uid && email) uid = (await getAuth().getUserByEmail(email).catch(() => null))?.uid ?? null;
+  if (!uid && email) {
+    // Only a verified email: anyone can make an email and password account with someone else's address.
+    const u = await getAuth().getUserByEmail(email).catch(() => null);
+    uid = u?.emailVerified ? u.uid : null;
+  }
   if (uid) await d.ref.update({ uid }).catch(() => undefined);
   return uid;
 }
@@ -178,7 +182,7 @@ export const onUserNamed = onDocumentWritten('users/{uid}', async (event) => {
   if (all.some((d) => d.get('uid') === uid)) return;
   const user = await getAuth().getUser(uid).catch(() => null);
   if (!user || !user.providerData.length) return;
-  const phone = user.phoneNumber ? phoneKey(user.phoneNumber) : '', email = (user.email ?? '').toLowerCase();
+  const phone = user.phoneNumber ? phoneKey(user.phoneNumber) : '', email = user.emailVerified ? (user.email ?? '').toLowerCase() : '';
   const exact = all.filter(
     (d) => !d.get('uid') && d.get('noAutoLink') !== true && ((phone && d.get('phone') && phoneKey(String(d.get('phone'))) === phone) || (email && String(d.get('email') ?? '').toLowerCase() === email)),
   );
@@ -489,7 +493,7 @@ export const importBirthdays = onCall({ ...callable, timeoutSeconds: 120 }, asyn
     const r = await getAuth().listUsers(1000, page);
     for (const u of r.users) {
       if (u.phoneNumber) appPhone.set(phoneKey(u.phoneNumber), u.uid);
-      if (u.email) appEmail.set(u.email.toLowerCase(), u.uid);
+      if (u.email && u.emailVerified) appEmail.set(u.email.toLowerCase(), u.uid);
       if (u.displayName) appName.set(u.displayName.toLowerCase(), { uid: u.uid, contact: u.email ?? u.phoneNumber ?? '' });
     }
     page = r.pageToken;

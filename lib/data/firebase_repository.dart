@@ -1707,13 +1707,15 @@ class FirebaseRepository implements BethelRepository {
   Future<List<NotificationItem>> notifications() async {
     try {
       final since = Timestamp.fromDate(appNow().subtract(const Duration(days: notificationDays)));
-      final snap = await _db
-          .collection('notifications')
-          .where('at', isGreaterThan: since)
-          .orderBy('at', descending: true)
-          .limit(50)
-          .get(_opts);
-      return snap.docs.map((d) {
+      Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> read(String collection) async =>
+          (await _db.collection(collection).where('at', isGreaterThan: since).orderBy('at', descending: true).limit(50).get(_opts)).docs;
+      // Notices for Bethel members are in their own list; the rules refuse it to everyone else.
+      final signedIn = !(_auth.currentUser?.isAnonymous ?? true);
+      final (everyone, bethel) = await (
+        read('notifications'),
+        signedIn ? read('bethelNotices').catchError((Object _) => <QueryDocumentSnapshot<Map<String, dynamic>>>[]) : Future.value(<QueryDocumentSnapshot<Map<String, dynamic>>>[]),
+      ).wait;
+      final items = [...everyone, ...bethel].map((d) {
         final m = d.data();
         final at = m['at'];
         return NotificationItem(
@@ -1724,7 +1726,9 @@ class FirebaseRepository implements BethelRepository {
           kind: '${m['kind'] ?? 'event'}',
           route: '${m['route'] ?? ''}',
         );
-      }).toList();
+      }).toList()
+        ..sort((a, b) => b.at.compareTo(a.at));
+      return items.take(50).toList();
     } catch (err, st) {
       logQuietly('firebase_repository:1378', err, st);
       return const [];

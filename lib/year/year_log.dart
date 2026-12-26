@@ -3,6 +3,8 @@
 /// numbers: no words they wrote, nothing about who they prayed for.
 library;
 
+import '../app/clock.dart' show daysBetween;
+
 String _dayKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 class YearStats {
@@ -39,7 +41,7 @@ class YearStats {
     var best = 0, run = 0;
     DateTime? last;
     for (final d in sorted) {
-      run = last != null && d.difference(last).inDays == 1 ? run + 1 : 1;
+      run = last != null && daysBetween(last, d) == 1 ? run + 1 : 1;
       if (run > best) best = run;
       last = d;
     }

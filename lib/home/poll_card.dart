@@ -51,7 +51,7 @@ class _PollCardState extends State<PollCard> {
 
   String _closes(DateTime now) {
     final c = _poll.closesAt;
-    final days = DateTime(c.year, c.month, c.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final days = daysBetween(now, c);
     return days <= 0 ? 'CLOSES TODAY' : days == 1 ? 'CLOSES TOMORROW' : days < 7 ? 'CLOSES ${_days[c.weekday - 1]}' : 'CLOSES IN $days DAYS';
   }
 

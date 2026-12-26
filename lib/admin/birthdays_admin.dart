@@ -248,7 +248,7 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
       final soon = [
         for (final d in docs)
           if (d.data['celebrate'] != false && _hasBirthday(d)) (doc: d, day: nextBirthday(d.integer('month'), d.integer('day'), today)),
-      ].where((x) => x.day.difference(t0).inDays <= 30).toList()
+      ].where((x) => daysBetween(t0, x.day) <= 30).toList()
         ..sort((a, b) => a.day.compareTo(b.day));
       return Future.wait([
         for (final x in soon)
@@ -285,7 +285,7 @@ class _BirthdaysAdminScreenState extends State<BirthdaysAdminScreen> {
           if (!snap.hasData) return const Center(child: CircularProgressIndicator());
           final (f, births, anniversaries) = snap.data!;
           final rows = _tab == 0 ? births : anniversaries;
-          List<_Next> within(int from, int to) => rows.where((r) => r.day.difference(today).inDays >= from && r.day.difference(today).inDays <= to).toList();
+          List<_Next> within(int from, int to) => rows.where((r) => daysBetween(today, r.day) >= from && daysBetween(today, r.day) <= to).toList();
           Widget row(_Next x, bool last) {
             final d = x.doc;
             final couple = _tab == 1;
@@ -762,8 +762,10 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
   late final _year = TextEditingController(text: (_d?.integer('year') ?? 0) >= 1900 ? '${_d!.integer('year')}' : '');
 
   /// 0: no birthday (someone on the list as a parent or spouse).
-  late int _month = _d == null ? appNow().month : (_hasBirthday(_d!) ? _d!.integer('month') : 0);
-  late int _day = _d != null && _hasBirthday(_d!) ? _d!.integer('day') : appNow().day;
+  late int _month = _d != null && _hasBirthday(_d!) ? _d!.integer('month') : 0;
+
+  /// 0: not chosen yet (never today's date by itself: it used to be saved by mistake).
+  late int _day = _d != null && _hasBirthday(_d!) ? _d!.integer('day') : 0;
   late bool _child = _d?.flag('child') ?? false;
   late bool _celebrate = _d?.data['celebrate'] != false;
   late String _photo = _d?.str('listPhotoUrl') ?? '';
@@ -928,7 +930,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
       for (final id in _parents)
         if (f.byId[id] case final p? when !_inApp(p)) p.str('name').split(' ').first,
     ];
-    final day = _month == 0 ? null : '${_months[_month - 1]} $_day';
+    final day = _month == 0 || _day == 0 ? null : '${_months[_month - 1]} $_day';
     final text = phones.isEmpty
         ? 'Nobody gets these wishes yet: link $first or a parent to an app account.'
         : '${day == null ? 'On the day' : 'On $day'} the wishes go to ${_list(phones)}.';
@@ -962,6 +964,7 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
     if (_year.text.trim().isNotEmpty && (year == null || year < 1900 || year > now)) {
       return showToast(context, 'The year looks wrong. Leave it empty if you don’t know it.');
     }
+    if (_month > 0 && _day == 0) return showToast(context, 'Choose the day of the birthday.');
     if (_month == 0 && _parents.isEmpty && _family?.coupleOf(_d?.id ?? '') == null && _d == null) {
       // A person without a birthday is fine, but say what they are for.
       showToast(context, 'Saved without a birthday: add them as a parent or a spouse.');
@@ -1072,7 +1075,8 @@ class _BirthdayPersonScreenState extends State<BirthdayPersonScreen> {
               Expanded(
                 child: DropdownButtonFormField<int>(
                   key: ValueKey('day-$_month'),
-                  initialValue: _day,
+                  initialValue: _day == 0 ? null : _day,
+                  hint: const Text('Day'),
                   isExpanded: true,
                   items: [for (var d = 1; d <= _daysIn[_month - 1]; d++) DropdownMenuItem(value: d, child: Text('$d'))],
                   onChanged: (v) => setState(() => _day = v ?? _day),
@@ -1266,8 +1270,10 @@ class CoupleScreen extends StatefulWidget {
 class _CoupleScreenState extends State<CoupleScreen> {
   AdminDoc? get _c => widget.existing;
   late List<String?> _people = _c != null ? [..._c!.strings('personIds')] : [widget.first, null];
-  late int _month = _c?.integer('month') ?? appNow().month;
-  late int _day = _c?.integer('day') ?? appNow().day;
+
+  /// 0: not chosen yet. A new couple's date is never filled in, so today is never saved by mistake.
+  late int _month = _c?.integer('month') ?? 0;
+  late int _day = _c?.integer('day') ?? 0;
   late final _year = TextEditingController(text: (_c?.integer('year') ?? 0) >= 1900 ? '${_c!.integer('year')}' : '');
   late final _note = TextEditingController(text: _c?.str('note') ?? '');
   late bool _celebrate = _c?.data['celebrate'] != false;
@@ -1318,6 +1324,7 @@ class _CoupleScreenState extends State<CoupleScreen> {
     final a = _people[0], b = _people[1];
     if (a == null || b == null) return showToast(context, 'Choose both people.');
     if (a == b) return showToast(context, 'Choose two different people.');
+    if (_month == 0 || _day == 0) return showToast(context, 'Choose the wedding date: the month and the day.');
     final f = _family;
     final taken = f?.couples.where((c) => c.id != _c?.id && (c.strings('personIds').contains(a) || c.strings('personIds').contains(b))).firstOrNull;
     if (taken != null) return showToast(context, 'One of them is already married to someone else on the list.');
@@ -1394,12 +1401,13 @@ class _CoupleScreenState extends State<CoupleScreen> {
               const AdminLabel('Wedding anniversary'),
               DropdownButtonFormField<int>(
                 key: const ValueKey('anniversary-month'),
-                initialValue: _month.clamp(1, 12),
+                initialValue: _month == 0 ? null : _month.clamp(1, 12),
+                hint: const Text('Month'),
                 isExpanded: true,
                 items: [for (var m = 1; m <= 12; m++) DropdownMenuItem(value: m, child: Text(_monthNames[m - 1]))],
                 onChanged: (v) => setState(() {
                   _month = v ?? _month;
-                  if (_day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
+                  if (_month > 0 && _day > _daysIn[_month - 1]) _day = _daysIn[_month - 1];
                 }),
               ),
               const SizedBox(height: 10),
@@ -1407,7 +1415,8 @@ class _CoupleScreenState extends State<CoupleScreen> {
                 Expanded(
                   child: DropdownButtonFormField<int>(
                     key: ValueKey('anniversary-day-$_month'),
-                    initialValue: _day.clamp(1, _daysIn[_month.clamp(1, 12) - 1]),
+                    initialValue: _day == 0 ? null : _day.clamp(1, _daysIn[_month.clamp(1, 12) - 1]),
+                    hint: const Text('Day'),
                     isExpanded: true,
                     items: [for (var d = 1; d <= _daysIn[_month.clamp(1, 12) - 1]; d++) DropdownMenuItem(value: d, child: Text('$d'))],
                     onChanged: (v) => setState(() => _day = v ?? _day),
