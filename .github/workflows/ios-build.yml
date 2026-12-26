@@ -34,9 +34,10 @@ jobs:
       - name: Build iPhone app (no signing)
         run: flutter build ios --release --no-codesign 2>&1 | tee ios-build.txt
 
-      # Apple's ITMS-90683: code that can read the location needs a text in Info.plist. Bethel
-      # never asks for it, so no package should bring that code in.
-      - name: No location code in the app
+      # Apple's ITMS-90683: code that can read the location needs a text in Info.plist, even when
+      # the app never asks for it (Stripe's 3-D Secure has such code). Without the text this
+      # fails and names the package.
+      - name: Location text for Apple
         run: |
           app=build/ios/iphoneos/Runner.app
           if /usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$app/Info.plist" 2>/dev/null; then exit 0; fi
