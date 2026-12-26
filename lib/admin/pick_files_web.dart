@@ -5,11 +5,17 @@ import 'package:web/web.dart' as web;
 
 /// The browser's own file chooser (web admin only, so the phone app needs no extra plugin).
 /// Returns (name, bytes) for each file, or null when nothing was chosen.
-Future<List<(String, List<int>)>?> pickSongFiles() async {
+Future<List<(String, List<int>)>?> pickSongFiles() => _pickFiles('.docx,.doc,.pdf,.txt,.json,.xml', multiple: true);
+
+/// One church family list file (Church family list › Upload file).
+Future<(String, List<int>)?> pickFamilyFile() async =>
+    (await _pickFiles('.docx,.doc,.pdf,.txt,.csv,.json,.xml,.xlsx,.xls', multiple: false))?.firstOrNull;
+
+Future<List<(String, List<int>)>?> _pickFiles(String accept, {required bool multiple}) async {
   final input = web.HTMLInputElement()
     ..type = 'file'
-    ..multiple = true
-    ..accept = '.docx,.doc,.pdf,.txt,.json,.xml';
+    ..multiple = multiple
+    ..accept = accept;
   final chosen = Completer<web.FileList?>();
   input.onchange = ((web.Event _) {
     if (!chosen.isCompleted) chosen.complete(input.files);

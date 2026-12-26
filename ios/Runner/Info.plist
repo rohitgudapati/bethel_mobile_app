@@ -57,6 +57,10 @@
 	<string>Add church services and events you choose to your calendar, with a reminder.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>Only used by the calendar screen to suggest a place for the event. Bethel never reads your contacts.</string>
+	<!-- Apple asks for this text because Stripe's card check (3-D Secure) contains location code.
+	     Bethel never asks for the location. -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Bethel doesn’t ask for your location. The card payment service we use for giving includes this option for bank security checks.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose a profile photo. Church admins also choose photos for banners, events and the photo gallery.</string>
 	<key>UIApplicationSceneManifest</key>

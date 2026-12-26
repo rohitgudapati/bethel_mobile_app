@@ -119,9 +119,15 @@ class YearLog {
       });
 }
 
+/// The first year with a recap: the app was new in December 2026, so there is no 2026 one.
+const firstRecapYear = 2027;
+
 /// The recap shows from Dec 20 until Jan 6, for the year that is ending (or just ended).
 int? recapYear(DateTime now) {
-  if (now.month == 12 && now.day >= 20) return now.year;
-  if (now.month == 1 && now.day <= 6) return now.year - 1;
-  return null;
+  final year = switch (now.month) {
+    12 when now.day >= 20 => now.year,
+    1 when now.day <= 6 => now.year - 1,
+    _ => null,
+  };
+  return year == null || year < firstRecapYear ? null : year;
 }

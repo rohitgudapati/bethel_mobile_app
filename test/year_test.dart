@@ -19,6 +19,11 @@ void main() {
     expect(recapYear(DateTime(2028, 1, 7)), isNull);
   });
 
+  test('no recap for 2026: the app was new that December', () {
+    expect(recapYear(DateTime(2026, 12, 26)), isNull);
+    expect(recapYear(DateTime(2027, 1, 3)), isNull);
+  });
+
   test('days, chapters, the top song, the longest run, and two phones together', () {
     final a = YearLog()
       ..openedChapter(42, 3, DateTime(2027, 3, 1))

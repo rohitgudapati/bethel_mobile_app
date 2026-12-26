@@ -204,6 +204,23 @@ void main() {
     expect(find.text('Vinod & Madhavi'), findsOneWidget, reason: 'Jan 2 is within 30 days');
   });
 
+  testWidgets('admin: the phone has no file upload, only the web admin does', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final state = AppState(repository: MockRepository())..signInAs(const UserProfile(name: 'Pastor John', email: 'p@example.com'));
+    await tester.pumpWidget(AppScope(state: state, child: MaterialApp(theme: BethelTheme.light(), home: const BirthdayListScreen())));
+    for (var i = 0; i < 6; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+    expect(find.text('Upload file'), findsNothing);
+    expect(find.text('Download the template'), findsNothing);
+    expect(find.text('Upload files in the web admin (on a computer).'), findsOneWidget);
+    expect(find.text('Add a couple'), findsOneWidget);
+    expect(find.text('Add person'), findsOneWidget);
+  });
+
   testWidgets('admin: a person with a photo slot, parents and a spouse', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;

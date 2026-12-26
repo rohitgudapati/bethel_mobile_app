@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../app/app_state.dart';
 import '../app/clock.dart';
@@ -18,8 +17,7 @@ import '../widgets/common.dart';
 import '../widgets/profile_photo.dart';
 import 'admin_store.dart';
 import 'admin_ui.dart';
-import 'pick_data_file.dart';
-import 'pick_files_stub.dart' if (dart.library.js_interop) 'pick_files_web.dart' show downloadTextFile;
+import 'pick_files_stub.dart' if (dart.library.js_interop) 'pick_files_web.dart' show downloadTextFile, pickFamilyFile;
 import 'upload_parse.dart' show isJsonFile, isXmlFile, isPlainFile;
 
 /// Church admin › Birthdays: the church family list (people, their birthdays, children and
@@ -542,8 +540,8 @@ const _filterLabels = {
 };
 
 /// Church admin › Birthdays › Church family list (wireframe Z8, families): kept by admins;
-/// members never see it or their date in it. Add people and couples, upload a file, or download
-/// the template, on the phone as on the web admin.
+/// members never see it or their date in it. Add people and couples on the phone or the web
+/// admin; uploading a file (and its template) is for the web admin only.
 class BirthdayListScreen extends StatefulWidget {
   const BirthdayListScreen({super.key});
 
@@ -584,7 +582,7 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
   }
 
   Future<void> _upload() async {
-    final picked = await pickDataFile();
+    final picked = await pickFamilyFile();
     if (picked == null || !mounted) return;
     final (name, bytes) = picked;
     if (name.toLowerCase().endsWith('.xlsx') || name.toLowerCase().endsWith('.xls')) {
@@ -606,18 +604,8 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
     }
   }
 
-  /// The template: saved to the computer on the web admin, shared as a file on the phone (to
-  /// Files, Mail or Google Drive).
-  Future<void> _template() async {
-    if (kIsWeb) {
-      await downloadTextFile('church-family-list.csv', birthdayTemplateText);
-      return;
-    }
-    await SharePlus.instance.share(ShareParams(
-      files: [XFile.fromData(utf8.encode(birthdayTemplateText), name: 'church-family-list.csv', mimeType: 'text/csv')],
-      subject: 'Church family list template',
-    ));
-  }
+  /// The template, saved to the computer (web admin only, like the upload).
+  Future<void> _template() => downloadTextFile('church-family-list.csv', birthdayTemplateText);
 
   String _status(FamilyList f, AdminDoc d) {
     final parents = f.parentsOf(d);
@@ -667,12 +655,16 @@ class _BirthdayListScreenState extends State<BirthdayListScreen> {
             Text('Kept by admins. Members never see this list or their date in it.', style: t.textTheme.bodySmall),
             const SizedBox(height: 10),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload_file_rounded), label: const Text('Upload file'))),
-              const SizedBox(width: 10),
+              // Files are uploaded in the web admin only, like songs, verses and trivia.
+              if (kIsWeb) ...[
+                Expanded(child: OutlinedButton.icon(onPressed: _upload, icon: const Icon(Icons.upload_file_rounded), label: const Text('Upload file'))),
+                const SizedBox(width: 10),
+              ],
               Expanded(child: OutlinedButton.icon(onPressed: () => _couple(), icon: const Icon(Icons.favorite_border_rounded), label: const Text('Add a couple'))),
             ]),
-            Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _template, icon: const Icon(Icons.download_rounded), label: const Text('Download the template'))),
-            AdminHint('Word, PDF, CSV, text, JSON or XML · ${f.people.length} people · $inApp in the app · ${f.couples.length} couples'),
+            if (kIsWeb) Align(alignment: Alignment.centerLeft, child: TextButton.icon(onPressed: _template, icon: const Icon(Icons.download_rounded), label: const Text('Download the template'))),
+            AdminHint('${kIsWeb ? 'Word, PDF, CSV, text, JSON or XML · ' : ''}${f.people.length} people · $inApp in the app · ${f.couples.length} couples'),
+            if (!kIsWeb) const AdminHint('Upload files in the web admin (on a computer).'),
             if (f.possibleMatches.isNotEmpty) ...[
               AdminCard(children: [
                 AdminRow(

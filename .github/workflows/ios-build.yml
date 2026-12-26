@@ -34,6 +34,23 @@ jobs:
       - name: Build iPhone app (no signing)
         run: flutter build ios --release --no-codesign 2>&1 | tee ios-build.txt
 
+      # Apple's ITMS-90683: code that can read the location needs a text in Info.plist, even when
+      # the app never asks for it (Stripe's 3-D Secure has such code). Without the text this
+      # fails and names the package.
+      - name: Location text for Apple
+        run: |
+          app=build/ios/iphoneos/Runner.app
+          if /usr/libexec/PlistBuddy -c 'Print :NSLocationWhenInUseUsageDescription' "$app/Info.plist" 2>/dev/null; then exit 0; fi
+          found=$(grep -rlE 'CLLocationManager|requestWhenInUseAuthorization' "$app" || true)
+          if [ -n "$found" ]; then echo "Location code found in:"; echo "$found"
+            echo "Words in the app:"; strings -a "$app/Runner" | grep -iE 'CLLocation|WhenInUseAuth' | sort | uniq -c | head -40
+            echo "Source files:"
+            grep -rlE 'CLLocationManager|requestWhenInUseAuthorization' --include='*.swift' --include='*.m' --include='*.mm' --include='*.h' \
+              "$PUB_CACHE" ios build/ios 2>/dev/null | head -60
+            find build ios "$HOME/Library/Developer/Xcode/DerivedData" -name '*.a' -o -name '*.o' 2>/dev/null | xargs grep -lE 'CLLocationManager' 2>/dev/null | head -40
+            exit 1; fi
+          echo "None found."
+
       - name: Keep the log
         if: always()
         uses: actions/upload-artifact@v4
