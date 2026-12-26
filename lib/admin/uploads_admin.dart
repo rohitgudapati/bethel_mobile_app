@@ -113,7 +113,7 @@ class _UploadsScreenState extends State<UploadsScreen> {
               final versesLeft = v['daysLeft'] is num ? (v['daysLeft'] as num).toInt() : null;
               final triviaLeft = q['daysLeft'] is num ? (q['daysLeft'] as num).toInt() : null;
               return ListView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 40), children: [
-                const AdminEyebrow('What are you uploading?'),
+                const AdminEyebrow(kIsWeb ? 'What are you uploading?' : 'How much is left'),
                 AdminCard(children: [
                   _KindRow(
                     icon: Icons.menu_book_outlined,
@@ -161,7 +161,7 @@ class _UploadsScreenState extends State<UploadsScreen> {
                   ),
                 ] else
                   const AdminHint('Upload files in the web admin (on a computer). The counts here stay up to date.'),
-                if (_kind == UploadKind.verses) ...[
+                if (kIsWeb && _kind == UploadKind.verses) ...[
                   const SizedBox(height: 12),
                   AdminChoice<bool>(
                     label: '',
@@ -172,11 +172,12 @@ class _UploadsScreenState extends State<UploadsScreen> {
                   AdminHint(_replace
                       ? 'A new round starts: no verse repeats until all of these are used.'
                       : 'Verses the list already has are left out.'),
-                ] else
+                ] else if (_kind == UploadKind.trivia)
                   const AdminHint('New questions are added to the ones not used yet. Each day uses two easy, two medium and one hard; '
                       'a level that runs out is filled from the next one.'),
                 const SizedBox(height: 8),
-                Align(
+                if (kIsWeb)
+                  Align(
                   child: TextButton.icon(onPressed: _template, icon: const Icon(Icons.download_rounded), label: const Text('Download a template')),
                 ),
                 const SizedBox(height: 8),
